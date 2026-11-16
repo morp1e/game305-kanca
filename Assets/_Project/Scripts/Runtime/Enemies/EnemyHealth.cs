@@ -63,6 +63,12 @@ namespace Game.Enemies
             }
             reaction?.Play(hit.Hitstop);
         }
+
+        /// <summary>Yalnız geliştirici sandbox'ındaki toplu öldürme komutunun kullandığı kapı.</summary>
+        public void KillForDebug()
+        {
+            if (!dead) Die();
+        }
         void Die()
         {
             dead = true;

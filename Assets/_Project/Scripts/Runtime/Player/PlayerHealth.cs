@@ -45,6 +45,7 @@ namespace Game.Player
         public float CurrentHealth => currentHealth;
         public float MaxHealth => tuning != null ? tuning.maxHealth : currentHealth;
         public bool IsInvulnerable => PlayerHealthMath.IsInvulnerable(Time.time, invulnerableUntil);
+        public bool DebugInvulnerable { get; set; }
         public float HurtControlLockSeconds => Mathf.Max(0f, tuning != null ? tuning.knockbackControlLockSeconds : 0f);
         public event Action Damaged;
         public event Action Died;
@@ -119,7 +120,7 @@ namespace Game.Player
 
         public void TakeHit(HitInfo hit)
         {
-            if (currentHealth <= 0f || IsInvulnerable || hit.Damage <= 0f || (respawn != null && respawn.IsDead) || hazardReturnActive) return;
+            if (DebugInvulnerable || currentHealth <= 0f || IsInvulnerable || hit.Damage <= 0f || (respawn != null && respawn.IsDead) || hazardReturnActive) return;
             if (IsDamageFromActiveHeavyPullable(hit.Source)) return;
 
             currentHealth = PlayerHealthMath.ClampHealth(PlayerHealthMath.ApplyDamage(currentHealth, hit.Damage), MaxHealth);
@@ -143,7 +144,7 @@ namespace Game.Player
 
         public void TakeHazardHit()
         {
-            if (hazardReturnActive || (respawn != null && (respawn.IsDead || respawn.IsReturning || respawn.IsDeathAnimationPending))) return;
+            if (DebugInvulnerable || hazardReturnActive || (respawn != null && (respawn.IsDead || respawn.IsReturning || respawn.IsDeathAnimationPending))) return;
             HazardPolicy policy = tuning != null ? tuning.hazardPolicy : HazardPolicy.InstantDeath;
             if (policy == HazardPolicy.InstantDeath) { BeginLethalDeath(); return; }
 

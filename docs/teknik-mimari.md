@@ -38,7 +38,7 @@ Assets/
     Scenes/
       Title.unity, End.unity  (UiFactory üretir)
       Levels/
-      Sandbox/      (kişisel deneme sahneleri: Sandbox_Ozenc, Sandbox_Efe)
+      Sandbox/      (kişisel deneme sahneleri ve üretilen Sandbox_Dev)
     Scripts/
       Runtime/      (asmdef: Game.Runtime)
       Editor/       (asmdef: Game.Editor)
@@ -64,6 +64,10 @@ Preset Manager'da klasöre göre iki varsayılan preset:
 - **Her sahnenin tek sahibi vardır.** Sahibi olmadığın sahneyi değiştireceksen önce haber ver. Sahiplik `docs/ekip-rehberi.md` içindeki tabloda.
 - Deneme yapmak için kişisel `Sandbox_<ad>` sahnesi kullanılır.
 - Sahne yalnız yerleşimi taşır. Davranış prefab'ta, ayar SO'da durur. Böylece aynı anda iki kişinin aynı dosyayı değiştirmesi seyrekleşir.
+
+### Geliştirici sandbox'ı
+
+`Tools/Kanca/Dev Sandbox Kur` menüsü `Sandbox_Dev` sahnesini sıfırdan üretir ve Build Settings'e ekler. Menüden önce `Tools/Kanca/Tum Icerigi Kur` ile gerekli prefab ve görsel setleri üretilir. Sahne düşman bölmelerini, boss arenasını ve animasyon galerisi sırasını toplu denemek içindir. F2 paneli açar; panel açıkken 1-5 tür seçer ve F3 seçili prefab'ı oyuncunun baktığı yöne dört birim uzağa koyar. F4 düşmanları öldürür, F5 sahneyi yeniler, F6 oyuncu hasarını kapatır, F7 düşman beyni ve gövdelerini dondurur, F8 zamanı 1, 0.5 ve 0.25 arasında değiştirir, F9 collider sınırlarını gösterir. F1 mevcut DebugHud'a aittir.
 
 ## 4. Oyuncu kontrolcüsü
 
@@ -167,7 +171,7 @@ Kombo zamanlaması `ComboSequence` saf mantık sınıfındadır. Başlangıçtan
 
 Vuruş yönü, nişan yönüne eklenen `knockbackUpBias` ile belirlenir. `IDamageable.TakeHit` hasar, yön, sersemletme süresi ve hitstop bilgisini alır. Geri itme hitstop tamamlandıktan sonra bir kez uygulanır. Hitstop yalnızca zaman ölçeğini düşürür ve oyuncu Rigidbody hızına dokunmaz; hız snapshot'ı veya geri yüklemesi yoktur. Pogo, ileri taşıma ve oyuncu geri tepmesi yoktur. Zıplama toparlanmayı anında keser. Kanca aktif vuruşu kesmez, toparlanma başladığında veya sonrasında savuruşu bitirir.
 
-`HitstopService` sahne çapında tek servistir. `Time.timeScale` değerini tuning'deki düşük ölçeğe alır, süreyi gerçek zamanla ölçer ve önceki ölçeği geri yükler. İç içe vuruşlarda en uzun kalan süre kazanır. Pause menüsü hitstop sırasında açılırsa duraklatmanın ardından hitstop kaldığı yerden sürer. Öldüren vuruşta hitstop sonrasında ayarlanabilir kısa yavaşlama uygulanır. Pause sırasında yeni hitstop başlatılmaz. Servis veya pause menüsü sahneyle birlikte kapanınca zaman ölçeği 1'e döner.
+`HitstopService` sahne çapında tek servistir. `Time.timeScale` değerini tuning'deki düşük ölçeğe alır, süreyi gerçek zamanla ölçer ve önceki ölçeği geri yükler. İç içe vuruşlarda en uzun kalan süre kazanır. Pause menüsü hitstop sırasında açılırsa duraklatmanın ardından hitstop kaldığı yerden sürer. Öldüren vuruşta hitstop sonrasında ayarlanabilir kısa yavaşlama uygulanır. Pause sırasında yeni hitstop başlatılmaz. Servis veya pause menüsü sahneyle birlikte kapanınca zaman ölçeği 1'e döner. Geliştirici sandbox'ı `SetBaseTimeScale` ile taban ölçeğini değiştirir; servis hitstop ve öldürme yavaşlamasını bu tabanın üstüne uygular.
 
 `CombatHitReaction` düşman, TrainingDummy ve boss üzerinde ortaktır. Reaksiyon yalnız hasar alıcısında bir kez başlatılır. Beyaz flaş ayarlanan süre sürer; TrainingDummy kendi flaş süresini ve rengini kullanır. Hitstop sırasında kök veya Rigidbody2D taşıyan SpriteRenderer konum olarak sarsılmaz. Ayrı görsel çocuk varsa yalnız mevcut konumuna göre küçük bir ofset uygulanır ve bitince yalnız bu ofset geri alınır. Kamera yönlü darbeyi ve travmayı yalnız isabette alır. Boşa savuruşta darbe ve travma üretilmez. Düşman Telegraph sırasında hasar alabilir, ancak itilmez veya sersemlemez.
 

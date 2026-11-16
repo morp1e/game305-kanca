@@ -13,16 +13,31 @@ namespace Game.Combat
         bool active;
         bool slowActive;
         float slowRemaining;
-        float slowRestoreScale = 1f;
+        float baseTimeScale = 1f;
         public static HitstopService Instance => instance;
         public bool IsActive => active;
-        public float ScaleForPauseResume => active ? Mathf.Min(restoreScale, requestedStopScale) : slowActive ? Mathf.Min(slowRestoreScale, killSlowScale) : Time.timeScale;
+        public float ScaleForPauseResume => active ? Mathf.Min(baseTimeScale, requestedStopScale) : slowActive ? Mathf.Min(baseTimeScale, killSlowScale) : baseTimeScale;
         public event Action Ended;
+
+        public static void SetBaseTimeScale(float scale)
+        {
+            if (instance == null)
+            {
+                Time.timeScale = Mathf.Clamp(scale, 0.01f, 1f);
+                return;
+            }
+
+            instance.baseTimeScale = Mathf.Clamp(scale, 0.01f, 1f);
+            instance.restoreScale = instance.baseTimeScale;
+            if (Time.timeScale > 0f) instance.ApplyCurrentScale();
+        }
 
         void Awake()
         {
             if (instance != null && instance != this) { Destroy(this); return; }
             instance = this;
+            baseTimeScale = Time.timeScale > 0f ? Time.timeScale : 1f;
+            restoreScale = baseTimeScale;
         }
 
         public static HitstopService Ensure(GameObject host)
@@ -38,10 +53,10 @@ namespace Game.Combat
             if (duration <= 0f || Time.timeScale <= 0f) return false;
             if (!active)
             {
-                restoreScale = slowActive ? slowRestoreScale : Time.timeScale;
+                restoreScale = baseTimeScale;
                 active = true;
                 requestedStopScale = Mathf.Clamp(stopScale, 0.01f, 0.2f);
-                Time.timeScale = Mathf.Min(restoreScale, requestedStopScale);
+                ApplyCurrentScale();
             }
             remaining = Mathf.Max(remaining, duration);
             if (slowDuration > killSlowRemaining)
@@ -64,27 +79,24 @@ namespace Game.Combat
                 remaining -= Time.unscaledDeltaTime;
                 if (remaining > 0f) return;
                 active = false;
-                Time.timeScale = restoreScale;
+                ApplyCurrentScale();
                 Ended?.Invoke();
             }
             if (killSlowRemaining > 0f)
             {
                 slowActive = true;
-                slowRestoreScale = restoreScale;
                 slowRemaining = Mathf.Max(slowRemaining, killSlowRemaining);
-                Time.timeScale = Mathf.Min(slowRestoreScale, killSlowScale);
                 killSlowRemaining = 0f;
             }
             else if (!active && slowActive)
             {
-                Time.timeScale = Mathf.Min(slowRestoreScale, killSlowScale);
                 slowRemaining -= Time.unscaledDeltaTime;
                 if (slowRemaining <= 0f)
                 {
                     slowActive = false;
-                    Time.timeScale = slowRestoreScale;
                 }
             }
+            ApplyCurrentScale();
         }
 
         void OnDestroy()
@@ -97,6 +109,12 @@ namespace Game.Combat
             slowRemaining = 0f;
             killSlowRemaining = 0f;
             instance = null;
+        }
+
+        void ApplyCurrentScale()
+        {
+            Time.timeScale = active ? Mathf.Min(baseTimeScale, requestedStopScale) :
+                slowActive ? Mathf.Min(baseTimeScale, killSlowScale) : baseTimeScale;
         }
     }
 }

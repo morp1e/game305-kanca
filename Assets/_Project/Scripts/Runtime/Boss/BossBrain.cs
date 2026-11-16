@@ -161,6 +161,12 @@ namespace Game.Boss
             if (body != null) startX = body.position.x;
         }
 
+        /// <summary>Yalnız geliştirici sandbox'ındaki toplu öldürme komutunun kullandığı kapı.</summary>
+        public void KillForDebug()
+        {
+            if (state != BossState.Dead) Die();
+        }
+
         public void TakeHit(HitInfo hit)
         {
             if (IsInvulnerable || health <= 0f) return;

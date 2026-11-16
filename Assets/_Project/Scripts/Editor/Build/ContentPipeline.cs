@@ -26,6 +26,7 @@ namespace Game.Editor.Build
             Step("Düşmanlar", EnemyFactory.BuildAll);
             Step("Boss", BossFactory.BuildAll);
             Step("Level_01", LevelBuilder.BuildLevel01);
+            Step("Dev Sandbox", DevSandboxSetup.Build);
             AssetDatabase.SaveAssets();
             Debug.Log("[ContentPipeline] Tüm içerik kuruldu.");
         }
