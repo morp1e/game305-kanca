@@ -15,7 +15,18 @@ namespace Game.Enemies
         public static int MaxAttackers
         {
             get => maxAttackers;
-            set => maxAttackers = Mathf.Max(1, value);
+            set
+            {
+                maxAttackers = Mathf.Max(1, value);
+                while (activeOwners.Count > maxAttackers)
+                {
+                    int newestIndex = activeOwners.Count - 1;
+                    object revokedOwner = activeOwners[newestIndex];
+                    activeOwners.RemoveAt(newestIndex);
+                    if (revokedOwner is EnemyBrain brain)
+                        brain.HandleAttackTokenRevoked();
+                }
+            }
         }
 
         public static int ActiveCount => activeOwners.Count;

@@ -99,6 +99,8 @@ namespace Game.Enemies
         }
         protected virtual void OnDisable()
         {
+            if (State == EnemyState.Telegraph || State == EnemyState.Attack || State == EnemyState.Recover)
+                ChangeState(EnemyState.Wait);
             EnemyAttackCoordinator.Release(this);
         }
         protected virtual void FixedUpdate()
@@ -138,7 +140,7 @@ namespace Game.Enemies
                 if (seesPlayer) ChangeState(EnemyState.Notice);
                 else
                 {
-                    TickSearch();
+                    if (!TryTickWaitOrSearch()) TickSearch();
                     UpdateVisual();
                     return;
                 }
@@ -153,7 +155,7 @@ namespace Game.Enemies
             }
             if (State == EnemyState.Wait)
             {
-                TickWait();
+                if (!TryTickWaitOrSearch()) TickWait();
                 UpdateVisual();
                 return;
             }
@@ -168,6 +170,14 @@ namespace Game.Enemies
         }
         float hurtRemaining;
         protected abstract void TickState();
+        protected virtual bool TryTickWaitOrSearch() => false;
+
+        internal void HandleAttackTokenRevoked()
+        {
+            if (State == EnemyState.Telegraph || State == EnemyState.Attack || State == EnemyState.Recover)
+                ChangeState(EnemyState.Wait);
+        }
+
         protected bool CanSeePlayer()
         {
             if (!HasTarget || Tuning == null || Vector2.Distance(transform.position, TargetPosition) > Tuning.detectionRadius) return false;
@@ -178,6 +188,7 @@ namespace Game.Enemies
         protected void ChangeState(EnemyState state)  {
             EnemyState previous = State;
             if (previous == state) return;
+            // Telegraph isteğini alt sınıf verir; token yoksa taban tek noktadan Wait'e indirir.
             if (state == EnemyState.Telegraph && !EnemyAttackCoordinator.TryAcquire(this))
                 state = EnemyState.Wait;
             if (EnemyMath.ShouldReleaseAttackToken(previous, state))

@@ -7,15 +7,6 @@ namespace Game.Enemies
     public class SpitterBrain : EnemyBrain
     {
         [SerializeField] Projectile projectilePrefab;
-        [SerializeField, Min(0f)] float fleeRadius = 3f;
-        [SerializeField, Min(0f)] float retreatSpeed = 2f;
-        [SerializeField, Min(0f)] float blinkDistance = 5f;
-        [SerializeField, Min(0f)] float blinkCooldown = 4f;
-        [SerializeField, Min(0f)] float blinkPreparationDuration = .25f;
-        [SerializeField, Min(0f)] float blinkGroundSearchHeight = 6f;
-        [SerializeField, Min(0f)] float blinkGroundSearchDepth = 12f;
-        [SerializeField, Min(0f)] float pushKnockback = 8f;
-        [SerializeField] Color blinkPreparationColor = new Color(1f, .85f, .25f);
 
         SpriteRenderer preparationRenderer;
         Color preparationBaseColor;
@@ -34,6 +25,9 @@ namespace Game.Enemies
 
         protected override void TickState()
         {
+            if (State == EnemyState.Recover && StateTime >= Tuning.attackCooldown)
+                ChangeState(CanSeePlayer() ? EnemyState.Notice : EnemyState.Patrol);
+
             if (ShouldFlee())
             {
                 TickFlee();
@@ -50,7 +44,7 @@ namespace Game.Enemies
                 case EnemyState.Notice:
                     FaceTarget();
                     StopHorizontal();
-                    // Telegraph'e geçişi taban sınıfın saldırı token kapısı yönetir.
+                    ChangeState(EnemyState.Telegraph);
                     break;
                 case EnemyState.Telegraph:
                     FaceTarget();
@@ -73,10 +67,22 @@ namespace Game.Enemies
             }
         }
 
+        protected override bool TryTickWaitOrSearch()
+        {
+            if (ShouldFlee())
+            {
+                TickFlee();
+                return true;
+            }
+
+            CancelBlinkPreparation();
+            return false;
+        }
+
         bool ShouldFlee()
         {
             if (!HasTarget || State == EnemyState.Telegraph || State == EnemyState.Attack) return false;
-            return SpitterMath.ShouldRetreat(Vector2.Distance(transform.position, TargetPosition), fleeRadius);
+            return SpitterMath.ShouldRetreat(Vector2.Distance(transform.position, TargetPosition), Tuning.fleeRadius);
         }
 
         void TickFlee()
@@ -100,7 +106,7 @@ namespace Game.Enemies
                 return;
             }
 
-            SetHorizontal(retreatSpeed);
+            SetHorizontal(Tuning.retreatSpeed);
         }
 
         bool IsRetreatPathCornered(int direction)
@@ -123,16 +129,16 @@ namespace Game.Enemies
         void BeginBlinkPreparation()
         {
             preparingBlink = true;
-            blinkPreparationRemaining = blinkPreparationDuration;
+            blinkPreparationRemaining = Tuning.blinkPreparationDuration;
             if (preparationRenderer != null)
-                preparationRenderer.color = blinkPreparationColor;
+                preparationRenderer.color = Tuning.blinkPreparationColor;
         }
 
         void CompleteBlink()
         {
             preparingBlink = false;
             RestorePreparationColor();
-            blinkReadyTime = SpitterMath.NextReadyTime(Time.time, blinkCooldown);
+            blinkReadyTime = SpitterMath.NextReadyTime(Time.time, Tuning.blinkCooldown);
 
             if (TryFindBlinkPosition(out Vector2 destination))
             {
@@ -150,11 +156,11 @@ namespace Game.Enemies
             Collider2D bodyCollider = GetComponent<Collider2D>();
             Vector2 colliderSize = bodyCollider != null ? bodyCollider.bounds.size : Vector2.one;
             int awayDirection = TargetPosition.x >= transform.position.x ? -1 : 1;
-            float farX = TargetPosition.x + awayDirection * blinkDistance;
-            float otherSideX = TargetPosition.x - awayDirection * blinkDistance;
+            float farX = TargetPosition.x + awayDirection * Tuning.blinkDistance;
+            float otherSideX = TargetPosition.x - awayDirection * Tuning.blinkDistance;
             Vector2[] candidates =
             {
-                new Vector2(transform.position.x + awayDirection * blinkDistance, transform.position.y),
+                new Vector2(transform.position.x + awayDirection * Tuning.blinkDistance, transform.position.y),
                 new Vector2(farX, transform.position.y),
                 new Vector2(otherSideX, transform.position.y)
             };
@@ -164,9 +170,9 @@ namespace Game.Enemies
 
             for (int i = 0; i < candidates.Length; i++)
             {
-                Vector2 rayOrigin = candidates[i] + Vector2.up * blinkGroundSearchHeight;
+                Vector2 rayOrigin = candidates[i] + Vector2.up * Tuning.blinkGroundSearchHeight;
                 RaycastHit2D ground = Physics2D.Raycast(rayOrigin, Vector2.down,
-                    blinkGroundSearchDepth, groundMask);
+                    Tuning.blinkGroundSearchDepth, groundMask);
                 if (ground.collider == null) continue;
 
                 groundedCandidates[i] = new Vector2(candidates[i].x,
@@ -187,7 +193,7 @@ namespace Game.Enemies
             direction.x = Mathf.Abs(direction.x) > Mathf.Epsilon ? Mathf.Sign(direction.x) * -1f : Facing;
             direction = new Vector2(direction.x, .25f).normalized;
             IDamageable damageable = Target.GetComponent<IDamageable>();
-            damageable?.TakeHit(new HitInfo(0f, direction, pushKnockback, this));
+            damageable?.TakeHit(new HitInfo(0f, direction, Tuning.pushKnockback, this));
         }
 
         void CancelBlinkPreparation()

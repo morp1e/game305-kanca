@@ -85,5 +85,25 @@ namespace Game.Tests
             Assert.That(EnemyAttackCoordinator.TryAcquire(new object()), Is.True);
             Assert.That(EnemyAttackCoordinator.TryAcquire(new object()), Is.False);
         }
+
+        [Test]
+        public void LoweringMaximumRevokesNewestActiveOwnersFirst()
+        {
+            object first = new object();
+            object second = new object();
+            object third = new object();
+            EnemyAttackCoordinator.MaxAttackers = 3;
+
+            Assert.That(EnemyAttackCoordinator.TryAcquire(first), Is.True);
+            Assert.That(EnemyAttackCoordinator.TryAcquire(second), Is.True);
+            Assert.That(EnemyAttackCoordinator.TryAcquire(third), Is.True);
+
+            EnemyAttackCoordinator.MaxAttackers = 1;
+
+            Assert.That(EnemyAttackCoordinator.ActiveCount, Is.EqualTo(1));
+            Assert.That(EnemyAttackCoordinator.Release(third), Is.False);
+            Assert.That(EnemyAttackCoordinator.Release(second), Is.False);
+            Assert.That(EnemyAttackCoordinator.Release(first), Is.True);
+        }
     }
 }

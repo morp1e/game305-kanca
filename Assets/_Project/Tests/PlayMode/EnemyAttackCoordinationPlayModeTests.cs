@@ -15,8 +15,11 @@ namespace Game.Tests
         const BindingFlags PrivateInstance = BindingFlags.Instance | BindingFlags.NonPublic;
         readonly GameObject[] enemies = new GameObject[3];
         GameObject playerObject;
+        GameObject projectilePrefabObject;
+        GameObject groundObject;
         EnemyDefinition definition;
         PlayerMovementTuning movementTuning;
+        ProjectileDefinition projectileDefinition;
 
         static void SetField(object target, string name, object value)
         {
@@ -60,14 +63,165 @@ namespace Game.Tests
             Assert.That(EnemyAttackCoordinator.WaitingCount, Is.EqualTo(1));
         }
 
-        SpitterBrain BuildSpitter(int index)
+        [UnityTest]
+        public IEnumerator SpitterMovesFromNoticeThroughTelegraphAndFires()
+        {
+            Time.timeScale = 1f;
+            EnemyAttackCoordinator.Reset();
+            BuildPlayer();
+            definition = ScriptableObject.CreateInstance<EnemyDefinition>();
+            definition.gravityScale = 0f;
+            definition.detectionRadius = 20f;
+            definition.loseTargetRadius = 25f;
+            definition.telegraphDuration = .04f;
+            definition.attackCooldown = 1f;
+            definition.moveSpeed = 0f;
+            definition.projectile = projectileDefinition = ScriptableObject.CreateInstance<ProjectileDefinition>();
+            SpitterBrain spitter = BuildSpitter(0);
+            BuildProjectilePrefab(spitter);
+
+            for (int i = 0; i < 10 && spitter.CurrentState != EnemyState.Recover; i++)
+                yield return new WaitForFixedUpdate();
+
+            Assert.That(spitter.CurrentState, Is.EqualTo(EnemyState.Recover));
+            Projectile[] projectiles = Object.FindObjectsByType<Projectile>(FindObjectsSortMode.None);
+            Assert.That(projectiles.Length, Is.GreaterThanOrEqualTo(2));
+        }
+
+        [UnityTest]
+        public IEnumerator DisabledAttackPhaseReturnsToWaitAndCannotResumeWithoutToken()
+        {
+            Time.timeScale = 1f;
+            EnemyAttackCoordinator.Reset();
+            EnemyAttackCoordinator.MaxAttackers = 1;
+            BuildPlayer();
+            definition = ScriptableObject.CreateInstance<EnemyDefinition>();
+            definition.gravityScale = 0f;
+            definition.detectionRadius = 20f;
+            definition.loseTargetRadius = 25f;
+            definition.telegraphDuration = 5f;
+            definition.moveSpeed = 0f;
+            SpitterBrain spitter = BuildSpitter(0);
+            yield return new WaitForFixedUpdate();
+            Assert.That(spitter.CurrentState, Is.EqualTo(EnemyState.Telegraph));
+            Assert.That(EnemyAttackCoordinator.ActiveCount, Is.EqualTo(1));
+
+            spitter.enabled = false;
+
+            Assert.That(spitter.CurrentState, Is.EqualTo(EnemyState.Wait));
+            Assert.That(EnemyAttackCoordinator.ActiveCount, Is.EqualTo(0));
+            object otherOwner = new object();
+            Assert.That(EnemyAttackCoordinator.TryAcquire(otherOwner), Is.True);
+            spitter.enabled = true;
+            yield return new WaitForFixedUpdate();
+
+            Assert.That(spitter.CurrentState, Is.EqualTo(EnemyState.Wait));
+            Assert.That(EnemyAttackCoordinator.ActiveCount, Is.EqualTo(1));
+        }
+
+        [UnityTest]
+        public IEnumerator LoweringMaximumMovesNewestAttackersToWait()
+        {
+            Time.timeScale = 1f;
+            EnemyAttackCoordinator.Reset();
+            EnemyAttackCoordinator.MaxAttackers = 3;
+            BuildPlayer();
+            definition = ScriptableObject.CreateInstance<EnemyDefinition>();
+            definition.gravityScale = 0f;
+            definition.detectionRadius = 20f;
+            definition.loseTargetRadius = 25f;
+            definition.telegraphDuration = 5f;
+            definition.moveSpeed = 0f;
+
+            SpitterBrain first = BuildSpitter(0);
+            yield return new WaitForFixedUpdate();
+            SpitterBrain second = BuildSpitter(1);
+            yield return new WaitForFixedUpdate();
+            SpitterBrain third = BuildSpitter(2);
+            yield return new WaitForFixedUpdate();
+            Assert.That(EnemyAttackCoordinator.ActiveCount, Is.EqualTo(3));
+
+            EnemyAttackCoordinator.MaxAttackers = 1;
+
+            Assert.That(EnemyAttackCoordinator.ActiveCount, Is.EqualTo(1));
+            Assert.That(first.CurrentState, Is.EqualTo(EnemyState.Telegraph));
+            Assert.That(second.CurrentState, Is.EqualTo(EnemyState.Wait));
+            Assert.That(third.CurrentState, Is.EqualTo(EnemyState.Wait));
+        }
+
+        [UnityTest]
+        public IEnumerator SpitterCanFleeWhileWaitingForAnAttackToken()
+        {
+            Time.timeScale = 1f;
+            EnemyAttackCoordinator.Reset();
+            EnemyAttackCoordinator.MaxAttackers = 1;
+            object tokenOwner = new object();
+            Assert.That(EnemyAttackCoordinator.TryAcquire(tokenOwner), Is.True);
+            BuildPlayer();
+            playerObject.transform.position = new Vector2(10f, 3f);
+            groundObject = new GameObject("Ground")
+            {
+                layer = LayerMask.NameToLayer("Ground")
+            };
+            groundObject.transform.position = new Vector2(0f, -.5f);
+            groundObject.AddComponent<BoxCollider2D>().size = new Vector2(20f, 1f);
+            definition = ScriptableObject.CreateInstance<EnemyDefinition>();
+            definition.gravityScale = 0f;
+            definition.detectionRadius = 20f;
+            definition.loseTargetRadius = 25f;
+            definition.fleeRadius = 5f;
+            definition.retreatSpeed = 2f;
+            definition.moveSpeed = 0f;
+            SpitterBrain spitter = BuildSpitter(0, new Vector2(0f, .5f));
+            yield return new WaitForFixedUpdate();
+            Assert.That(spitter.CurrentState, Is.EqualTo(EnemyState.Wait));
+
+            playerObject.transform.position = new Vector2(2f, 3f);
+            yield return new WaitForFixedUpdate();
+
+            Assert.That(spitter.CurrentState, Is.EqualTo(EnemyState.Wait));
+            Assert.That(spitter.GetComponent<Rigidbody2D>().linearVelocity.x, Is.LessThan(0f));
+        }
+
+        [UnityTest]
+        public IEnumerator SpitterRecoveryFinishesAndReleasesTokenWhileFleeing()
+        {
+            Time.timeScale = 1f;
+            EnemyAttackCoordinator.Reset();
+            BuildPlayer();
+            playerObject.transform.position = new Vector2(10f, 3f);
+            definition = ScriptableObject.CreateInstance<EnemyDefinition>();
+            definition.gravityScale = 0f;
+            definition.detectionRadius = 20f;
+            definition.loseTargetRadius = 25f;
+            definition.telegraphDuration = .04f;
+            definition.attackCooldown = .12f;
+            definition.fleeRadius = 3f;
+            definition.retreatSpeed = 0f;
+            definition.moveSpeed = 0f;
+            SpitterBrain spitter = BuildSpitter(0, new Vector2(0f, 3f));
+
+            for (int i = 0; i < 10 && spitter.CurrentState != EnemyState.Recover; i++)
+                yield return new WaitForFixedUpdate();
+            Assert.That(spitter.CurrentState, Is.EqualTo(EnemyState.Recover));
+            Assert.That(EnemyAttackCoordinator.ActiveCount, Is.EqualTo(1));
+
+            playerObject.transform.position = new Vector2(2f, 3f);
+            for (int i = 0; i < 12 && spitter.CurrentState == EnemyState.Recover; i++)
+                yield return new WaitForFixedUpdate();
+
+            Assert.That(spitter.CurrentState, Is.EqualTo(EnemyState.Notice));
+            Assert.That(EnemyAttackCoordinator.ActiveCount, Is.EqualTo(0));
+        }
+
+        SpitterBrain BuildSpitter(int index, Vector2? position = null)
         {
             GameObject enemy = new GameObject("Spitter_" + index)
             {
                 layer = LayerMask.NameToLayer("Enemy")
             };
             enemy.SetActive(false);
-            enemy.transform.position = new Vector2(index, 0f);
+            enemy.transform.position = position ?? new Vector2(index, 0f);
             enemy.AddComponent<Rigidbody2D>();
             enemy.AddComponent<BoxCollider2D>();
             enemy.AddComponent<Game.Combat.ContactDamage>();
@@ -81,6 +235,15 @@ namespace Game.Tests
             enemies[index] = enemy;
             enemy.SetActive(true);
             return brain;
+        }
+
+        void BuildProjectilePrefab(SpitterBrain spitter)
+        {
+            projectilePrefabObject = new GameObject("ProjectilePrefab");
+            projectilePrefabObject.AddComponent<Rigidbody2D>();
+            projectilePrefabObject.AddComponent<CircleCollider2D>();
+            Projectile projectile = projectilePrefabObject.AddComponent<Projectile>();
+            SetField(spitter, "projectilePrefab", projectile);
         }
 
         void BuildPlayer()
@@ -103,14 +266,22 @@ namespace Game.Tests
         [TearDown]
         public void TearDown()
         {
+            Projectile[] projectiles = Object.FindObjectsByType<Projectile>(FindObjectsSortMode.None);
+            for (int i = 0; i < projectiles.Length; i++)
+            {
+                if (projectiles[i] != null) Object.DestroyImmediate(projectiles[i].gameObject);
+            }
             for (int i = 0; i < enemies.Length; i++)
             {
                 if (enemies[i] != null) Object.DestroyImmediate(enemies[i]);
                 enemies[i] = null;
             }
+            if (groundObject != null) Object.DestroyImmediate(groundObject);
+            if (projectilePrefabObject != null) Object.DestroyImmediate(projectilePrefabObject);
             if (playerObject != null) Object.DestroyImmediate(playerObject);
             if (definition != null) Object.DestroyImmediate(definition);
             if (movementTuning != null) Object.DestroyImmediate(movementTuning);
+            if (projectileDefinition != null) Object.DestroyImmediate(projectileDefinition);
             EnemyAttackCoordinator.Reset();
             Time.timeScale = 1f;
         }

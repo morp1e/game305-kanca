@@ -6,15 +6,6 @@ namespace Game.Enemies
     /// <summary>Kenarda duran, oyuncuya mesafeye göre yaklaşan ve hücum eden düşman.</summary>
     public class WalkerBrain : EnemyBrain
     {
-        [SerializeField, Min(0f)] float attackRange = 4f;
-        [SerializeField, Min(0f)] float tooCloseDistance = 1.2f;
-        [SerializeField, Min(0f)] float chaseSpeedMultiplier = 1.3f;
-        [SerializeField, Min(0f)] float backstepDuration = .25f;
-        [SerializeField, Min(0f)] float backstepSpeed = 2f;
-        [SerializeField, Min(0f)] float noticeWaitDuration = .15f;
-        [SerializeField, Range(0f, 1f)] float timingVariation = .2f;
-        [SerializeField, Min(0f)] float attackOvershoot = .25f;
-
         System.Random random = new System.Random();
         float noticeWait;
         float recoveryWait;
@@ -35,9 +26,9 @@ namespace Game.Enemies
         {
             base.OnStateChanged(state);
             if (state == EnemyState.Notice)
-                noticeWait = WalkerMath.VaryDuration(noticeWaitDuration, timingVariation, NextVariation());
+                noticeWait = WalkerMath.VaryDuration(Tuning.noticeWaitDuration, Tuning.timingVariation, NextVariation());
             else if (state == EnemyState.Recover)
-                recoveryWait = WalkerMath.VaryDuration(Tuning.recoverDuration, timingVariation, NextVariation());
+                recoveryWait = WalkerMath.VaryDuration(Tuning.recoverDuration, Tuning.timingVariation, NextVariation());
         }
 
         protected override void TickState()
@@ -54,14 +45,14 @@ namespace Game.Enemies
                     if (!HasTarget || !CanSeePlayer())
                         break;
                     float noticeDistance = DistanceToTarget();
-                    if (noticeDistance > attackRange)
+                    if (noticeDistance > Tuning.attackRange)
                     {
                         ChangeState(EnemyState.Chase);
                         break;
                     }
-                    if (noticeDistance <= tooCloseDistance)
+                    if (noticeDistance <= Tuning.tooCloseDistance)
                     {
-                        backstepRemaining = backstepDuration;
+                        backstepRemaining = Tuning.backstepDuration;
                         backstepConsumed = true;
                         ChangeState(EnemyState.Chase);
                         break;
@@ -82,9 +73,9 @@ namespace Game.Enemies
                     SetHorizontal(0f);
                     if (StateTime >= recoveryWait)
                     {
-                        if (HasTarget && CanSeePlayer() && DistanceToTarget() <= tooCloseDistance)
+                        if (HasTarget && CanSeePlayer() && DistanceToTarget() <= Tuning.tooCloseDistance)
                         {
-                            backstepRemaining = backstepDuration;
+                            backstepRemaining = Tuning.backstepDuration;
                             backstepConsumed = true;
                         }
                         ChangeState(EnemyState.Chase);
@@ -106,12 +97,12 @@ namespace Game.Enemies
 
             FaceTarget();
             float distance = DistanceToTarget();
-            WalkerBehavior behavior = WalkerMath.DecideBehavior(distance, attackRange, tooCloseDistance);
-            if (distance > tooCloseDistance)
+            WalkerBehavior behavior = WalkerMath.DecideBehavior(distance, Tuning.attackRange, Tuning.tooCloseDistance);
+            if (distance > Tuning.tooCloseDistance)
                 backstepConsumed = false;
             if (backstepRemaining <= 0f && behavior == WalkerBehavior.Backstep && !backstepConsumed)
             {
-                backstepRemaining = backstepDuration;
+                backstepRemaining = Tuning.backstepDuration;
                 backstepConsumed = true;
             }
             if (backstepRemaining > 0f)
@@ -132,7 +123,7 @@ namespace Game.Enemies
                 SetHorizontal(0f);
                 return;
             }
-            SetHorizontal(Tuning.moveSpeed * chaseSpeedMultiplier);
+            SetHorizontal(Tuning.moveSpeed * Tuning.chaseSpeedMultiplier);
         }
 
         void TickBackstep()
@@ -141,7 +132,7 @@ namespace Game.Enemies
             backstepRemaining = Mathf.Max(0f, backstepRemaining - Time.fixedDeltaTime);
             int direction = -Facing;
             if (HasClearGroundAndWall(direction))
-                Body.linearVelocity = new Vector2(direction * backstepSpeed, Body.linearVelocity.y);
+                Body.linearVelocity = new Vector2(direction * Tuning.backstepSpeed, Body.linearVelocity.y);
             else
                 SetHorizontal(0f);
         }
@@ -149,7 +140,7 @@ namespace Game.Enemies
         void TickAttack()
         {
             if (WalkerMath.ShouldEndAttack(transform.position.x, TargetPosition.x, Facing,
-                    attackOvershoot, StateTime, Tuning.attackDuration, HasTarget))
+                    Tuning.attackOvershoot, StateTime, Tuning.attackDuration, HasTarget))
             {
                 SetHorizontal(0f);
                 ChangeState(EnemyState.Recover);
