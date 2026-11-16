@@ -13,6 +13,7 @@ namespace Game.Enemies
         SpriteAnimPlayer player;
         SpriteRenderer spriteRenderer;
         Sprite fallbackSprite;
+        string activeClipName;
 
         void Awake()
         {
@@ -34,6 +35,13 @@ namespace Game.Enemies
             if (brain != null) PlayForState(brain.CurrentState);
         }
 
+        void FixedUpdate()
+        {
+            if (brain == null || (brain.CurrentState != EnemyState.Wait && brain.CurrentState != EnemyState.Search)) return;
+            string desiredClip = ClipName(brain.CurrentState, brain is FlyerBrain, brain.IsMoving);
+            if (desiredClip != activeClipName) PlayForState(brain.CurrentState);
+        }
+
         void OnDisable()
         {
             if (brain != null) brain.StateChanged -= HandleStateChanged;
@@ -47,22 +55,30 @@ namespace Game.Enemies
             if (brain.Definition == null || brain.Definition.visualSet == null || brain.Definition.visualSet.Find("idle") == null)
             {
                 player.Stop();
+                activeClipName = null;
                 if (spriteRenderer != null) spriteRenderer.sprite = fallbackSprite;
                 return;
             }
+            activeClipName = "idle";
             player.Play("idle", true);
         }
 
         void PlayForState(EnemyState state)
         {
             if (player == null || brain == null) return;
-            string clip = ClipName(state, brain is FlyerBrain);
+            string clip = ClipName(state, brain is FlyerBrain, brain.IsMoving);
+            if (state == EnemyState.Search && brain.Definition != null && brain.Definition.visualSet != null &&
+                brain.Definition.visualSet.Find(clip) == null && brain.Definition.visualSet.Find("idle") != null)
+                clip = "idle";
             if (brain.Definition == null || brain.Definition.visualSet == null || brain.Definition.visualSet.Find(clip) == null)
             {
                 player.Stop();
+                activeClipName = clip;
                 if (spriteRenderer != null) spriteRenderer.sprite = fallbackSprite;
                 return;
             }
+            if (state == EnemyState.Wait && activeClipName == clip) return;
+            activeClipName = clip;
             if (state == EnemyState.Telegraph)
                 player.Play(clip, brain.Definition != null ? brain.Definition.telegraphDuration : 0f);
             else if (state == EnemyState.Attack)
@@ -79,11 +95,20 @@ namespace Game.Enemies
 
         public static string ClipName(EnemyState state, bool flyer)
         {
+            return ClipName(state, flyer, false);
+        }
+
+        public static string ClipName(EnemyState state, bool flyer, bool moving)
+        {
             switch (state)
             {
                 case EnemyState.Patrol:
                 case EnemyState.Chase:
                     return flyer ? "fly" : "walk";
+                case EnemyState.Search:
+                    return moving ? (flyer ? "fly" : "walk") : "idle";
+                case EnemyState.Wait:
+                    return moving ? (flyer ? "fly" : "walk") : "idle";
                 case EnemyState.Notice:
                 case EnemyState.Pulled:
                     return "idle";

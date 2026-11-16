@@ -1,0 +1,118 @@
+using System.Collections;
+using System;
+using System.Reflection;
+using Game.Enemies;
+using Game.Player;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+using Object = UnityEngine.Object;
+
+namespace Game.Tests
+{
+    public class EnemyAttackCoordinationPlayModeTests
+    {
+        const BindingFlags PrivateInstance = BindingFlags.Instance | BindingFlags.NonPublic;
+        readonly GameObject[] enemies = new GameObject[3];
+        GameObject playerObject;
+        EnemyDefinition definition;
+        PlayerMovementTuning movementTuning;
+
+        static void SetField(object target, string name, object value)
+        {
+            for (System.Type type = target.GetType(); type != null; type = type.BaseType)
+            {
+                FieldInfo field = type.GetField(name, PrivateInstance);
+                if (field == null) continue;
+                field.SetValue(target, value);
+                return;
+            }
+
+            throw new MissingFieldException(target.GetType().Name, name);
+        }
+
+        [UnityTest]
+        public IEnumerator ThirdSpitterWaitsWhileTwoSpittersHoldAttackTokens()
+        {
+            Time.timeScale = 1f;
+            EnemyAttackCoordinator.Reset();
+            BuildPlayer();
+            definition = ScriptableObject.CreateInstance<EnemyDefinition>();
+            definition.gravityScale = 0f;
+            definition.detectionRadius = 20f;
+            definition.loseTargetRadius = 25f;
+            definition.telegraphDuration = 5f;
+            definition.moveSpeed = 0f;
+            definition.attackTokenRetryInterval = .1f;
+
+            SpitterBrain first = BuildSpitter(0);
+            yield return new WaitForFixedUpdate();
+            Assert.That(first.CurrentState, Is.EqualTo(EnemyState.Telegraph));
+
+            SpitterBrain second = BuildSpitter(1);
+            yield return new WaitForFixedUpdate();
+            Assert.That(second.CurrentState, Is.EqualTo(EnemyState.Telegraph));
+
+            SpitterBrain third = BuildSpitter(2);
+            yield return new WaitForFixedUpdate();
+            Assert.That(third.CurrentState, Is.EqualTo(EnemyState.Wait));
+            Assert.That(EnemyAttackCoordinator.ActiveCount, Is.EqualTo(2));
+            Assert.That(EnemyAttackCoordinator.WaitingCount, Is.EqualTo(1));
+        }
+
+        SpitterBrain BuildSpitter(int index)
+        {
+            GameObject enemy = new GameObject("Spitter_" + index)
+            {
+                layer = LayerMask.NameToLayer("Enemy")
+            };
+            enemy.SetActive(false);
+            enemy.transform.position = new Vector2(index, 0f);
+            enemy.AddComponent<Rigidbody2D>();
+            enemy.AddComponent<BoxCollider2D>();
+            enemy.AddComponent<Game.Combat.ContactDamage>();
+            enemy.AddComponent<Game.Hook.HookPullable>();
+            SpitterBrain brain = enemy.AddComponent<SpitterBrain>();
+            EnemyHealth health = enemy.GetComponent<EnemyHealth>();
+            SetField(brain, "definition", definition);
+            SetField(brain, "player", playerObject.GetComponent<PlayerHealth>());
+            SetField(health, "definition", definition);
+            SetField(health, "brain", brain);
+            enemies[index] = enemy;
+            enemy.SetActive(true);
+            return brain;
+        }
+
+        void BuildPlayer()
+        {
+            playerObject = new GameObject("Player")
+            {
+                layer = LayerMask.NameToLayer("Player")
+            };
+            playerObject.SetActive(false);
+            playerObject.transform.position = new Vector2(10f, 0f);
+            playerObject.AddComponent<Rigidbody2D>();
+            playerObject.AddComponent<CapsuleCollider2D>();
+            PlayerMotor motor = playerObject.AddComponent<PlayerMotor>();
+            movementTuning = ScriptableObject.CreateInstance<PlayerMovementTuning>();
+            SetField(motor, "tuning", movementTuning);
+            playerObject.AddComponent<PlayerHealth>();
+            playerObject.SetActive(true);
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            for (int i = 0; i < enemies.Length; i++)
+            {
+                if (enemies[i] != null) Object.DestroyImmediate(enemies[i]);
+                enemies[i] = null;
+            }
+            if (playerObject != null) Object.DestroyImmediate(playerObject);
+            if (definition != null) Object.DestroyImmediate(definition);
+            if (movementTuning != null) Object.DestroyImmediate(movementTuning);
+            EnemyAttackCoordinator.Reset();
+            Time.timeScale = 1f;
+        }
+    }
+}

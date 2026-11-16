@@ -15,6 +15,14 @@ namespace Game.Enemies
         [Tooltip("Devriye merkezinden uzaklık, u. Ö: oynayarak ayarlanacak.")] public float patrolRange = 2f;
         [Tooltip("Oyuncuyu fark etme uzaklığı, u. Ö: oynayarak ayarlanacak.")] public float detectionRadius = 6f;
         [Tooltip("Hedefi bırakma uzaklığı, u. Ö: oynayarak ayarlanacak.")] public float loseTargetRadius = 9f;
+        [Tooltip("Görüş kesilince aramaya başlamadan önce beklenecek süre, s. Ö: oynayarak ayarlanacak.")] [Min(0f)] public float targetLostGraceDuration = .5f;
+        [Tooltip("Son görülen konuma varınca etrafa bakınma süresi, s. Ö: oynayarak ayarlanacak.")] [Min(0f)] public float searchDuration = 2f;
+        [Tooltip("Arama hedefinde varılmış sayılacak uzaklık, u. Ö: oynayarak ayarlanacak.")] [Min(0f)] public float searchArrivalTolerance = .1f;
+        [Tooltip("Arama sırasında bakış yönünü değiştirme aralığı, s. Ö: oynayarak ayarlanacak.")] [Min(0.01f)] public float lookInterval = .5f;
+        [Tooltip("Saldırı sırası beklerken hedefle korunacak uzaklık, u. Ö: oynayarak ayarlanacak.")] [Min(0f)] public float preferredSpacing = 3.5f;
+        [Tooltip("Saldırı sırası beklerken tercih edilen uzaklık çevresindeki pay, u. Ö: oynayarak ayarlanacak.")] [Min(0f)] public float spacingTolerance = .25f;
+        [Tooltip("Saldırı sırası beklerken yaklaşma ve uzaklaşma hızı, u/s. Ö: oynayarak ayarlanacak.")] [Min(0f)] public float waitMoveSpeed = .75f;
+        [Tooltip("Saldırı sırası için yeniden deneme aralığı, s. Ö: oynayarak ayarlanacak.")] [Min(0.01f)] public float attackTokenRetryInterval = .25f;
         [Tooltip("Saldırı telegraph süresi, s. Ö: oynayarak ayarlanacak.")] public float telegraphDuration = .4f;
         [Tooltip("Saldırı süresi, s. Ö: oynayarak ayarlanacak.")] public float attackDuration = .8f;
         [Tooltip("Toparlanma süresi, s. Ö: oynayarak ayarlanacak.")] public float recoverDuration = 1f;

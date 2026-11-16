@@ -49,6 +49,14 @@ namespace Game.Editor.Enemies
                 definition.chaseSpeed = chase;
                 definition.detectionRadius = radius;
                 definition.loseTargetRadius = radius + 2f;
+                definition.targetLostGraceDuration = .5f;
+                definition.searchDuration = 2f;
+                definition.searchArrivalTolerance = .1f;
+                definition.lookInterval = .5f;
+                definition.preferredSpacing = 3.5f;
+                definition.spacingTolerance = .25f;
+                definition.waitMoveSpeed = .75f;
+                definition.attackTokenRetryInterval = .25f;
                 definition.telegraphDuration = telegraph;
                 definition.attackDuration = attack;
                 definition.recoverDuration = recover;

@@ -113,6 +113,8 @@ namespace Game.Tests
         [TestCase(EnemyState.Patrol, false, "walk")]
         [TestCase(EnemyState.Chase, false, "walk")]
         [TestCase(EnemyState.Patrol, true, "fly")]
+        [TestCase(EnemyState.Search, false, "idle")]
+        [TestCase(EnemyState.Wait, false, "idle")]
         [TestCase(EnemyState.Notice, false, "idle")]
         [TestCase(EnemyState.Telegraph, false, "windup")]
         [TestCase(EnemyState.Attack, false, "attack")]
@@ -123,6 +125,16 @@ namespace Game.Tests
         public void AnimatorMapsStatesToClips(EnemyState state, bool flyer, string expected)
         {
             Assert.That(EnemyAnimator.ClipName(state, flyer), Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void MovingWaitAndSearchChooseMovementClips()
+        {
+            Assert.That(EnemyAnimator.ClipName(EnemyState.Wait, false, true), Is.EqualTo("walk"));
+            Assert.That(EnemyAnimator.ClipName(EnemyState.Wait, true, true), Is.EqualTo("fly"));
+            Assert.That(EnemyAnimator.ClipName(EnemyState.Search, false, true), Is.EqualTo("walk"));
+            Assert.That(EnemyAnimator.ClipName(EnemyState.Search, true, true), Is.EqualTo("fly"));
+            Assert.That(EnemyAnimator.ClipName(EnemyState.Search, false, false), Is.EqualTo("idle"));
         }
 
         [Test]
