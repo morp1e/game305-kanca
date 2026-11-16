@@ -276,17 +276,22 @@ Düşman ayarları `EnemyDefinition` ScriptableObject'lerinde, mermi ayarları `
 | Spitter | Görüş hattını kes veya kancayla telegraph sırasında yaklaş; mermiyi kılıçla sektir | 3 | Light | 9 u algı, 0,5 s telegraph, 6 u/s mermi, 1,8 s bekleme, yerçekimi 3 |
 | Brute | Ağır hedefe kancayla çekil; kalkanı arkadan dolaş ve toparlanmada vur | 5 | Heavy | 1,5 u/s devriye, 120 derece ön kalkan, 0,6 s telegraph, 2×1,5 u saldırı kutusu, 0,2 s aktif, 1,5 s toparlanma, yerçekimi 3, geri itme direnci 1 |
 
-`EnemyDefinition` alanları: `maxHealth`, `moveSpeed`, `chaseSpeed`, `patrolRange`, `detectionRadius`, `loseTargetRadius`, `telegraphDuration`, `attackDuration`, `recoverDuration`, `attackCooldown`, `contactDamage`, `attackDamage`, `hurtStunDuration`, `knockbackResistance`, `gravityScale`, `shieldArcDegrees`, `projectile`, `hitFlashColor`, `hitFlashDuration`, `telegraphColor`, `resetOnPlayerRespawn`; uçan düşman için `hoverAmplitude` ve `hoverFrequency`; ağır saldırı için `attackBoxSize` ve `attackBoxForward`. `ProjectileDefinition` alanları `speed`, `lifetime`, `damage`, `deflectable`, `reflectSpeedMult` ve `radius` olur. Her ayar tooltip ile Ö: oynayarak ayarlanacak olarak işaretlidir.
+`EnemyDefinition` alanları: `maxHealth`, `moveSpeed`, `chaseSpeed`, `patrolRange`, `detectionRadius`, `loseTargetRadius`, `telegraphDuration`, `attackDuration`, `recoverDuration`, `attackCooldown`, `contactDamage`, `attackDamage`, `hurtStunDuration`, `knockbackResistance`, `gravityScale`, `shieldArcDegrees`, `projectile`, `hitFlashColor`, `hitFlashDuration`, `telegraphColor`, `resetOnPlayerRespawn`; arama ve bekleme için `targetLostGraceDuration`, `searchDuration`, `searchArrivalTolerance`, `lookInterval`, `preferredSpacing`, `spacingTolerance`, `waitMoveSpeed`, `attackTokenRetryInterval`; Walker için `attackRange`, `tooCloseDistance`, `chaseSpeedMultiplier`, `backstepDuration`, `backstepSpeed`, `noticeWaitDuration`, `timingVariation`, `attackOvershoot`; Spitter için `fleeRadius`, `retreatSpeed`, `blinkDistance`, `blinkCooldown`, `blinkPreparationDuration`, `blinkGroundSearchHeight`, `blinkGroundSearchDepth`, `pushKnockback` ve `blinkPreparationColor`; uçan düşman için `hoverAmplitude` ve `hoverFrequency`; ağır saldırı için `attackBoxSize` ve `attackBoxForward`. `ProjectileDefinition` alanları `speed`, `lifetime`, `damage`, `deflectable`, `reflectSpeedMult` ve `radius` olur. Her ayar tooltip ile Ö: oynayarak ayarlanacak olarak işaretlidir.
 
 Tüm oynanış sayıları düşman tanımı SO'sunda düzenlenir. Başlangıç değerleri Ö: oynayarak ayarlanacak. Düşman ölünce kök nesne etkin kalır; beyin, renderer'lar, collider'lar ve fizik kapatılır. `resetOnPlayerRespawn` açıksa `Event_PlayerRespawn` ile konum, can ve durum başlangıca döner. Kancaya bağlı hafif düşman hız yazmaz ve temas hasarı vermez. Kanca sersemletmesi sıfır hasarlı `HitInfo` ile durum makinesine ulaşır. Telegraph hasar alır ama sırf kılıç isabetiyle iptal olmaz; kanca Pulled durumuna alarak iptal eder.
 
 ```text
 Patrol -> Notice -> Telegraph -> Attack -> Recover -> Patrol
 Patrol <-> Chase
+Hedef kaybı -> Search -> Patrol; token bekleme -> Wait -> Notice
 Her etkin durum -> Hurt (hasarlı sersemletme) / Stunned (sıfır hasarlı sersemletme)
 Hafif HookPullable.IsHooked -> Pulled -> Released sonrası Stunned
 Her durum -> Dead
 ```
+
+Sahne genelinde en çok iki düşman Telegraph, Attack veya Recover fazında token tutar. Token Telegraph'a girişte alınır; Recover'dan çıkış, iptal, devre dışı kalma veya ölümde bırakılır. F7 düşman beyinlerini ve fizik gövdelerini dondurur. `MaxAttackers` azaltılırsa en son token alanlar Wait'e indirilir.
+
+Walker tercih edilen saldırı menzilinin dışındaysa yaklaşır, çok yakınsa kısa geri adım atar. Spitter görüş hattında taret gibi durup ateş eder; yakına girildiğinde kaçar, kaçış yolu kapalıysa hazırlık blink'i dener. Blink hedefi bulunamazsa oyuncuyu hasarsız geri iter. Telegraph'a giren Spitter atışını tamamlar; bu bilinçli taahhüt, hazırlık başladıktan sonra kaçış davranışının saldırıyı kesmesini önler. Spitter Wait'te mesafe ayarlamaz; yakın mesafe kaçış davranışıyla karşılanır.
 
 Brute kalkanı `ShieldMath` hesabıyla yalnız ön yaydaki saldırıyı engeller; Recover sırasında kalkan kapalıdır. Sektirilebilir mermi kılıç yönünde hızını çarpar ve düşman katmanındaki `IDamageable` nesnesine çarpar. Merminin sahibi oyuncu olduğunda oyuncuya isabet etmez. `Tools/Kanca/Dusmanlari Kur` menüsü `Game.Editor.Enemies.EnemyFactory.BuildAll` giriş noktasıyla tanımları ve prefabları üretir.
 

@@ -142,6 +142,11 @@ namespace Game.Player
             StartBlink();
         }
 
+        public void ApplyKnockback(Vector2 velocity)
+        {
+            motor?.ApplyKnockback(velocity, HurtControlLockSeconds);
+        }
+
         public void TakeHazardHit()
         {
             if (DebugInvulnerable || hazardReturnActive || (respawn != null && (respawn.IsDead || respawn.IsReturning || respawn.IsDeathAnimationPending))) return;

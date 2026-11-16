@@ -12,6 +12,7 @@ namespace Game.Enemies
         Color preparationBaseColor;
         float blinkReadyTime;
         float blinkPreparationRemaining;
+        float waitRetryRemaining;
         bool preparingBlink;
 
         public override float RecoveryDuration => Tuning != null ? Tuning.attackCooldown : 0f;
@@ -76,6 +77,18 @@ namespace Game.Enemies
             }
 
             CancelBlinkPreparation();
+            if (State == EnemyState.Wait)
+            {
+                FaceTarget();
+                StopHorizontal();
+                waitRetryRemaining -= Time.fixedDeltaTime;
+                if (waitRetryRemaining <= 0f)
+                {
+                    waitRetryRemaining = Mathf.Max(.01f, Tuning.attackTokenRetryInterval);
+                    if (EnemyAttackCoordinator.TryAcquire(this)) ChangeState(EnemyState.Notice);
+                }
+                return true;
+            }
             return false;
         }
 
@@ -192,8 +205,7 @@ namespace Game.Enemies
             Vector2 direction = (TargetPosition - (Vector2)transform.position).normalized;
             direction.x = Mathf.Abs(direction.x) > Mathf.Epsilon ? Mathf.Sign(direction.x) * -1f : Facing;
             direction = new Vector2(direction.x, .25f).normalized;
-            IDamageable damageable = Target.GetComponent<IDamageable>();
-            damageable?.TakeHit(new HitInfo(0f, direction, Tuning.pushKnockback, this));
+            Target.ApplyKnockback(direction * Tuning.pushKnockback);
         }
 
         void CancelBlinkPreparation()
