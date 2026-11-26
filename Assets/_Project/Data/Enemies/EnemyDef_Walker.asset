@@ -21,6 +21,14 @@ MonoBehaviour:
   patrolRange: 2
   detectionRadius: 6
   loseTargetRadius: 8
+  targetLostGraceDuration: 0.5
+  searchDuration: 2
+  searchArrivalTolerance: 0.1
+  lookInterval: 0.5
+  preferredSpacing: 3.5
+  spacingTolerance: 0.25
+  waitMoveSpeed: 0.75
+  attackTokenRetryInterval: 0.25
   telegraphDuration: 0.4
   attackDuration: 0.8
   recoverDuration: 1
@@ -37,6 +45,23 @@ MonoBehaviour:
   hitFlashDuration: 0.12
   telegraphColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   resetOnPlayerRespawn: 1
+  attackRange: 4
+  tooCloseDistance: 1.2
+  chaseSpeedMultiplier: 1.3
+  backstepDuration: 0.25
+  backstepSpeed: 2
+  noticeWaitDuration: 0.15
+  timingVariation: 0.2
+  attackOvershoot: 0.25
+  fleeRadius: 3
+  retreatSpeed: 2
+  blinkDistance: 5
+  blinkCooldown: 4
+  blinkPreparationDuration: 0.25
+  blinkGroundSearchHeight: 6
+  blinkGroundSearchDepth: 12
+  pushKnockback: 8
+  blinkPreparationColor: {r: 1, g: 0.85, b: 0.25, a: 1}
   hoverAmplitude: 0.35
   hoverFrequency: 1.5
   attackBoxSize: {x: 2, y: 1.5}
