@@ -18,7 +18,7 @@ Kilise, oyunun ilk mekânı ve oyuncunun Necrosword'un üç fiilini (koş-zıpla
 - Boyut: **300 sütun × 46 satır**. Her satır `##` ile sınırlı; üst satır yalnız yan duvarlardır (eski haritayla aynı).
 - Başlıklar: `@name Level_01`, `@theme church`, `@killHeight -6`, `@cameraPadding 1`, dokuz `@sign` satırı.
 - Ölümcül düşüş yalnız nefteki çukurda var (x 80-87, zemin dibine kadar açık). Diğer bütün düşüşler bir zemine iner. `@killHeight -6` eski haritadaki değerle aynı kaldı.
-- Karakter sayımları: `#` 6348, `%` 9, `1` 1, `2` 1, `3` 1, `4` 1, `5` 1, `6` 1, `7` 1, `8` 1, `9` 1, `B` 1, `C` 9, `E` 1, `L` 31, `S` 1, `W` 6, `X` 39, `^` 20, `b` 1, `d` 1, `f` 1, `k` 1, `t` 1, `w` 2, `z` 3, `~` 98
+- Karakter sayımları: `#` 6352, `%` 9, `1` 1, `2` 1, `3` 1, `4` 1, `5` 1, `6` 1, `7` 1, `8` 1, `9` 1, `B` 1, `C` 9, `E` 1, `L` 31, `S` 1, `W` 6, `X` 38, `^` 18, `b` 1, `d` 1, `f` 1, `k` 1, `t` 1, `w` 2, `z` 4, `~` 99
 
 ## Bölge tablosu
 
@@ -27,7 +27,7 @@ Kilise, oyunun ilk mekânı ve oyuncunun Necrosword'un üç fiilini (koş-zıpla
 | A | 2-45 | Dış avlu, cephe kapısı, narteks | Yürüme, 1-2-3 karo zıplama, kılıç kombosu (manken) | | `d` manken | x 42 |
 | B | 46-105 | Nef: yüksek kemerli tavan, sütunlar, sıralar, koro paravanı | Kanca: taşa saplanma, ahşap/demirin tutmadığı | 8 karo ölümcül çukur, demir avize tuzağı | | x 75 (çukur öncesi) |
 | C | 106-141 | Yan şapel: sunak, kürsü sahanlığı | Kancayla kasa çekme, Walker'ı çekip vurma | İki Walker, biri sahanlıkta | `k`, 2 `w` | x 109 |
-| D | 142-197 | Kripta: merdivenle inilen alçak tavanlı mezar koridoru | Diken ve dönüş bölgesi | Tavana kanca ile diken geçişi, demir ızgara okuma, iki kancalık zincir + Spitter | `t` | x 150, x 173 (ada) |
+| D | 142-197 | Kripta: merdivenle inilen alçak tavanlı mezar koridoru | Diken ve dönüş bölgesi | Tavana kanca ile diken geçişi, demir ızgara okuma, kanca + zıplama Spitter menzilinde | `t` | x 150, x 173 (ada) |
 | E | 198-219 | Çan kulesi: dikey şaft, çan, ahşap boyunduruk | Baca duvar zıplaması, çöken blok | Çöken basamaklarda Flyer baskısı | `f` | x 208 (kule dibi), x 207 (2. kat) |
 | F | 220-255 | Üst galeri (triforium) ve gizli çatı arası | Kalkanlıya kancayla çekilme, arkadan vurma | Brute ile açık alan dövüşü | `b` | x 222, x 252 (arena öncesi) |
 | G | 256-297 | Apsis: Zincirli Bekçi arenası | Üç kanca kullanımının hepsi | Boss | Zincirli Bekçi | (arena içi sıfırlama boss belgesinde) |
@@ -92,9 +92,9 @@ y20   ##            ~ ####        ~                 ~
 y19                 ~             ~       ####      ~
 y18                 ~             ~     ########    ~
 y17                 ~             ~    ###    ###   ~
-y16 L               ~L ##  L      ~   ##      ~~##L ~         L
+y16 L               ~L ##  L      ~  ###      ~~##L ~         L
 y15                 ~  ##        L~  ##       XX ## ~
-y14                 ~  XX         ~  #            # ~
+y14                 ~  XX         ~  ~            # ~
 y13                 ~  XX         ~  ~            ~ ~
 y12       3  XXX  4 ~  XX         ~C ~            ~ ~XXX  XXX
 y11 ####################################        ####################
@@ -105,7 +105,7 @@ y 9 ####################################        ####################
 
 Tavan y 26-31 arasında kemerli; nef kilisenin en yüksek ve en geniş yeri olarak okunur. İlk kanca dersi güvenli: koro paravanı (x 63-64) 5 karo yüksek, zıplamayla aşılmaz. Alt üç sırası ahşap `X`, üstü taş `#`; tam üstünde taş lento (x 62-65, y 20). Tabela 3 kancayı, tabela 4 ahşap ve demirin tutmadığını söyler. Başarısız deneme zemine düşer, ölüm yok. Kancasız erişim denetimi (aşağıda) bu paravanın kancasız geçilemediğini doğruluyor.
 
-Paravandan sonra checkpoint (x 75) ve ilk baskı: 8 karo genişliğinde, dibi açık çukur (x 80-87). Zıplama ~6,7 karo yatay taşır, yetmez. Çukurun üstünde taş kemer var; kilit taşı alt yüzü y 18, çukur kenarından uzaklık yaklaşık 5,8 karo (kanca menzili 8). Uzak yarıda alçak asılı demir avize (`X`, x 86-87) daha yakın ve daha çekici görünür ama kancayı geri çevirir: tabela 4'ün dersi burada sınanır. Çukurdan sonra sıralar (`X`) ve meşalelerle bir nefes alanı.
+Paravandan sonra checkpoint (x 75) ve ilk baskı: 8 karo genişliğinde, dibi açık çukur (x 80-87). Zıplama ~6,7 karo yatay taşır, yetmez. Çukurun üstünde taş kemer var (ayaklarda alt yüz y 15, kenarda 3 karo baş boşluğu); kilit taşı alt yüzü y 18, çukur kenarından uzaklık yaklaşık 5,8 karo (kanca menzili 8). Uzak yarıda alçak asılı demir avize (`X`, x 86-87) daha yakın ve daha çekici görünür ama kancayı geri çevirir: tabela 4'ün dersi burada sınanır. Çukurdan sonra sıralar (`X`) ve meşalelerle bir nefes alanı.
 
 ### C: Yan şapel (x 106-141)
 
@@ -145,12 +145,12 @@ y13         ####################################################
 y12 #       ####################################################
 y11 ##      ####################################################
 y10 ##      ####################################################
-y 9 ####    ##############XXXX###XXX##XXX##XXXX##X##############
+y 9 ####    ##############XXXX###XXX##XXX###XXXX################
 y 8 ####
-y 7 ######   L           L          L                L      L
-y 6 ######                                  L
+y 7 ######   L           L          L         L      L      L
+y 6 ######
 y 5 ########
-y 4 ########  C 7 z  ^^^  z ^^^^^^ z C ^^^^^^^^^^^      t
+y 4 ########  C 7 z  ^^^  z ^^^^^^ z C ^^^^^^z  ^^^     t
 y 3 ############################################################
 y 2 ############################################################
 y 1 ############################################################
@@ -162,7 +162,9 @@ y 1 ############################################################
 1. **Öğret:** checkpoint, tabela 7, `z`, ardından zıplanarak aşılan 3 karo diken (x 157-159).
 2. **Sına:** 6 karo diken (x 164-169). Tavanın büyük kısmı demir ızgara `X`, yalnız ortadaki 3 karo taş `#`. Oyuncu tavanı okumak zorunda: ızgaraya atılan kanca geri döner. Taş hedef duruş noktasından ~5 karo.
 3. **Ada** (x 170-174): `z` ve checkpoint.
-4. **Bük:** 11 karo diken (x 175-185), iki taş tavan parçası (x 177-178 ve 183-184), arası ızgara. İlk kanca bitip oyuncu havadayken ikinci kanca atılır. Koridorun sonundaki Spitter (x 192) oyuncu ikinci parçaya yaklaşınca menziline girer; mermisi kılıçla sektirilebilir.
+4. **Bük:** 6 karo diken (x 175-180), üstünde taş tavan (x 177-179), çevresi ızgara; tek kanca ile ara adaya (x 181-183, `z`) geçilir. Ara adadan 3 karo dikeni (x 184-186) zıplayarak aşmak gerekir; bu dikenin tavanı taş, gerekirse kanca da tutar. Koridorun sonundaki Spitter (x 192) oyuncu ara adaya inince menziline girer: oyuncu önce mermiyi kılıçla sektirir ya da zamanlar, sonra zıplar. Diken yine bir can yakar ve ara adaya döndürür, ilk denemede ölmeden okunabilir.
+
+İlk taslakta bu bölüm 11 karoluk, havada iki kanca isteyen tek parçaydı; denetleyici geçilemez buldu ve ilk bölüm için sertti. Ara ada ile bölündü.
 
 ### E: Çan kulesi (x 198-219)
 
@@ -184,8 +186,8 @@ y32   ##
 y31   ##
 y30   ##                L ####
 y29   ##                  ####
-y28   ##                  ####
-y27   ##               #######
+y28   ##               #######
+y27   ##                  ####
 y26   ##                  ####
 y25   ##            %%    ####
 y24   ##                  ####
@@ -195,15 +197,15 @@ y21 ####                  ####
 y20 ####       C          ####
 y19 ####   ###################
 y18 ####   ##             ####
-y17 ####   ##             ####
+y17 ####  ###             ####
 y16 ####   ##             ####
 y15 ####   ##             ####
-y14 #### L ##             ####
-y13 ####   ##             ####
+y14 ####   ##             ####
+y13 #####  ##             ####
 y12 ####   ##             ####
 y11 ####   ##             ####
-y10 ####   ##             ####
-y 9 ####   ##             ####
+y10 #### L ##             ####
+y 9 ####  ###             ####
 y 8        ##       L     ####
 y 7 L      ##             ####
 y 6                       ####
@@ -215,9 +217,9 @@ y 1 ##########################
         x200      x210      x220
 ```
 
-Kripta koridoru doğrudan kule dibine açılır. Kule dibi kapalı bir oda: checkpoint ve tabela 8. Sol duvar ile taş ayak (x 203-204) arasında 3 karo genişliğinde baca (x 200-202) y 9'dan y 19'a çıkar. `wallJumpHSpeed = 1` olduğu için tek duvarda tırmanma yerine iki duvar arası baca kullanıldı. Bacadan düşen kule dibine iner, ölüm yok. Taş ayak kancalanabilir olduğu için kancayla tırmanmak da serbest.
+Kripta koridoru doğrudan kule dibine açılır. Kule dibi kapalı bir oda: checkpoint ve tabela 8. Sol duvar ile taş ayak (x 203-204) arasında 3 karo genişliğinde baca (x 200-202) y 9'dan y 19'a çıkar. `wallJumpHSpeed = 1` olduğu için tek duvarda tırmanma yerine iki duvar arası baca kullanıldı. Bacanın içinde zikzak dizilmiş üç taş dinlenme çıkıntısı var ((202,9), (200,13), (202,17)), aralarında 4 karo: zıplamayla değil, duvar zıplaması ya da kancayla çıkılır. Çıkıntılar iki işe yarar: duvar zıplamasında zorlanan oyuncuya kanca yolu açar ve denetleyicinin modelleyebildiği bir yol sağlar (denetleyici duvar zıplamasını yalnız 1 karo genişliğindeki bacada sayıyor). Bacadan düşen kule dibine iner, ölüm yok.
 
-İkinci katta checkpoint (x 207). Üç basamaklık çöken blok merdiveni (`%` y 22 ve y 25, ardından duvara yaslı taş çıkıntı y 27) her biri 3 karo yükseliş. İlk çöken blok güvenli: altı ikinci kat zemini. Flyer (x 212, y 34) algı menzili 7 karo olduğu için ilk blokta uyanmaz, ikinci blok ve çıkıntıda dalış yapar; çöken blok üstünde beklemek mümkün olmadığından Flyer'ı kancayla iptal etmek ya da hızla geçmek gerekir. Çıkıntıdan 3 karo zıplamayla sağ duvarın üstüne, galeri kapısına (y 31-33) çıkılır. Çanlar `~`, boyunduruk ahşap `X`: kancayla çan kulesinin tepesine kestirme yok.
+İkinci katta checkpoint (x 207). Üç basamaklık merdiven: `%` y 22 ve y 25 (3'er karo yükseliş), ardından duvara yaslı taş çıkıntı y 28 (3 karo). Çıkıntıdan galeri kapısına yükseliş 2 karo; ilk taslaktaki sınırda 3 karo kaldırıldı. İlk çöken blok güvenli: altı ikinci kat zemini. Flyer (x 212, y 34) algı menzili 7 karo olduğu için ilk blokta uyanmaz, ikinci blok ve çıkıntıda dalış yapar; çöken blok üstünde beklemek mümkün olmadığından Flyer'ı kancayla iptal etmek ya da hızla geçmek gerekir. Çıkıntıdan 2 karo zıplamayla sağ duvarın üstüne, galeri kapısına (y 31-33) çıkılır. Çanlar `~`, boyunduruk ahşap `X`: kancayla çan kulesinin tepesine kestirme yok.
 
 ### F: Üst galeri ve gizli çatı arası (x 220-255)
 
@@ -239,8 +241,8 @@ y32               ~       ~       ~
 y31         C 9   ~       ~   b   ~       C
 y30   L ########################################
 y29     ########################################
-y28     ########################################
-y27  ###########################################
+y28  ###########################################
+y27     ########################################
           x220      x230      x240      x250
 ```
 
@@ -321,12 +323,13 @@ Arkasında galerinin üstünden geçen çatı arası (x 220-253, y 37-40) var. Z
 ## Doğrulama durumu
 
 - Yapısal denetim (betik): 46 satır × 300 sütun, bütün satırlar eşit uzunlukta ve `##` ile sınırlı; `S` tek; `C`, düşman, kasa, manken, `z`, tabela ve `E`'nin altında katı karo var; hiçbirinin başı tıkalı değil.
-- Kaba erişim denetimi (betik, kanca ve baca yaklaşık modelle): `S`'den `E`'ye yol var. Kancasız ve duvar zıplamasız modelde oyuncu x 62'de, koro paravanında takılıyor; kanca dersi zorunlu.
-- Resmî denetim `tools/level_lint.py` henüz koşulmadı. Unity içinde oynanmadı.
+- `tools/level_lint.py` (ayar dosyalarından simüle edilmiş zıplama yayı, kanca çekişi ve fırlama uçuşu): **0 hata, 1 uyarı**. Uyarı bilgi amaçlı: en uzak erişilen hücre (297,31), yani `E`'nin yanı. Kanca fırlatma simülasyonu koro paravanını aşıyor.
+- Kendi kaba denetimim: kancasız ve duvar zıplamasız modelde oyuncu x 62'de, koro paravanında takılıyor; kanca dersi zorunlu.
+- Unity içinde oynanmadı. Paravan fırlaması ve kule çıkışı oynanarak doğrulanmalı.
 
 ## Açık sorular
 
-1. Kanca yüzeye çarpınca fırlatma tepesi düşük (çıkış hızı × 0,75). Paravanın üstüne çıkışta oyuncu taş lentoya mı, paravanın taş korkuluğuna mı nişan almalı? Oynayarak bakılmalı.
+1. Denetleyicinin simülasyonu paravanı kancayla aşıyor, ama hangi hedefin (taş lento mu, taş korkuluk mu) daha okunaklı olduğu oynayarak bakılmalı.
 2. Çukurdaki avize `X`: oyuncu fırladıktan sonra avizenin üstüne konabilir. Bu bir kurtarma mı, kafa karışıklığı mı?
 3. `%`, `W`, `L` ve `1`-`9` için `LevelLegend` girdisi ve prefab'ı henüz yok; kurucu bilinmeyen karakteri uyarıyla geçer. Lejant genişletilmeden harita bu karakterlerde boş kalır.
 4. `@sign` metinleri Türkçe karakter içeriyor; UI fontu ı, ş, ğ, ü, ö, ç kapsıyor mu?
