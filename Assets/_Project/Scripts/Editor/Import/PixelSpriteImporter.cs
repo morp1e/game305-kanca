@@ -47,6 +47,14 @@ namespace Game.Editor.Import
         static bool IsPixelPath(string path) => path.StartsWith(ThirdPartyRoot, StringComparison.OrdinalIgnoreCase)
             || path.StartsWith(ProjectPixelRoot, StringComparison.OrdinalIgnoreCase);
 
+        public static bool ShouldProcessPixelTexture(string path)
+        {
+            if (string.IsNullOrEmpty(path)) return false;
+            if (path.StartsWith(ThirdPartyRoot, StringComparison.OrdinalIgnoreCase)
+                && path.IndexOf("/environment/", StringComparison.OrdinalIgnoreCase) >= 0) return false;
+            return IsPixelPath(path);
+        }
+
         public static int RequiredMaxTextureSize(int width, int height)
         {
             int largestEdge = Mathf.Max(1, Mathf.Max(width, height));
@@ -55,7 +63,7 @@ namespace Game.Editor.Import
 
         void OnPreprocessTexture()
         {
-            if (!IsPixelPath(assetPath) || !assetPath.EndsWith(".png", StringComparison.OrdinalIgnoreCase)) return;
+            if (!ShouldProcessPixelTexture(assetPath) || !assetPath.EndsWith(".png", StringComparison.OrdinalIgnoreCase)) return;
             TextureImporter importer = (TextureImporter)assetImporter;
             importer.GetSourceTextureWidthAndHeight(out int sourceWidth, out int sourceHeight);
             int maxTextureSize = RequiredMaxTextureSize(sourceWidth, sourceHeight);
@@ -125,7 +133,7 @@ namespace Game.Editor.Import
         {
             foreach (string path in importedAssets)
             {
-                if (!IsPixelPath(path) || !path.EndsWith(".aseprite", StringComparison.OrdinalIgnoreCase)) continue;
+                if (!ShouldProcessPixelTexture(path) || !path.EndsWith(".aseprite", StringComparison.OrdinalIgnoreCase)) continue;
                 AssetImporter importer = AssetImporter.GetAtPath(path);
                 if (importer == null || importer.GetType().FullName != "UnityEditor.U2D.Aseprite.AsepriteImporter") continue;
                 bool tiledProp = IsPropTiled(path);

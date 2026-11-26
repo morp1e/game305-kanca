@@ -9,7 +9,7 @@ namespace Game.Tests.Atmosphere
         [Test]
         public void TryParse_ReadsThemeAndColor()
         {
-            const string json = "{\"id\":\"church\",\"ambientColor\":\"#202840\",\"ambientIntensity\":0.35,\"layers\":[{\"path\":\"Assets/bg.png\",\"ppu\":16,\"parallax\":0.1,\"y\":0,\"sortingOrder\":-100,\"tileX\":true}],\"torch\":{\"sprite\":\"Assets/frames\",\"fps\":10,\"color\":\"#FF9944\",\"radius\":5}}";
+            const string json = "{\"id\":\"church\",\"ambientColor\":\"#202840\",\"ambientIntensity\":0.35,\"layers\":[{\"path\":\"Assets/bg.png\",\"ppu\":16,\"parallax\":0.1,\"y\":0,\"sortingOrder\":-100,\"tileX\":true,\"tint\":\"#6E6F95\"}],\"torch\":{\"sprite\":\"Assets/frames\",\"fps\":10,\"color\":\"#FF9944\",\"radius\":5}}";
 
             bool parsed = AtmosphereJson.TryParse(json, out AtmosphereDefinition definition, out string error);
 
@@ -17,6 +17,7 @@ namespace Game.Tests.Atmosphere
             Assert.That(definition.id, Is.EqualTo("church"));
             Assert.That(definition.layers, Has.Length.EqualTo(1));
             Assert.That(definition.layers[0].sortingOrder, Is.EqualTo(-100));
+            Assert.That(definition.layers[0].tint, Is.EqualTo("#6E6F95"));
             Assert.That(AtmosphereJson.TryParseColor(definition.torch.color, out Color color), Is.True);
             Assert.That(color.r, Is.EqualTo(1f).Within(0.01f));
         }
@@ -41,6 +42,7 @@ namespace Game.Tests.Atmosphere
             Assert.That(definition.layers[0].parallaxY, Is.EqualTo(0f));
             Assert.That(definition.layers[1].hasParallaxY, Is.False);
             Assert.That(definition.layers[2].hasParallaxY, Is.False);
+            Assert.That(definition.layers[0].tint, Is.EqualTo("#FFFFFF"));
         }
     }
 }

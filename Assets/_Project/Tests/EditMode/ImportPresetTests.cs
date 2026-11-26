@@ -8,6 +8,17 @@ namespace Game.Tests
     // Klasör preset'lerinin gerçekten uygulandığını, yeni içe aktarılan bir dokuda kontrol eder.
     public class ImportPresetTests
     {
+        [TestCase("Assets/ThirdParty/GothicVania/characters/player.png", true)]
+        [TestCase("Assets/ThirdParty/GothicVania/characters/player/idle.png", true)]
+        [TestCase("Assets/ThirdParty/GothicVania/church/environment/tileset.png", false)]
+        [TestCase("Assets/ThirdParty/GothicVania/church/environment/derived/tileset-iron.png", false)]
+        [TestCase("Assets/_Project/Art/Pixel/prop_crate.png", true)]
+        [TestCase("Assets/Other/texture.png", false)]
+        public void PixelImporterPathFilter_PreservesCharactersAndSkipsThemeEnvironment(string path, bool expected)
+        {
+            Assert.AreEqual(expected, Game.Editor.Import.PixelSpriteImporter.ShouldProcessPixelTexture(path));
+        }
+
         static TextureImporter ImportTemp(string folder)
         {
             string path = $"{folder}/_test_import.png";

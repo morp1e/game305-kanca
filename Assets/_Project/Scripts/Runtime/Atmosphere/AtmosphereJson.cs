@@ -39,6 +39,11 @@ namespace Game.Atmosphere
             }
 
             definition.layers ??= System.Array.Empty<AtmosphereLayerDefinition>();
+            foreach (AtmosphereLayerDefinition layer in definition.layers)
+            {
+                if (layer != null && string.IsNullOrWhiteSpace(layer.tint))
+                    layer.tint = "#FFFFFF";
+            }
             MarkOptionalLayerFields(json, definition.layers);
             return true;
         }

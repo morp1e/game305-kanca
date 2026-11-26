@@ -14,14 +14,23 @@ namespace Game.Level
 
         PlayerMotor player;
         SpriteRenderer[] signRenderers;
+        Color[] rendererColors;
+        Color labelColor;
         float searchRemaining;
         float alpha;
 
         void Awake()
         {
             signRenderers = GetComponentsInChildren<SpriteRenderer>();
+            rendererColors = new Color[signRenderers.Length];
+            for (int i = 0; i < signRenderers.Length; i++)
+                rendererColors[i] = signRenderers[i].color;
             if (label == null) label = GetComponentInChildren<TextMeshPro>();
-            if (label != null) label.text = message;
+            if (label != null)
+            {
+                label.text = message;
+                labelColor = label.color;
+            }
             ApplyAlpha();
         }
 
@@ -46,14 +55,14 @@ namespace Game.Level
         {
             for (int i = 0; i < signRenderers.Length; i++)
             {
-                Color color = signRenderers[i].color;
-                color.a = alpha;
+                Color color = rendererColors[i];
+                color.a *= alpha;
                 signRenderers[i].color = color;
             }
             if (label != null)
             {
-                Color color = label.color;
-                color.a = alpha;
+                Color color = labelColor;
+                color.a *= alpha;
                 label.color = color;
             }
         }

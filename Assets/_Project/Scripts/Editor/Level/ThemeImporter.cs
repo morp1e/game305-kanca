@@ -33,7 +33,7 @@ namespace Game.Editor.Level
                 var importer = AssetImporter.GetAtPath(path) as TextureImporter;
                 if (importer == null) throw new FileNotFoundException("Tema sayfası bulunamadı: " + path);
                 ConfigureSheet(importer, sheet.Value.TileSize, theme.PixelsPerUnit);
-                AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+                importer.SaveAndReimport();
                 CreateTiles(theme, sheet.Key, path, coordinates[sheet.Key]);
             }
             AssetDatabase.SaveAssets();

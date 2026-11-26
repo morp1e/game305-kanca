@@ -59,18 +59,24 @@ namespace Game.Editor.Level
                 new Color(0.37f, 0.23f, 0.13f), new Vector2(0.12f, 0.72f), 0);
             post.transform.localPosition = new Vector3(0f, -0.2f, 0f);
             GameObject board = CreateSpriteChild(root.transform, "Board", square,
-                new Color(0.55f, 0.34f, 0.19f), new Vector2(1f, 0.42f), 1);
-            board.transform.localPosition = new Vector3(0f, 0.18f, 0f);
+                new Color(0.55f, 0.34f, 0.19f), new Vector2(7.4f, 1.55f), 1);
+            board.transform.localPosition = new Vector3(0f, 0.8f, 0f);
+            GameObject plate = CreateSpriteChild(root.transform, "ReadabilityPlate", square,
+                new Color(0.08f, 0.07f, 0.12f, 0.86f), new Vector2(7.1f, 1.25f), 2);
+            plate.transform.localPosition = new Vector3(0f, 0.8f, -0.01f);
             GameObject labelObject = new GameObject("Message");
             labelObject.transform.SetParent(root.transform, false);
-            labelObject.transform.localPosition = new Vector3(0f, 0.18f, -0.02f);
+            labelObject.transform.localPosition = new Vector3(0f, 0.8f, -0.02f);
             TextMeshPro label = labelObject.AddComponent<TextMeshPro>();
             label.font = font;
-            label.fontSize = 0.17f;
+            label.fontSize = 0.66f;
             label.alignment = TextAlignmentOptions.Center;
+            label.textWrappingMode = TextWrappingModes.Normal;
+            label.overflowMode = TextOverflowModes.Overflow;
+            label.color = new Color(0.96f, 0.92f, 0.82f);
             label.text = "Sag tik: kanca";
-            label.rectTransform.sizeDelta = new Vector2(0.92f, 0.34f);
-            label.sortingOrder = 2;
+            label.rectTransform.sizeDelta = new Vector2(6.8f, 1.15f);
+            label.sortingOrder = 3;
             TutorialSign sign = root.AddComponent<TutorialSign>();
             Set(sign, ("label", label));
             SavePrefab(root, "TutorialSign");

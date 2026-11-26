@@ -104,11 +104,36 @@ namespace Game.Editor.Level
             GameObject layer = new GameObject("AtmosphereLayer_" + index);
             layer.transform.SetParent(root, false);
             layer.transform.position = AtmosphereMath.LayerPosition(cells, sprite.bounds.size.y, data.y, data.parallax, cameraStart.x);
+            float parallaxY = data.hasParallaxY ? data.parallaxY : data.parallax;
+            if (data.hasParallaxY)
+                layer.transform.position = new Vector3(
+                    layer.transform.position.x,
+                    AtmosphereMath.LayerStartY(cells, sprite.bounds.size.y, data.y, cameraStart.y, true),
+                    layer.transform.position.z);
+
             SpriteRenderer renderer = layer.AddComponent<SpriteRenderer>();
             renderer.sprite = sprite;
             renderer.sortingOrder = data.sortingOrder;
             renderer.drawMode = data.tileX ? SpriteDrawMode.Tiled : SpriteDrawMode.Simple;
             renderer.tileMode = SpriteTileMode.Continuous;
+            if (!string.IsNullOrWhiteSpace(data.tint))
+            {
+                if (!AtmosphereJson.TryParseColor(data.tint, out Color tint))
+                {
+                    Debug.LogWarning("Atmosfer katmanı rengi geçersiz: " + data.tint);
+                    tint = Color.white;
+                }
+                renderer.color = tint;
+                Shader shader = Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default");
+                if (shader == null)
+                {
+                    Debug.LogWarning("Arka plan için Sprite-Unlit-Default shader bulunamadı.");
+                }
+                else
+                {
+                    renderer.sharedMaterial = new Material(shader) { name = "AtmosphereLayerTint_" + index };
+                }
+            }
             if (data.tileX)
             {
                 float halfWidth = camera != null
@@ -121,7 +146,6 @@ namespace Game.Editor.Level
 
             layer.AddComponent<ParallaxLayer>();
             var serialized = new SerializedObject(layer.GetComponent<ParallaxLayer>());
-            float parallaxY = data.hasParallaxY ? data.parallaxY : data.parallax;
             serialized.FindProperty("factor").vector2Value = new Vector2(Mathf.Clamp01(data.parallax), Mathf.Clamp01(parallaxY));
             serialized.FindProperty("targetCamera").objectReferenceValue = camera;
             serialized.ApplyModifiedPropertiesWithoutUndo();
