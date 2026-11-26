@@ -4,13 +4,17 @@ Bölüm düzeni `Assets/_Project/Data/Levels/*.txt` dosyasındadır. Bir karakte
 
 ## Lejant
 
-Lejant `Assets/_Project/Data/Levels/LevelLegend.asset` içinde tutulur. Asset yoksa kurucu varsayılan girdilerle oluşturur; mevcut lejantı değiştirmez.
+Lejant `Assets/_Project/Data/Levels/LevelLegend.asset` içinde tutulur. Kurucu eksik varsayılan girdileri ekler, mevcut girdileri değiştirmez.
 
 | Karakter | Üretilen |
 |---|---|
 | `#` | Kancalanabilir Ground karosu. Üst yüzeyde 0/1/2, altında 20 numaralı karo kullanılır. |
 | `X` | `NonHookable` işaretli Tilemap karosu. |
 | `~` | Çarpışmasız dekor karosu. |
+| `%` | `Level/CrumbleBlock` prefabı. |
+| `W` | `Level/BreakableWall` prefabı. Tema maskesinde katı komşu sayılır. |
+| `1`-`9` | `Level/TutorialSign` prefabı. `@sign` ile verilen metin tabelaya yazılır. |
+| `L` | `Level/Torch` prefabı. |
 | `^` | `Hazard_Spikes` prefabı. |
 | `S` | Oyuncu başlangıcı. Haritada tam bir tane olmalıdır. |
 | `C` | Checkpoint prefabı. |
@@ -19,7 +23,7 @@ Lejant `Assets/_Project/Data/Levels/LevelLegend.asset` içinde tutulur. Asset yo
 | `k`, `d`, `B` | Kasa, TrainingDummy ve boss arena prefablari. |
 | `E` | LevelExit prefabı varsa bölüm sonu. |
 
-Bilinmeyen karakterler hata oluşturmaz; satır ve sütun numarasıyla uyarı verir. `@killHeight` oyuncunun düşme ölüm sınırını, `@cameraPadding` kamera çokgeni çevresindeki payı belirler.
+Bilinmeyen karakterler ve başlıklar hata oluşturmaz; uyarı verir. `@killHeight` oyuncunun düşme ölüm sınırını, `@cameraPadding` kamera çokgeni çevresindeki payı belirler. `@theme <id>` başlığı `Themes/<id>.theme.json` temasını seçer. Tema yoksa kurucu Kenney karolarına döner. `@sign <1-9> <metin...>` ilgili tabela metnini belirler; metin boşluk içerebilir.
 
 ## Örnek
 
@@ -27,6 +31,8 @@ Bilinmeyen karakterler hata oluşturmaz; satır ve sütun numarasıyla uyarı ve
 @name Level_01
 @killHeight -6
 @cameraPadding 1
+@theme church
+@sign 1 Bu taşların üstünden atla
 ; Basit başlangıç ve zemin
   C
 S###

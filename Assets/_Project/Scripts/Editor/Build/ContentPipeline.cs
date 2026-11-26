@@ -25,6 +25,8 @@ namespace Game.Editor.Build
             Step("Arayüz ve sahne akışı", UiFactory.BuildAll);
             Step("Düşmanlar", EnemyFactory.BuildAll);
             Step("Boss", BossFactory.BuildAll);
+            Step("Bölüm öğeleri", LevelPropFactory.BuildMenu);
+            Step("Meşale", TorchPrefabFactory.BuildFromAvailableTheme);
             Step("Level_01", LevelBuilder.BuildLevel01);
             Step("Dev Sandbox", DevSandboxSetup.Build);
             AssetDatabase.SaveAssets();

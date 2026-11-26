@@ -1,0 +1,38 @@
+{
+  "id": "church",
+  "ambientColor": "#3B3F6B",
+  "ambientIntensity": 0.35,
+  "layers": [
+    {
+      "path": "Assets/ThirdParty/GothicVania/church/environment/derived/backgrounds-filled.png",
+      "ppu": 16,
+      "parallax": 0.9,
+      "y": 2,
+      "sortingOrder": -100,
+      "tileX": true
+    },
+    {
+      "path": "Assets/ThirdParty/GothicVania/church/environment/derived/column-spaced.png",
+      "ppu": 16,
+      "parallax": 0.65,
+      "y": 1,
+      "sortingOrder": -60,
+      "tileX": true
+    },
+    {
+      "path": "Assets/ThirdParty/GothicVania/church/environment/derived/balustrade-strip.png",
+      "ppu": 16,
+      "parallax": 0.3,
+      "y": 1,
+      "sortingOrder": -20,
+      "tileX": true
+    }
+  ],
+  "torch": {
+    "sprite": "Assets/ThirdParty/GothicVania/church/environment/derived/candle.png",
+    "fps": 10,
+    "color": "#FF9A3C",
+    "radius": 5
+  },
+  "cameraBackground": "#272638"
+}

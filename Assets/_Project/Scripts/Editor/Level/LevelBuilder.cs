@@ -20,12 +20,14 @@ using UnityEngine.Tilemaps;
 
 namespace Game.Editor.Level
 {
-    public static class LevelBuilder
+    public static partial class LevelBuilder
     {
         const string LegendPath = "Assets/_Project/Data/Levels/LevelLegend.asset";
         const string Prefabs = "Assets/_Project/Prefabs/";
         const string Tiles = "Assets/ThirdParty/Kenney_PixelPlatformer/Tiles/";
         static readonly Dictionary<char, int> SurfaceTiles = new Dictionary<char, int> { ['#'] = 1, ['X'] = 1, ['~'] = 4 };
+
+        static partial void DressLevel(Transform root, string themeId, RectInt cells);
 
         [MenuItem("Tools/Kanca/Bolumu Haritadan Kur")]
         public static void BuildSelected()
@@ -44,6 +46,21 @@ namespace Game.Editor.Level
             var legend = GetLegend();
             var map = LevelMapParser.Parse(text.text, GetKnown(legend));
             foreach (var warning in map.Warnings) Debug.LogWarning(warning);
+            LevelThemeData theme = null;
+            if (!string.IsNullOrWhiteSpace(map.ThemeId))
+            {
+                try
+                {
+                    theme = ThemeImporter.Import(map.ThemeId);
+                    if (!theme.Surfaces.ContainsKey("ground") || !theme.Surfaces.ContainsKey("nonHookable") || !theme.Surfaces.ContainsKey("decor"))
+                        throw new FormatException("Tema ground, nonHookable ve decor yüzeylerini içermeli.");
+                }
+                catch (Exception exception)
+                {
+                    Debug.LogWarning($"Tema '{map.ThemeId}' kullanılamadı, Kenney karoları kullanılacak: {exception.Message}");
+                    theme = null;
+                }
+            }
             if (File.Exists(scenePath) && !overwrite) throw new IOException("Sahne zaten var: " + scenePath);
             EnsureFolder(Path.GetDirectoryName(scenePath).Replace('\\', '/'));
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -65,7 +82,9 @@ namespace Game.Editor.Level
                 if (entry.kind == LevelLegendKind.TileGround || entry.kind == LevelLegendKind.TileNonHookable || entry.kind == LevelLegendKind.TileDecor)
                 {
                     var target = entry.kind == LevelLegendKind.TileGround ? ground : entry.kind == LevelLegendKind.TileNonHookable ? noHook : decor;
-                    Tile tile = c == '#' && LevelMapParser.IsTopTile(map, x, y) ? top[(x + y) % top.Length] : c == '#' ? body : LoadTile(SurfaceTiles.TryGetValue(c, out int idx) ? idx : 20);
+                    Tile tile = theme == null
+                        ? c == '#' && LevelMapParser.IsTopTile(map, x, y) ? top[(x + y) % top.Length] : c == '#' ? body : LoadTile(SurfaceTiles.TryGetValue(c, out int idx) ? idx : 20)
+                        : GetThemeTile(theme, c, x, y, map);
                     if (tile != null) target.SetTile(cell, tile);
                     continue;
                 }
@@ -73,7 +92,13 @@ namespace Game.Editor.Level
                 if (c == 'S') { playerPos = pos; continue; }
                 if (entry.kind == LevelLegendKind.HazardZone) { BuildHazardZone(entities.transform, pos); continue; }
                 if (entry.kind == LevelLegendKind.Exit) { BuildExit(entities.transform, pos, entry); continue; }
-                SpawnPrefab(entities.transform, c, entry, pos);
+                var instance = SpawnPrefab(entities.transform, c, entry, pos);
+                if (c >= '1' && c <= '9')
+                {
+                    int signId = c - '0';
+                    if (map.Signs.TryGetValue(signId, out string message)) ApplySignMessage(instance, signId, message);
+                    else Debug.LogWarning($"'{c}' tabelası için @sign {signId} metni tanımlı değil.");
+                }
             }
             var rigPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs + "PlayerRig.prefab");
             if (rigPrefab == null) throw new FileNotFoundException("PlayerRig prefab bulunamadı.");
@@ -90,6 +115,7 @@ namespace Game.Editor.Level
             SharedSandboxSetup.CreateHud(player.GetComponent<PlayerMotor>(), player.GetComponent<GrappleHook>(), respawn, player.GetComponent<SwordVoice>());
             SharedSandboxSetup.CreateGlobalLight();
             CreateBounds(map, camera, map.CameraPadding);
+            DressLevel(grid.transform, map.ThemeId, new RectInt(0, 0, map.Width, map.Height));
             SpawnOptional("UI/GameHud", entities.transform, new Vector3(0,0,0));
             SpawnOptional("UI/EventSystem", entities.transform, Vector3.zero);
             EditorSceneManager.SaveScene(scene, scenePath);
@@ -103,13 +129,36 @@ namespace Game.Editor.Level
         static LevelLegend GetLegend()
         {
             var asset = AssetDatabase.LoadAssetAtPath<LevelLegend>(LegendPath);
-            if (asset != null) return asset;
-            EnsureFolder("Assets/_Project/Data/Levels");
-            asset = ScriptableObject.CreateInstance<LevelLegend>();
+            if (asset == null)
+            {
+                EnsureFolder("Assets/_Project/Data/Levels");
+                asset = ScriptableObject.CreateInstance<LevelLegend>();
+                asset.entries.AddRange(DefaultEntries());
+                AssetDatabase.CreateAsset(asset, LegendPath);
+                return asset;
+            }
+            bool changed = false;
+            foreach (var entry in DefaultEntries())
+            {
+                if (asset.Find(entry.character[0]) != null) continue;
+                asset.entries.Add(entry);
+                changed = true;
+            }
+            if (changed)
+            {
+                EditorUtility.SetDirty(asset);
+                AssetDatabase.SaveAssets();
+            }
+            return asset;
+        }
+
+        static List<LevelLegendEntry> DefaultEntries()
+        {
+            var entries = new List<LevelLegendEntry>();
             // Ofset: prefab'ın merkezi hücrenin alt ortasından ne kadar yukarıda. Collider yarı yüksekliği + 0,02 pay;
             // aksi halde nesne zeminin içinde doğar ve fizik onu fırlatır.
             void Add(char c, LevelLegendKind kind, string path = null, float up = 0f, float right = 0f) =>
-                asset.entries.Add(new LevelLegendEntry { character = c.ToString(), kind = kind, prefabPath = path, offset = new Vector2(right, up) });
+                entries.Add(new LevelLegendEntry { character = c.ToString(), kind = kind, prefabPath = path, offset = new Vector2(right, up) });
             Add('#', LevelLegendKind.TileGround); Add('X', LevelLegendKind.TileNonHookable); Add('~', LevelLegendKind.TileDecor);
             Add('^', LevelLegendKind.Prefab, "Hazard_Spikes", .25f);
             Add('S', LevelLegendKind.Prefab, "PlayerRig", .92f);
@@ -124,7 +173,37 @@ namespace Game.Editor.Level
             // Arena kökü zemin üst yüzünün ortasındadır; B iç alanın 15. sütununa (indeks 14) konur, hücre kenarına hizalanır.
             Add('B', LevelLegendKind.Prefab, "Boss/BossArena", 0f, -.5f);
             Add('E', LevelLegendKind.Exit, "Level/LevelExit");
-            AssetDatabase.CreateAsset(asset, LegendPath); return asset;
+            Add('%', LevelLegendKind.Prefab, "Level/CrumbleBlock", .5f);
+            Add('W', LevelLegendKind.Prefab, "Level/BreakableWall", .5f);
+            for (char sign = '1'; sign <= '9'; sign++) Add(sign, LevelLegendKind.Prefab, "Level/TutorialSign");
+            Add('L', LevelLegendKind.Prefab, "Level/Torch");
+            return entries;
+        }
+
+        static Tile GetThemeTile(LevelThemeData theme, char character, int x, int y, LevelMapData map)
+        {
+            string surfaceName = character == '#' ? "ground" : character == 'X' ? "nonHookable" : "decor";
+            var surface = theme.Surfaces[surfaceName];
+            int mask = LevelThemeLogic.GetMask(map.Rows, map.Width, map.Height, x, y, character);
+            var coordinate = LevelThemeLogic.SelectTile(surface, mask, x, y);
+            return ThemeImporter.GetTile(theme.Id, surface.Sheet, coordinate);
+        }
+
+        static void ApplySignMessage(GameObject instance, int signId, string message)
+        {
+            if (instance == null) return;
+            bool found = false;
+            foreach (var behaviour in instance.GetComponentsInChildren<MonoBehaviour>(true))
+            {
+                if (behaviour == null) continue;
+                var serialized = new SerializedObject(behaviour);
+                var property = serialized.FindProperty("message");
+                if (property == null || property.propertyType != SerializedPropertyType.String) continue;
+                property.stringValue = message;
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+                found = true;
+            }
+            if (!found) Debug.LogWarning($"{signId} numaralı tabela prefabında 'message' metin alanı bulunamadı.");
         }
         static Tilemap CreateTilemap(Transform parent, string name, bool collider, bool nonHookable)
         {
@@ -134,11 +213,11 @@ namespace Game.Editor.Level
             if (nonHookable) go.AddComponent<NonHookable>(); return go.GetComponent<Tilemap>();
         }
         static Tile LoadTile(int i) => AssetDatabase.LoadAssetAtPath<Tile>(Tiles + "tilemap_packed_" + i + ".asset");
-        static void SpawnPrefab(Transform root, char c, LevelLegendEntry entry, Vector3 pos)
+        static GameObject SpawnPrefab(Transform root, char c, LevelLegendEntry entry, Vector3 pos)
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs + entry.prefabPath + ".prefab");
-            if (prefab == null) { Debug.LogWarning($"'{c}' için prefab eksik: {entry.prefabPath}"); var missing = new GameObject("Missing_" + entry.prefabPath); missing.transform.SetParent(root); missing.transform.position = pos; return; }
-            var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab); instance.transform.SetParent(root); instance.transform.position = pos;
+            if (prefab == null) { Debug.LogWarning($"'{c}' için prefab eksik: {entry.prefabPath}"); var missing = new GameObject("Missing_" + entry.prefabPath); missing.transform.SetParent(root); missing.transform.position = pos; return missing; }
+            var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab); instance.transform.SetParent(root); instance.transform.position = pos; return instance;
         }
         static void SpawnOptional(string path, Transform root, Vector3 pos) { var e = new LevelLegendEntry { prefabPath = path }; SpawnPrefab(root, '?', e, pos); }
         static void BuildHazardZone(Transform root, Vector3 pos)

@@ -1,0 +1,17 @@
+using System;
+
+namespace Game.Atmosphere
+{
+    [Serializable]
+    public sealed class AtmosphereLayerDefinition
+    {
+        public string path;
+        public float ppu = 16f;
+        public float parallax;
+        public float parallaxY;
+        [NonSerialized] public bool hasParallaxY;
+        public float y;
+        public int sortingOrder;
+        public bool tileX;
+    }
+}

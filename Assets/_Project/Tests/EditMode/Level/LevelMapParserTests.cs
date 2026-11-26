@@ -26,6 +26,25 @@ namespace Game.Tests.EditMode.Level
         }
 
         [Test]
+        public void Parse_ReadsThemeSignsAndWarnsForUnknownHeaders()
+        {
+            var map = LevelMapParser.Parse("@theme church\n@sign 2 Bu taşların üstünden atla\n@future value\nS");
+
+            Assert.AreEqual("church", map.ThemeId);
+            Assert.AreEqual("Bu taşların üstünden atla", map.Signs[2]);
+            Assert.AreEqual(1, map.Warnings.Count);
+            StringAssert.Contains("@future", map.Warnings[0]);
+        }
+
+        [TestCase("@sign 0 Geçersiz\nS")]
+        [TestCase("@sign 10 Geçersiz\nS")]
+        [TestCase("@sign 1\nS")]
+        public void Parse_RejectsInvalidSignHeaders(string text)
+        {
+            Assert.Throws<FormatException>(() => LevelMapParser.Parse(text));
+        }
+
+        [Test]
         public void Parse_RequiresExactlyOnePlayer()
         {
             Assert.Throws<FormatException>(() => LevelMapParser.Parse("##"));

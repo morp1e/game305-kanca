@@ -73,3 +73,51 @@ MonoBehaviour:
     kind: 5
     prefabPath: Level/LevelExit
     offset: {x: 0, y: 0}
+  - character: '%'
+    kind: 3
+    prefabPath: Level/CrumbleBlock
+    offset: {x: 0, y: 0.5}
+  - character: W
+    kind: 3
+    prefabPath: Level/BreakableWall
+    offset: {x: 0, y: 0.5}
+  - character: 1
+    kind: 3
+    prefabPath: Level/TutorialSign
+    offset: {x: 0, y: 0}
+  - character: 2
+    kind: 3
+    prefabPath: Level/TutorialSign
+    offset: {x: 0, y: 0}
+  - character: 3
+    kind: 3
+    prefabPath: Level/TutorialSign
+    offset: {x: 0, y: 0}
+  - character: 4
+    kind: 3
+    prefabPath: Level/TutorialSign
+    offset: {x: 0, y: 0}
+  - character: 5
+    kind: 3
+    prefabPath: Level/TutorialSign
+    offset: {x: 0, y: 0}
+  - character: 6
+    kind: 3
+    prefabPath: Level/TutorialSign
+    offset: {x: 0, y: 0}
+  - character: 7
+    kind: 3
+    prefabPath: Level/TutorialSign
+    offset: {x: 0, y: 0}
+  - character: 8
+    kind: 3
+    prefabPath: Level/TutorialSign
+    offset: {x: 0, y: 0}
+  - character: 9
+    kind: 3
+    prefabPath: Level/TutorialSign
+    offset: {x: 0, y: 0}
+  - character: L
+    kind: 3
+    prefabPath: Level/Torch
+    offset: {x: 0, y: 0}
