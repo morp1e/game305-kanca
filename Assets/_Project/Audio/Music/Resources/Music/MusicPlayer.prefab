@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1218799937231564675
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 210216379164305509}
+  - component: {fileID: 2181040834780570089}
+  m_Layer: 0
+  m_Name: MusicPlayer
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &210216379164305509
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1218799937231564675}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2181040834780570089
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1218799937231564675}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: baad7a998197b4c859c912150e32a3c3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Runtime::Game.Audio.MusicPlayer
+  churchTrack: {fileID: 8300000, guid: 83ca131e8ecad433baef46b420a3fa02, type: 3}
+  bossTrack: {fileID: 8300000, guid: bf7bd3c1e79de4f7a8c89ffa3158777b, type: 3}
+  ambienceTrack: {fileID: 8300000, guid: 41e9ccb775fc8473fae903c7397eb144, type: 3}
+  settings: {fileID: 11400000, guid: eced0358f65754fd782cde890384a7bf, type: 2}
+  bossStarted: {fileID: 11400000, guid: bb7af12e64f1ae943835af85f0b18239, type: 2}
+  bossDefeated: {fileID: 11400000, guid: ea646301286d8774e8ef80af3cef9bf0, type: 2}
+  playerRespawned: {fileID: 11400000, guid: 6c55fccb035be334e818c3ea0267d3d0, type: 2}
