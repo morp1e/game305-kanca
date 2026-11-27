@@ -29,7 +29,9 @@ namespace Game.Level
         [SerializeField] Sprite[] sprites = Array.Empty<Sprite>();
         [SerializeField] int columns;
         [NonSerialized] LevelThemeSurface cachedSurface;
+        [NonSerialized] bool missingDataWarningLogged;
         static readonly Dictionary<int, GridCache> GridCaches = new Dictionary<int, GridCache>();
+        static int batchRefreshDepth;
 
         sealed class GridCache
         {
@@ -41,6 +43,7 @@ namespace Game.Level
 
         public void Configure(LevelThemeSurface surface, Sprite[] sheetSprites, int sheetColumns)
         {
+            if (surface == null) throw new ArgumentNullException(nameof(surface));
             fill = surface.Fill.ToArray();
             fillWeights = surface.FillWeights.ToArray();
             fillPattern = surface.FillPattern.ToArray();
@@ -69,17 +72,64 @@ namespace Game.Level
                 result.Add(new RuleData { mask = pair.Key, pattern = pair.Value.ToArray(), patternWidth = size.width, patternHeight = size.height });
             }
             rules = result.ToArray();
-            sprites = sheetSprites;
+            sprites = sheetSprites == null ? Array.Empty<Sprite>() : (Sprite[])sheetSprites.Clone();
             columns = sheetColumns;
             cachedSurface = null;
+            missingDataWarningLogged = false;
         }
 
         public override void GetTileData(Vector3Int position, ITilemap tilemap, ref TileData tileData)
         {
-            int mask = GetMask(position, tilemap);
-            LevelThemeTile coordinate = LevelThemeLogic.SelectTile(GetSurface(), mask, position.x, position.y);
+            SetEmptyTileData(ref tileData);
+            if (sprites == null || sprites.Length == 0)
+            {
+                WarnMissingData("sprite listesi boş");
+                return;
+            }
+            if (tilemap == null)
+            {
+                WarnMissingData("Tilemap bulunamadı");
+                return;
+            }
+
+            Tilemap own = tilemap.GetComponent<Tilemap>();
+            GridCache cache = GetGridCache(own);
+            if (own == null || cache == null || cache.Registry == null || cache.Ground == null || cache.NonHookable == null)
+            {
+                WarnMissingData("Grid, kayıt bileşeni veya kardeş Tilemap eksik");
+                return;
+            }
+
+            LevelThemeTile coordinate;
+            try
+            {
+                LevelThemeSurface surface = GetSurface();
+                if (surface == null)
+                {
+                    WarnMissingData("serileştirilmiş yüzey verisi eksik");
+                    return;
+                }
+
+                int mask = GetMask(position, tilemap);
+                coordinate = LevelThemeLogic.SelectTile(surface, mask, position.x, position.y);
+            }
+            catch (Exception exception) when (exception is ArgumentException
+                || exception is InvalidOperationException
+                || exception is KeyNotFoundException)
+            {
+                cachedSurface = null;
+                WarnMissingData(exception.Message);
+                return;
+            }
+
             int index = coordinate.Row * columns + coordinate.Column;
-            tileData.sprite = index >= 0 && index < sprites.Length ? sprites[index] : null;
+            if (index < 0 || index >= sprites.Length || sprites[index] == null)
+            {
+                WarnMissingData("seçilen karo sprite listesinde yok");
+                return;
+            }
+
+            tileData.sprite = sprites[index];
             tileData.color = Color.white;
             tileData.transform = Matrix4x4.identity;
             tileData.gameObject = null;
@@ -89,6 +139,13 @@ namespace Game.Level
 
         public override void RefreshTile(Vector3Int position, ITilemap tilemap)
         {
+            if (tilemap == null) return;
+            if (batchRefreshDepth > 0)
+            {
+                tilemap.RefreshTile(position);
+                return;
+            }
+
             RefreshNeighbors(tilemap, position);
 
             Tilemap own = tilemap.GetComponent<Tilemap>();
@@ -105,6 +162,7 @@ namespace Game.Level
 
         static void RefreshNeighbors(ITilemap tilemap, Vector3Int position)
         {
+            if (tilemap == null) return;
             tilemap.RefreshTile(position);
             tilemap.RefreshTile(position + Vector3Int.up);
             tilemap.RefreshTile(position + Vector3Int.right);
@@ -114,6 +172,7 @@ namespace Game.Level
 
         static void RefreshNeighbors(Tilemap tilemap, Vector3Int position)
         {
+            if (tilemap == null) return;
             tilemap.RefreshTile(position);
             tilemap.RefreshTile(position + Vector3Int.up);
             tilemap.RefreshTile(position + Vector3Int.right);
@@ -134,6 +193,7 @@ namespace Game.Level
 
         static bool HasSolid(ITilemap tilemap, GridCache cache, Vector3Int position)
         {
+            if (tilemap == null) return false;
             if (tilemap.GetTile(position) != null) return true;
             if (cache == null) return false;
             if (cache.Registry != null && cache.Registry.Contains(position)) return true;
@@ -174,9 +234,21 @@ namespace Game.Level
             if (cache.NonHookable != null) RefreshNeighbors(cache.NonHookable, position);
         }
 
+        public static void BeginBatchRefresh()
+        {
+            batchRefreshDepth++;
+        }
+
+        public static void EndBatchRefresh()
+        {
+            if (batchRefreshDepth > 0) batchRefreshDepth--;
+        }
+
         LevelThemeSurface GetSurface()
         {
             if (cachedSurface != null) return cachedSurface;
+            if (fill == null || fillWeights == null || fillPattern == null || rules == null) return null;
+
             cachedSurface = new LevelThemeSurface();
             cachedSurface.Fill.AddRange(fill);
             cachedSurface.FillWeights.AddRange(fillWeights);
@@ -185,6 +257,11 @@ namespace Game.Level
             cachedSurface.FillPatternHeight = fillPatternHeight;
             foreach (RuleData rule in rules)
             {
+                if (rule == null || rule.variants == null || rule.weights == null || rule.pattern == null)
+                {
+                    cachedSurface = null;
+                    return null;
+                }
                 if (rule.patternWidth > 0)
                 {
                     cachedSurface.RulePatterns.Add(rule.mask, new List<LevelThemeTile>(rule.pattern));
@@ -197,6 +274,23 @@ namespace Game.Level
                 }
             }
             return cachedSurface;
+        }
+
+        static void SetEmptyTileData(ref TileData tileData)
+        {
+            tileData.sprite = null;
+            tileData.color = Color.white;
+            tileData.transform = Matrix4x4.identity;
+            tileData.gameObject = null;
+            tileData.flags = TileFlags.LockTransform;
+            tileData.colliderType = Tile.ColliderType.None;
+        }
+
+        void WarnMissingData(string reason)
+        {
+            if (missingDataWarningLogged) return;
+            missingDataWarningLogged = true;
+            Debug.LogWarning($"Tema karosu '{name}' boş bırakıldı: {reason}.", this);
         }
     }
 }

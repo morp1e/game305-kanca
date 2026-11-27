@@ -11,6 +11,7 @@ namespace Game.Dialogue
         Respawn,
         Idle,
         HitLanded,
-        SwingMissed
+        SwingMissed,
+        BlockedHitHint
     }
 }

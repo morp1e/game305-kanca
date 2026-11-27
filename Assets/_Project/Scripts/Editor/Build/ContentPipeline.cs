@@ -1,5 +1,6 @@
-using Game.Editor.Boss;
 using Game.Editor.Enemies;
+using Game.Editor.Boss;
+using Game.Editor.Audio;
 using Game.Editor.Level;
 using Game.Editor.Import;
 using Game.Editor.Sandbox;
@@ -24,12 +25,14 @@ namespace Game.Editor.Build
             Step("Oyuncu canı", PlayerHealthSetup.Apply);
             Step("Arayüz ve sahne akışı", UiFactory.BuildAll);
             Step("Düşmanlar", EnemyFactory.BuildAll);
-            Step("Boss", BossFactory.BuildAll);
             Step("Bölüm öğeleri", LevelPropFactory.BuildMenu);
             Step("Meşale", TorchPrefabFactory.BuildFromAvailableTheme);
             Step("Tema karoları", ThemeTileFactory.BuildFromAvailableThemes);
             Step("Level_01", LevelBuilder.BuildLevel01);
             Step("Dev Sandbox", DevSandboxSetup.Build);
+            Step("Boss", BossFactory.BuildAll);
+            Step("Kalkanlı Ağır", HeavyBossFactory.BuildAll);
+            Step("Ses kutuphanesi ve import ayarlari", SfxLibraryFactory.Build);
             AssetDatabase.SaveAssets();
             Debug.Log("[ContentPipeline] Tüm içerik kuruldu.");
         }

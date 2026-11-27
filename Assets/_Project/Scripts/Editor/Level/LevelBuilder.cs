@@ -49,24 +49,24 @@ namespace Game.Editor.Level
             BuildParsedMap(map, scenePath, overwrite, true);
         }
 
-        public static void BuildTextForSmokeTest(string text)
+        public static void BuildTextForSmokeTest(string text, string themeAssetFolder = null)
         {
             var legend = GetLegend();
             var map = LevelMapParser.Parse(text, GetKnown(legend));
             foreach (var warning in map.Warnings) Debug.LogWarning(warning);
-            BuildParsedMap(map, null, true, false);
+            BuildParsedMap(map, null, true, false, themeAssetFolder);
         }
 
-        public static void BuildAssetForSmokeTest(string mapAssetPath)
+        public static void BuildAssetForSmokeTest(string mapAssetPath, string themeAssetFolder = null)
         {
             var text = AssetDatabase.LoadAssetAtPath<TextAsset>(mapAssetPath);
             if (text == null) throw new FileNotFoundException("Harita bulunamadı: " + mapAssetPath);
             var legend = GetLegend();
             var map = LevelMapParser.Parse(text.text, GetKnown(legend));
-            BuildParsedMap(map, null, true, false);
+            BuildParsedMap(map, null, true, false, themeAssetFolder);
         }
 
-        static void BuildParsedMap(LevelMapData map, string scenePath, bool overwrite, bool saveScene)
+        static void BuildParsedMap(LevelMapData map, string scenePath, bool overwrite, bool saveScene, string themeAssetFolder = null)
         {
             LevelLegend legend = GetLegend();
             LevelThemeData theme = null;
@@ -74,7 +74,7 @@ namespace Game.Editor.Level
             {
                 try
                 {
-                    theme = ThemeImporter.Import(map.ThemeId);
+                    theme = ThemeImporter.Import(map.ThemeId, themeAssetFolder);
                     if (!theme.Surfaces.ContainsKey("ground") || !theme.Surfaces.ContainsKey("nonHookable") || !theme.Surfaces.ContainsKey("decor"))
                         throw new FormatException("Tema ground, nonHookable ve decor yüzeylerini içermeli.");
                 }
@@ -98,6 +98,12 @@ namespace Game.Editor.Level
             var ground = CreateTilemap(grid.transform, "Ground", true, false);
             var noHook = CreateTilemap(grid.transform, "NonHookable", true, true);
             var decor = CreateTilemap(grid.transform, "Decor", false, false);
+            var groundPositions = new List<Vector3Int>();
+            var groundTiles = new List<TileBase>();
+            var nonHookablePositions = new List<Vector3Int>();
+            var nonHookableTiles = new List<TileBase>();
+            var decorPositions = new List<Vector3Int>();
+            var decorTiles = new List<TileBase>();
             Tile[] top = { LoadTile(0), LoadTile(1), LoadTile(2) };
             var body = LoadTile(20) ?? top[0];
             var entities = new GameObject("Entities");
@@ -114,11 +120,28 @@ namespace Game.Editor.Level
                     var target = entry.kind == LevelLegendKind.TileGround ? ground : entry.kind == LevelLegendKind.TileNonHookable ? noHook : decor;
                     TileBase tile = theme == null
                         ? c == '#' && LevelMapParser.IsTopTile(map, x, y) ? top[(x + y) % top.Length] : c == '#' ? body : LoadTile(SurfaceTiles.TryGetValue(c, out int idx) ? idx : 20)
-                        : c == '#' ? ThemeImporter.GetSurfaceTile(theme.Id, "ground")
-                        : c == 'X' ? ThemeImporter.GetSurfaceTile(theme.Id, "nonHookable")
-                        : c == '~' ? ThemeImporter.GetSurfaceTile(theme.Id, "decor")
-                        : GetThemeTile(theme, c, x, y, map);
-                    if (tile != null) target.SetTile(cell, tile);
+                        : c == '#' ? ThemeImporter.GetSurfaceTile(theme.Id, "ground", themeAssetFolder)
+                        : c == 'X' ? ThemeImporter.GetSurfaceTile(theme.Id, "nonHookable", themeAssetFolder)
+                        : c == '~' ? ThemeImporter.GetSurfaceTile(theme.Id, "decor", themeAssetFolder)
+                        : GetThemeTile(theme, c, x, y, map, themeAssetFolder);
+                    if (tile != null)
+                    {
+                        if (target == ground)
+                        {
+                            groundPositions.Add(cell);
+                            groundTiles.Add(tile);
+                        }
+                        else if (target == noHook)
+                        {
+                            nonHookablePositions.Add(cell);
+                            nonHookableTiles.Add(tile);
+                        }
+                        else
+                        {
+                            decorPositions.Add(cell);
+                            decorTiles.Add(tile);
+                        }
+                    }
                     continue;
                 }
                 Vector3 pos = new Vector3(x + .5f, y, 0) + (Vector3)entry.offset;
@@ -133,6 +156,24 @@ namespace Game.Editor.Level
                     else Debug.LogWarning($"'{c}' tabelası için @sign {signId} metni tanımlı değil.");
                 }
             }
+
+            ThemeTile.BeginBatchRefresh();
+            try
+            {
+                SetTiles(ground, groundPositions, groundTiles);
+                SetTiles(noHook, nonHookablePositions, nonHookableTiles);
+                SetTiles(decor, decorPositions, decorTiles);
+                ground.RefreshAllTiles();
+                noHook.RefreshAllTiles();
+                decor.RefreshAllTiles();
+            }
+            finally
+            {
+                ThemeTile.EndBatchRefresh();
+            }
+            GenerateCompositeGeometry(ground);
+            GenerateCompositeGeometry(noHook);
+
             var rigPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs + "PlayerRig.prefab");
             if (rigPrefab == null) throw new FileNotFoundException("PlayerRig prefab bulunamadı.");
             var rig = (GameObject)PrefabUtility.InstantiatePrefab(rigPrefab);
@@ -216,13 +257,14 @@ namespace Game.Editor.Level
             return entries;
         }
 
-        static Tile GetThemeTile(LevelThemeData theme, char character, int x, int y, LevelMapData map)
+        static Tile GetThemeTile(LevelThemeData theme, char character, int x, int y,
+            LevelMapData map, string themeAssetFolder)
         {
             string surfaceName = character == '#' ? "ground" : character == 'X' ? "nonHookable" : "decor";
             var surface = theme.Surfaces[surfaceName];
             int mask = LevelThemeLogic.GetMask(map.Rows, map.Width, map.Height, x, y, character);
             var coordinate = LevelThemeLogic.SelectTile(surface, mask, x, y);
-            return ThemeImporter.GetTile(theme.Id, surface.Sheet, coordinate);
+            return ThemeImporter.GetTile(theme.Id, surface.Sheet, coordinate, themeAssetFolder);
         }
 
         static void ApplySignMessage(GameObject instance, int signId, string message)
@@ -253,12 +295,32 @@ namespace Game.Editor.Level
                 tilemapCollider.compositeOperation = Collider2D.CompositeOperation.Merge;
                 CompositeCollider2D composite = go.AddComponent<CompositeCollider2D>();
                 composite.geometryType = CompositeCollider2D.GeometryType.Polygons;
-                composite.generationType = CompositeCollider2D.GenerationType.Synchronous;
+                composite.generationType = CompositeCollider2D.GenerationType.Manual;
+                tilemapCollider.enabled = false;
             }
             if (nonHookable) go.AddComponent<NonHookable>();
             return go.GetComponent<Tilemap>();
 
         }
+
+        static void SetTiles(Tilemap tilemap, List<Vector3Int> positions, List<TileBase> tiles)
+        {
+            if (positions.Count == 0) return;
+            tilemap.SetTiles(positions.ToArray(), tiles.ToArray());
+        }
+
+        static void GenerateCompositeGeometry(Tilemap tilemap)
+        {
+            TilemapCollider2D tilemapCollider = tilemap.GetComponent<TilemapCollider2D>();
+            CompositeCollider2D composite = tilemap.GetComponent<CompositeCollider2D>();
+            if (tilemapCollider == null || composite == null) return;
+
+            tilemapCollider.enabled = true;
+            tilemapCollider.ProcessTilemapChanges();
+            composite.GenerateGeometry();
+            composite.generationType = CompositeCollider2D.GenerationType.Synchronous;
+        }
+
         static Tile LoadTile(int i) => AssetDatabase.LoadAssetAtPath<Tile>(Tiles + "tilemap_packed_" + i + ".asset");
         static GameObject SpawnPrefab(Transform root, char c, LevelLegendEntry entry, Vector3 pos)
         {

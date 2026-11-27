@@ -46,7 +46,7 @@ namespace Game.Boss
         {
             float dt = Time.fixedDeltaTime;
             elapsed += dt;
-            if (elapsed >= lifetime)
+            if (BossAttackMath.LifetimeElapsed(elapsed, lifetime))
             {
                 Destroy(gameObject);
                 return;

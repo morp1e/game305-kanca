@@ -1,5 +1,7 @@
 # Zincirli Bekçi: boss tasarımı
 
+**Durum (2026-11-27):** bölüm 1 boss'u değil; ileride mini boss olarak başka bölümde kullanılacak (Özenç).
+
 **Sürüm:** v0.1 (2026-10-30) · Gri kutu, iki faz oynanabilir. Sayılar başlangıçtır; hepsi `Data/Boss/` altındaki ScriptableObject'lerde, oynayarak ayarlanır.
 
 ## Neden bu boss

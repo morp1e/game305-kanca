@@ -11,6 +11,10 @@ namespace Game.Combat
 {
     public class SwordAttack : MonoBehaviour
     {
+        const float BlockedKnockbackDistance = .45f;
+        const float BlockedKnockbackScale = .25f;
+        const float MinimumBlockedKnockbackSpeed = 2f;
+
         [SerializeField] SwordTuning tuning;
         [SerializeField] PlayerInputReader input;
         [SerializeField] PlayerArmRig armRig;
@@ -163,9 +167,16 @@ namespace Game.Combat
                 {
                     if (body != null && !body.ExternalControl)
                     {
-                        Game.Player.PlayerHealth playerHealth = body.GetComponent<Game.Player.PlayerHealth>();
-                        float controlLock = playerHealth != null ? playerHealth.HurtControlLockSeconds : 0f;
-                        body.ApplyKnockback(-direction * Mathf.Max(.5f, step.knockback * .15f), controlLock);
+                        Vector2 awayFromBlocker = body.Position - (Vector2)target.transform.position;
+                        awayFromBlocker.y = 0f;
+                        if (Mathf.Abs(awayFromBlocker.x) <= Mathf.Epsilon)
+                            awayFromBlocker.x = direction.x == 0f ? -1f : -Mathf.Sign(direction.x);
+                        awayFromBlocker.x = Mathf.Sign(awayFromBlocker.x);
+
+                        float knockbackSpeed = Mathf.Max(MinimumBlockedKnockbackSpeed,
+                            step.knockback * BlockedKnockbackScale);
+                        float controlLock = BlockedKnockbackDistance / knockbackSpeed;
+                        body.ApplyKnockback(awayFromBlocker * knockbackSpeed, controlLock);
                     }
                     BlockedHitOccurred?.Invoke(hitPoint, direction);
                     continue;

@@ -28,6 +28,7 @@ namespace Game.Hook
         public Vector2 ActivePoint { get; private set; }
         public Vector2 ActiveNormal { get; private set; }
         public event Action<HookState> StateChanged;
+        public event Action<Collider2D> NonHookableHit;
 
         readonly RaycastHit2D[] pullHits = new RaycastHit2D[8];
         readonly RaycastHit2D[] throwHits = new RaycastHit2D[8];
@@ -114,7 +115,11 @@ namespace Game.Hook
             if (hit.collider != null)
             {
                 hookVisual.position = hit.point;
-                if (hit.collider.GetComponentInParent<NonHookable>() != null) EnterReturning();
+                if (hit.collider.GetComponentInParent<NonHookable>() != null)
+                {
+                    NonHookableHit?.Invoke(hit.collider);
+                    EnterReturning();
+                }
                 else if ((tuning.pullableLayers.value & (1 << hit.collider.gameObject.layer)) != 0 && hit.collider.GetComponentInParent<HookPullable>() is HookPullable pullable && pullable.isActiveAndEnabled) StickPullable(hit, pullable);
                 else if ((tuning.hookableLayers.value & (1 << hit.collider.gameObject.layer)) != 0) Stick(hit);
                 else EnterReturning();

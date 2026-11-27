@@ -2,24 +2,53 @@ using UnityEngine;
 
 namespace Game.Enemies
 {
-    /// <summary>Brute saldırı kararlarının saf hesapları.</summary>
+    /// <summary>Brute takip ve saldırı kararlarının saf hesapları.</summary>
     public static class BruteLogic
     {
-        public static float EffectiveAttackRange(float authoredRange, float boxForward, Vector2 boxSize)
+        public enum ChaseDecision
         {
-            float boxReach = Mathf.Max(0f, boxForward) + Mathf.Max(0f, boxSize.x) * .5f;
-            return Mathf.Min(Mathf.Max(0f, authoredRange), boxReach);
+            Approach,
+            HoldForCooldown,
+            Attack
         }
 
-        public static bool CanStartAttack(float distance, float effectiveRange, float cooldownRemaining)
+        /// <summary>Bir fizik adımında yaklaş, bekle veya saldır kararı verir.</summary>
+        public static ChaseDecision DecideChase(
+            float edgeDistance,
+            float authoredAttackRange,
+            float attackBoxForward,
+            Vector2 attackBoxSize,
+            float bruteWidth,
+            float targetWidth,
+            float preferredSpacing,
+            bool targetOverlapsAttackHeight,
+            float cooldownRemaining)
         {
-            return distance <= effectiveRange && cooldownRemaining <= 0f;
-        }
+            float bruteHalfWidth = Mathf.Max(0f, bruteWidth) * .5f;
+            float targetBodyWidth = Mathf.Max(0f, targetWidth);
+            float boxHalfWidth = Mathf.Max(0f, attackBoxSize.x) * .5f;
+            float boxForward = Mathf.Max(0f, attackBoxForward);
+            float boxNearEdgeFromBruteFront = boxForward - boxHalfWidth - bruteHalfWidth;
+            float firstAttackableGap = Mathf.Max(0f, boxNearEdgeFromBruteFront - targetBodyWidth);
+            float lastAttackableGap = Mathf.Min(Mathf.Max(0f, authoredAttackRange),
+                Mathf.Max(0f, boxForward + boxHalfWidth - bruteHalfWidth));
 
-        public static bool IsInsideAttackBox(Vector2 targetOffset, float effectiveRange, Vector2 boxSize)
-        {
-            return Mathf.Abs(targetOffset.x) <= effectiveRange &&
-                Mathf.Abs(targetOffset.y) <= Mathf.Max(0f, boxSize.y) * .5f;
+            if (lastAttackableGap < firstAttackableGap)
+                return ChaseDecision.Approach;
+
+            bool targetOverlapsAttackBox = edgeDistance <= lastAttackableGap &&
+                edgeDistance + targetBodyWidth >= boxNearEdgeFromBruteFront;
+            if (!targetOverlapsAttackHeight || !targetOverlapsAttackBox)
+                return ChaseDecision.Approach;
+
+            float preferredEdgeSpacing = Mathf.Max(0f, preferredSpacing) -
+                (Mathf.Max(0f, bruteWidth) + targetBodyWidth) * .5f;
+            float stopDistance = Mathf.Clamp(preferredEdgeSpacing, firstAttackableGap, lastAttackableGap);
+
+            if (edgeDistance > stopDistance)
+                return ChaseDecision.Approach;
+
+            return cooldownRemaining <= 0f ? ChaseDecision.Attack : ChaseDecision.HoldForCooldown;
         }
     }
 }

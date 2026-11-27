@@ -1,6 +1,9 @@
 using System.Collections.Generic;
+using System.Linq;
+using Game.Editor.Level;
 using Game.Level;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
@@ -14,6 +17,8 @@ namespace Game.Tests.EditMode.Level
         ThemeTile themeTile;
         Sprite[] sprites;
         Texture2D texture;
+
+        const string TempAssetFolder = "Assets/_Project/Tests/EditMode/Level/TempThemeTileRoundTrip";
 
         [SetUp]
         public void SetUp()
@@ -37,10 +42,116 @@ namespace Game.Tests.EditMode.Level
         [TearDown]
         public void TearDown()
         {
-            Object.DestroyImmediate(gridObject);
-            Object.DestroyImmediate(themeTile);
-            foreach (Sprite sprite in sprites) Object.DestroyImmediate(sprite);
-            Object.DestroyImmediate(texture);
+            if (gridObject != null) Object.DestroyImmediate(gridObject);
+            if (themeTile != null && !EditorUtility.IsPersistent(themeTile)) Object.DestroyImmediate(themeTile);
+            if (sprites != null)
+                foreach (Sprite sprite in sprites)
+                    if (sprite != null) Object.DestroyImmediate(sprite);
+            if (texture != null) Object.DestroyImmediate(texture);
+            if (AssetDatabase.IsValidFolder(TempAssetFolder))
+            {
+                AssetDatabase.DeleteAsset(TempAssetFolder);
+                AssetDatabase.SaveAssets();
+                AssetDatabase.Refresh();
+            }
+        }
+
+        [Test]
+        public void GetTileData_RoundTripsSerializedSurfaceAndSpriteReferencesThroughAssetDatabase()
+        {
+            if (AssetDatabase.IsValidFolder(TempAssetFolder)) AssetDatabase.DeleteAsset(TempAssetFolder);
+            AssetDatabase.CreateFolder("Assets/_Project/Tests/EditMode/Level", "TempThemeTileRoundTrip");
+
+            string texturePath = TempAssetFolder + "/round-trip-sheet.asset";
+            var persistentTexture = new Texture2D(16, 8, TextureFormat.RGBA32, false);
+            AssetDatabase.CreateAsset(persistentTexture, texturePath);
+            for (int column = 0; column < 2; column++)
+            {
+                Sprite sprite = Sprite.Create(persistentTexture, new Rect(column * 8, 0, 8, 8), new Vector2(.5f, .5f), 8f);
+                sprite.name = $"round-trip_{column}_0";
+                AssetDatabase.AddObjectToAsset(sprite, persistentTexture);
+            }
+            AssetDatabase.SaveAssets();
+            AssetDatabase.ImportAsset(texturePath, ImportAssetOptions.ForceUpdate);
+
+            Sprite[] persistentSprites = AssetDatabase.LoadAllAssetsAtPath(texturePath)
+                .OfType<Sprite>()
+                .OrderBy(sprite => sprite.name, System.StringComparer.Ordinal)
+                .ToArray();
+            Assert.That(persistentSprites, Has.Length.EqualTo(2));
+
+            var surface = new LevelThemeSurface();
+            surface.Fill.Add(new LevelThemeTile(0, 0));
+            surface.FillWeights.Add(1);
+            surface.FillPattern.AddRange(new[]
+            {
+                new LevelThemeTile(0, 0), new LevelThemeTile(1, 0),
+                new LevelThemeTile(0, 0), new LevelThemeTile(1, 0)
+            });
+            surface.FillPatternWidth = 2;
+            surface.FillPatternHeight = 2;
+            surface.Rules.Add(0, new List<LevelThemeTile> { new LevelThemeTile(1, 0) });
+            surface.RuleWeights.Add(0, new List<int> { 1 });
+            surface.RulePatterns.Add(1, new List<LevelThemeTile>
+            {
+                new LevelThemeTile(0, 0), new LevelThemeTile(1, 0)
+            });
+            surface.RulePatternSizes.Add(1, (2, 1));
+
+            string tilePath = TempAssetFolder + "/round-trip-theme.asset";
+            if (themeTile != null) Object.DestroyImmediate(themeTile);
+            themeTile = ThemeTileFactory.CreateSurfaceAsset(tilePath, surface, persistentSprites, 2);
+            AssetDatabase.SaveAssets();
+
+            var beforeReload = new SerializedObject(themeTile);
+            Assert.That(beforeReload.FindProperty("fill").arraySize, Is.EqualTo(1));
+            Assert.That(beforeReload.FindProperty("fillWeights").arraySize, Is.EqualTo(1));
+            Assert.That(beforeReload.FindProperty("fillPattern").arraySize, Is.EqualTo(4));
+            Assert.That(beforeReload.FindProperty("sprites").arraySize, Is.EqualTo(2));
+            Assert.That(beforeReload.FindProperty("sprites").GetArrayElementAtIndex(1).objectReferenceValue,
+                Is.SameAs(persistentSprites[1]));
+            Assert.That(beforeReload.FindProperty("rules").arraySize, Is.EqualTo(2));
+
+            Resources.UnloadAsset(themeTile);
+            AssetDatabase.ImportAsset(tilePath, ImportAssetOptions.ForceUpdate);
+            themeTile = AssetDatabase.LoadAssetAtPath<ThemeTile>(tilePath);
+            Assert.That(themeTile, Is.Not.Null);
+
+            var afterReload = new SerializedObject(themeTile);
+            Assert.That(afterReload.FindProperty("fill").arraySize, Is.EqualTo(1));
+            Assert.That(afterReload.FindProperty("fillWeights").arraySize, Is.EqualTo(1));
+            Assert.That(afterReload.FindProperty("fillPattern").arraySize, Is.EqualTo(4));
+            Assert.That(afterReload.FindProperty("fillPatternWidth").intValue, Is.EqualTo(2));
+            Assert.That(afterReload.FindProperty("fillPatternHeight").intValue, Is.EqualTo(2));
+            Assert.That(afterReload.FindProperty("sprites").arraySize, Is.EqualTo(2));
+            Assert.That(afterReload.FindProperty("columns").intValue, Is.EqualTo(2));
+            SerializedProperty spriteReferences = afterReload.FindProperty("sprites");
+            for (int index = 0; index < persistentSprites.Length; index++)
+                Assert.That(spriteReferences.GetArrayElementAtIndex(index).objectReferenceValue,
+                    Is.SameAs(persistentSprites[index]));
+            Assert.That(afterReload.FindProperty("rules").arraySize, Is.EqualTo(2));
+
+            bool hasRuleVariants = false;
+            bool hasRulePattern = false;
+            SerializedProperty rules = afterReload.FindProperty("rules");
+            for (int index = 0; index < rules.arraySize; index++)
+            {
+                SerializedProperty rule = rules.GetArrayElementAtIndex(index);
+                bool hasVariants = rule.FindPropertyRelative("variants").arraySize == 1
+                    && rule.FindPropertyRelative("weights").arraySize == 1;
+                bool hasPattern = rule.FindPropertyRelative("pattern").arraySize == 2
+                    && rule.FindPropertyRelative("patternWidth").intValue == 2
+                    && rule.FindPropertyRelative("patternHeight").intValue == 1;
+                hasRuleVariants |= hasVariants;
+                hasRulePattern |= hasPattern;
+            }
+            Assert.That(hasRuleVariants, Is.True);
+            Assert.That(hasRulePattern, Is.True);
+
+            var cell = new Vector3Int(3, 3, 0);
+            ground.SetTile(cell, themeTile);
+            Assert.DoesNotThrow(() => ground.GetSprite(cell));
+            Assert.That(ground.GetSprite(cell), Is.SameAs(persistentSprites[1]));
         }
 
         [Test]

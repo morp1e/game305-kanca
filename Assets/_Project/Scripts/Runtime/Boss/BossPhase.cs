@@ -17,6 +17,8 @@ namespace Game.Boss
     {
         [Tooltip("Bu canın altında faz kuyruğa alınır.")] public float enterAtHealth = 10f;
         [Tooltip("Faz geçişi, s. Ö: oynayarak ayarlanacak.")] public float transitionDuration = 2f;
+        [Tooltip("Devriye hızı, u/s.")] public float patrolSpeed = 1.5f;
+        [Tooltip("Takip hızı, u/s.")] public float chaseSpeed = 2f;
         [Tooltip("Telegraph çarpanı.")] public float telegraphScale = 0.8f;
         [Tooltip("En kısa telegraph, s. Ö: oynayarak ayarlanacak.")] public float minTelegraph = 0.45f;
         [Tooltip("Saldırılar arasındaki en kısa süre, s.")] public float idleMin = 0.3f;

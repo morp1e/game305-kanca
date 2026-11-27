@@ -48,6 +48,12 @@ namespace Game.CameraRig
             {
                 cameraStart = targetCamera.transform.position;
                 layerStart = transform.position;
+                if (!viewBottomAnchor && !Mathf.Approximately(factor.x, factor.y))
+                {
+                    // Farklı dikey çarpan açık parallaxY değeridir.
+                    layerStart.y = AtmosphereMath.LayerStartY(default, renderedHeight, bottomOffset, cameraStart.y, true);
+                    transform.position = layerStart;
+                }
             }
             UpdateTiledWidth(true);
         }

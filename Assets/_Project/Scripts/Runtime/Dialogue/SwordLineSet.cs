@@ -32,6 +32,10 @@ namespace Game.Dialogue
         [Min(1f)] public float charactersPerSecond = 28f;
         [Tooltip("Oyuncu bu süre hareketsiz kalınca Idle bir kez söylenir (s). Kaynak: Ö.")]
         [Min(0f)] public float idleSeconds = 8f;
+        [Tooltip("Kalkan ipucu tekrarından önce beklenecek süre (s).")]
+        [Min(0f)] public float shieldHintCooldown = 20f;
+        [Tooltip("Bölüm boyunca söylenebilecek kalkan ipucu sayısı.")]
+        [Min(0)] public int shieldHintLimit = 3;
         [Tooltip("Son fırlamadan sonra bu sürede saplanırsa zincir sayılır (s). Kaynak: Ö.")]
         [Min(0f)] public float chainWindow = 1.2f;
         [Tooltip("Oyuncu hareket sayılma eşiği (u). Kaynak: Ö.")]
@@ -58,7 +62,8 @@ namespace Game.Dialogue
             Make(SwordCue.Respawn, "Yeniden buradayız. Bu kez dikkat.", "Döndün. Özlemiş gibi yapayım.", "Tamam, planı bu kez uygula."),
             Make(SwordCue.Idle, "Mola mı? Benim de keskinliğim dinlensin.", "Hareketsizliğin etkileyici.", "Bir yere mi gidiyorduk?"),
             Make(SwordCue.HitLanded, "İşte böyle. Tam kıvamında.", "Bir çizik de benden.", "Güzel vuruş. Devam et."),
-            Make(SwordCue.SwingMissed, "Havayı kestik. Hava teşekkür etti.", "Biraz daha sola mı?", "Iskaladık. Tekrar dene.")
+            Make(SwordCue.SwingMissed, "Havayı kestik. Hava teşekkür etti.", "Biraz daha sola mı?", "Iskaladık. Tekrar dene."),
+            Make(SwordCue.BlockedHitHint, "Kalkanın önüne vurma. Arkasına geç, sonra indir.", "Bu kalkan önden kapanıyor. Arka tarafını dene.")
         };
 
         public void EnsureCombatCues()
@@ -67,6 +72,7 @@ namespace Game.Dialogue
             var expanded = new System.Collections.Generic.List<CueLines>(cues ?? Array.Empty<CueLines>());
             if (GetCue(SwordCue.HitLanded) == null) expanded.Add(Make(SwordCue.HitLanded, "İşte böyle. Tam kıvamında.", "Bir çizik de benden.", "Güzel vuruş. Devam et."));
             if (GetCue(SwordCue.SwingMissed) == null) expanded.Add(Make(SwordCue.SwingMissed, "Havayı kestik. Hava teşekkür etti.", "Biraz daha sola mı?", "Iskaladık. Tekrar dene."));
+            if (GetCue(SwordCue.BlockedHitHint) == null) expanded.Add(Make(SwordCue.BlockedHitHint, "Kalkanın önüne vurma. Arkasına geç, sonra indir.", "Bu kalkan önden kapanıyor. Arka tarafını dene."));
             cues = expanded.ToArray();
         }
 

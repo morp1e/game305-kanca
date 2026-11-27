@@ -3,6 +3,12 @@ using System.Collections.Generic;
 
 namespace Game.Boss
 {
+    public static class BossAttackMath
+    {
+        public static float WaveMaximumDistance(float speed, float lifetime) => Math.Max(0f, speed) * Math.Max(0f, lifetime);
+        public static bool LifetimeElapsed(float elapsed, float lifetime) => elapsed >= lifetime;
+    }
+
     /// <summary>Saldırı listesini menzil ve arka arkaya kullanım sınırına göre seçer.</summary>
     public static class BossAttackSelector
     {

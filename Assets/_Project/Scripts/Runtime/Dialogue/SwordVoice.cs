@@ -1,6 +1,7 @@
 using Game.Core;
 using Game.Combat;
 using Game.Hook;
+using Game.Audio;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -13,6 +14,7 @@ namespace Game.Dialogue
         [SerializeField] SwordLineSet lines;
         [SerializeField] GrappleHook hook;
         [SerializeField] SwordVoiceEvents swordEvents;
+        [SerializeField] SwordAttack swordAttack;
         [SerializeField, FormerlySerializedAs("sword")] Transform hookVisual;
         [SerializeField] GameEvent deathEvent;
         [SerializeField] GameEvent respawnEvent;
@@ -39,10 +41,13 @@ namespace Game.Dialogue
         Texture2D bubbleTexture;
         float typeElapsed;
         float displayRemaining;
+        float lastShieldHint = float.NegativeInfinity;
+        int shieldHintCount;
 
         void Awake()
         {
             selector = new LineSelector();
+            if (swordAttack == null) swordAttack = GetComponent<SwordAttack>();
             if (player == null) player = transform;
             lastPlayerPosition = player.position;
             CreateBubble();
@@ -56,6 +61,7 @@ namespace Game.Dialogue
                 hook.StateChanged += OnHookStateChanged;
             }
             if (swordEvents != null) { swordEvents.HitLanded += OnSwordHit; swordEvents.SwingMissed += OnSwordMiss; }
+            if (swordAttack != null) swordAttack.BlockedHitOccurred += OnBlockedHit;
             if (deathEvent != null) deathEvent.Register(OnDeath);
             if (respawnEvent != null) respawnEvent.Register(OnRespawn);
         }
@@ -64,6 +70,7 @@ namespace Game.Dialogue
         {
             if (hook != null) hook.StateChanged -= OnHookStateChanged;
             if (swordEvents != null) { swordEvents.HitLanded -= OnSwordHit; swordEvents.SwingMissed -= OnSwordMiss; }
+            if (swordAttack != null) swordAttack.BlockedHitOccurred -= OnBlockedHit;
             if (deathEvent != null) deathEvent.Unregister(OnDeath);
             if (respawnEvent != null) respawnEvent.Unregister(OnRespawn);
         }
@@ -103,6 +110,14 @@ namespace Game.Dialogue
         void OnRespawn() => Speak(SwordCue.Respawn);
         void OnSwordHit() => Speak(SwordCue.HitLanded);
         void OnSwordMiss() => Speak(SwordCue.SwingMissed);
+
+        void OnBlockedHit(Vector2 point, Vector2 direction)
+        {
+            if (lines == null || !SfxSelection.CanSpeakShieldHint(Time.time, lastShieldHint, shieldHintCount, lines.shieldHintCooldown, lines.shieldHintLimit)) return;
+            shieldHintCount++;
+            lastShieldHint = Time.time;
+            Speak(SwordCue.BlockedHitHint);
+        }
 
         void Speak(SwordCue cue)
         {

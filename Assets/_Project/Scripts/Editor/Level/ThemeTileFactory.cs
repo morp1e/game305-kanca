@@ -40,9 +40,9 @@ namespace Game.Editor.Level
             }
         }
 
-        internal static void CreateSurfaceAssets(LevelThemeData theme)
+        internal static void CreateSurfaceAssets(LevelThemeData theme, string assetFolder = null)
         {
-            string folder = TileDirectory + theme.Id;
+            string folder = string.IsNullOrWhiteSpace(assetFolder) ? TileDirectory + theme.Id : assetFolder.TrimEnd('/');
             EnsureFolder(folder);
             foreach (var pair in theme.Surfaces)
             {
@@ -61,17 +61,31 @@ namespace Game.Editor.Level
                     if (index >= 0 && index < sprites.Length) sprites[index] = sprite;
                 }
                 string assetPath = folder + "/" + theme.Id + "_" + pair.Key + ".asset";
-                ThemeTile tile = AssetDatabase.LoadAssetAtPath<ThemeTile>(assetPath);
-                if (tile == null)
-                {
-                    tile = ScriptableObject.CreateInstance<ThemeTile>();
-                    tile.name = theme.Id + "_" + pair.Key;
-                    AssetDatabase.CreateAsset(tile, assetPath);
-                }
-                tile.Configure(surface, sprites, columns);
-                EditorUtility.SetDirty(tile);
+                CreateSurfaceAsset(assetPath, surface, sprites, columns);
             }
             AssetDatabase.SaveAssets();
+        }
+
+        public static ThemeTile CreateSurfaceAsset(string assetPath, LevelThemeSurface surface, Sprite[] sheetSprites, int sheetColumns)
+        {
+            if (string.IsNullOrWhiteSpace(assetPath) || !assetPath.StartsWith("Assets/", StringComparison.Ordinal)
+                || !assetPath.EndsWith(".asset", StringComparison.Ordinal))
+                throw new ArgumentException("Tema karo asset yolu Assets/ altında .asset ile bitmeli.", nameof(assetPath));
+            if (surface == null) throw new ArgumentNullException(nameof(surface));
+
+            string folder = Path.GetDirectoryName(assetPath).Replace('\\', '/');
+            EnsureFolder(folder);
+            ThemeTile tile = AssetDatabase.LoadAssetAtPath<ThemeTile>(assetPath);
+            if (tile == null)
+            {
+                tile = ScriptableObject.CreateInstance<ThemeTile>();
+                tile.name = Path.GetFileNameWithoutExtension(assetPath);
+                AssetDatabase.CreateAsset(tile, assetPath);
+            }
+
+            tile.Configure(surface, sheetSprites, sheetColumns);
+            EditorUtility.SetDirty(tile);
+            return tile;
         }
 
         static int TextureWidth(string path)

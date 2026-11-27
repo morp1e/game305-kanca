@@ -78,6 +78,21 @@ Unity Asset Store içeriği yalnız esaslı özgün içerikle birlikte, ürünü
 
 Kullanılan içerik: Kenney, Pixel Platformer pack, CC0 1.0 Universal. Atıf zorunlu değildir; nezaket kredisi olarak Kenney'e teşekkür ederiz. Dosyalar: `Assets/ThirdParty/Kenney_PixelPlatformer/`.
 
+Sprint A ses paketi: aşağıdaki kaynaklar CC0 1.0 olarak 2026-11-27'de doğrulandı. Kenney paketlerinde arşiv `License.txt` dosyası ve ürün sayfası, OpenGameArt paketlerinde sayfanın yalnız CC0 gösteren lisans alanı kontrol edildi. Çoklu lisanslı Battle Sound Effects ve CC-BY paketleri kullanılmadı.
+
+| Asset | Tür | Üretici ve kaynak URL | Lisans ve sürüm | Edinme tarihi | İzin ve sınırlar | Atıf metni | Değişiklik | Projedeki yol | Kanıt | Kontrol eden |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Kenney Impact Sounds | Ses efekti | Kenney, https://kenney.nl/assets/impact-sounds | CC0 1.0 Universal (paket 1.0) | 2026-11-27 | Kamu malı; sınırlama yok | Zorunlu değil (isteğe bağlı: Kenney) | Yok; yeniden adlandırıldı | `Assets/_Project/Audio/SFX/` | `License.txt`, ürün sayfası | Ekip |
+| Kenney RPG Audio | Ses efekti | Kenney, https://kenney.nl/assets/rpg-audio | CC0 1.0 Universal | 2026-11-27 | Kamu malı; sınırlama yok | Zorunlu değil | Yok; yeniden adlandırıldı | `Assets/_Project/Audio/SFX/` | `License.txt`, ürün sayfası | Ekip |
+| Kenney Interface Sounds | UI ses efekti | Kenney, https://kenney.nl/assets/interface-sounds | CC0 1.0 Universal | 2026-11-27 | Kamu malı; sınırlama yok | Zorunlu değil | Yok; yeniden adlandırıldı | `Assets/_Project/Audio/SFX/` | `License.txt`, ürün sayfası | Ekip |
+| 80 CC0 RPG SFX | Ses efekti | rubberduck, https://opengameart.org/content/80-cc0-rpg-sfx | CC0 1.0 Universal | 2026-11-27 | Kamu malı; sınırlama yok | Zorunlu değil | Yok; yeniden adlandırıldı | `Assets/_Project/Audio/SFX/` | OGA sayfası lisans alanı | Ekip |
+| 75 CC0 breaking / falling / hit sfx | Ses efekti | rubberduck, https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx | CC0 1.0 Universal | 2026-11-27 | Kamu malı; sınırlama yok | Zorunlu değil | Yok; yeniden adlandırıldı | `Assets/_Project/Audio/SFX/` | OGA sayfası lisans alanı | Ekip |
+| 80 CC0 creature SFX | Ses efekti | rubberduck, https://opengameart.org/content/80-cc0-creature-sfx | CC0 1.0 Universal | 2026-11-27 | Kamu malı; sınırlama yok | Zorunlu değil | Yok; yeniden adlandırıldı | `Assets/_Project/Audio/SFX/` | OGA sayfası lisans alanı | Ekip |
+| 100 CC0 metal and wood SFX | Ses efekti | rubberduck, https://opengameart.org/content/100-cc0-metal-and-wood-sfx | CC0 1.0 Universal | 2026-11-27 | Kamu malı; sınırlama yok | Zorunlu değil | Yok; yeniden adlandırıldı | `Assets/_Project/Audio/SFX/` | OGA sayfası lisans alanı | Ekip |
+| Swishes Sound Pack | Ses efekti | artisticdude, https://opengameart.org/content/swishes-sound-pack | CC0 1.0 Universal | 2026-11-27 | Kamu malı; sınırlama yok | Zorunlu değil | Yok; yeniden adlandırıldı | `Assets/_Project/Audio/SFX/` | OGA sayfası lisans alanı | Ekip |
+| Earthquake and Open sesame | Ses efekti | mieki256, https://opengameart.org/content/earthquake-and-open-sesame | CC0 1.0 Universal | 2026-11-27 | Kamu malı; sınırlama yok | Zorunlu değil | Kırpma çalma sırasında 1,5 sn ile sınırlı | `Assets/_Project/Audio/SFX/` | OGA sayfası lisans alanı | Ekip |
+| Rumble FX | Ses efekti | cinameng, https://opengameart.org/content/rumble-fx | CC0 1.0 Universal | 2026-11-27 | Kamu malı; sınırlama yok | Zorunlu değil | Kırpma çalma sırasında 1,5 sn ile sınırlı | `Assets/_Project/Audio/SFX/` | OGA sayfası lisans alanı | Ekip |
+
 Celeste `Player.cs` hareket kodu, MIT License, Noel Berry (2018), https://github.com/NoelFB/Celeste. Uyarlanan kodla birlikte MIT lisans bildirimini koruyun; lisans metni `tools/reference/celeste/LICENSE` içindedir.
 
 ### 3.5 Yaş ve içerik tanımı

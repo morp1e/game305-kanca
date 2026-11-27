@@ -22,10 +22,16 @@ namespace Game.Enemies
                     break;
                 case EnemyState.Chase:
                     FaceTarget();
-                    if (IsInAttackRange() && cooldownRemaining <= 0f)
+                    BruteLogic.ChaseDecision decision = GetChaseDecision();
+                    if (decision == BruteLogic.ChaseDecision.Attack)
                     {
                         SetHorizontal(0f);
                         ChangeState(EnemyState.Telegraph);
+                        break;
+                    }
+                    if (decision == BruteLogic.ChaseDecision.HoldForCooldown)
+                    {
+                        SetHorizontal(0f);
                         break;
                     }
                     if (!CanAdvanceOnGround()) SetHorizontal(0f);
@@ -57,14 +63,31 @@ namespace Game.Enemies
             }
         }
 
-        bool IsInAttackRange()
+        BruteLogic.ChaseDecision GetChaseDecision()
         {
-            if (!HasTarget) return false;
-            Vector2 offset = TargetPosition - (Vector2)transform.position;
-            float range = BruteLogic.EffectiveAttackRange(Tuning.attackRange,
-                Tuning.attackBoxForward, Tuning.attackBoxSize);
-            return BruteLogic.IsInsideAttackBox(offset, range, Tuning.attackBoxSize) &&
-                BruteLogic.CanStartAttack(Mathf.Abs(offset.x), range, cooldownRemaining);
+            if (!HasTarget) return BruteLogic.ChaseDecision.Approach;
+
+            Collider2D bruteCollider = GetComponent<Collider2D>();
+            Collider2D targetCollider = Target.GetComponent<Collider2D>();
+            Bounds bruteBounds = bruteCollider != null
+                ? bruteCollider.bounds
+                : new Bounds(transform.position, Vector3.one);
+            Bounds targetBounds = targetCollider != null
+                ? targetCollider.bounds
+                : new Bounds(TargetPosition, Vector3.zero);
+
+            float edgeDistance = Facing > 0
+                ? targetBounds.min.x - bruteBounds.max.x
+                : bruteBounds.min.x - targetBounds.max.x;
+            float boxHalfHeight = Mathf.Max(0f, Tuning.attackBoxSize.y) * .5f;
+            float boxMinY = transform.position.y - boxHalfHeight;
+            float boxMaxY = transform.position.y + boxHalfHeight;
+            bool targetOverlapsAttackHeight = targetBounds.max.y >= boxMinY && targetBounds.min.y <= boxMaxY;
+
+            return BruteLogic.DecideChase(edgeDistance, Tuning.attackRange,
+                Tuning.attackBoxForward, Tuning.attackBoxSize, bruteBounds.size.x,
+                targetBounds.size.x, Tuning.preferredSpacing, targetOverlapsAttackHeight,
+                cooldownRemaining);
         }
 
         protected override void OnBrainReset()

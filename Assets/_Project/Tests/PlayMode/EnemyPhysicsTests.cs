@@ -502,13 +502,21 @@ namespace Game.Tests
         [UnityTest]
         public IEnumerator SwordBlockEmitsBlockedFeedbackWithoutNormalHitEvent()
         {
+            floor = new GameObject("Ground") { layer = LayerMask.NameToLayer("Ground") };
+            floor.transform.position = new Vector2(0f, -.5f);
+            floor.AddComponent<BoxCollider2D>().size = new Vector2(12f, 1f);
             BruteBrain brute = BuildBrute();
             definition.shieldArcDegrees = 120f;
-            enemy.transform.position = new Vector2(1f, 0f);
+            enemy.transform.position = new Vector2(1f, 1.2f);
             BuildPlayer();
-            playerObject.transform.position = Vector2.zero;
+            playerObject.transform.position = new Vector2(0f, .9f);
+            Rigidbody2D playerBody = playerObject.GetComponent<Rigidbody2D>();
+            playerBody.position = playerObject.transform.position;
+            playerObject.GetComponent<PlayerInputReader>().SetMoveXOverride(0f);
+            enemy.GetComponent<ContactDamage>().enabled = false;
             // The player stands to the Brute's left; face the shield toward the incoming sword.
             typeof(EnemyBrain).GetProperty("Facing", Private).SetValue(brute, -1);
+            brute.enabled = false;
             swordTuning = ScriptableObject.CreateInstance<SwordTuning>();
             swordTuning.bladeLength = 2.3f;
             swordTuning.bladeRadius = .12f;
@@ -527,7 +535,7 @@ namespace Game.Tests
             Physics2D.SyncTransforms();
 
             var step = new ComboStep { damage = 1f, knockback = 10f };
-            Vector2 playerStart = playerObject.GetComponent<Rigidbody2D>().position;
+            Vector2 playerStart = playerBody.position;
             Vector2 bruteStart = enemy.GetComponent<Rigidbody2D>().position;
             typeof(SwordAttack).GetMethod("CheckBladeAt", Private).Invoke(swordAttack, new object[] { 0f, step });
 
@@ -536,8 +544,9 @@ namespace Game.Tests
             Assert.That(health.Health, Is.EqualTo(5f));
             Assert.That(blockedHit, Is.True);
             Assert.That(normalHit, Is.False);
-            Assert.That(playerObject.GetComponent<Rigidbody2D>().position.x, Is.LessThan(playerStart.x - .3f),
-                "önden blok oyuncuyu en az 0,3 birim geri itmeli");
+            float displacement = playerStart.x - playerBody.position.x;
+            Assert.That(displacement, Is.InRange(.3f, .6f),
+                "girdisiz oyuncu önden blokta Brute'tan uzağa 0,3 ile 0,6 birim itilmelidir");
             Assert.That(Vector2.Distance(enemy.GetComponent<Rigidbody2D>().position, bruteStart), Is.LessThan(.03f),
                 "blokta Brute itilmemeli");
         }

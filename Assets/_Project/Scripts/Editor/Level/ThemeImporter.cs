@@ -15,7 +15,7 @@ namespace Game.Editor.Level
         const string ThemeFolder = "Assets/_Project/Data/Levels/Themes/";
         const string TileFolder = ThemeFolder + "Tiles/";
 
-        public static LevelThemeData Import(string themeId)
+        public static LevelThemeData Import(string themeId, string assetFolder = null)
         {
             if (!IsSafeName(themeId))
                 throw new FormatException("Tema kimliği dosya adı olarak kullanılamaz.");
@@ -23,6 +23,7 @@ namespace Game.Editor.Level
             if (!File.Exists(jsonPath)) throw new FileNotFoundException("Tema JSON dosyası bulunamadı: " + jsonPath);
             var theme = LevelThemeJsonParser.Parse(File.ReadAllText(jsonPath));
             if (!string.Equals(theme.Id, themeId, StringComparison.Ordinal)) throw new FormatException($"Tema kimliği dosya adıyla uyuşmuyor: {theme.Id}.");
+            string outputFolder = string.IsNullOrWhiteSpace(assetFolder) ? TileFolder + theme.Id : assetFolder.TrimEnd('/');
 
             var coordinates = CollectCoordinates(theme);
             foreach (var sheet in theme.Sheets)
@@ -34,16 +35,16 @@ namespace Game.Editor.Level
                 if (importer == null) throw new FileNotFoundException("Tema sayfası bulunamadı: " + path);
                 bool changed = ConfigureSheet(importer, sheet.Value.TileSize, theme.PixelsPerUnit);
                 if (changed) importer.SaveAndReimport();
-                CreateTiles(theme, sheet.Key, path, coordinates[sheet.Key]);
+                CreateTiles(theme, sheet.Key, path, coordinates[sheet.Key], outputFolder);
             }
-            ThemeTileFactory.CreateSurfaceAssets(theme);
+            ThemeTileFactory.CreateSurfaceAssets(theme, outputFolder);
             AssetDatabase.SaveAssets();
             return theme;
         }
 
-        public static Tile GetTile(string themeId, string sheetName, LevelThemeTile coordinate)
+        public static Tile GetTile(string themeId, string sheetName, LevelThemeTile coordinate, string assetFolder = null)
         {
-            string path = TilePath(themeId, sheetName, coordinate);
+            string path = TilePath(themeId, sheetName, coordinate, assetFolder);
             return AssetDatabase.LoadAssetAtPath<Tile>(path);
         }
 
@@ -117,17 +118,17 @@ namespace Game.Editor.Level
             }
         }
 
-        static void CreateTiles(LevelThemeData theme, string sheetName, string texturePath, HashSet<LevelThemeTile> coordinates)
+        static void CreateTiles(LevelThemeData theme, string sheetName, string texturePath,
+            HashSet<LevelThemeTile> coordinates, string outputFolder)
         {
             string baseName = Path.GetFileNameWithoutExtension(texturePath);
             var sprites = AssetDatabase.LoadAllAssetsAtPath(texturePath).OfType<Sprite>().ToDictionary(sprite => sprite.name, sprite => sprite);
-            string directory = TileFolder + theme.Id;
-            EnsureFolder(directory);
+            EnsureFolder(outputFolder);
             foreach (var coordinate in coordinates)
             {
                 string spriteName = $"{baseName}_{coordinate.Column}_{coordinate.Row}";
                 if (!sprites.TryGetValue(spriteName, out var sprite)) throw new FormatException($"Sayfada karo yok: {sheetName} [{coordinate.Column},{coordinate.Row}].");
-                string assetPath = TilePath(theme.Id, sheetName, coordinate);
+                string assetPath = TilePath(theme.Id, sheetName, coordinate, outputFolder);
                 var tile = AssetDatabase.LoadAssetAtPath<Tile>(assetPath);
                 if (tile == null)
                 {
@@ -140,12 +141,17 @@ namespace Game.Editor.Level
             }
         }
 
-        public static ThemeTile GetSurfaceTile(string themeId, string surfaceName)
+        public static ThemeTile GetSurfaceTile(string themeId, string surfaceName, string assetFolder = null)
         {
-            return AssetDatabase.LoadAssetAtPath<ThemeTile>($"{TileFolder}{themeId}/{themeId}_{surfaceName}.asset");
+            string folder = string.IsNullOrWhiteSpace(assetFolder) ? TileFolder + themeId : assetFolder.TrimEnd('/');
+            return AssetDatabase.LoadAssetAtPath<ThemeTile>($"{folder}/{themeId}_{surfaceName}.asset");
         }
 
-        static string TilePath(string themeId, string sheetName, LevelThemeTile coordinate) => $"{TileFolder}{themeId}/{themeId}_{sheetName}_{coordinate.Column}_{coordinate.Row}.asset";
+        static string TilePath(string themeId, string sheetName, LevelThemeTile coordinate, string assetFolder = null)
+        {
+            string folder = string.IsNullOrWhiteSpace(assetFolder) ? TileFolder + themeId : assetFolder.TrimEnd('/');
+            return $"{folder}/{themeId}_{sheetName}_{coordinate.Column}_{coordinate.Row}.asset";
+        }
 
         static bool IsSafeName(string value)
         {

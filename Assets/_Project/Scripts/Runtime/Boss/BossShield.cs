@@ -17,9 +17,12 @@ namespace Game.Boss
         bool detached;
         bool broken;
         bool rewindRunning;
+        bool recovering;
+        Quaternion attachedRotation;
         public bool IsAttached => !detached && !broken;
         public bool IsLoose { get; private set; }
         public bool IsBroken => broken;
+        public bool IsGuarding => IsAttached && !recovering;
         public Vector2 Position => body != null ? body.position : transform.position;
 
         public void TakeHit(HitInfo hit)
@@ -42,7 +45,27 @@ namespace Game.Boss
             {
                 Vector2 offset = new Vector2(socketOffset.x * boss.Facing, socketOffset.y);
                 body.MovePosition(boss.BodyPosition + offset);
+                if (boss.Definition != null && boss.Definition.shieldPolicy == BossShieldPolicy.AttachedGuard)
+                {
+                    float downAngle = recovering ? -65f : 0f;
+                    float facingAngle = boss.Facing < 0 ? 180f : 0f;
+                    transform.rotation = Quaternion.Euler(0f, 0f, facingAngle + downAngle);
+                }
             }
+        }
+
+        public bool BlocksHit(Vector3 sourcePosition)
+        {
+            if (boss == null || boss.Definition == null || !IsGuarding) return false;
+            if (boss.Definition.shieldPolicy == BossShieldPolicy.AttachedGuard)
+                return BossCombatMath.IsInsideGuardArc(sourcePosition, boss.transform.position, boss.Facing, boss.Definition.guardArcDegrees);
+            return IsAttached;
+        }
+
+        public void SetRecovering(bool value)
+        {
+            recovering = value && IsAttached && boss != null && boss.Definition != null &&
+                boss.Definition.shieldPolicy == BossShieldPolicy.AttachedGuard;
         }
 
         public void SetLoose(bool loose)
@@ -61,7 +84,9 @@ namespace Game.Boss
             broken = !enabled;
             detached = false;
             IsLoose = false;
-            if (pullable != null) pullable.enabled = enabled;
+            recovering = false;
+            bool detachable = boss == null || boss.Definition == null || boss.Definition.shieldPolicy == BossShieldPolicy.Breakable;
+            if (pullable != null) pullable.enabled = enabled && detachable;
             if (body != null)
             {
                 body.bodyType = RigidbodyType2D.Kinematic;
@@ -79,6 +104,7 @@ namespace Game.Boss
         {
             broken = true;
             detached = false;
+            recovering = false;
             if (pullable != null) pullable.enabled = false;
             if (body != null) body.simulated = false;
             if (visual != null) visual.enabled = false;

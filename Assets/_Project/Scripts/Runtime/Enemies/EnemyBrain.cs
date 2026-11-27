@@ -305,10 +305,9 @@ namespace Game.Enemies
         {
             Collider2D collider = GetComponent<Collider2D>();
             Bounds bounds = collider != null ? collider.bounds : new Bounds(transform.position, Vector3.one);
-            Vector2 edgeOrigin = new Vector2(bounds.center.x + Facing * (bounds.extents.x + .05f), bounds.min.y + .05f);
             Vector2 wallOrigin = new Vector2(bounds.center.x + Facing * (bounds.extents.x + .03f), bounds.center.y);
             bool wall = Physics2D.Raycast(wallOrigin, Vector2.right * Facing, .2f, groundLayers).collider != null;
-            bool ground = Physics2D.Raycast(edgeOrigin, Vector2.down, .15f, groundLayers).collider != null;
+            bool ground = HasGroundAhead(bounds);
             return !wall && ground;
         }
         protected bool GroundOrWallAhead()
@@ -319,16 +318,23 @@ namespace Game.Enemies
         {
             Collider2D collider = GetComponent<Collider2D>();
             Bounds bounds = collider != null ? collider.bounds : new Bounds(transform.position, Vector3.one);
-            Vector2 edgeOrigin = new Vector2(bounds.center.x + Facing * (bounds.extents.x + .05f), bounds.min.y + .05f);
             Vector2 wallOrigin = new Vector2(bounds.center.x + Facing * (bounds.extents.x + .03f), bounds.center.y);
             bool wall = Physics2D.Raycast(wallOrigin, Vector2.right * Facing, .2f, groundLayers).collider != null;
-            bool ground = Physics2D.Raycast(edgeOrigin, Vector2.down, .15f, groundLayers).collider != null;
+            bool ground = HasGroundAhead(bounds);
             bool atPatrolLimit = enforcePatrolRange && Mathf.Abs(transform.position.x - Home.x) >= Tuning.patrolRange;
             if (EnemyMath.ShouldTurnAtWall(wall) || EnemyMath.ShouldTurnAtEdge(ground) || atPatrolLimit)  {
                 Facing *= -1;
                 return false;
             }
             return true;
+        }
+        bool HasGroundAhead(Bounds bounds)
+        {
+            Vector2 origin = new Vector2(bounds.center.x + Facing * (bounds.extents.x + .05f),
+                bounds.min.y + .05f);
+            float probeWidth = Mathf.Max(.08f, bounds.size.x * .1f);
+            Vector2 probeSize = new Vector2(probeWidth, .02f);
+            return Physics2D.BoxCast(origin, probeSize, 0f, Vector2.down, .15f, groundLayers).collider != null;
         }
         bool ShouldSearchForLostPlayer()
         {

@@ -2,6 +2,7 @@ using System;
 
 namespace Game.Level
 {
+    [Serializable]
     public struct LevelThemeTile : IEquatable<LevelThemeTile>
     {
         public int Column;

@@ -30,7 +30,7 @@ Kilise, oyunun ilk mekânı ve oyuncunun Necrosword'un üç fiilini (koş-zıpla
 | D | 142-197 | Kripta: merdivenle inilen alçak tavanlı mezar koridoru | Diken ve dönüş bölgesi | Tavana kanca ile diken geçişi, demir ızgara okuma, kanca + zıplama Spitter menzilinde | `t` | x 150, x 173 (ada) |
 | E | 198-219 | Çan kulesi: dikey şaft, çan, ahşap boyunduruk | Baca duvar zıplaması, çöken blok | Çöken basamaklarda Flyer baskısı | `f` | x 208 (kule dibi), x 207 (2. kat) |
 | F | 220-255 | Üst galeri (triforium) ve gizli çatı arası | Kalkanlıya kancayla çekilme, arkadan vurma | Brute ile açık alan dövüşü | `b` | x 222, x 252 (arena öncesi) |
-| G | 256-297 | Apsis: Zincirli Bekçi arenası | Üç kanca kullanımının hepsi | Boss | Zincirli Bekçi | (arena içi sıfırlama boss belgesinde) |
+| G | 256-297 | Apsis: Kalkanlı Ağır arenası | Brute dersi: Heavy kanca, 120 derece ön kalkanı okuma, Recover'da vurma | Yer darbesi dalgasından zıplayarak veya kancayla kaçış; arka açıklığı bulma | Kalkanlı Ağır | (arena içi sıfırlama boss belgesinde) |
 
 Checkpoint aralıkları (x): 4 → 42 → 75 → 109 → 150 → 173 → 208 / 207 → 222 → 252. En geniş aralık 41 sütun; her ölümcül veya zor geçişten hemen önce bir C var.
 
@@ -248,7 +248,7 @@ y27     ########################################
 
 Galeri, apsise (arena) giden alçak sütunlu koridor. Checkpoint, tabela 9, ardından Brute (x 240). Brute ağırdır: kanca onu çekmez, oyuncuyu ona çeker. Kalkan önde olduğu için doğru oyun kancayla mesafeyi kapatmak, arkasına geçmek ve toparlanmada vurmak. Arena öncesi son checkpoint x 252.
 
-### G: Zincirli Bekçi arenası (x 256-297)
+### G: Kalkanlı Ağır arenası (x 256-297)
 
 ```text
 y45                                               ##
@@ -279,6 +279,8 @@ y22 ################################################
 ```
 
 Eski `Level_01.txt`'nin 6. bölgesindeki arena bloğu (eski x 194-235, satır 1-20) karakter karakter aynı, yalnız 62 sütun sağa kaydırıldı. İç alan 28×12 (x 260-287), `B` iç alanın 15. sütununda (x 274), kapılar zemin hizasında 3 karo, `E` arenadan sonra x 294. Satır indeksleri değişmedi, harita yüksekliği arttığı için arena zemini y 31'de. Kirişler arena prefab'ının nesneleri; haritaya çizilmedi.
+
+Kalkanlı Ağır bu sabit alanda başlar ve Brute'un ağır hedef kuralını sınar: 120 derece ön kalkan, arkadan hasar ve her Recover'da inen kalkan. Boss'un yere vuruşu iki yana zemin dalgası gönderir; oyuncu dalgayı zıplayarak veya arena prefab'ındaki mevcut kirişlere kancalanarak aşar. Kirişler ve `B` konumu değişmez. Saldırı ritmi, değerler ve kanca kullanımı `docs/boss-kalkanli-agir.md` içindedir.
 
 ## Tempo eğrisi
 

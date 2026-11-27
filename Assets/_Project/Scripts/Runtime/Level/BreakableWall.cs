@@ -67,7 +67,7 @@ namespace Game.Level
                 if (solidCollider != null) solidCollider.enabled = false;
                 if (visual != null) visual.enabled = false;
                 if (debris != null) debris.Play();
-                SolidCellRegistry registry = GetComponentInParent<SolidCellRegistry>();
+                SolidCellRegistry registry = FindRegistry();
                 Grid grid = registry != null ? registry.GetComponent<Grid>() : null;
                 if (registry != null && grid != null) registry.Remove(grid.WorldToCell(transform.position));
                 return;
@@ -76,6 +76,20 @@ namespace Game.Level
             reactionRemaining = shakeDuration;
             flashRemaining = flashDuration;
             if (visual != null) visual.color = flashColor;
+        }
+
+        SolidCellRegistry FindRegistry()
+        {
+            SolidCellRegistry parentRegistry = GetComponentInParent<SolidCellRegistry>();
+            if (parentRegistry != null) return parentRegistry;
+
+            SolidCellRegistry[] registries = FindObjectsByType<SolidCellRegistry>(FindObjectsSortMode.None);
+            foreach (SolidCellRegistry registry in registries)
+            {
+                if (registry.gameObject.scene != gameObject.scene) continue;
+                if (registry.GetComponent<Grid>() != null) return registry;
+            }
+            return null;
         }
     }
 }
