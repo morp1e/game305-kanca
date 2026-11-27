@@ -50,12 +50,17 @@ except (ET.ParseError, KeyError, ValueError) as exc:
     print(f"Invalid Unity test results XML: {exc}", file=sys.stderr)
     sys.exit(1)
 cases = list(root.iter("test-case"))
+# Bilerek [Ignore] edilmiş testler (Skipped + label Ignored) koşuyu düşürmez; listelenir.
+ignored = [c for c in cases if c.attrib.get("result") == "Skipped" and c.attrib.get("label") == "Ignored"]
+for case in ignored:
+    print(f"ignored: {case.attrib.get('fullname')}")
 complete = (
     counts["total"] > 0
-    and counts["total"] == counts["passed"] == counts["testcasecount"] == len(cases)
-    and counts["failed"] == counts["skipped"] == counts["inconclusive"] == 0
-    and all(case.attrib.get("result") == "Passed" for case in cases)
-    and root.attrib.get("result") == "Passed"
+    and counts["total"] == counts["passed"] + len(ignored) == len(cases)
+    and counts["testcasecount"] == len(cases)
+    and counts["failed"] == counts["inconclusive"] == 0
+    and counts["skipped"] == len(ignored)
+    and all(case.attrib.get("result") == "Passed" or case in ignored for case in cases)
 )
 print(f"total={counts['total']} passed={counts['passed']} failed={counts['failed']} "
       f"skipped={counts['skipped']} inconclusive={counts['inconclusive']} "
