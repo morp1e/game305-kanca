@@ -85,13 +85,26 @@ namespace Game.Editor.Level
             {
                 var settings = new TextureImporterSettings();
                 importer.ReadTextureSettings(settings);
-                importer.textureType = TextureImporterType.Sprite;
-                importer.filterMode = FilterMode.Point;
-                importer.textureCompression = TextureImporterCompression.Uncompressed;
-                importer.mipmapEnabled = false;
-                settings.spriteMeshType = SpriteMeshType.FullRect;
-                importer.SetTextureSettings(settings);
-                importer.SaveAndReimport();
+                bool changed = importer.textureType != TextureImporterType.Sprite ||
+                    importer.spriteImportMode != SpriteImportMode.Single ||
+                    !Mathf.Approximately(importer.spritePixelsPerUnit, 16f) ||
+                    importer.filterMode != FilterMode.Point ||
+                    importer.textureCompression != TextureImporterCompression.Uncompressed ||
+                    importer.mipmapEnabled || importer.wrapMode != TextureWrapMode.Clamp ||
+                    settings.spriteMeshType != SpriteMeshType.FullRect;
+                if (changed)
+                {
+                    importer.textureType = TextureImporterType.Sprite;
+                    importer.spriteImportMode = SpriteImportMode.Single;
+                    importer.spritePixelsPerUnit = 16f;
+                    importer.filterMode = FilterMode.Point;
+                    importer.textureCompression = TextureImporterCompression.Uncompressed;
+                    importer.mipmapEnabled = false;
+                    importer.wrapMode = TextureWrapMode.Clamp;
+                    settings.spriteMeshType = SpriteMeshType.FullRect;
+                    importer.SetTextureSettings(settings);
+                    importer.SaveAndReimport();
+                }
             }
             Sprite direct = AssetDatabase.LoadAssetAtPath<Sprite>(path);
             if (direct != null) return new[] { direct };

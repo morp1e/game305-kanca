@@ -1,4 +1,5 @@
 using Game.Level;
+using System.IO;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
@@ -10,60 +11,72 @@ namespace Game.Editor.Level
     {
         const string ProjectRoot = "Assets/_Project";
         const string PrefabDir = ProjectRoot + "/Prefabs/Level";
-        const string GreyboxDir = ProjectRoot + "/Art/Pixel/_Greybox";
+        const string ArtDir = ProjectRoot + "/Art/Level";
         const string FontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset";
+        const string CratePrefabPath = ProjectRoot + "/Prefabs/Crate.prefab";
 
         [MenuItem("Tools/Kanca/Bolum Ogelerini Kur")]
         public static void BuildMenu()
         {
             EnsureFolder(ProjectRoot + "/Prefabs");
             EnsureFolder(PrefabDir);
-            Sprite square = AssetDatabase.LoadAssetAtPath<Sprite>(GreyboxDir + "/greybox_square.png");
+            AssetDatabase.Refresh();
+            Sprite crumble = LoadPixelSprite(ArtDir + "/church_crumble_block.png");
+            Sprite breakableWall = LoadPixelSprite(ArtDir + "/church_cracked_wall.png");
+            Sprite signBoard = LoadPixelSprite(ArtDir + "/church_stone_sign.png");
+            Sprite signPost = LoadPixelSprite(ArtDir + "/church_stone_sign_post.png");
+            Sprite crate = LoadPixelSprite(ArtDir + "/church_crate.png");
             TMP_FontAsset font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
-            BuildCrumble(square);
-            BuildBreakableWall(square);
-            BuildTutorialSign(square, font);
+            BuildCrumble(crumble);
+            BuildBreakableWall(breakableWall);
+            BuildTutorialSign(signBoard, signPost, font);
+            BuildCrate(crate);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
         }
 
-        static void BuildCrumble(Sprite square)
+        [MenuItem("Tools/Kanca/Kilise Gorsellerini Kur")]
+        public static void BuildChurchVisuals()
+        {
+            BuildMenu();
+            TorchPrefabFactory.BuildFromAvailableTheme();
+            AssetDatabase.SaveAssets();
+        }
+
+        static void BuildCrumble(Sprite sprite)
         {
             GameObject root = new GameObject("CrumbleBlock") { layer = LayerMask.NameToLayer("Ground") };
             BoxCollider2D collider = root.AddComponent<BoxCollider2D>();
             collider.size = Vector2.one;
-            GameObject visual = CreateSpriteChild(root.transform, "Visual", square,
-                new Color(0.64f, 0.43f, 0.27f), Vector2.one, 0);
+            GameObject visual = CreateSpriteChild(root.transform, "Visual", sprite,
+                Color.white, Vector2.one, 0);
             CrumbleBlock block = root.AddComponent<CrumbleBlock>();
             Set(block, ("solidCollider", collider), ("visual", visual.transform), ("visualRenderer", visual.GetComponent<SpriteRenderer>()));
             SavePrefab(root, "CrumbleBlock");
         }
 
-        static void BuildBreakableWall(Sprite square)
+        static void BuildBreakableWall(Sprite sprite)
         {
             GameObject root = new GameObject("BreakableWall") { layer = LayerMask.NameToLayer("Ground") };
             BoxCollider2D collider = root.AddComponent<BoxCollider2D>();
             collider.size = Vector2.one;
-            GameObject visual = CreateSpriteChild(root.transform, "Visual", square,
-                new Color(0.39f, 0.41f, 0.43f), Vector2.one, 0);
+            GameObject visual = CreateSpriteChild(root.transform, "Visual", sprite,
+                Color.white, Vector2.one, 0);
             ParticleSystem debris = CreateDebris(root.transform);
             BreakableWall wall = root.AddComponent<BreakableWall>();
             Set(wall, ("solidCollider", collider), ("visual", visual.GetComponent<SpriteRenderer>()), ("debris", debris));
             SavePrefab(root, "BreakableWall");
         }
 
-        static void BuildTutorialSign(Sprite square, TMP_FontAsset font)
+        static void BuildTutorialSign(Sprite boardSprite, Sprite postSprite, TMP_FontAsset font)
         {
             GameObject root = new GameObject("TutorialSign");
-            GameObject post = CreateSpriteChild(root.transform, "Post", square,
-                new Color(0.37f, 0.23f, 0.13f), new Vector2(0.12f, 0.72f), 0);
+            GameObject post = CreateSpriteChild(root.transform, "Post", postSprite,
+                Color.white, new Vector2(0.12f, 0.72f), 0);
             post.transform.localPosition = new Vector3(0f, -0.2f, 0f);
-            GameObject board = CreateSpriteChild(root.transform, "Board", square,
-                new Color(0.55f, 0.34f, 0.19f), new Vector2(7.4f, 1.55f), 1);
+            GameObject board = CreateSpriteChild(root.transform, "Board", boardSprite,
+                Color.white, new Vector2(7.4f, 1.55f), 1);
             board.transform.localPosition = new Vector3(0f, 0.8f, 0f);
-            GameObject plate = CreateSpriteChild(root.transform, "ReadabilityPlate", square,
-                new Color(0.08f, 0.07f, 0.12f, 0.86f), new Vector2(7.1f, 1.25f), 2);
-            plate.transform.localPosition = new Vector3(0f, 0.8f, -0.01f);
             GameObject labelObject = new GameObject("Message");
             labelObject.transform.SetParent(root.transform, false);
             labelObject.transform.localPosition = new Vector3(0f, 0.8f, -0.02f);
@@ -80,6 +93,59 @@ namespace Game.Editor.Level
             TutorialSign sign = root.AddComponent<TutorialSign>();
             Set(sign, ("label", label));
             SavePrefab(root, "TutorialSign");
+        }
+
+        static void BuildCrate(Sprite sprite)
+        {
+            GameObject root = PrefabUtility.LoadPrefabContents(CratePrefabPath);
+            try
+            {
+                SpriteRenderer renderer = root.GetComponentInChildren<SpriteRenderer>(true);
+                if (renderer == null)
+                    throw new MissingComponentException("Crate prefab içinde SpriteRenderer bulunamadı.");
+                renderer.sprite = sprite;
+                renderer.color = Color.white;
+                EditorUtility.SetDirty(renderer);
+                PrefabUtility.SaveAsPrefabAsset(root, CratePrefabPath);
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+
+        static Sprite LoadPixelSprite(string path)
+        {
+            if (!File.Exists(path)) throw new FileNotFoundException("Kilise prop görseli bulunamadı: " + path);
+            TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
+            if (importer != null)
+            {
+                var settings = new TextureImporterSettings();
+                importer.ReadTextureSettings(settings);
+                bool changed = importer.textureType != TextureImporterType.Sprite ||
+                    importer.spriteImportMode != SpriteImportMode.Single ||
+                    !Mathf.Approximately(importer.spritePixelsPerUnit, 16f) ||
+                    importer.filterMode != FilterMode.Point ||
+                    importer.textureCompression != TextureImporterCompression.Uncompressed ||
+                    importer.mipmapEnabled || importer.wrapMode != TextureWrapMode.Clamp ||
+                    settings.spriteMeshType != SpriteMeshType.FullRect;
+                if (changed)
+                {
+                    importer.textureType = TextureImporterType.Sprite;
+                    importer.spriteImportMode = SpriteImportMode.Single;
+                    importer.spritePixelsPerUnit = 16f;
+                    importer.filterMode = FilterMode.Point;
+                    importer.textureCompression = TextureImporterCompression.Uncompressed;
+                    importer.mipmapEnabled = false;
+                    importer.wrapMode = TextureWrapMode.Clamp;
+                    settings.spriteMeshType = SpriteMeshType.FullRect;
+                    importer.SetTextureSettings(settings);
+                    importer.SaveAndReimport();
+                }
+            }
+            Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+            if (sprite == null) throw new System.InvalidOperationException("Kilise prop sprite'ı yüklenemedi: " + path);
+            return sprite;
         }
 
         static ParticleSystem CreateDebris(Transform parent)

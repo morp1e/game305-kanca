@@ -12,6 +12,7 @@
       "y": 0,
       "sortingOrder": -100,
       "tileX": true,
+      "tileY": true,
       "anchor": "viewBottom"
     },
     {
@@ -23,6 +24,7 @@
       "y": 3.5,
       "sortingOrder": -60,
       "tileX": true,
+      "decorative": true,
       "anchor": "world"
     },
     {
@@ -34,11 +36,12 @@
       "y": 5.0,
       "sortingOrder": -20,
       "tileX": true,
+      "decorative": true,
       "anchor": "world"
     }
   ],
   "torch": {
-    "sprite": "Assets/ThirdParty/GothicVania/church/environment/derived/candle.png",
+    "sprite": "Assets/_Project/Art/Level/ChurchCandelabrum",
     "fps": 10,
     "color": "#FF9A3C",
     "radius": 5

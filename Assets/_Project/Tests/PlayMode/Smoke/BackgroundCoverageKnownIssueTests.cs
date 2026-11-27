@@ -2,6 +2,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using Game.Atmosphere;
 using Game.CameraRig;
 using Game.Level;
 using Game.Player;
@@ -13,10 +14,11 @@ using UnityEngine.TestTools;
 
 namespace Game.Tests.Smoke
 {
-    [Category("KnownIssue")]
+    [Category("Smoke")]
     public sealed class BackgroundCoverageKnownIssueTests
     {
         const string LevelPath = "Assets/_Project/Scenes/Levels/Level_01.unity";
+        const string AtmospherePath = "Assets/_Project/Data/Levels/Themes/church.atmosphere.json";
 
         static PlayerMotor RequirePlayer()
         {
@@ -42,31 +44,68 @@ namespace Game.Tests.Smoke
             Camera camera = Camera.main;
             ParallaxLayer[] layers = UnityEngine.Object.FindObjectsByType<ParallaxLayer>(FindObjectsSortMode.None);
             Assert.That(layers.Length, Is.GreaterThan(0), "Arka plan parallax katmanı bulunamadı.");
-            float[] positions = { 8f, 60f, 125f, 210f, 280f };
+            Assert.That(File.Exists(AtmospherePath), Is.True, "Kilise atmosfer tanımı bulunamadı.");
+            Assert.That(AtmosphereJson.TryParse(File.ReadAllText(AtmospherePath), out AtmosphereDefinition atmosphere, out string error),
+                Is.True, error);
+            Assert.That(atmosphere.layers.Length, Is.GreaterThan(0), "Kilise atmosfer katmanı bulunamadı.");
+            ParallaxLayer baseLayer = FindLayer(layers, 0);
+            Assert.That(baseLayer, Is.Not.Null, "Arka plan taban katmanı bulunamadı.");
+
+            Vector2[] positions =
+            {
+                new Vector2(8f, 12f),
+                new Vector2(60f, 12f),
+                new Vector2(125f, 10f),
+                new Vector2(210f, 26f),
+                new Vector2(280f, 31f)
+            };
             var gaps = new List<string>();
-            foreach (float x in positions)
+            foreach (Vector2 position in positions)
             {
                 player.ExternalControl = true;
-                player.GetComponent<Rigidbody2D>().position = new Vector2(x, player.Position.y);
-                player.transform.position = new Vector2(x, player.Position.y);
+                player.GetComponent<Rigidbody2D>().position = position;
+                player.transform.position = position;
                 yield return new WaitForSeconds(.2f);
                 float bottom = camera.transform.position.y - camera.orthographicSize;
                 float top = camera.transform.position.y + camera.orthographicSize;
-                foreach (ParallaxLayer layer in layers)
+                CheckCoverage(baseLayer, "taban", position, bottom, top, gaps);
+                for (int i = 1; i < atmosphere.layers.Length; i++)
                 {
-                    SpriteRenderer renderer = layer.GetComponent<SpriteRenderer>();
-                    if (renderer == null)
+                    AtmosphereLayerDefinition definition = atmosphere.layers[i];
+                    if (definition == null || definition.decorative) continue;
+                    ParallaxLayer layer = FindLayer(layers, i);
+                    if (layer == null)
                     {
-                        gaps.Add($"{layer.name} SpriteRenderer eksik x={x}.");
+                        gaps.Add($"AtmosphereLayer_{i} eksik x={position.x} y={position.y}.");
                         continue;
                     }
-                    if (renderer.bounds.min.y > bottom + .1f)
-                        gaps.Add($"{layer.name} alt sınırı x={x} noktasında açık: {renderer.bounds.min.y:F2} > {bottom:F2}.");
-                    if (renderer.bounds.max.y < top - .1f)
-                        gaps.Add($"{layer.name} üst sınırı x={x} noktasında açık: {renderer.bounds.max.y:F2} < {top:F2}.");
+                    CheckCoverage(layer, layer.name, position, bottom, top, gaps);
                 }
             }
             Assert.That(gaps, Is.Empty, string.Join(" | ", gaps));
+        }
+
+        static ParallaxLayer FindLayer(ParallaxLayer[] layers, int index)
+        {
+            string targetName = "AtmosphereLayer_" + index;
+            foreach (ParallaxLayer layer in layers)
+                if (layer.name == targetName) return layer;
+            return null;
+        }
+
+        static void CheckCoverage(ParallaxLayer layer, string label, Vector2 position,
+            float bottom, float top, List<string> gaps)
+        {
+            SpriteRenderer renderer = layer.GetComponent<SpriteRenderer>();
+            if (renderer == null)
+            {
+                gaps.Add($"{label} SpriteRenderer eksik x={position.x} y={position.y}.");
+                return;
+            }
+            if (renderer.bounds.min.y > bottom + .1f)
+                gaps.Add($"{label} alt sınırı x={position.x} y={position.y} noktasında açık: {renderer.bounds.min.y:F2} > {bottom:F2}.");
+            if (renderer.bounds.max.y < top - .1f)
+                gaps.Add($"{label} üst sınırı x={position.x} y={position.y} noktasında açık: {renderer.bounds.max.y:F2} < {top:F2}.");
         }
     }
 }

@@ -15,6 +15,7 @@ namespace Game.Atmosphere
         public int sortingOrder;
         public bool tileX;
         public bool tileY;
+        public bool decorative;
         public string anchor = "world";
     }
 }

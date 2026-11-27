@@ -388,6 +388,8 @@ Her sayfanın köşesine bölüm adını, sürümünü ve tarihi yazın. Fotoğr
 
 - Zemin ve demir yüzeyi 16 PPU piksel karolar kullanır. Tam dolu yüzey 16×8 karo, yani 256×128 px dünya sabitli bir makro desendir. Taş birleşimleri karo hücrelerini aşar; her hücre ayrı çerçeve gibi görünmez.
 - Karo kural maskesinde kuzey, doğu, güney ve batı komşuları sırasıyla 1, 2, 4 ve 8 değeridir. Kenar yalnız komşu olmayan yönde çizilir. İki açık yön aynı köşede birleşir. İç dolguda aynı makro desen kullanılır; kenar varyantları 4:3:2:1 ağırlıkla seçilir.
-- Arka plan tabanı `backgrounds-cathedral-base.png`, 512×288 px ve 16 PPU'dur. Kaynak kilise sahnesi 1× ölçekte korunur; üst tonoz ve alt taş bandı aynı düşük kontrastlı palete eklenir. Taban `viewBottom` ankrajında yatay tekrar eder.
-- Kolon ve korkuluk katmanları dünya ankrajlıdır; yatay paralaksları sırasıyla 0.55 ve 0.25, dikey paralaksları 0'dır. Katmanlar 16 PPU, Point filtreli ve sıkıştırmasız içe aktarılır. Kesirli ölçek kullanılmaz.
-- Arka plan mor doygunluk ve parlaklıkta oynanış katmanından geri durur. Oyuncu, düşman, zemin ve demir yüzey silueti arka plan üstünde ilk bakışta ayrılmalıdır.
+- Arka plan tabanı `backgrounds-cathedral-base.png`, 512×288 px ve 16 PPU'dur. Tonozlar, vitraylar, uzak kolonlar ve alt taş bandı kadrajın tümünde görünür kalır. Taban `viewBottom` ankrajında yatay ve dikey tekrar eder; her kamera yüksekliğinde kadrajı kaplamalıdır.
+- Kolon ve korkuluk katmanları dünya ankrajlıdır; yatay paralaksları sırasıyla 0.55 ve 0.25, dikey paralaksları 0'dır. `church.atmosphere.json` içinde `decorative: true` olarak işaretlenirler. Bu katmanlar derinlik dekorudur, dikey kapsama zorunluluğu taşımaz.
+- Katmanlar 16 PPU, Point filtreli ve sıkıştırmasız içe aktarılır. Kesirli ölçek kullanılmaz.
+- Arka plan düşük kontrastlı, düşük doygunluklu ve orta parlaklıkta arduvaz-mor palet kullanır; siyaha gömülmez. Oyuncu, düşman ve oynanabilir zemin ilk bakışta arka plandan ayrılmalıdır.
+- Tabela taş çerçeveli ve koyu yazı yüzeyli, meşale mum gövdeli ve sıcak alevli, çöken blok ile kırılabilir duvar çatlaklı taş, kasa ise tahta çapraz kuşaklı görünür. Prop görselleri 16 PPU, Point filtreli piksel sprite'tır; görsel değişikliği collider ölçüsünü veya davranışı değiştirmez.
