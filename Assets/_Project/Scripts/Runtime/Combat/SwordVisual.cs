@@ -32,6 +32,7 @@ namespace Game.Combat
         float lastAlpha;
         float lastHandTipDistance;
         bool hasSmearGeometry;
+        Color defaultSparkColor = Color.white;
 
         void Awake()
         {
@@ -67,6 +68,7 @@ namespace Game.Combat
                 spark = sparkObject.AddComponent<ParticleSystem>();
             }
             var main = spark.main;
+            defaultSparkColor = main.startColor.color;
             main.simulationSpace = ParticleSystemSimulationSpace.World;
             if (tuning != null) { main.startLifetime = tuning.sparkLifetime; main.startSpeed = tuning.sparkSpeed; main.startSize = tuning.sparkSize; main.maxParticles = Mathf.Max(1, tuning.finisherSparkCount); }
             var emission = spark.emission; emission.enabled = false;
@@ -231,10 +233,15 @@ namespace Game.Combat
         {
             if (spark != null)
             {
+                var main = spark.main;
+                main.startColor = attack != null && attack.LastHitWasLaunchStrike && tuning != null
+                    ? tuning.launchStrikeSparkColor
+                    : defaultSparkColor;
                 spark.transform.position = point;
                 spark.transform.right = direction;
-                spark.Emit(killed ? (tuning != null ? tuning.finisherSparkCount : 12) :
-                    (tuning != null ? tuning.sparkCount : 7));
+                spark.Emit(killed || attack != null && attack.LastHitWasLaunchStrike
+                    ? (tuning != null ? tuning.finisherSparkCount : 12)
+                    : (tuning != null ? tuning.sparkCount : 7));
             }
 
             if (HitstopService.Instance != null && HitstopService.Instance.IsActive)

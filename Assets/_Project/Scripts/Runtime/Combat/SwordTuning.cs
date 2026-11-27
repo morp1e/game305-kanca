@@ -39,6 +39,14 @@ namespace Game.Combat
         [Tooltip("Adım 3 savuruş sesi. Ö: oynayarak ayarlanacak.")] public AudioClip slash3Audio;
         [Tooltip("Normal isabet sesi. Ö: oynayarak ayarlanacak.")] public AudioClip hitAudio;
         [Tooltip("Bitiriş isabet sesi. Ö: oynayarak ayarlanacak.")] public AudioClip finisherHitAudio;
+        [Tooltip("Kanca çekişi sonrası fırlama vuruşu fırsatı, saniye. Ö: oynayarak ayarlanacak.")] public float launchStrikeWindow = 0.45f;
+        [Tooltip("Fırlama vuruşu hasar çarpanı. Ö: oynayarak ayarlanacak.")] public float launchStrikeDamageMultiplier = 1.5f;
+        [Tooltip("Fırlama vuruşunun ek hitstop süresi, saniye. Ö: oynayarak ayarlanacak.")] public float launchStrikeHitstopBonus = 0.035f;
+        [Tooltip("Fırlama vuruşunun ek sersemletme süresi, saniye. Ö: oynayarak ayarlanacak.")] public float launchStrikeStunBonus = 0.08f;
+        [Tooltip("Fırlama vuruşu geri itme çarpanı. Ö: oynayarak ayarlanacak.")] public float launchStrikeKnockbackMultiplier = 1.5f;
+        [Tooltip("Fırlama vuruşu kamera travması çarpanı. Ö: oynayarak ayarlanacak.")] public float launchStrikeTraumaMultiplier = 1.5f;
+        [Tooltip("Fırlama vuruşu kamera itkisi çarpanı. Ö: oynayarak ayarlanacak.")] public float launchStrikeCameraKickMultiplier = 1.5f;
+        [Tooltip("Fırlama vuruşu kıvılcık rengi. Ö: oynayarak ayarlanacak.")] public Color launchStrikeSparkColor = new Color(1f, 0.48f, 0.16f, 1f);
         [Tooltip("Öldürme sesi. Ö: oynayarak ayarlanacak.")] public AudioClip killAudio;
     }
 }

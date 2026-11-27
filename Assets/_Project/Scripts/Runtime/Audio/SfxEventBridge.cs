@@ -33,7 +33,7 @@ namespace Game.Audio
             button = GetComponent<Button>();
             if (hook != null) { previousHook = hook.State; hook.StateChanged += OnHookState; }
             if (hook != null) hook.NonHookableHit += OnNonHookableHit;
-            if (sword != null) { sword.SlashStarted += OnSlashStarted; sword.HitOccurred += OnHit; sword.BlockedHitOccurred += OnBlocked; }
+            if (sword != null) { sword.SlashStarted += OnSlashStarted; sword.HitOccurred += OnHit; sword.LaunchStrikeHitOccurred += OnLaunchStrikeHit; sword.BlockedHitOccurred += OnBlocked; }
             if (motor != null) { motor.Jumped += OnJump; motor.Landed += OnLand; }
             if (playerHealth != null) playerHealth.Damaged += OnPlayerHurt;
             if (enemy != null) enemy.StateChanged += OnEnemyState;
@@ -51,7 +51,7 @@ namespace Game.Audio
         {
             if (hook != null) hook.StateChanged -= OnHookState;
             if (hook != null) hook.NonHookableHit -= OnNonHookableHit;
-            if (sword != null) { sword.SlashStarted -= OnSlashStarted; sword.HitOccurred -= OnHit; sword.BlockedHitOccurred -= OnBlocked; }
+            if (sword != null) { sword.SlashStarted -= OnSlashStarted; sword.HitOccurred -= OnHit; sword.LaunchStrikeHitOccurred -= OnLaunchStrikeHit; sword.BlockedHitOccurred -= OnBlocked; }
             if (motor != null) { motor.Jumped -= OnJump; motor.Landed -= OnLand; }
             if (playerHealth != null) playerHealth.Damaged -= OnPlayerHurt;
             if (enemy != null) enemy.StateChanged -= OnEnemyState;
@@ -88,9 +88,11 @@ namespace Game.Audio
 
         void OnHit(Vector2 point, Vector2 direction, bool killed)
         {
+            if (sword != null && sword.LastHitWasLaunchStrike) return;
             var ground = Physics2D.OverlapCircle(point, 0.12f, LayerMask.GetMask("Ground"));
             SfxPlayer.Play(ground != null ? "sword_hit_stone" : "sword_hit_flesh");
         }
+        void OnLaunchStrikeHit(Vector2 point, Vector2 direction, bool killed) => SfxPlayer.Play("sword_hit_flesh");
         void OnBlocked(Vector2 point, Vector2 direction) => NotifyBlockedHit();
         void OnNonHookableHit(Collider2D surface) => SfxPlayer.Play("hook_deflect_metal");
         public void NotifyBlockedHit() => SfxPlayer.Play("sword_hit_shield");

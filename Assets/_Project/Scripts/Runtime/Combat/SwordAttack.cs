@@ -30,6 +30,7 @@ namespace Game.Combat
         ContactFilter2D hitFilter;
         HitstopService hitstop;
         GrappleHook hook;
+        LaunchStrikeWindow launchStrike;
         float elapsed, aimAngle, previousElapsed;
         int stepIndex, swingDirection;
         double recoveryStartedAt = double.NegativeInfinity;
@@ -38,8 +39,10 @@ namespace Game.Combat
         public bool IsSlashActive => swinging && elapsed >= CurrentTuning.windup &&
             elapsed < CurrentTuning.windup + CurrentTuning.active;
         public int CurrentStep => stepIndex;
+        public bool LastHitWasLaunchStrike { get; private set; }
         public event Action<int, Vector2, float, float, float, float, float> SlashStarted;
         public event Action<Vector2, Vector2, bool> HitOccurred;
+        public event Action<Vector2, Vector2, bool> LaunchStrikeHitOccurred;
         public event Action<Vector2, Vector2> BlockedHitOccurred;
 
         sealed class PendingKnockback { public Rigidbody2D body; public Vector2 impulse; }
@@ -52,6 +55,9 @@ namespace Game.Combat
             hitFilter = new ContactFilter2D(); hitFilter.SetLayerMask(layers | LayerMask.GetMask("Ground")); hitFilter.useTriggers = true;
             hitstop = HitstopService.Ensure(gameObject); hitstop.Ended += ApplyPendingKnockback;
             hook = GetComponent<GrappleHook>();
+            launchStrike = GetComponent<LaunchStrikeWindow>();
+            if (launchStrike == null) launchStrike = gameObject.AddComponent<LaunchStrikeWindow>();
+            launchStrike.Configure(tuning);
             if (hook != null) hook.StateChanged += OnHookStateChanged;
         }
 
@@ -157,13 +163,26 @@ namespace Game.Combat
                 if (target == null || !hitIds.Add(target.GetInstanceID())) continue;
                 Vector2 hitPoint = collider.ClosestPoint(tip);
                 Vector2 direction = (new Vector2(Mathf.Cos(aimAngle * Mathf.Deg2Rad), Mathf.Sin(aimAngle * Mathf.Deg2Rad)) + Vector2.up * step.knockbackUpBias).normalized;
+                bool launchBonus = launchStrike != null && launchStrike.ConsumeContact();
+                LaunchStrikeBonus bonus = launchBonus
+                    ? LaunchStrikeLogic.CalculateBonus(step.damage, step.knockback, step.hitstop, step.stun,
+                        tuning.traumaOnHit, tuning.cameraKick, tuning.launchStrikeDamageMultiplier,
+                        tuning.launchStrikeKnockbackMultiplier, tuning.launchStrikeHitstopBonus,
+                        tuning.launchStrikeStunBonus, tuning.launchStrikeTraumaMultiplier,
+                        tuning.launchStrikeCameraKickMultiplier)
+                    : default;
+                float damage = launchBonus ? bonus.Damage : step.damage;
+                float knockback = launchBonus ? bonus.Knockback : step.knockback;
+                float hitstopSeconds = launchBonus ? bonus.Hitstop : step.hitstop;
+                float stun = launchBonus ? bonus.Stun : step.stun;
+                LastHitWasLaunchStrike = false;
                 float before = GetHealth(target);
                 HitResult hitResult;
                 if (target is Game.Enemies.EnemyHealth enemyHealth)
-                    hitResult = enemyHealth.TakeHit(new HitInfo(step.damage, direction, 0f, this, step.stun, step.hitstop));
+                    hitResult = enemyHealth.TakeHit(new HitInfo(damage, direction, 0f, this, stun, hitstopSeconds));
                 else
                 {
-                    damageable.TakeHit(new HitInfo(step.damage, direction, 0f, this, step.stun, step.hitstop));
+                    damageable.TakeHit(new HitInfo(damage, direction, 0f, this, stun, hitstopSeconds));
                     hitResult = HitResult.Damaged;
                 }
                 if (hitResult == HitResult.Blocked)
@@ -185,22 +204,26 @@ namespace Game.Combat
                     continue;
                 }
                 if (hitResult == HitResult.Ignored) continue;
+                bool finisherHit = launchBonus;
+                LastHitWasLaunchStrike = finisherHit;
                 bool killed = hitResult == HitResult.Killed || IsDead(target, before);
                 var targetBrain = target.GetComponentInParent<Game.Enemies.EnemyBrain>();
                 bool hasSuperArmor = targetBrain != null && targetBrain.HasTelegraphSuperArmor;
                 Rigidbody2D targetBody = target.GetComponentInParent<Rigidbody2D>();
                 if (!hasSuperArmor && targetBody != null && targetBody.bodyType == RigidbodyType2D.Dynamic)
-                    pending.Add(new PendingKnockback { body = targetBody, impulse = direction * step.knockback });
-                if (step.hitstop > 0f && hitstop != null)
+                    pending.Add(new PendingKnockback { body = targetBody, impulse = direction * knockback });
+                if (hitstopSeconds > 0f && hitstop != null)
                 {
-                    bool accepted = hitstop.Request(step.hitstop, killed ? tuning.killSlowDuration : 0f, tuning.killSlowScale, tuning.hitstopScale);
+                    bool accepted = hitstop.Request(hitstopSeconds, killed ? tuning.killSlowDuration : 0f, tuning.killSlowScale, tuning.hitstopScale);
                     if (accepted) waitingForHitstop = true;
                     else ApplyPendingKnockback();
                 }
                 else ApplyPendingKnockback();
-                traumaEvent?.Raise(tuning.traumaOnHit); kickEvent?.Raise(direction * tuning.cameraKick);
-                voiceEvents?.Hit(); PlayHitAudio(stepIndex, killed);
+                traumaEvent?.Raise(finisherHit ? bonus.Trauma : tuning.traumaOnHit);
+                kickEvent?.Raise(direction * (finisherHit ? bonus.CameraKick : tuning.cameraKick));
+                voiceEvents?.Hit(); PlayHitAudio(stepIndex, killed, finisherHit);
                 HitOccurred?.Invoke(hitPoint, direction, killed);
+                if (finisherHit) LaunchStrikeHitOccurred?.Invoke(hitPoint, direction, killed);
             }
         }
 
@@ -233,9 +256,9 @@ namespace Game.Combat
             AudioClip clip = step == 0 ? tuning.slash1Audio : step == 1 ? tuning.slash2Audio : tuning.slash3Audio;
             if (clip != null) AudioSource.PlayClipAtPoint(clip, transform.position);
         }
-        void PlayHitAudio(int step, bool killed)
+        void PlayHitAudio(int step, bool killed, bool launchStrikeHit)
         {
-            AudioClip clip = killed ? tuning.killAudio : step == 2 ? tuning.finisherHitAudio : tuning.hitAudio;
+            AudioClip clip = killed ? tuning.killAudio : launchStrikeHit || step == 2 ? tuning.finisherHitAudio : tuning.hitAudio;
             if (clip != null) AudioSource.PlayClipAtPoint(clip, transform.position);
         }
 
