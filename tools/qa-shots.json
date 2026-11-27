@@ -1,0 +1,100 @@
+{
+  "shots": [
+    {
+      "id": "level01_start",
+      "scene": "Assets/_Project/Scenes/Levels/Level_01.unity",
+      "playerPos": [4.5, 12.0],
+      "cameraFollowsPlayer": true,
+      "steps": 0,
+      "notes": "Level_01 başlangıcı ve giriş zemini."
+    },
+    {
+      "id": "level01_nef",
+      "scene": "Assets/_Project/Scenes/Levels/Level_01.unity",
+      "playerPos": [70.0, 12.0],
+      "cameraFollowsPlayer": true,
+      "steps": 0,
+      "notes": "Nef bölgesi, zemin ve arka plan katmanları."
+    },
+    {
+      "id": "level01_crypt",
+      "scene": "Assets/_Project/Scenes/Levels/Level_01.unity",
+      "playerPos": [165.0, 10.0],
+      "cameraFollowsPlayer": true,
+      "steps": 0,
+      "notes": "Kripta girişi ve alt koridor."
+    },
+    {
+      "id": "level01_tower_top",
+      "scene": "Assets/_Project/Scenes/Levels/Level_01.unity",
+      "playerPos": [212.0, 26.0],
+      "cameraFollowsPlayer": true,
+      "steps": 0,
+      "notes": "Can kulesinin üst geçidi."
+    },
+    {
+      "id": "level01_boss_arena_kalkanli",
+      "scene": "Assets/_Project/Scenes/Levels/Level_01.unity",
+      "playerPos": [268.0, 31.0],
+      "cameraFollowsPlayer": true,
+      "steps": 0,
+      "notes": "Boss arenası. Kalkanlı Ağır görünür; önizleme prefabı sahneye kaydedilmez."
+    },
+    {
+      "id": "level01_brute_encounter",
+      "scene": "Assets/_Project/Scenes/Levels/Level_01.unity",
+      "playerPos": [235.0, 31.0],
+      "cameraFollowsPlayer": true,
+      "steps": 0,
+      "notes": "Kalkanlı Ağır karşılaşma alanındaki Brute."
+    },
+    {
+      "id": "sandbox_dev_general",
+      "scene": "Assets/_Project/Scenes/Sandbox/Sandbox_Dev.unity",
+      "playerPos": [55.0, 4.0],
+      "cameraFollowsPlayer": false,
+      "steps": 0,
+      "notes": "Geniş genel görünüm; düşman ve boss bölmeleri."
+    },
+    {
+      "id": "sandbox_qa_general",
+      "scene": "Assets/_Project/Scenes/Sandbox/Sandbox_QA.unity",
+      "playerPos": [0.0, 0.0],
+      "cameraFollowsPlayer": false,
+      "steps": 0,
+      "notes": "Sandbox_QA genel görünüm, oyuncu başlangıcı ortada."
+    },
+    {
+      "id": "sandbox_qa_hook_materials",
+      "scene": "Assets/_Project/Scenes/Sandbox/Sandbox_QA.unity",
+      "playerPos": [-9.0, 4.8],
+      "cameraFollowsPlayer": false,
+      "steps": 0,
+      "notes": "Yakın plan; oyuncuyu gizle; taş, demir ve ahşap kanca hedefleri."
+    },
+    {
+      "id": "sandbox_qa_hook_pullables",
+      "scene": "Assets/_Project/Scenes/Sandbox/Sandbox_QA.unity",
+      "playerPos": [9.5, 4.8],
+      "cameraFollowsPlayer": false,
+      "steps": 0,
+      "notes": "Yakın plan; oyuncuyu gizle; Heavy ve Light kanca hedefleri."
+    },
+    {
+      "id": "sandbox_qa_dummies_and_props",
+      "scene": "Assets/_Project/Scenes/Sandbox/Sandbox_QA.unity",
+      "playerPos": [-6.0, -1.5],
+      "cameraFollowsPlayer": false,
+      "steps": 0,
+      "notes": "Yakın plan; oyuncuyu gizle; mankenler, kırılabilir duvar ve çöken blok."
+    },
+    {
+      "id": "sandbox_qa_church_tiles",
+      "scene": "Assets/_Project/Scenes/Sandbox/Sandbox_QA.unity",
+      "playerPos": [9.0, 1.5],
+      "cameraFollowsPlayer": false,
+      "steps": 0,
+      "notes": "Yakın plan; oyuncuyu gizle; kilise karolarında iç dolgu, kenar ve köşe."
+    }
+  ]
+}
