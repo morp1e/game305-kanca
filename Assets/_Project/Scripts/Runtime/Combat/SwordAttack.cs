@@ -36,6 +36,7 @@ namespace Game.Combat
         public int CurrentStep => stepIndex;
         public event Action<int, Vector2, float, float, float, float, float> SlashStarted;
         public event Action<Vector2, Vector2, bool> HitOccurred;
+        public event Action<Vector2, Vector2> BlockedHitOccurred;
 
         sealed class PendingKnockback { public Rigidbody2D body; public Vector2 impulse; }
 
@@ -150,8 +151,23 @@ namespace Game.Combat
                 Vector2 hitPoint = collider.ClosestPoint(tip);
                 Vector2 direction = (new Vector2(Mathf.Cos(aimAngle * Mathf.Deg2Rad), Mathf.Sin(aimAngle * Mathf.Deg2Rad)) + Vector2.up * step.knockbackUpBias).normalized;
                 float before = GetHealth(target);
-                damageable.TakeHit(new HitInfo(step.damage, direction, 0f, this, step.stun, step.hitstop));
-                bool killed = IsDead(target, before);
+                HitResult hitResult;
+                if (target is Game.Enemies.EnemyHealth enemyHealth)
+                    hitResult = enemyHealth.TakeHit(new HitInfo(step.damage, direction, 0f, this, step.stun, step.hitstop));
+                else
+                {
+                    damageable.TakeHit(new HitInfo(step.damage, direction, 0f, this, step.stun, step.hitstop));
+                    hitResult = HitResult.Damaged;
+                }
+                if (hitResult == HitResult.Blocked)
+                {
+                    if (body != null && !body.ExternalControl)
+                        body.Velocity = -direction * Mathf.Max(.5f, step.knockback * .15f);
+                    BlockedHitOccurred?.Invoke(hitPoint, direction);
+                    continue;
+                }
+                if (hitResult == HitResult.Ignored) continue;
+                bool killed = hitResult == HitResult.Killed || IsDead(target, before);
                 var targetBrain = target.GetComponentInParent<Game.Enemies.EnemyBrain>();
                 bool hasSuperArmor = targetBrain != null && targetBrain.HasTelegraphSuperArmor;
                 Rigidbody2D targetBody = target.GetComponentInParent<Rigidbody2D>();

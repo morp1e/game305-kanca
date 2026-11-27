@@ -27,5 +27,28 @@ namespace Game.Tests.EditMode.Level
 
             Assert.Throws<System.FormatException>(() => LevelThemeJsonParser.Parse(json));
         }
+        [Test]
+        public void Parse_ReadsMacroPatternsAndWeightedVariants()
+        {
+            const string json = "{\"id\":\"church\",\"pixelsPerUnit\":16,\"sheets\":{\"main\":{\"path\":\"Assets/a.png\",\"tileSize\":16}},\"surfaces\":{\"ground\":{\"sheet\":\"main\",\"fill\":{\"pattern\":[[[0,0],[1,0]],[[0,1],[1,1]]]},\"rules\":{\"3\":{\"variants\":[[2,0],[3,0]],\"weights\":[1,4]}}}}}";
+
+            LevelThemeSurface surface = LevelThemeJsonParser.Parse(json).Surfaces["ground"];
+
+            Assert.That(surface.FillPatternWidth, Is.EqualTo(2));
+            Assert.That(surface.FillPatternHeight, Is.EqualTo(2));
+            Assert.That(surface.FillPattern[3], Is.EqualTo(new LevelThemeTile(1, 1)));
+            Assert.That(surface.Rules[3], Has.Count.EqualTo(2));
+            Assert.That(surface.RuleWeights[3], Is.EqualTo(new[] { 1, 4 }));
+        }
+
+        [Test]
+        public void Parse_RejectsWeightCountMismatchAndJaggedPattern()
+        {
+            const string badWeights = "{\"id\":\"x\",\"pixelsPerUnit\":16,\"sheets\":{\"s\":{\"path\":\"a.png\",\"tileSize\":16}},\"surfaces\":{\"g\":{\"sheet\":\"s\",\"fill\":{\"variants\":[[0,0]],\"weights\":[1,2]}}}}}";
+            const string badPattern = "{\"id\":\"x\",\"pixelsPerUnit\":16,\"sheets\":{\"s\":{\"path\":\"a.png\",\"tileSize\":16}},\"surfaces\":{\"g\":{\"sheet\":\"s\",\"fill\":{\"pattern\":[[[0,0]],[[1,0],[2,0]]]}}}}}";
+
+            Assert.Throws<System.FormatException>(() => LevelThemeJsonParser.Parse(badWeights));
+            Assert.Throws<System.FormatException>(() => LevelThemeJsonParser.Parse(badPattern));
+        }
     }
 }

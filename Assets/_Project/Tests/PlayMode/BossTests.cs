@@ -128,7 +128,8 @@ namespace Game.Tests
         static IEnumerator BeginAndWait(BossBrain brain)
         {
             brain.BeginFight();
-            for (int i = 0; i < 200 && brain.IsInvulnerable; i++) yield return null;
+            float deadline = Time.time + 2f;
+            while (brain.IsInvulnerable && Time.time < deadline) yield return null;
             Assert.IsFalse(brain.IsInvulnerable, "giriş bitmedi");
         }
 

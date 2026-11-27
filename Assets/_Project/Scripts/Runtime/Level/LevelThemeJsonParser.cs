@@ -35,7 +35,8 @@ namespace Game.Level
                 var surfaceObject = pair.Value as Dictionary<string, object>;
                 if (surfaceObject == null) throw new FormatException($"'{pair.Key}' yüzeyi nesne olmalı.");
                 var surface = new LevelThemeSurface { Sheet = String(surfaceObject, "sheet") };
-                surface.Fill.AddRange(Tiles(surfaceObject, "fill"));
+                ReadTileSet(surfaceObject, "fill", surface.Fill, surface.FillWeights,
+                    surface.FillPattern, out surface.FillPatternWidth, out surface.FillPatternHeight);
                 if (surfaceObject.TryGetValue("rules", out var rulesValue))
                 {
                     var rules = rulesValue as Dictionary<string, object>;
@@ -44,7 +45,20 @@ namespace Game.Level
                     {
                         if (!int.TryParse(rule.Key, NumberStyles.Integer, CultureInfo.InvariantCulture, out int mask) || mask < 0 || mask > 15)
                             throw new FormatException($"Geçersiz karo maskesi: {rule.Key}.");
-                        surface.Rules.Add(mask, Tiles(rule.Value));
+                        var variants = new List<LevelThemeTile>();
+                        var weights = new List<int>();
+                        var pattern = new List<LevelThemeTile>();
+                        ReadTileSet(rule.Value, variants, weights, pattern, out int patternWidth, out int patternHeight);
+                        if (patternWidth > 0)
+                        {
+                            surface.RulePatterns.Add(mask, pattern);
+                            surface.RulePatternSizes.Add(mask, (patternWidth, patternHeight));
+                        }
+                        else
+                        {
+                            surface.Rules.Add(mask, variants);
+                            if (weights.Count > 0) surface.RuleWeights.Add(mask, weights);
+                        }
                     }
                 }
                 theme.Surfaces.Add(pair.Key, surface);
@@ -54,30 +68,71 @@ namespace Game.Level
                 throw new FormatException("Tema id, pixelsPerUnit, sheets ve surfaces alanları geçerli olmalı.");
             foreach (var surface in theme.Surfaces)
             {
-                if (!theme.Sheets.ContainsKey(surface.Value.Sheet) || surface.Value.Fill.Count == 0)
+                if (!theme.Sheets.ContainsKey(surface.Value.Sheet) || (surface.Value.Fill.Count == 0 && surface.Value.FillPattern.Count == 0))
                     throw new FormatException($"'{surface.Key}' yüzeyinin sayfası veya dolgu karosu eksik.");
             }
             return theme;
         }
 
-        static List<LevelThemeTile> Tiles(Dictionary<string, object> owner, string key)
+        static void ReadTileSet(Dictionary<string, object> owner, string key, List<LevelThemeTile> variants,
+            List<int> weights, List<LevelThemeTile> pattern, out int patternWidth, out int patternHeight)
         {
             if (!owner.TryGetValue(key, out var value)) throw new FormatException($"'{key}' alanı eksik.");
-            return Tiles(value);
+            ReadTileSet(value, variants, weights, pattern, out patternWidth, out patternHeight);
         }
 
-        static List<LevelThemeTile> Tiles(object value)
+        static void ReadTileSet(object value, List<LevelThemeTile> variants, List<int> weights,
+            List<LevelThemeTile> pattern, out int patternWidth, out int patternHeight)
+        {
+            patternWidth = 0;
+            patternHeight = 0;
+            if (value is Dictionary<string, object> data)
+            {
+                if (data.TryGetValue("pattern", out var patternValue))
+                {
+                    var rows = patternValue as List<object>;
+                    if (rows == null || rows.Count == 0) throw new FormatException("Makro desen satırları boş veya hatalı.");
+                    patternHeight = rows.Count;
+                    foreach (var rowValue in rows)
+                    {
+                        var row = rowValue as List<object>;
+                        if (row == null || row.Count == 0 || (patternWidth != 0 && row.Count != patternWidth))
+                            throw new FormatException("Makro desen satırları eşit uzunlukta olmalı.");
+                        patternWidth = row.Count;
+                        foreach (var tileValue in row) pattern.Add(Tile(tileValue));
+                    }
+                    return;
+                }
+                if (!data.TryGetValue("variants", out var variantsValue)) throw new FormatException("Varyant nesnesinde variants alanı eksik.");
+                ReadVariants(variantsValue, variants);
+                if (data.TryGetValue("weights", out var weightsValue))
+                {
+                    var values = weightsValue as List<object>;
+                    if (values == null || values.Count != variants.Count) throw new FormatException("weights sayısı variants ile eşleşmeli.");
+                    foreach (var item in values)
+                    {
+                        int weight = Number(item);
+                        if (weight <= 0) throw new FormatException("Ağırlıklar pozitif olmalı.");
+                        weights.Add(weight);
+                    }
+                }
+                return;
+            }
+            ReadVariants(value, variants);
+        }
+
+        static void ReadVariants(object value, List<LevelThemeTile> tiles)
         {
             var values = value as List<object>;
             if (values == null || values.Count == 0) throw new FormatException("Karo listesi boş veya hatalı.");
-            var tiles = new List<LevelThemeTile>(values.Count);
-            foreach (var item in values)
-            {
-                var pair = item as List<object>;
-                if (pair == null || pair.Count != 2) throw new FormatException("Karo koordinatı [sütun,satır] biçiminde olmalı.");
-                tiles.Add(new LevelThemeTile(Number(pair[0]), Number(pair[1])));
-            }
-            return tiles;
+            foreach (var item in values) tiles.Add(Tile(item));
+        }
+
+        static LevelThemeTile Tile(object value)
+        {
+            var pair = value as List<object>;
+            if (pair == null || pair.Count != 2) throw new FormatException("Karo koordinatı [sütun,satır] biçiminde olmalı.");
+            return new LevelThemeTile(Number(pair[0]), Number(pair[1]));
         }
 
         static Dictionary<string, object> Object(Dictionary<string, object> owner, string key)

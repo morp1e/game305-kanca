@@ -58,6 +58,7 @@ namespace Game.Enemies
         Transform shieldVisual;
         Vector3 shieldBasePosition;
         Vector3 shieldBaseScale;
+        Quaternion shieldBaseRotation;
         bool hasSeenPlayer;
         bool searchReachedPosition;
         float searchLookTime;
@@ -79,6 +80,7 @@ namespace Game.Enemies
             {
                 shieldBasePosition = shieldVisual.localPosition;
                 shieldBaseScale = shieldVisual.localScale;
+                shieldBaseRotation = shieldVisual.localRotation;
             }
             if (player == null) player = FindFirstObjectByType<PlayerHealth>();
             if (groundLayers.value == 0) groundLayers = LayerMask.GetMask("Ground");
@@ -220,8 +222,11 @@ namespace Game.Enemies
         {
             if (shieldVisual != null)
             {
-                shieldVisual.localPosition = new Vector3(Mathf.Abs(shieldBasePosition.x) * Facing, shieldBasePosition.y, shieldBasePosition.z);
+                bool lowered = State == EnemyState.Recover;
+                shieldVisual.localPosition = new Vector3(Mathf.Abs(shieldBasePosition.x) * Facing,
+                    shieldBasePosition.y - (lowered ? shieldBaseScale.y * .2f : 0f), shieldBasePosition.z);
                 shieldVisual.localScale = new Vector3(Mathf.Abs(shieldBaseScale.x) * Facing, shieldBaseScale.y, shieldBaseScale.z);
+                shieldVisual.localRotation = shieldBaseRotation * Quaternion.Euler(0f, 0f, lowered ? -18f * Facing : 0f);
             }
             if (bodyRenderer == null) return;
             if (visualPlayer != null) visualPlayer.SetFlip(Facing < 0);
@@ -296,13 +301,13 @@ namespace Game.Enemies
         {
             return GroundOrWallAhead(true);
         }
-        bool GroundOrWallAhead(bool enforcePatrolRange)
+        protected bool GroundOrWallAhead(bool enforcePatrolRange)
         {
             Collider2D collider = GetComponent<Collider2D>();
             Bounds bounds = collider != null ? collider.bounds : new Bounds(transform.position, Vector3.one);
-            Vector2 origin = new Vector2(bounds.center.x, bounds.center.y);
             Vector2 edgeOrigin = new Vector2(bounds.center.x + Facing * (bounds.extents.x + .05f), bounds.min.y + .05f);
-            bool wall = Physics2D.Raycast(origin, Vector2.right * Facing, .15f, groundLayers).collider != null;
+            Vector2 wallOrigin = new Vector2(bounds.center.x + Facing * (bounds.extents.x + .03f), bounds.center.y);
+            bool wall = Physics2D.Raycast(wallOrigin, Vector2.right * Facing, .2f, groundLayers).collider != null;
             bool ground = Physics2D.Raycast(edgeOrigin, Vector2.down, .15f, groundLayers).collider != null;
             bool atPatrolLimit = enforcePatrolRange && Mathf.Abs(transform.position.x - Home.x) >= Tuning.patrolRange;
             if (EnemyMath.ShouldTurnAtWall(wall) || EnemyMath.ShouldTurnAtEdge(ground) || atPatrolLimit)  {

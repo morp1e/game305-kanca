@@ -10,6 +10,7 @@ using Game.Player;
 using Game.Visual;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.Tilemaps;
 using UnityEngine.TestTools;
 namespace Game.Tests
 {
@@ -73,6 +74,43 @@ namespace Game.Tests
             SetField(health, "brain", brain);
             SetField(health, "playerRespawnEvent", respawnEvent);
             enemy.SetActive(true);
+        }
+
+        BruteBrain BuildBrute(float gravityScale = 0f)
+        {
+            definition = ScriptableObject.CreateInstance<EnemyDefinition>();
+            definition.gravityScale = gravityScale;
+            definition.maxHealth = 5f;
+            definition.moveSpeed = 1.5f;
+            definition.chaseSpeed = 2f;
+            definition.detectionRadius = 8f;
+            definition.loseTargetRadius = 10f;
+            definition.targetLostGraceDuration = 1f;
+            definition.noticeWaitDuration = .05f;
+            definition.attackRange = 2f;
+            definition.attackBoxForward = 1f;
+            definition.attackBoxSize = new Vector2(2f, 1.5f);
+            definition.telegraphDuration = .05f;
+            definition.attackDuration = .1f;
+            definition.recoverDuration = .1f;
+            definition.attackCooldown = .2f;
+            definition.attackDamage = 1f;
+            respawnEvent = ScriptableObject.CreateInstance<GameEvent>();
+            enemy = new GameObject("Brute") { layer = LayerMask.NameToLayer("Enemy") };
+            enemy.SetActive(false);
+            enemy.AddComponent<Rigidbody2D>();
+            enemy.AddComponent<BoxCollider2D>().size = new Vector2(1.3f, 2.4f);
+            enemy.AddComponent<ContactDamage>();
+            enemy.AddComponent<HookPullable>();
+            BruteBrain brute = enemy.AddComponent<BruteBrain>();
+            activeBrain = brute;
+            health = enemy.GetComponent<EnemyHealth>();
+            SetField(brute, "definition", definition);
+            SetField(health, "definition", definition);
+            SetField(health, "brain", brute);
+            SetField(health, "playerRespawnEvent", respawnEvent);
+            enemy.SetActive(true);
+            return brute;
         }
 
         [UnityTest]
@@ -285,15 +323,29 @@ namespace Game.Tests
         [UnityTest]
         public IEnumerator WalkerTurnsAtGroundEdgeInsteadOfFalling()
         {
-            GameObject floor = new GameObject("Ground") { layer = LayerMask.NameToLayer("Ground") };
-            floor.transform.position = new Vector2(0f, -.5f);
-            floor.AddComponent<BoxCollider2D>().size = new Vector2(2f, 1f);
+            GameObject grid = new GameObject("Grid", typeof(Grid));
+            GameObject floor = new GameObject("Ground", typeof(Tilemap), typeof(TilemapRenderer));
+            floor.layer = LayerMask.NameToLayer("Ground");
+            floor.transform.SetParent(grid.transform, false);
+            Tilemap map = floor.GetComponent<Tilemap>();
+            Tile tile = ScriptableObject.CreateInstance<Tile>();
+            tile.colliderType = Tile.ColliderType.Grid;
+            for (int x = -1; x < 1; x++) map.SetTile(new Vector3Int(x, -1, 0), tile);
+            TilemapCollider2D tileCollider = floor.AddComponent<TilemapCollider2D>();
+            tileCollider.compositeOperation = Collider2D.CompositeOperation.Merge;
+            CompositeCollider2D composite = floor.AddComponent<CompositeCollider2D>();
+            composite.geometryType = CompositeCollider2D.GeometryType.Polygons;
+            composite.generationType = CompositeCollider2D.GenerationType.Synchronous;
+            (floor.GetComponent<Rigidbody2D>() ?? floor.AddComponent<Rigidbody2D>()).bodyType = RigidbodyType2D.Static;
+            Physics2D.SyncTransforms();
             BuildWalker();
             enemy.transform.position = new Vector2(.7f, .9f);
             yield return new WaitForFixedUpdate();
             Assert.That(enemy.GetComponent<Rigidbody2D>().linearVelocity.x, Is.LessThan(0f));
             Assert.That(enemy.transform.position.y, Is.GreaterThanOrEqualTo(.85f));
-            Object.Destroy(floor);
+            Assert.That(composite.pathCount, Is.LessThan(2), "Walker'ın altındaki karo dikişi ayrı şekil üretmemeli");
+            Object.Destroy(grid);
+            Object.Destroy(tile);
         }
 
         [UnityTest]
@@ -370,13 +422,115 @@ namespace Game.Tests
             enemy.SetActive(true);
             GameObject attacker = new GameObject("Attacker");
             attacker.transform.position = Vector2.right;
-            health.TakeHit(new HitInfo(1f, Vector2.left, 0f, attacker.transform));
+            HitResult front = health.TakeHit(new HitInfo(1f, Vector2.left, 0f, attacker.transform));
+            Assert.That(front, Is.EqualTo(HitResult.Blocked));
             Assert.That(health.Health, Is.EqualTo(2f));
             attacker.transform.position = Vector2.left;
-            health.TakeHit(new HitInfo(1f, Vector2.right, 0f, attacker.transform));
+            HitResult rear = health.TakeHit(new HitInfo(1f, Vector2.right, 0f, attacker.transform));
+            Assert.That(rear, Is.EqualTo(HitResult.Damaged));
             Assert.That(health.Health, Is.EqualTo(1f));
             Object.Destroy(attacker);
             yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator BruteChasesFromDetectionRangeAndAttacksInsideBoxRange()
+        {
+            GameObject floorObject = new GameObject("Floor") { layer = LayerMask.NameToLayer("Ground") };
+            floorObject.transform.position = new Vector2(0f, -.5f);
+            floorObject.AddComponent<BoxCollider2D>().size = new Vector2(20f, 1f);
+            floor = floorObject;
+            BruteBrain brute = BuildBrute(3f);
+            bool sawAttack = false;
+            brute.StateChanged += (_, next) => sawAttack |= next == EnemyState.Attack;
+            enemy.transform.position = new Vector2(0f, 1.2f);
+            BuildPlayer();
+            SetField(brute, "player", playerHealth);
+            playerObject.transform.position = new Vector2(5f, .9f);
+            playerObject.GetComponent<Rigidbody2D>().position = playerObject.transform.position;
+            HoldPlayerInPlace();
+            Physics2D.SyncTransforms();
+
+            float initialX = enemy.transform.position.x;
+            for (int i = 0; i < 180 && playerHealth.CurrentHealth == 5f; i++)
+                yield return new WaitForFixedUpdate();
+
+            Assert.That(enemy.transform.position.x, Is.GreaterThan(initialX + .5f));
+            Assert.That(sawAttack, Is.True);
+            Assert.That(playerHealth.CurrentHealth, Is.LessThan(5f));
+        }
+
+        [UnityTest]
+        public IEnumerator BruteTurnsAtWallFromColliderFrontEdge()
+        {
+            GameObject floorObject = new GameObject("Floor") { layer = LayerMask.NameToLayer("Ground") };
+            floorObject.transform.position = new Vector2(0f, -.5f);
+            floorObject.AddComponent<BoxCollider2D>().size = new Vector2(20f, 1f);
+            floor = floorObject;
+            BruteBrain brute = BuildBrute(3f);
+            enemy.transform.position = new Vector2(0f, 1.2f);
+            GameObject wall = new GameObject("Wall") { layer = LayerMask.NameToLayer("Ground") };
+            wall.transform.position = new Vector2(.9f, 1.2f);
+            wall.AddComponent<BoxCollider2D>().size = new Vector2(.2f, 3f);
+            Physics2D.SyncTransforms();
+
+            for (int i = 0; i < 20 && enemy.transform.position.x < .05f; i++)
+                yield return new WaitForFixedUpdate();
+            Assert.That((int)typeof(EnemyBrain).GetProperty("Facing", Private).GetValue(brute), Is.EqualTo(-1));
+            Object.Destroy(wall);
+        }
+
+        [Test]
+        public void BruteShieldVisualLowersDuringRecover()
+        {
+            BruteBrain brute = BuildBrute();
+            GameObject shield = new GameObject("Shield");
+            shield.transform.SetParent(enemy.transform, false);
+            shield.transform.localPosition = new Vector3(.5f, .4f, 0f);
+            SetField(brute, "shieldVisual", shield.transform);
+            SetField(brute, "shieldBasePosition", shield.transform.localPosition);
+            SetField(brute, "shieldBaseScale", shield.transform.localScale);
+            SetField(brute, "shieldBaseRotation", shield.transform.localRotation);
+            typeof(EnemyBrain).GetMethod("UpdateVisual", Private).Invoke(brute, null);
+            float raisedY = shield.transform.localPosition.y;
+            typeof(EnemyBrain).GetMethod("ChangeState", Private).Invoke(brute, new object[] { EnemyState.Recover });
+            typeof(EnemyBrain).GetMethod("UpdateVisual", Private).Invoke(brute, null);
+            Assert.That(shield.transform.localPosition.y, Is.LessThan(raisedY));
+        }
+
+        [Test]
+        public void SwordBlockEmitsBlockedFeedbackWithoutNormalHitEvent()
+        {
+            BruteBrain brute = BuildBrute();
+            definition.shieldArcDegrees = 120f;
+            enemy.transform.position = new Vector2(1f, 0f);
+            BuildPlayer();
+            playerObject.transform.position = Vector2.zero;
+            // The player stands to the Brute's left; face the shield toward the incoming sword.
+            typeof(EnemyBrain).GetProperty("Facing", Private).SetValue(brute, -1);
+            swordTuning = ScriptableObject.CreateInstance<SwordTuning>();
+            swordTuning.bladeLength = 2.3f;
+            swordTuning.bladeRadius = .12f;
+            swordTuning.hitLayers = 1 << LayerMask.NameToLayer("Enemy");
+            swordAttack = playerObject.AddComponent<SwordAttack>();
+            SetField(swordAttack, "tuning", swordTuning);
+            SetField(swordAttack, "body", playerObject.GetComponent<PlayerMotor>());
+            ContactFilter2D enemyHitFilter = new ContactFilter2D();
+            enemyHitFilter.SetLayerMask(swordTuning.hitLayers.value);
+            enemyHitFilter.useTriggers = true;
+            SetField(swordAttack, "hitFilter", enemyHitFilter);
+            bool normalHit = false;
+            bool blockedHit = false;
+            swordAttack.HitOccurred += (_, _, _) => normalHit = true;
+            swordAttack.BlockedHitOccurred += (_, _) => blockedHit = true;
+            Physics2D.SyncTransforms();
+
+            var step = new ComboStep { damage = 1f, knockback = 10f };
+            typeof(SwordAttack).GetMethod("CheckBladeAt", Private).Invoke(swordAttack, new object[] { 0f, step });
+
+            Assert.That(health.Health, Is.EqualTo(5f));
+            Assert.That(blockedHit, Is.True);
+            Assert.That(normalHit, Is.False);
         }
 
         /// <summary>Zeminsiz test sahnesinde oyuncu yerçekimiyle saniyede ~10 karo düşer; hedef olarak sabit dursun.</summary>

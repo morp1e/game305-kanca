@@ -4,33 +4,37 @@
   "ambientIntensity": 0.75,
   "layers": [
     {
-      "path": "Assets/ThirdParty/GothicVania/church/environment/derived/backgrounds-filled.png",
+      "path": "Assets/ThirdParty/GothicVania/church/environment/derived/backgrounds-cathedral-base.png",
       "ppu": 16,
       "parallax": 0.9,
       "parallaxY": 1.0,
       "tint": "#6E6F95",
-      "y": 2,
+      "y": 0,
       "sortingOrder": -100,
-      "tileX": true
+      "tileX": true,
+      "anchor": "viewBottom"
     },
     {
-      "path": "Assets/ThirdParty/GothicVania/church/environment/derived/column-spaced.png",
+      "path": "Assets/ThirdParty/GothicVania/church/environment/derived/column-spaced-wide.png",
       "ppu": 16,
-      "parallax": 0.65,
-      "parallaxY": 0.9,
-      "tint": "#8C8DB0",
-      "y": 1,
+      "parallax": 0.55,
+      "parallaxY": 0.0,
+      "tint": "#5A5C74",
+      "y": 3.5,
       "sortingOrder": -60,
-      "tileX": true
+      "tileX": true,
+      "anchor": "world"
     },
     {
-      "path": "Assets/ThirdParty/GothicVania/church/environment/derived/balustrade-strip.png",
+      "path": "Assets/ThirdParty/GothicVania/church/environment/derived/balustrade-spaced.png",
       "ppu": 16,
-      "parallax": 0.3,
-      "tint": "#A9A3C4",
-      "y": 1,
+      "parallax": 0.25,
+      "parallaxY": 0.0,
+      "tint": "#5A596E",
+      "y": 5.0,
       "sortingOrder": -20,
-      "tileX": true
+      "tileX": true,
+      "anchor": "world"
     }
   ],
   "torch": {

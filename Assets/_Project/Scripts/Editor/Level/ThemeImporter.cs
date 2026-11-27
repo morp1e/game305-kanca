@@ -32,10 +32,11 @@ namespace Game.Editor.Level
                     throw new FormatException($"'{sheet.Key}' sayfa yolu Assets/ altında olmalı.");
                 var importer = AssetImporter.GetAtPath(path) as TextureImporter;
                 if (importer == null) throw new FileNotFoundException("Tema sayfası bulunamadı: " + path);
-                ConfigureSheet(importer, sheet.Value.TileSize, theme.PixelsPerUnit);
-                importer.SaveAndReimport();
+                bool changed = ConfigureSheet(importer, sheet.Value.TileSize, theme.PixelsPerUnit);
+                if (changed) importer.SaveAndReimport();
                 CreateTiles(theme, sheet.Key, path, coordinates[sheet.Key]);
             }
+            ThemeTileFactory.CreateSurfaceAssets(theme);
             AssetDatabase.SaveAssets();
             return theme;
         }
@@ -46,9 +47,15 @@ namespace Game.Editor.Level
             return AssetDatabase.LoadAssetAtPath<Tile>(path);
         }
 
-        static void ConfigureSheet(TextureImporter importer, int tileSize, int pixelsPerUnit)
+        static bool ConfigureSheet(TextureImporter importer, int tileSize, int pixelsPerUnit)
         {
             if (tileSize <= 0 || pixelsPerUnit <= 0) throw new FormatException("tileSize ve pixelsPerUnit pozitif olmalı.");
+            bool changed = importer.textureType != TextureImporterType.Sprite
+                || importer.spriteImportMode != SpriteImportMode.Multiple
+                || !Mathf.Approximately(importer.spritePixelsPerUnit, pixelsPerUnit)
+                || importer.filterMode != FilterMode.Point
+                || importer.textureCompression != TextureImporterCompression.Uncompressed
+                || importer.mipmapEnabled;
             importer.textureType = TextureImporterType.Sprite;
             importer.spriteImportMode = SpriteImportMode.Multiple;
             importer.spritePixelsPerUnit = pixelsPerUnit;
@@ -84,6 +91,7 @@ namespace Game.Editor.Level
             }
             provider.SetSpriteRects(sprites);
             provider.Apply();
+            return changed;
         }
 
         static Dictionary<string, HashSet<LevelThemeTile>> CollectCoordinates(LevelThemeData theme)
@@ -93,7 +101,9 @@ namespace Game.Editor.Level
             foreach (var surface in theme.Surfaces.Values)
             {
                 Add(surface.Sheet, surface.Fill);
+                Add(surface.Sheet, surface.FillPattern);
                 foreach (var rule in surface.Rules.Values) Add(surface.Sheet, rule);
+                foreach (var rule in surface.RulePatterns.Values) Add(surface.Sheet, rule);
             }
             return coordinates;
 
@@ -128,6 +138,11 @@ namespace Game.Editor.Level
                 tile.sprite = sprite;
                 EditorUtility.SetDirty(tile);
             }
+        }
+
+        public static ThemeTile GetSurfaceTile(string themeId, string surfaceName)
+        {
+            return AssetDatabase.LoadAssetAtPath<ThemeTile>($"{TileFolder}{themeId}/{themeId}_{surfaceName}.asset");
         }
 
         static string TilePath(string themeId, string sheetName, LevelThemeTile coordinate) => $"{TileFolder}{themeId}/{themeId}_{sheetName}_{coordinate.Column}_{coordinate.Row}.asset";

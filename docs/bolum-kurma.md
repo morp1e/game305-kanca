@@ -8,8 +8,8 @@ Lejant `Assets/_Project/Data/Levels/LevelLegend.asset` içinde tutulur. Kurucu e
 
 | Karakter | Üretilen |
 |---|---|
-| `#` | Kancalanabilir Ground karosu. Üst yüzeyde 0/1/2, altında 20 numaralı karo kullanılır. |
-| `X` | `NonHookable` işaretli Tilemap karosu. |
+| `#` | Kancalanabilir Ground karosu. Temalı bölümde her hücre aynı yüzey `ThemeTile` varlığını kullanır. |
+| `X` | `NonHookable` işaretli Tilemap karosu. Temalı bölümde yüzey `ThemeTile` varlığı kullanır. |
 | `~` | Çarpışmasız dekor karosu. |
 | `%` | `Level/CrumbleBlock` prefabı. |
 | `W` | `Level/BreakableWall` prefabı. Tema maskesinde katı komşu sayılır. |
@@ -51,3 +51,12 @@ Unity'de `Level_01.txt` seçiliyken **Tools > Kanca > Bolumu Haritadan Kur** men
 
 
 Düşman lejantı: `Walker` kenarda dönen yakın dövüş devriyesidir; telegraph sırasında kancayla kesilebilir. `Flyer` havada süzülür ve oyuncunun konumuna dalar. `Spitter` görüş hattında mermi atar; mermisi kılıçla sektirilebilir. `Brute` ağırdır, önündeki kalkan kılıcı engeller ve arkadan ya da toparlanırken vurulabilir.
+
+
+## Tema karoları ve deneme boyaması
+
+Tema JSON dosyası ve TXT haritası bölümün kanonik kaynaklarıdır. `@theme <id>` ile seçilen temada kurucu, `Assets/_Project/Data/Levels/Themes/Tiles/<id>/<id>_<yüzey>.asset` yolunda her yüzey için tek bir `ThemeTile` üretir. Her # hücresi Ground yüzeyinin aynı varlığını, her X hücresi NonHookable yüzeyinin aynı varlığını kullanır. Kenar ve köşe görünümü, aynı Tilemap ile Grid altındaki kardeş Ground/NonHookable Tilemap'lerinin katı komşularına göre belirlenir. % ve W prefab hücreleri de bu maskeye katılır.
+
+Tema PNG sayfası seçiliyken **Tools > Kanca > Tema Karolarini Kur** menüsünü çalıştırarak varlıkları yenileyebilirsiniz. Bölümü TXT'den yeniden kurmak için **Tools > Kanca > Bolumu Haritadan Kur** menüsünü kullanın. Tile Palette içinde tema ThemeTile varlığını seçip elle boyamak mümkündür; bu yalnızca görsel ve çarpışma denemesidir. Kalıcı bölüm değişiklikleri TXT ve tema JSON dosyasına yazılır, elle boyama kanonik kaynak değildir.
+
+Atmosfer katmanlarında `anchor` varsayılan olarak `world`; `viewBottom` katmanın alt kenarını kamera altına bağlar. `tileY: true` yalnızca dikeyde dikişsiz görsellerde kullanılır. Atmosfer PNG'leri 16 PPU, Point filtre ve sıkıştırmasız içe alınır. Taban arka planı referans 480x270 ekranda en az 272 px yüksek, yatay ve dikey dikişsiz olmalı; dünya ölçeğinde tam sayı karo ölçülerinde hazırlanmalıdır.

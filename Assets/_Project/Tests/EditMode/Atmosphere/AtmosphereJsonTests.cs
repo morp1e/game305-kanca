@@ -44,5 +44,16 @@ namespace Game.Tests.Atmosphere
             Assert.That(definition.layers[2].hasParallaxY, Is.False);
             Assert.That(definition.layers[0].tint, Is.EqualTo("#FFFFFF"));
         }
+        [Test]
+        public void TryParse_DefaultsAnchorToWorldAndReadsVerticalTiling()
+        {
+            const string json = "{\"id\":\"church\",\"ambientColor\":\"#202840\",\"layers\":[{\"path\":\"Assets/base.png\"},{\"path\":\"Assets/mid.png\",\"anchor\":\"viewBottom\",\"tileY\":true}]}";
+
+            Assert.That(AtmosphereJson.TryParse(json, out AtmosphereDefinition definition, out string error), Is.True, error);
+            Assert.That(definition.layers[0].anchor, Is.EqualTo("world"));
+            Assert.That(definition.layers[0].tileY, Is.False);
+            Assert.That(definition.layers[1].anchor, Is.EqualTo("viewBottom"));
+            Assert.That(definition.layers[1].tileY, Is.True);
+        }
     }
 }

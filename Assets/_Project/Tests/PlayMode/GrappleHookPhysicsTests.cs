@@ -5,13 +5,14 @@ using Game.Input;
 using Game.Player;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.Tilemaps;
 using UnityEngine.TestTools;
 
 namespace Game.Tests
 {
     public class GrappleHookPhysicsTests
     {
-        GameObject floor, wall, player, hookVisual, cameraObject;
+        GameObject floor, wall, player, hookVisual, cameraObject, tileFloor;
         PlayerInputReader input;
         PlayerMotor motor;
         GrappleHook hook;
@@ -61,7 +62,7 @@ namespace Game.Tests
         [TearDown]
         public void Clean()
         {
-            foreach (var go in new[] { player, hookVisual, wall, floor, cameraObject }) Object.Destroy(go);
+            foreach (var go in new[] { player, hookVisual, wall, floor, cameraObject, tileFloor }) if (go != null) Object.Destroy(go);
             Object.Destroy(tuning);
         }
 
@@ -140,6 +141,46 @@ namespace Game.Tests
             Assert.That(hook.State, Is.EqualTo(HookState.InHand));
             Assert.That(pulled, Is.False);
             Assert.That(motor.ExternalControl, Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator CompositeGround_ReceivesHookAndNonHookableCompositeRejectsIt()
+        {
+            Object.Destroy(floor);
+            floor = null;
+            tileFloor = new GameObject("Grid", typeof(Grid));
+            GameObject mapObject = new GameObject("Ground", typeof(Tilemap), typeof(TilemapRenderer));
+            mapObject.layer = LayerMask.NameToLayer("Ground");
+            mapObject.transform.SetParent(tileFloor.transform, false);
+            Tilemap map = mapObject.GetComponent<Tilemap>();
+            Tile tile = ScriptableObject.CreateInstance<Tile>();
+            tile.colliderType = Tile.ColliderType.Grid;
+            for (int x = -12; x <= 12; x++) map.SetTile(new Vector3Int(x, -1, 0), tile);
+            TilemapCollider2D tileCollider = mapObject.AddComponent<TilemapCollider2D>();
+            tileCollider.compositeOperation = Collider2D.CompositeOperation.Merge;
+            CompositeCollider2D composite = mapObject.AddComponent<CompositeCollider2D>();
+            composite.geometryType = CompositeCollider2D.GeometryType.Polygons;
+            composite.generationType = CompositeCollider2D.GenerationType.Synchronous;
+            (mapObject.GetComponent<Rigidbody2D>() ?? mapObject.AddComponent<Rigidbody2D>()).bodyType = RigidbodyType2D.Static;
+            Physics2D.SyncTransforms();
+            for (int i = 0; i < 30; i++) yield return new WaitForFixedUpdate();
+
+            FireAt(new Vector2(0f, -5f));
+            for (int i = 0; i < 90 && hook.State != HookState.Stuck; i++) yield return new WaitForFixedUpdate();
+            Assert.That(hook.State, Is.EqualTo(HookState.Stuck), "kanca birleşik Ground tilemap'e saplanmalı");
+
+            PressFireAgain();
+            for (int i = 0; i < 90 && hook.State != HookState.InHand; i++) yield return new WaitForFixedUpdate();
+            Assert.That(hook.State, Is.EqualTo(HookState.InHand));
+            mapObject.AddComponent<NonHookable>();
+            Physics2D.SyncTransforms();
+            FireAt(new Vector2(0f, -5f));
+            bool pulled = false;
+            hook.StateChanged += state => { if (state == HookState.Pulling) pulled = true; };
+            for (int i = 0; i < 90 && hook.State != HookState.InHand; i++) yield return new WaitForFixedUpdate();
+            Assert.That(hook.State, Is.EqualTo(HookState.InHand));
+            Assert.That(pulled, Is.False, "NonHookable bileşeni tilemap GameObject'inde kalmalı");
+            Object.Destroy(tile);
         }
 
         [UnityTest]

@@ -41,10 +41,20 @@ namespace Game.Atmosphere
             definition.layers ??= System.Array.Empty<AtmosphereLayerDefinition>();
             foreach (AtmosphereLayerDefinition layer in definition.layers)
             {
-                if (layer != null && string.IsNullOrWhiteSpace(layer.tint))
-                    layer.tint = "#FFFFFF";
+                if (layer == null) continue;
+                if (string.IsNullOrWhiteSpace(layer.tint)) layer.tint = "#FFFFFF";
+                if (string.IsNullOrWhiteSpace(layer.anchor)) layer.anchor = "world";
             }
             MarkOptionalLayerFields(json, definition.layers);
+            foreach (AtmosphereLayerDefinition layer in definition.layers)
+            {
+                if (layer != null && layer.anchor != "world" && layer.anchor != "viewBottom")
+                {
+                    definition = null;
+                    error = "Atmosfer katmanı anchor değeri world veya viewBottom olmalı.";
+                    return false;
+                }
+            }
             return true;
         }
 

@@ -64,7 +64,19 @@ namespace Game.Editor.Enemies
                 definition.knockbackResistance = name == "Brute" ? 1f : 0f;
                 definition.attackCooldown = name == "Spitter" ? 1.8f : recover;
                 definition.attackBoxSize = new Vector2(2f, 1.5f);
-                if (name == "Brute") definition.attackDamage = 2f;
+                if (name == "Brute")
+                {
+                    definition.attackDamage = 2f;
+                    definition.attackBoxForward = 1f;
+                    definition.attackRange = 2f;
+                    definition.noticeWaitDuration = .15f;
+                }
+            }
+            if (name == "Brute")
+            {
+                definition.attackRange = 2f;
+                definition.attackBoxForward = 1f;
+                definition.noticeWaitDuration = .15f;
             }
             definition.projectile = name == "Spitter" ? projectile : null;
             // Alanlar CreateAsset'ten sonra C# ile yazıldı; işaretlenmezse Unity diske varsayılanları kaydeder

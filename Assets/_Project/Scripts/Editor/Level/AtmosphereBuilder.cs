@@ -93,7 +93,7 @@ namespace Game.Editor.Level
         static void BuildLayer(Transform root, AtmosphereLayerDefinition data, int index, RectInt cells, Camera camera, Vector3 cameraStart)
         {
             if (data == null || string.IsNullOrWhiteSpace(data.path)) return;
-            ConfigureLayerImporter(data.path, data.ppu, data.tileX);
+            ConfigureLayerImporter(data.path, 16f, data.tileX, data.tileY);
             Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(data.path);
             if (sprite == null)
             {
@@ -103,18 +103,21 @@ namespace Game.Editor.Level
 
             GameObject layer = new GameObject("AtmosphereLayer_" + index);
             layer.transform.SetParent(root, false);
-            layer.transform.position = AtmosphereMath.LayerPosition(cells, sprite.bounds.size.y, data.y, data.parallax, cameraStart.x);
-            float parallaxY = data.hasParallaxY ? data.parallaxY : data.parallax;
-            if (data.hasParallaxY)
-                layer.transform.position = new Vector3(
-                    layer.transform.position.x,
-                    AtmosphereMath.LayerStartY(cells, sprite.bounds.size.y, data.y, cameraStart.y, true),
-                    layer.transform.position.z);
+            float pivotY = sprite.rect.height <= 0f ? 0.5f : sprite.pivot.y / sprite.rect.height;
+            bool viewBottom = data.anchor == "viewBottom";
+            layer.transform.position = AtmosphereMath.LayerPosition(cells, sprite.bounds.size.y, pivotY, data.y, data.parallax, cameraStart.x);
+            if (viewBottom && camera != null)
+            {
+                float bottom = AtmosphereMath.LayerBottomY(cameraStart.y, camera.orthographicSize, data.y);
+                layer.transform.position = new Vector3(layer.transform.position.x,
+                    AtmosphereMath.LayerPivotY(bottom, sprite.bounds.size.y, pivotY), layer.transform.position.z);
+            }
+            float parallaxY = viewBottom ? 0f : data.hasParallaxY ? data.parallaxY : data.parallax;
 
             SpriteRenderer renderer = layer.AddComponent<SpriteRenderer>();
             renderer.sprite = sprite;
             renderer.sortingOrder = data.sortingOrder;
-            renderer.drawMode = data.tileX ? SpriteDrawMode.Tiled : SpriteDrawMode.Simple;
+            renderer.drawMode = data.tileX || data.tileY ? SpriteDrawMode.Tiled : SpriteDrawMode.Simple;
             renderer.tileMode = SpriteTileMode.Continuous;
             if (!string.IsNullOrWhiteSpace(data.tint))
             {
@@ -134,45 +137,41 @@ namespace Game.Editor.Level
                     renderer.sharedMaterial = new Material(shader) { name = "AtmosphereLayerTint_" + index };
                 }
             }
-            if (data.tileX)
-            {
-                float halfWidth = camera != null
-                    ? camera.orthographicSize * camera.aspect
-                    : 15f;
-                renderer.size = new Vector2(
-                    AtmosphereMath.TiledLayerWidth(cells.width, halfWidth, data.parallax),
-                    sprite.bounds.size.y);
-            }
+            float halfWidth = camera != null ? camera.orthographicSize * camera.aspect : 15f;
+            float viewHeight = camera != null ? camera.orthographicSize * 2f : 16.875f;
+            float renderWidth = data.tileX
+                ? AtmosphereMath.TiledLayerWidth(cells.width, halfWidth, data.parallax)
+                : sprite.bounds.size.x;
+            float renderHeight = data.tileY ? Mathf.Max(sprite.bounds.size.y, viewHeight) : sprite.bounds.size.y;
+            if (data.tileX || data.tileY) renderer.size = new Vector2(renderWidth, renderHeight);
 
-            layer.AddComponent<ParallaxLayer>();
-            var serialized = new SerializedObject(layer.GetComponent<ParallaxLayer>());
-            serialized.FindProperty("factor").vector2Value = new Vector2(Mathf.Clamp01(data.parallax), Mathf.Clamp01(parallaxY));
-            serialized.FindProperty("targetCamera").objectReferenceValue = camera;
-            serialized.ApplyModifiedPropertiesWithoutUndo();
+            ParallaxLayer parallax = layer.AddComponent<ParallaxLayer>();
+            parallax.Configure(camera, new Vector2(Mathf.Clamp01(data.parallax), Mathf.Clamp01(parallaxY)),
+                viewBottom, data.y, pivotY, renderHeight);
         }
 
-        static void ConfigureLayerImporter(string path, float ppu, bool tileX)
+        static void ConfigureLayerImporter(string path, float ppu, bool tileX, bool tileY = false)
         {
             TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
             if (importer == null) return;
             var settings = new TextureImporterSettings();
             importer.ReadTextureSettings(settings);
-            bool changed = importer.textureType != TextureImporterType.Sprite
-                || importer.spriteImportMode != SpriteImportMode.Single
-                || !Mathf.Approximately(importer.spritePixelsPerUnit, Mathf.Max(1f, ppu))
-                || importer.filterMode != FilterMode.Point
-                || importer.textureCompression != TextureImporterCompression.Uncompressed
-                || importer.mipmapEnabled
-                || settings.spriteMeshType != SpriteMeshType.FullRect
-                || importer.wrapMode != (tileX ? TextureWrapMode.Repeat : TextureWrapMode.Clamp);
+            bool changed = AtmosphereMath.NeedsPixelImportChange(
+                importer.spritePixelsPerUnit,
+                importer.textureType == TextureImporterType.Sprite && importer.spriteImportMode == SpriteImportMode.Single,
+                importer.filterMode == FilterMode.Point,
+                importer.textureCompression == TextureImporterCompression.Uncompressed,
+                importer.mipmapEnabled,
+                settings.spriteMeshType == SpriteMeshType.FullRect,
+                importer.wrapMode == (tileX || tileY ? TextureWrapMode.Repeat : TextureWrapMode.Clamp));
             if (!changed) return;
             importer.textureType = TextureImporterType.Sprite;
             importer.spriteImportMode = SpriteImportMode.Single;
-            importer.spritePixelsPerUnit = Mathf.Max(1f, ppu);
+            importer.spritePixelsPerUnit = 16f;
             importer.filterMode = FilterMode.Point;
             importer.textureCompression = TextureImporterCompression.Uncompressed;
             importer.mipmapEnabled = false;
-            importer.wrapMode = tileX ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
+            importer.wrapMode = tileX || tileY ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
             settings.spriteMeshType = SpriteMeshType.FullRect;
             importer.SetTextureSettings(settings);
             importer.SaveAndReimport();

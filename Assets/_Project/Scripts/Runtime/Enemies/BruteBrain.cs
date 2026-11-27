@@ -5,38 +5,63 @@ namespace Game.Enemies
     public class BruteBrain : EnemyBrain
     {
         float attackHitboxRemaining;
+        float cooldownRemaining;
         protected override void TickState()
         {
+            cooldownRemaining = Mathf.Max(0f, cooldownRemaining - Time.fixedDeltaTime);
             switch (State)
             {
-                case EnemyState.Patrol: GroundOrWallAhead();
-                SetHorizontal(Tuning.moveSpeed);
-                if (CanSeePlayer()) ChangeState(EnemyState.Notice);
-                break;
-                case EnemyState.Notice: FaceTarget();
-                SetHorizontal(0f);
-                ChangeState(EnemyState.Telegraph);
-                break;
-                case EnemyState.Telegraph: FaceTarget();
-                SetHorizontal(0f);
-                if (StateTime >= Tuning.telegraphDuration)  {
-                    attackHitboxRemaining = Tuning.attackDuration;
-                    ChangeState(EnemyState.Attack);
-                }
-                break;
-                case EnemyState.Attack: SetHorizontal(0f);
-                attackHitboxRemaining -= Time.fixedDeltaTime;
-                HitPlayerInFront();
-                if (attackHitboxRemaining <= 0f) ChangeState(EnemyState.Recover);
-                break;
-                case EnemyState.Recover: SetHorizontal(0f);
-                if (StateTime >= Tuning.recoverDuration) ChangeState(EnemyState.Patrol);
-                break;
-                case EnemyState.Chase: FaceTarget();
-                SetHorizontal(Tuning.moveSpeed);
-                if (CanSeePlayer()) ChangeState(EnemyState.Notice);
-                break;
+                case EnemyState.Patrol:
+                    if (!GroundOrWallAhead()) SetHorizontal(0f);
+                    else SetHorizontal(Tuning.moveSpeed);
+                    break;
+                case EnemyState.Notice:
+                    FaceTarget();
+                    SetHorizontal(0f);
+                    if (StateTime >= Tuning.noticeWaitDuration) ChangeState(EnemyState.Chase);
+                    break;
+                case EnemyState.Chase:
+                    FaceTarget();
+                    if (IsInAttackRange() && cooldownRemaining <= 0f)
+                    {
+                        SetHorizontal(0f);
+                        ChangeState(EnemyState.Telegraph);
+                        break;
+                    }
+                    if (!GroundOrWallAhead(false)) SetHorizontal(0f);
+                    else SetHorizontal(Tuning.chaseSpeed);
+                    break;
+                case EnemyState.Telegraph:
+                    FaceTarget();
+                    SetHorizontal(0f);
+                    if (StateTime >= Tuning.telegraphDuration)
+                    {
+                        attackHitboxRemaining = Tuning.attackDuration;
+                        cooldownRemaining = Tuning.attackCooldown;
+                        ChangeState(EnemyState.Attack);
+                    }
+                    break;
+                case EnemyState.Attack:
+                    SetHorizontal(0f);
+                    attackHitboxRemaining -= Time.fixedDeltaTime;
+                    HitPlayerInFront();
+                    if (attackHitboxRemaining <= 0f) ChangeState(EnemyState.Recover);
+                    break;
+                case EnemyState.Recover:
+                    SetHorizontal(0f);
+                    if (StateTime >= Tuning.recoverDuration)
+                        ChangeState(CanSeePlayer() ? EnemyState.Chase : EnemyState.Patrol);
+                    break;
             }
+        }
+
+        bool IsInAttackRange()
+        {
+            if (!HasTarget) return false;
+            float distance = Mathf.Abs(TargetPosition.x - transform.position.x);
+            float range = BruteLogic.EffectiveAttackRange(Tuning.attackRange,
+                Tuning.attackBoxForward, Tuning.attackBoxSize);
+            return BruteLogic.CanStartAttack(distance, range, cooldownRemaining);
         }
         void HitPlayerInFront()
         {

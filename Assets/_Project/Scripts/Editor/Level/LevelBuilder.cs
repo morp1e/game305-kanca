@@ -65,6 +65,13 @@ namespace Game.Editor.Level
             EnsureFolder(Path.GetDirectoryName(scenePath).Replace('\\', '/'));
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var grid = new GameObject("Grid", typeof(Grid));
+            SolidCellRegistry solidCells = grid.AddComponent<SolidCellRegistry>();
+            for (int y = 0; y < map.Height; y++)
+            for (int x = 0; x < map.Width; x++)
+            {
+                char solid = LevelMapParser.GetCell(map, x, y);
+                if (solid == '%' || solid == 'W') solidCells.Add(new Vector3Int(x, y, 0));
+            }
             var ground = CreateTilemap(grid.transform, "Ground", true, false);
             var noHook = CreateTilemap(grid.transform, "NonHookable", true, true);
             var decor = CreateTilemap(grid.transform, "Decor", false, false);
@@ -82,8 +89,10 @@ namespace Game.Editor.Level
                 if (entry.kind == LevelLegendKind.TileGround || entry.kind == LevelLegendKind.TileNonHookable || entry.kind == LevelLegendKind.TileDecor)
                 {
                     var target = entry.kind == LevelLegendKind.TileGround ? ground : entry.kind == LevelLegendKind.TileNonHookable ? noHook : decor;
-                    Tile tile = theme == null
+                    TileBase tile = theme == null
                         ? c == '#' && LevelMapParser.IsTopTile(map, x, y) ? top[(x + y) % top.Length] : c == '#' ? body : LoadTile(SurfaceTiles.TryGetValue(c, out int idx) ? idx : 20)
+                        : c == '#' ? ThemeImporter.GetSurfaceTile(theme.Id, "ground")
+                        : c == 'X' ? ThemeImporter.GetSurfaceTile(theme.Id, "nonHookable")
                         : GetThemeTile(theme, c, x, y, map);
                     if (tile != null) target.SetTile(cell, tile);
                     continue;
@@ -209,8 +218,18 @@ namespace Game.Editor.Level
         {
             var go = new GameObject(name, typeof(Tilemap), typeof(TilemapRenderer)); go.layer = LayerMask.NameToLayer("Ground"); go.transform.SetParent(parent, false);
             go.GetComponent<TilemapRenderer>().sortingOrder = name == "Decor" ? -2 : name == "Ground" ? -1 : 0;
-            if (collider) { go.AddComponent<TilemapCollider2D>(); go.AddComponent<Rigidbody2D>().bodyType = RigidbodyType2D.Static; }
-            if (nonHookable) go.AddComponent<NonHookable>(); return go.GetComponent<Tilemap>();
+            if (collider)
+            {
+                TilemapCollider2D tilemapCollider = go.AddComponent<TilemapCollider2D>();
+                tilemapCollider.compositeOperation = Collider2D.CompositeOperation.Merge;
+                CompositeCollider2D composite = go.AddComponent<CompositeCollider2D>();
+                composite.geometryType = CompositeCollider2D.GeometryType.Polygons;
+                composite.generationType = CompositeCollider2D.GenerationType.Synchronous;
+                go.AddComponent<Rigidbody2D>().bodyType = RigidbodyType2D.Static;
+            }
+            if (nonHookable) go.AddComponent<NonHookable>();
+            return go.GetComponent<Tilemap>();
+
         }
         static Tile LoadTile(int i) => AssetDatabase.LoadAssetAtPath<Tile>(Tiles + "tilemap_packed_" + i + ".asset");
         static GameObject SpawnPrefab(Transform root, char c, LevelLegendEntry entry, Vector3 pos)

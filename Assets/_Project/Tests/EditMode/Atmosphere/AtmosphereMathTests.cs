@@ -40,5 +40,38 @@ namespace Game.Tests.Atmosphere
             Assert.That(followsCamera, Is.EqualTo(20f));
             Assert.That(keepsSectionAnchor, Is.EqualTo(12f));
         }
+        [TestCase(0.5f)]
+        [TestCase(0f)]
+        [TestCase(1f)]
+        public void ViewBottom_PlacesLayerPivotAtCameraBottom(float pivot)
+        {
+            float bottom = AtmosphereMath.LayerBottomY(0f, 8.4375f, 0f);
+            float transformY = AtmosphereMath.LayerPivotY(bottom, 17f, pivot);
+
+            Assert.That(transformY - pivot * 17f, Is.EqualTo(-8.4375f).Within(0.001f));
+            float top = AtmosphereMath.LayerPivotY(bottom, 17f, pivot) + (1f - pivot) * 17f;
+            Assert.That(17f, Is.GreaterThanOrEqualTo(16.875f));
+            Assert.That(bottom, Is.EqualTo(-8.4375f).Within(0.001f));
+            Assert.That(top, Is.GreaterThanOrEqualTo(8.4375f));
+        }
+
+        [Test]
+        public void WorldLayerPosition_RespectsSpritePivot()
+        {
+            var section = new UnityEngine.RectInt(0, 4, 100, 40);
+            UnityEngine.Vector3 bottomPivot = AtmosphereMath.LayerPosition(section, 12f, 0f, 2f, 0.3f, 5f);
+            UnityEngine.Vector3 centerPivot = AtmosphereMath.LayerPosition(section, 12f, 0.5f, 2f, 0.3f, 5f);
+
+            Assert.That(bottomPivot.y, Is.EqualTo(6f).Within(0.001f));
+            Assert.That(centerPivot.y, Is.EqualTo(12f).Within(0.001f));
+        }
+
+        [Test]
+        public void PixelImportCheck_ReimportsOnlyWhenSettingsDiffer()
+        {
+            Assert.That(AtmosphereMath.NeedsPixelImportChange(16f, true, true, true, false, true, true), Is.False);
+            Assert.That(AtmosphereMath.NeedsPixelImportChange(24f, true, true, true, false, true, true), Is.True);
+            Assert.That(AtmosphereMath.NeedsPixelImportChange(16f, true, true, true, false, true, false), Is.True);
+        }
     }
 }

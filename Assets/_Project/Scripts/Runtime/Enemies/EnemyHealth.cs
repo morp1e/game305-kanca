@@ -51,18 +51,22 @@ namespace Game.Enemies
             spawnPosition = transform.position;
             spawnRotation = transform.rotation;
         }
-        public void TakeHit(HitInfo hit)
+        public HitResult TakeHit(HitInfo hit)
         {
-            if (dead || definition == null || (brain != null && brain.BlocksHit(hit))) return;
+            if (dead || definition == null) return HitResult.Ignored;
+            if (brain != null && brain.BlocksHit(hit)) return HitResult.Blocked;
             health = Mathf.Max(0f, health - Mathf.Max(0f, hit.Damage));
             // Geri itmeyi SwordAttack hitstop bittikten sonra dürtüyle uygular; burada ikinci kez itilmez.
             brain?.NotifyHit(hit);
             if (health <= 0f)  {
                 Die();
-                return;
+                return HitResult.Killed;
             }
             reaction?.Play(hit.Hitstop);
+            return hit.Damage > 0f ? HitResult.Damaged : HitResult.Ignored;
         }
+
+        void IDamageable.TakeHit(HitInfo hit) => TakeHit(hit);
 
         /// <summary>Yalnız geliştirici sandbox'ındaki toplu öldürme komutunun kullandığı kapı.</summary>
         public void KillForDebug()

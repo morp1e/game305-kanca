@@ -27,6 +27,9 @@ namespace Game.Level
             return mask;
         }
 
+        public static int GetMask(bool north, bool east, bool south, bool west) =>
+            (north ? 1 : 0) | (east ? 2 : 0) | (south ? 4 : 0) | (west ? 8 : 0);
+
         public static bool IsSolid(char cell) => cell == '#' || cell == 'X' || cell == '%' || cell == 'W';
 
         public static int SelectVariant(int x, int y, int count)
@@ -40,9 +43,55 @@ namespace Game.Level
         public static LevelThemeTile SelectTile(LevelThemeSurface surface, int mask, int x, int y)
         {
             if (surface == null) throw new ArgumentNullException(nameof(surface));
+            if (surface.RulePatterns.TryGetValue(mask, out var pattern))
+            {
+                var size = surface.RulePatternSizes[mask];
+                return Pattern(pattern, size.width, size.height, x, y);
+            }
             List<LevelThemeTile> choices = surface.Rules.TryGetValue(mask, out var rule) ? rule : surface.Fill;
-            if (choices == null || choices.Count == 0) throw new InvalidOperationException("Tema yüzeyinde karo tanımlı değil.");
-            return choices[SelectVariant(x, y, choices.Count)];
+            List<int> weights = surface.RuleWeights.TryGetValue(mask, out var ruleWeights) ? ruleWeights : surface.FillWeights;
+            if (choices == null || choices.Count == 0)
+            {
+                if (surface.FillPatternWidth > 0 && surface.FillPatternHeight > 0)
+                    return Pattern(surface.FillPattern, surface.FillPatternWidth, surface.FillPatternHeight, x, y);
+                throw new InvalidOperationException("Tema yüzeyinde karo tanımlı değil.");
+            }
+            return choices[weights != null && weights.Count == choices.Count
+                ? SelectWeightedVariant(x, y, weights)
+                : SelectVariant(x, y, choices.Count)];
+        }
+
+        public static int SelectWeightedVariant(int x, int y, IReadOnlyList<int> weights)
+        {
+            if (weights == null || weights.Count == 0) throw new ArgumentException("Ağırlık listesi boş.", nameof(weights));
+            long total = 0;
+            for (int i = 0; i < weights.Count; i++)
+            {
+                if (weights[i] <= 0) throw new ArgumentException("Ağırlıklar pozitif olmalı.", nameof(weights));
+                total += weights[i];
+            }
+            long pick = StableHash(x, y) % total;
+            for (int i = 0; i < weights.Count; i++)
+            {
+                if (pick < weights[i]) return i;
+                pick -= weights[i];
+            }
+            return weights.Count - 1;
+        }
+
+        public static LevelThemeTile Pattern(IReadOnlyList<LevelThemeTile> tiles, int width, int height, int x, int y)
+        {
+            if (tiles == null || width <= 0 || height <= 0 || tiles.Count != width * height)
+                throw new ArgumentException("Makro desen ölçüsü hatalı.");
+            int column = ((x % width) + width) % width;
+            int row = ((y % height) + height) % height;
+            return tiles[row * width + column];
+        }
+
+        static long StableHash(int x, int y)
+        {
+            int hash = unchecked(x * 73856093 ^ y * 19349663);
+            return Math.Abs((long)hash);
         }
     }
 }
