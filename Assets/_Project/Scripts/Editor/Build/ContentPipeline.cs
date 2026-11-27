@@ -24,7 +24,9 @@ namespace Game.Editor.Build
             Step("Oyuncu ve savaş prefabları", PrefabFactory.BuildMenu);
             Step("Oyuncu canı", PlayerHealthSetup.Apply);
             Step("Arayüz ve sahne akışı", UiFactory.BuildAll);
+            Step("Anlatı verisi", Game.Editor.Story.StoryDataFactory.BuildStoryData);
             Step("Düşmanlar", EnemyFactory.BuildAll);
+            Step("Düşman AI cilası", EnemyAiPolishFactory.BuildAll);
             Step("Bölüm öğeleri", LevelPropFactory.BuildMenu);
             Step("Meşale", TorchPrefabFactory.BuildFromAvailableTheme);
             Step("Tema karoları", ThemeTileFactory.BuildFromAvailableThemes);
@@ -33,6 +35,8 @@ namespace Game.Editor.Build
             Step("Boss", BossFactory.BuildAll);
             Step("Kalkanlı Ağır", HeavyBossFactory.BuildAll);
             Step("Ses kutuphanesi ve import ayarlari", SfxLibraryFactory.Build);
+            Step("Müzik ve ambiyans", MusicFactory.BuildMusicRuntime);
+            Step("QA Sandbox", Game.Editor.QA.SandboxQaFactory.Build);
             AssetDatabase.SaveAssets();
             Debug.Log("[ContentPipeline] Tüm içerik kuruldu.");
         }
