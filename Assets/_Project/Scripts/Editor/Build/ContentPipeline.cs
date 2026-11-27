@@ -21,6 +21,7 @@ namespace Game.Editor.Build
         public static void BuildAllContent()
         {
             Step("Animasyon setleri", SpriteAnimSetBuilder.BuildFromMenu);
+            Step("Oyun hissi VFX ayarı", Game.Editor.VFX.FeelVfxFactory.CreateTuning);
             Step("Oyuncu ve savaş prefabları", PrefabFactory.BuildMenu);
             Step("Oyuncu canı", PlayerHealthSetup.Apply);
             Step("Arayüz ve sahne akışı", UiFactory.BuildAll);

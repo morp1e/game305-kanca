@@ -1,0 +1,115 @@
+using System.Collections;
+using System.Reflection;
+using Game.Player;
+using Game.VFX;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace Game.Tests.VFX
+{
+    public class PlayerFeelVfxTests
+    {
+        [UnityTest]
+        public IEnumerator HeavyLanding_EmitsDustAndLeavesColliderUnchanged_ReducedEffectsSuppressesDust()
+        {
+            var tuning = ScriptableObject.CreateInstance<FeelVfxTuning>();
+            var movementTuning = ScriptableObject.CreateInstance<PlayerMovementTuning>();
+            var texture = new Texture2D(2, 2);
+            tuning.dustSprite = Sprite.Create(texture, new Rect(0, 0, 2, 2), new Vector2(0.5f, 0.5f), 16f);
+            tuning.lightLandingSpeed = 5f;
+            tuning.heavyLandingSpeed = 12f;
+            GameObject floor = CreateFloor();
+            GameObject root = CreatePlayer(tuning, movementTuning, out PlayerMotor motor,
+                out Rigidbody2D body, out BoxCollider2D collider, out PlayerFeelVfx feel);
+            Vector2 colliderSize = collider.size;
+            Vector2 colliderOffset = collider.offset;
+            float maximumDownwardSpeed = 0f;
+
+            Debug.Log($"[VFX fall] phase=full dt={Time.fixedDeltaTime} start={body.position} velocity={body.linearVelocity} threshold={tuning.heavyLandingSpeed}");
+            yield return WaitForLanding(motor, body, feel, tuning.heavyLandingSpeed, value => maximumDownwardSpeed = value);
+
+            Assert.That(maximumDownwardSpeed, Is.GreaterThanOrEqualTo(tuning.heavyLandingSpeed));
+            Assert.That(feel.Burst.TotalEmittedCount, Is.GreaterThan(0));
+            Assert.That(collider.size, Is.EqualTo(colliderSize));
+            Assert.That(collider.offset, Is.EqualTo(colliderOffset));
+
+            int emittedBeforeReducedFall = feel.Burst.TotalEmittedCount;
+            tuning.reducedEffects = true;
+            Object.Destroy(root);
+            yield return null;
+            GameObject reducedRoot = CreatePlayer(tuning, movementTuning, out PlayerMotor reducedMotor,
+                out Rigidbody2D reducedBody, out BoxCollider2D reducedCollider, out PlayerFeelVfx reducedFeel);
+            float reducedMaximumDownwardSpeed = 0f;
+            Debug.Log($"[VFX fall] phase=reduced dt={Time.fixedDeltaTime} start={reducedBody.position} velocity={reducedBody.linearVelocity} threshold={tuning.heavyLandingSpeed}");
+            yield return WaitForLanding(reducedMotor, reducedBody, reducedFeel, tuning.heavyLandingSpeed, value => reducedMaximumDownwardSpeed = value);
+
+            Assert.That(reducedMaximumDownwardSpeed, Is.GreaterThanOrEqualTo(tuning.heavyLandingSpeed));
+            Assert.That(reducedFeel.Burst.TotalEmittedCount, Is.EqualTo(0));
+            Assert.That(reducedCollider.size, Is.EqualTo(colliderSize));
+            Assert.That(reducedCollider.offset, Is.EqualTo(colliderOffset));
+
+            Assert.That(emittedBeforeReducedFall, Is.GreaterThan(0));
+            Object.Destroy(reducedRoot);
+            Object.Destroy(floor);
+            Object.Destroy(tuning.dustSprite);
+            Object.Destroy(tuning);
+            Object.Destroy(movementTuning);
+            Object.Destroy(texture);
+            yield return null;
+        }
+
+        static GameObject CreateFloor()
+        {
+            var floor = new GameObject("VfxTestFloor");
+            floor.layer = LayerMask.NameToLayer("Ground");
+            floor.transform.position = new Vector2(0f, -0.5f);
+            floor.AddComponent<BoxCollider2D>().size = new Vector2(20f, 1f);
+            return floor;
+        }
+
+        static GameObject CreatePlayer(FeelVfxTuning tuning, PlayerMovementTuning movementTuning,
+            out PlayerMotor motor, out Rigidbody2D body, out BoxCollider2D collider, out PlayerFeelVfx feel)
+        {
+            var root = new GameObject("VfxPlayerTest");
+            root.SetActive(false);
+            body = root.AddComponent<Rigidbody2D>();
+            body.bodyType = RigidbodyType2D.Dynamic;
+            body.position = new Vector2(0f, 4f);
+            body.linearVelocity = Vector2.down * tuning.heavyLandingSpeed;
+            collider = root.AddComponent<BoxCollider2D>();
+            collider.size = new Vector2(0.5f, 0.5f);
+            motor = root.AddComponent<PlayerMotor>();
+            SetField(motor, "tuning", movementTuning);
+            var visual = new GameObject("Visual");
+            visual.transform.SetParent(root.transform, false);
+            feel = visual.AddComponent<PlayerFeelVfx>();
+            SetField(feel, "tuning", tuning);
+            SetField(feel, "visualRoot", visual.transform);
+            root.SetActive(true);
+            body.position = new Vector2(0f, 4f);
+            body.linearVelocity = Vector2.down * tuning.heavyLandingSpeed;
+            Physics2D.SyncTransforms();
+            return root;
+        }
+
+        static IEnumerator WaitForLanding(PlayerMotor motor, Rigidbody2D body, PlayerFeelVfx feel,
+            float threshold, System.Action<float> reportMaximum)
+        {
+            float maximumDownwardSpeed = 0f;
+            for (int step = 0; step < 180 && !motor.IsGrounded; step++)
+            {
+                yield return new WaitForFixedUpdate();
+                maximumDownwardSpeed = Mathf.Max(maximumDownwardSpeed, -body.linearVelocity.y);
+                if (step % 10 == 0 || motor.IsGrounded)
+                    Debug.Log($"[VFX fall sample] step={step} dt={Time.fixedDeltaTime} position={body.position} velocity={body.linearVelocity} grounded={motor.IsGrounded} maxDown={maximumDownwardSpeed} threshold={threshold}");
+            }
+            reportMaximum(maximumDownwardSpeed);
+            Assert.That(motor.IsGrounded, Is.True, "Oyuncu beklenen test zeminine iniş yapmadı.");
+            Assert.That(feel.Burst, Is.Not.Null);
+        }
+
+        static void SetField(object target, string name, object value) =>
+            target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(target, value);
+    }
+}
