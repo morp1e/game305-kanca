@@ -94,7 +94,10 @@ namespace Game.Tests.EditMode.Level
         {
             try
             {
-                EditorSceneManager.RestoreSceneManagerSetup(previousSceneSetup);
+                if (previousSceneSetup != null && previousSceneSetup.Length > 0)
+                    EditorSceneManager.RestoreSceneManagerSetup(previousSceneSetup);
+                else
+                    EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             }
             finally
             {

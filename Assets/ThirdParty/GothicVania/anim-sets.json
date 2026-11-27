@@ -421,5 +421,170 @@
       }
     ],
     "visualScale": 0.69
+  },
+  {
+    "set": "Assets/_Project/Data/Visual/KalkanliAgir.asset",
+    "visualOffset": [
+      0,
+      0
+    ],
+    "spritesFaceLeft": false,
+    "visualScale": 1,
+    "clips": [
+      {
+        "name": "idle",
+        "source": "Assets/_Project/Art/Boss/KalkanliAgir/kalkanli-agir-sheet.png",
+        "fps": 2,
+        "loop": true,
+        "eventFrame": -1,
+        "frames": [
+          0,
+          1
+        ]
+      },
+      {
+        "name": "walk",
+        "source": "Assets/_Project/Art/Boss/KalkanliAgir/kalkanli-agir-sheet.png",
+        "fps": 8,
+        "loop": true,
+        "eventFrame": -1,
+        "frames": [
+          2,
+          5
+        ]
+      },
+      {
+        "name": "move",
+        "source": "Assets/_Project/Art/Boss/KalkanliAgir/kalkanli-agir-sheet.png",
+        "fps": 12,
+        "loop": false,
+        "eventFrame": -1,
+        "frames": [
+          10,
+          10
+        ]
+      },
+      {
+        "name": "windup",
+        "source": "Assets/_Project/Art/Boss/KalkanliAgir/kalkanli-agir-sheet.png",
+        "fps": 12,
+        "loop": false,
+        "eventFrame": -1,
+        "frames": [
+          6,
+          6
+        ]
+      },
+      {
+        "name": "attack",
+        "source": "Assets/_Project/Art/Boss/KalkanliAgir/kalkanli-agir-sheet.png",
+        "fps": 12,
+        "loop": false,
+        "eventFrame": -1,
+        "frames": [
+          7,
+          7
+        ]
+      },
+      {
+        "name": "recover",
+        "source": "Assets/_Project/Art/Boss/KalkanliAgir/kalkanli-agir-sheet.png",
+        "fps": 12,
+        "loop": false,
+        "eventFrame": -1,
+        "frames": [
+          11,
+          11
+        ]
+      },
+      {
+        "name": "stagger",
+        "source": "Assets/_Project/Art/Boss/KalkanliAgir/kalkanli-agir-sheet.png",
+        "fps": 12,
+        "loop": false,
+        "eventFrame": -1,
+        "frames": [
+          12,
+          12
+        ]
+      },
+      {
+        "name": "hurt",
+        "source": "Assets/_Project/Art/Boss/KalkanliAgir/kalkanli-agir-sheet.png",
+        "fps": 12,
+        "loop": false,
+        "eventFrame": -1,
+        "frames": [
+          12,
+          12
+        ]
+      },
+      {
+        "name": "death",
+        "source": "Assets/_Project/Art/Boss/KalkanliAgir/kalkanli-agir-sheet.png",
+        "fps": 12,
+        "loop": false,
+        "eventFrame": -1,
+        "frames": [
+          13,
+          13
+        ]
+      },
+      {
+        "name": "bash_windup",
+        "source": "Assets/_Project/Art/Boss/KalkanliAgir/kalkanli-agir-sheet.png",
+        "fps": 12,
+        "loop": false,
+        "eventFrame": -1,
+        "frames": [
+          6,
+          6
+        ]
+      },
+      {
+        "name": "bash_hit",
+        "source": "Assets/_Project/Art/Boss/KalkanliAgir/kalkanli-agir-sheet.png",
+        "fps": 12,
+        "loop": false,
+        "eventFrame": -1,
+        "frames": [
+          7,
+          7
+        ]
+      },
+      {
+        "name": "slam_windup",
+        "source": "Assets/_Project/Art/Boss/KalkanliAgir/kalkanli-agir-sheet.png",
+        "fps": 12,
+        "loop": false,
+        "eventFrame": -1,
+        "frames": [
+          8,
+          8
+        ]
+      },
+      {
+        "name": "slam_impact",
+        "source": "Assets/_Project/Art/Boss/KalkanliAgir/kalkanli-agir-sheet.png",
+        "fps": 12,
+        "loop": false,
+        "eventFrame": -1,
+        "frames": [
+          9,
+          9
+        ]
+      },
+      {
+        "name": "charge",
+        "source": "Assets/_Project/Art/Boss/KalkanliAgir/kalkanli-agir-sheet.png",
+        "fps": 12,
+        "loop": false,
+        "eventFrame": -1,
+        "frames": [
+          10,
+          10
+        ]
+      }
+    ]
   }
 ]

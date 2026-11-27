@@ -59,7 +59,7 @@ namespace Game.Boss
             if (boss == null || boss.Definition == null || !IsGuarding) return false;
             if (boss.Definition.shieldPolicy == BossShieldPolicy.AttachedGuard)
                 return BossCombatMath.IsInsideGuardArc(sourcePosition, boss.transform.position, boss.Facing, boss.Definition.guardArcDegrees);
-            return IsAttached;
+            return BossCombatMath.IsFromFront(sourcePosition.x, boss.transform.position.x, boss.Facing);
         }
 
         public void SetRecovering(bool value)

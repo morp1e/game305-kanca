@@ -88,5 +88,7 @@ MonoBehaviour:
   displaySecondsPerCharacter: 0.035
   charactersPerSecond: 28
   idleSeconds: 8
+  shieldHintCooldown: 20
+  shieldHintLimit: 3
   chainWindow: 1.2
   movementThreshold: 0.01

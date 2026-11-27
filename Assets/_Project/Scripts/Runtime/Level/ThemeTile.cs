@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using UnityEngine;
 using UnityEngine.Tilemaps;
+using UnityEngine.SceneManagement;
 
 namespace Game.Level
 {
@@ -39,6 +40,34 @@ namespace Game.Level
             public Tilemap Ground;
             public Tilemap NonHookable;
             public SolidCellRegistry Registry;
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetRuntimeCache()
+        {
+            GridCaches.Clear();
+            batchRefreshDepth = 0;
+            SceneManager.sceneLoaded -= RefreshSceneTiles;
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void InstallSceneRefresh()
+        {
+            SceneManager.sceneLoaded -= RefreshSceneTiles;
+            SceneManager.sceneLoaded += RefreshSceneTiles;
+            RefreshSceneTiles(SceneManager.GetActiveScene(), LoadSceneMode.Single);
+        }
+
+        static void RefreshSceneTiles(Scene scene, LoadSceneMode mode)
+        {
+            if (!scene.IsValid() || !scene.isLoaded) return;
+            foreach (GameObject root in scene.GetRootGameObjects())
+            foreach (SolidCellRegistry registry in root.GetComponentsInChildren<SolidCellRegistry>(true))
+            {
+                Tilemap[] maps = registry.GetComponentsInChildren<Tilemap>(true);
+                foreach (Tilemap map in maps)
+                    if (map.name == "Ground" || map.name == "NonHookable") map.RefreshAllTiles();
+            }
         }
 
         public void Configure(LevelThemeSurface surface, Sprite[] sheetSprites, int sheetColumns)
@@ -207,7 +236,9 @@ namespace Game.Level
             Transform grid = own == null ? null : own.transform.parent;
             if (grid == null) return null;
             int id = grid.GetInstanceID();
-            if (GridCaches.TryGetValue(id, out GridCache cached) && cached.Grid == grid) return cached;
+            if (GridCaches.TryGetValue(id, out GridCache cached) && cached.Grid == grid
+                && cached.Registry != null && cached.Ground != null && cached.NonHookable != null)
+                return cached;
             Tilemap[] maps = grid.GetComponentsInChildren<Tilemap>(true);
             cached = new GridCache { Grid = grid, Registry = grid.GetComponent<SolidCellRegistry>() };
             foreach (Tilemap map in maps)
@@ -223,7 +254,8 @@ namespace Game.Level
         {
             if (grid == null) return;
             GridCache cache = null;
-            if (GridCaches.TryGetValue(grid.GetInstanceID(), out GridCache found) && found.Grid == grid) cache = found;
+            if (GridCaches.TryGetValue(grid.GetInstanceID(), out GridCache found) && found.Grid == grid
+                && found.Registry != null && found.Ground != null && found.NonHookable != null) cache = found;
             if (cache == null)
             {
                 Tilemap any = grid.GetComponentInChildren<Tilemap>(true);

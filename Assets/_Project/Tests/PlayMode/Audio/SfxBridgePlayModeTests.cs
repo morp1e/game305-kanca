@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using Game.Boss;
 using Game.Audio;
+using Game.Combat;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -13,6 +14,30 @@ namespace Game.Tests.Audio
 {
     public class SfxBridgePlayModeTests
     {
+        [UnityTest]
+        public IEnumerator SlashStartedRequestsSwingSound()
+        {
+            var played = new List<string>();
+            SfxPlayer.EventRequested += Capture;
+            var host = new GameObject("sword-audio-bridge-test");
+            try
+            {
+                var sword = host.AddComponent<SwordAttack>();
+                host.AddComponent<SfxEventBridge>();
+                var field = typeof(SwordAttack).GetField("SlashStarted", BindingFlags.Instance | BindingFlags.NonPublic);
+                var handler = (Action<int, Vector2, float, float, float, float, float>)field.GetValue(sword);
+                handler.Invoke(0, Vector2.zero, 0f, 0f, 0f, 0f, 0f);
+                yield return null;
+                CollectionAssert.Contains(played, "sword_swing");
+            }
+            finally
+            {
+                SfxPlayer.EventRequested -= Capture;
+                UnityObject.Destroy(host);
+            }
+            void Capture(string eventName) => played.Add(eventName);
+        }
+
         [UnityTest]
         public IEnumerator BlockedHitRequestsShieldSound()
         {

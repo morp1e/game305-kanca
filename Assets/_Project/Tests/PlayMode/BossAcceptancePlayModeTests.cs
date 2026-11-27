@@ -112,6 +112,45 @@ namespace Game.Tests
         }
 
         [UnityTest]
+        public IEnumerator HeavyBossClosesEuclideanAttackRangeBeforeSelectingAttack()
+        {
+            var phase = NewAsset<BossPhase>();
+            phase.hasShield = false;
+            phase.chaseSpeed = 2f;
+            var attack = NewAsset<BossAttack>();
+            attack.id = "range_probe";
+            attack.telegraph = .5f;
+            attack.active = .1f;
+            attack.recovery = .5f;
+            attack.hitboxes = System.Array.Empty<BossHitbox>();
+            phase.attacks = new[] { new BossAttackEntry { attack = attack, weight = 1f, maxRange = 10f } };
+            var definition = NewAsset<BossDefinition>();
+            definition.phases = new[] { phase };
+            definition.behaviorPolicy = BossBehaviorPolicy.PatrolNoticeChase;
+            definition.introDuration = 0f;
+            definition.noticeDuration = 0f;
+            definition.noticeRange = 8f;
+            definition.attackSelectRange = 2.8f;
+
+            var boss = MakeBoss(Vector2.zero, new Vector2(1f, 2f), out Rigidbody2D body, out _);
+            Set(boss, "definition", definition);
+            Set(boss, "body", body);
+            var target = NewObject("ElevatedTarget");
+            target.transform.position = new Vector2(2.75f, .6f);
+            Set(boss, "player", target.transform);
+            boss.ResetFight();
+            boss.BeginFight();
+
+            float deadline = Time.time + 2f;
+            while (boss.State != BossState.Telegraph && Time.time < deadline)
+                yield return new WaitForFixedUpdate();
+            Assert.That(boss.State, Is.EqualTo(BossState.Telegraph),
+                "yatay fark menzil içinde olsa da yükseltili hedefe yaklaşmayı sürdürmeli");
+            Assert.That(body.position.x, Is.GreaterThan(.02f), "boss yerinde takılmamalı");
+            Assert.That(Vector2.Distance(body.position, target.transform.position), Is.LessThanOrEqualTo(2.8f + .02f));
+        }
+
+        [UnityTest]
         public IEnumerator PhaseTwoSelectsShieldChargeStopsAtWallAndStartsRecover()
         {
             var wall = GroundBox("ChargeWall", new Vector2(2.2f, 1f), new Vector2(.4f, 4f));

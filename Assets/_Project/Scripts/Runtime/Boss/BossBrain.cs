@@ -109,7 +109,7 @@ namespace Game.Boss
                 case BossState.Chase:
                     UpdateTarget();
                     if (player == null) SetState(BossState.Patrol);
-                    else if (Vector2.Distance(player.position, transform.position) <= definition.attackSelectRange) SetState(BossState.Select);
+                    else if (TargetInAttackSelectRange()) SetState(BossState.Select);
                     break;
                 case BossState.Select: SelectAttack(); break;
                 case BossState.Telegraph:
@@ -163,7 +163,7 @@ namespace Game.Boss
                 if (state == BossState.Chase && player != null)
                 {
                     float direction = Mathf.Sign(player.position.x - body.position.x);
-                    if (Mathf.Abs(player.position.x - body.position.x) > definition.attackSelectRange)
+                    if (!TargetInAttackSelectRange())
                     {
                         facing = direction < 0f ? -1 : 1;
                         bossAnimator?.SetFlip(facing < 0);
@@ -276,7 +276,7 @@ namespace Game.Boss
         {
             BossPhase phase = definition.phases[phaseIndex];
             UpdateTarget();
-            float range = player != null ? Vector2.Distance(player.position, transform.position) : 0f;
+            float range = player != null ? Vector2.Distance(player.position, BodyPosition) : 0f;
             if (player != null) facing = player.position.x >= transform.position.x ? 1 : -1;
             bossAnimator?.SetFlip(facing < 0);
             chosen = BossAttackSelector.Select(phase.attacks, range, previousAttack, previousCount, random);
@@ -400,7 +400,7 @@ namespace Game.Boss
             if (contactDamage != null) contactDamage.Suppressed = false;
             if (transitionQueued) BeginTransition();
             else if (definition.behaviorPolicy == BossBehaviorPolicy.PatrolNoticeChase)
-                SetState(player != null && Vector2.Distance(player.position, transform.position) > definition.attackSelectRange ? BossState.Chase : BossState.Patrol);
+                SetState(player != null && !TargetInAttackSelectRange() ? BossState.Chase : BossState.Patrol);
             else SetIdle();
         }
 
@@ -427,6 +427,11 @@ namespace Game.Boss
                 var found = FindFirstObjectByType<PlayerHealth>();
                 if (found != null) player = found.transform;
             }
+        }
+
+        bool TargetInAttackSelectRange()
+        {
+            return player != null && Vector2.Distance(player.position, BodyPosition) <= definition.attackSelectRange;
         }
 
         float CurrentPhaseSpeed(bool chasing)
@@ -457,7 +462,7 @@ namespace Game.Boss
         {
             if (contactDamage != null) contactDamage.Suppressed = false;
             if (definition.behaviorPolicy == BossBehaviorPolicy.PatrolNoticeChase)
-                SetState(player != null && Vector2.Distance(player.position, transform.position) > definition.attackSelectRange ? BossState.Chase : BossState.Patrol);
+                SetState(player != null && !TargetInAttackSelectRange() ? BossState.Chase : BossState.Patrol);
             else SetIdle();
         }
 
@@ -506,7 +511,8 @@ namespace Game.Boss
                 _ => 0f
             };
             bossAnimator?.PlayState(next, animationDuration,
-                next == BossState.Active && chosen.attack != null && chosen.attack.movement == BossMoveType.Charge);
+                next == BossState.Active && chosen.attack != null && chosen.attack.movement == BossMoveType.Charge,
+                chosen.attack);
             shield?.SetRecovering(next == BossState.Recover);
             if (contactDamage != null)
                 contactDamage.Suppressed = next == BossState.Recover || next == BossState.Staggered ||

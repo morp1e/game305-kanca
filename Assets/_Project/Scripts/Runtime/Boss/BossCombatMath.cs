@@ -12,7 +12,7 @@ namespace Game.Boss
             Vector2 toSource = source - bossPosition;
             if (toSource.sqrMagnitude <= Mathf.Epsilon) return true;
             Vector2 forward = Vector2.right * (facing < 0 ? -1 : 1);
-            return Vector2.Angle(forward, toSource) <= Mathf.Clamp(arcDegrees, 0f, 360f) * 0.5f;
+            return Vector2.Angle(forward, toSource) <= Mathf.Clamp(arcDegrees, 0f, 360f) * 0.5f + .0001f;
         }
 
         public static float PatrolDirection(float position, float center, float halfRange, int currentDirection)

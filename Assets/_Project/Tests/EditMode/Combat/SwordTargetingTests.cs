@@ -40,16 +40,17 @@ namespace Game.Tests
         [Test]
         public void AimAssistDoesNotTurnTowardDamageableBehindGroundWall()
         {
-            target = MakeTarget(new Vector2(2f, 0.15f));
+            Vector2 origin = new Vector2(1000f, 1000f);
+            target = MakeTarget(origin + new Vector2(2f, 0.15f));
             Physics2D.SyncTransforms();
-            Vector2 clearResult = SwordAttack.ApplyAimAssist(Vector2.zero, Vector2.right, 12f, 2.5f,
+            Vector2 clearResult = SwordAttack.ApplyAimAssist(origin, Vector2.right, 12f, 2.5f,
                 LayerMask.GetMask("Enemy"), LayerMask.GetMask("Ground"));
             Assert.That(Vector2.Angle(Vector2.right, clearResult), Is.GreaterThan(0f).And.LessThan(12f), "duvar yokken koni içindeki hedefe dönmeli");
             wall = new GameObject("AimOccluder") { layer = LayerMask.NameToLayer("Ground") };
-            wall.transform.position = new Vector2(1f, 0.075f);
+            wall.transform.position = origin + new Vector2(1f, 0.075f);
             wall.AddComponent<BoxCollider2D>().size = new Vector2(0.25f, 2f);
             Physics2D.SyncTransforms();
-            Vector2 result = SwordAttack.ApplyAimAssist(Vector2.zero, Vector2.right, 12f, 2.5f,
+            Vector2 result = SwordAttack.ApplyAimAssist(origin, Vector2.right, 12f, 2.5f,
                 LayerMask.GetMask("Enemy"), LayerMask.GetMask("Ground"));
             Assert.That(Vector2.Angle(Vector2.right, result), Is.LessThan(0.001f));
         }

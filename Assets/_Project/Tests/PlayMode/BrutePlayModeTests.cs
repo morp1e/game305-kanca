@@ -344,7 +344,7 @@ namespace Game.Tests
             Collider2D bruteCollider = bruteObject.GetComponent<Collider2D>();
             Assert.That(bruteCollider.bounds.max.x,
                 Is.LessThanOrEqualTo(wallCollider.bounds.min.x + .03f), "Brute duvar collider'ına basmamalı");
-            Assert.That(obstacleObject.transform.position, Is.EqualTo(wallStart), "duvar itilmemeli");
+            Assert.That((Vector2)obstacleObject.transform.position, Is.EqualTo(wallStart), "duvar itilmemeli");
         }
 
         [UnityTest]

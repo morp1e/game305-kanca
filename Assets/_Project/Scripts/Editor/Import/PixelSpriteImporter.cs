@@ -13,6 +13,7 @@ namespace Game.Editor.Import
     {
         const string ThirdPartyRoot = "Assets/ThirdParty/GothicVania/";
         const string ProjectPixelRoot = "Assets/_Project/Art/Pixel/";
+        const string ChurchDerivedRoot = "Assets/ThirdParty/GothicVania/church/environment/derived/";
 
         public static class SpriteSheetGrid
         {
@@ -63,6 +64,17 @@ namespace Game.Editor.Import
 
         void OnPreprocessTexture()
         {
+            if (assetPath.StartsWith(ChurchDerivedRoot, StringComparison.OrdinalIgnoreCase)
+                && assetPath.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
+            {
+                TextureImporter derived = (TextureImporter)assetImporter;
+                derived.textureType = TextureImporterType.Sprite;
+                derived.spritePixelsPerUnit = 16f;
+                derived.filterMode = FilterMode.Point;
+                derived.textureCompression = TextureImporterCompression.Uncompressed;
+                derived.mipmapEnabled = false;
+                return;
+            }
             if (!ShouldProcessPixelTexture(assetPath) || !assetPath.EndsWith(".png", StringComparison.OrdinalIgnoreCase)) return;
             TextureImporter importer = (TextureImporter)assetImporter;
             importer.GetSourceTextureWidthAndHeight(out int sourceWidth, out int sourceHeight);

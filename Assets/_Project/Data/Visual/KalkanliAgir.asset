@@ -1,0 +1,106 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 677b2a0352a5e40608bfd15b619f0adf, type: 3}
+  m_Name: KalkanliAgir
+  m_EditorClassIdentifier: Game.Runtime::Game.Visual.SpriteAnimSet
+  clips:
+  - name: idle
+    frames:
+    - {fileID: -3817397391428087522, guid: 1ddc6df190ec9408986214997ff4aca2, type: 3}
+    - {fileID: 3417395997121095201, guid: 1ddc6df190ec9408986214997ff4aca2, type: 3}
+    fps: 2
+    loop: 1
+    eventFrame: -1
+  - name: walk
+    frames:
+    - {fileID: 3998793771436110229, guid: 1ddc6df190ec9408986214997ff4aca2, type: 3}
+    - {fileID: -5917377395845911791, guid: 1ddc6df190ec9408986214997ff4aca2, type: 3}
+    - {fileID: 839911806552608572, guid: 1ddc6df190ec9408986214997ff4aca2, type: 3}
+    - {fileID: -4674178222713497841, guid: 1ddc6df190ec9408986214997ff4aca2, type: 3}
+    fps: 8
+    loop: 1
+    eventFrame: -1
+  - name: move
+    frames:
+    - {fileID: 3137232114580360184, guid: 1ddc6df190ec9408986214997ff4aca2, type: 3}
+    fps: 12
+    loop: 0
+    eventFrame: -1
+  - name: windup
+    frames:
+    - {fileID: -6443158538782466440, guid: 1ddc6df190ec9408986214997ff4aca2, type: 3}
+    fps: 12
+    loop: 0
+    eventFrame: -1
+  - name: attack
+    frames:
+    - {fileID: 7256062826895529275, guid: 1ddc6df190ec9408986214997ff4aca2, type: 3}
+    fps: 12
+    loop: 0
+    eventFrame: -1
+  - name: recover
+    frames:
+    - {fileID: 7592103347647745134, guid: 1ddc6df190ec9408986214997ff4aca2, type: 3}
+    fps: 12
+    loop: 0
+    eventFrame: -1
+  - name: stagger
+    frames:
+    - {fileID: 4568198224246798091, guid: 1ddc6df190ec9408986214997ff4aca2, type: 3}
+    fps: 12
+    loop: 0
+    eventFrame: -1
+  - name: hurt
+    frames:
+    - {fileID: 4568198224246798091, guid: 1ddc6df190ec9408986214997ff4aca2, type: 3}
+    fps: 12
+    loop: 0
+    eventFrame: -1
+  - name: death
+    frames:
+    - {fileID: 5579942190994385056, guid: 1ddc6df190ec9408986214997ff4aca2, type: 3}
+    fps: 12
+    loop: 0
+    eventFrame: -1
+  - name: bash_windup
+    frames:
+    - {fileID: -6443158538782466440, guid: 1ddc6df190ec9408986214997ff4aca2, type: 3}
+    fps: 12
+    loop: 0
+    eventFrame: -1
+  - name: bash_hit
+    frames:
+    - {fileID: 7256062826895529275, guid: 1ddc6df190ec9408986214997ff4aca2, type: 3}
+    fps: 12
+    loop: 0
+    eventFrame: -1
+  - name: slam_windup
+    frames:
+    - {fileID: -479810662162629078, guid: 1ddc6df190ec9408986214997ff4aca2, type: 3}
+    fps: 12
+    loop: 0
+    eventFrame: -1
+  - name: slam_impact
+    frames:
+    - {fileID: -345237718835080643, guid: 1ddc6df190ec9408986214997ff4aca2, type: 3}
+    fps: 12
+    loop: 0
+    eventFrame: -1
+  - name: charge
+    frames:
+    - {fileID: 3137232114580360184, guid: 1ddc6df190ec9408986214997ff4aca2, type: 3}
+    fps: 12
+    loop: 0
+    eventFrame: -1
+  visualOffset: {x: 0, y: 0}
+  visualScale: 1
+  spritesFaceLeft: 0

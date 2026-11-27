@@ -1,0 +1,238 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: caa4744b3dd7247f79e6648407fec903, type: 3}
+  m_Name: SfxLibrary
+  m_EditorClassIdentifier: Game.Runtime::Game.Audio.SfxLibrary
+  entries:
+  - eventName: boss_slam
+    clips:
+    - {fileID: 8300000, guid: d03964e1391bf42d7951a1ad96f2f2ec, type: 3}
+    - {fileID: 8300000, guid: bb847b996a51841179c43e1daf68bc39, type: 3}
+    - {fileID: 8300000, guid: 3631f0baf9a764d0a88d399c8c81ab26, type: 3}
+    volume: 0.75
+    pitchRandomness: 0.045
+    minimumInterval: 0.04
+    gain: 1
+    maximumDuration: 0
+  - eventName: brute_telegraph
+    clips:
+    - {fileID: 8300000, guid: d99610bb86cc24618a500d4ff074fc8c, type: 3}
+    - {fileID: 8300000, guid: af98b0ae607b8463887563e0f75d24a5, type: 3}
+    - {fileID: 8300000, guid: eeabd699ffbd74d42ab627da46983fdd, type: 3}
+    volume: 0.75
+    pitchRandomness: 0.045
+    minimumInterval: 0.04
+    gain: 2.5
+    maximumDuration: 0
+  - eventName: enemy_hurt
+    clips:
+    - {fileID: 8300000, guid: 3c6ddd04e37b94253bf075fe74bc24fa, type: 3}
+    - {fileID: 8300000, guid: 4fb9814ba2b584d84a49af466e8e410c, type: 3}
+    - {fileID: 8300000, guid: baa346feebd914e379ca3556d974b1ea, type: 3}
+    volume: 0.75
+    pitchRandomness: 0.045
+    minimumInterval: 0.04
+    gain: 1
+    maximumDuration: 0
+  - eventName: footstep_stone
+    clips:
+    - {fileID: 8300000, guid: cc640cee169b4404a983097bd538dc6a, type: 3}
+    - {fileID: 8300000, guid: e491cb8f327264643b9c7f6288dc0b47, type: 3}
+    - {fileID: 8300000, guid: a24d73dd667b5485693be325fd359a65, type: 3}
+    - {fileID: 8300000, guid: a99d8307012854b0e86e03aade9d49a2, type: 3}
+    - {fileID: 8300000, guid: dc9b00babb8a14d449fb11417195fb96, type: 3}
+    volume: 0.75
+    pitchRandomness: 0.045
+    minimumInterval: 0.22
+    gain: 1
+    maximumDuration: 0
+  - eventName: hook_deflect_metal
+    clips:
+    - {fileID: 8300000, guid: b591e3d6d6d404d9aa7e047679ae2766, type: 3}
+    - {fileID: 8300000, guid: 63b4cd9438a114d4181b5c85c787eb8d, type: 3}
+    - {fileID: 8300000, guid: e3cf4bb8bc5424b02b65fef799b4096d, type: 3}
+    volume: 0.75
+    pitchRandomness: 0.045
+    minimumInterval: 0.04
+    gain: 1
+    maximumDuration: 0
+  - eventName: hook_deflect_wood
+    clips:
+    - {fileID: 8300000, guid: aaec21467de65482dab48d51954c94b0, type: 3}
+    - {fileID: 8300000, guid: 60fa9f86edff8480192b3227ccba4768, type: 3}
+    - {fileID: 8300000, guid: 53ad9c8b2c70f4c8598e68bf294d5354, type: 3}
+    volume: 0.75
+    pitchRandomness: 0.045
+    minimumInterval: 0.04
+    gain: 1
+    maximumDuration: 0
+  - eventName: hook_pull
+    clips:
+    - {fileID: 8300000, guid: 427a718873df94cf584df662ec6a8419, type: 3}
+    - {fileID: 8300000, guid: 51e5afe6217814487848eb8e49b959b9, type: 3}
+    volume: 0.75
+    pitchRandomness: 0.045
+    minimumInterval: 0.04
+    gain: 1
+    maximumDuration: 0
+  - eventName: hook_retract
+    clips:
+    - {fileID: 8300000, guid: a3c07de74ad6a459cbd2cf52f954dd8a, type: 3}
+    - {fileID: 8300000, guid: ab3a5a0185b6344478ed43190e718d68, type: 3}
+    volume: 0.75
+    pitchRandomness: 0.045
+    minimumInterval: 0.04
+    gain: 1
+    maximumDuration: 0
+  - eventName: hook_stick_stone
+    clips:
+    - {fileID: 8300000, guid: 9f36d874d0b46419dac7df6f51bfba86, type: 3}
+    - {fileID: 8300000, guid: 19d0fff0741fb48019452fc65d44da13, type: 3}
+    - {fileID: 8300000, guid: 63ceba0dbc2314569be1c9a2902e9477, type: 3}
+    volume: 0.75
+    pitchRandomness: 0.045
+    minimumInterval: 0.04
+    gain: 1
+    maximumDuration: 0
+  - eventName: hook_throw
+    clips:
+    - {fileID: 8300000, guid: 23384b91d8e9f45bf834455e5c38d0d7, type: 3}
+    - {fileID: 8300000, guid: 6e8368d3ae80b45d39203c844cd4dee3, type: 3}
+    - {fileID: 8300000, guid: ad14ca0b83122433b94e3dc8ce91de35, type: 3}
+    volume: 0.75
+    pitchRandomness: 0.045
+    minimumInterval: 0.04
+    gain: 1
+    maximumDuration: 0
+  - eventName: jump
+    clips:
+    - {fileID: 8300000, guid: 6b3adda8edb52462387ef176ce47541b, type: 3}
+    - {fileID: 8300000, guid: d75a19b21ab264506adf70b6c93efe95, type: 3}
+    - {fileID: 8300000, guid: f1a869dbcf36e475c84e34c1e37b23ee, type: 3}
+    volume: 0.75
+    pitchRandomness: 0.045
+    minimumInterval: 0.04
+    gain: 1
+    maximumDuration: 0
+  - eventName: land_heavy
+    clips:
+    - {fileID: 8300000, guid: dc8230ff9f2a34186ac5e6d0f26b1147, type: 3}
+    - {fileID: 8300000, guid: 318c6acb99f2a406da6154b13c9b49f1, type: 3}
+    - {fileID: 8300000, guid: 6e597fe7eba004b34aebb8ad3f150953, type: 3}
+    volume: 0.75
+    pitchRandomness: 0.045
+    minimumInterval: 0.04
+    gain: 1
+    maximumDuration: 0
+  - eventName: land_soft
+    clips:
+    - {fileID: 8300000, guid: 0ff747040a692418da303c3fa7348010, type: 3}
+    - {fileID: 8300000, guid: 757f1d93ba7fa4979afb2d7136bc9feb, type: 3}
+    - {fileID: 8300000, guid: 3b43ed81f71fd4cd69dd5e67615d4dae, type: 3}
+    volume: 0.75
+    pitchRandomness: 0.045
+    minimumInterval: 0.04
+    gain: 1
+    maximumDuration: 0
+  - eventName: player_hurt
+    clips:
+    - {fileID: 8300000, guid: 6cb8c19744f9049ea9077c7d29858b07, type: 3}
+    - {fileID: 8300000, guid: d9a1465a8ec59447b9a078f48a342e99, type: 3}
+    - {fileID: 8300000, guid: ce7799b88283249aeb477cc90c010579, type: 3}
+    volume: 0.75
+    pitchRandomness: 0.045
+    minimumInterval: 0.04
+    gain: 1
+    maximumDuration: 0
+  - eventName: shield_bash
+    clips:
+    - {fileID: 8300000, guid: 0446edd5992fa406c9117b148a5ea4d3, type: 3}
+    - {fileID: 8300000, guid: 4cb2ff322a28d4f88b58dae0784ec31c, type: 3}
+    - {fileID: 8300000, guid: 048c9be06072e41d6826a9bf15a55d58, type: 3}
+    volume: 0.75
+    pitchRandomness: 0.045
+    minimumInterval: 0.04
+    gain: 1
+    maximumDuration: 0
+  - eventName: shockwave_rumble
+    clips:
+    - {fileID: 8300000, guid: ed345bd4cf35f4721986c8eea9c82172, type: 3}
+    - {fileID: 8300000, guid: e1344673d351a479fa6c4dc29ba77990, type: 3}
+    volume: 0.75
+    pitchRandomness: 0.045
+    minimumInterval: 0.04
+    gain: 1
+    maximumDuration: 1.5
+  - eventName: sword_hit_flesh
+    clips:
+    - {fileID: 8300000, guid: 756f0456ef7bd446e904fc7ffa650ff4, type: 3}
+    - {fileID: 8300000, guid: 3698af566b1e343688d7e07183692b93, type: 3}
+    - {fileID: 8300000, guid: c22a1f440b39648298cd4eb5a8abe882, type: 3}
+    volume: 0.75
+    pitchRandomness: 0.045
+    minimumInterval: 0.04
+    gain: 1
+    maximumDuration: 0
+  - eventName: sword_hit_shield
+    clips:
+    - {fileID: 8300000, guid: cb77cd8c230fb43dfb390b6ef7126e65, type: 3}
+    - {fileID: 8300000, guid: 591c288083e724e69b96c10dab149be5, type: 3}
+    - {fileID: 8300000, guid: e27a8afc6c3b04642897523acb512de5, type: 3}
+    volume: 0.75
+    pitchRandomness: 0.045
+    minimumInterval: 0.04
+    gain: 1
+    maximumDuration: 0
+  - eventName: sword_hit_stone
+    clips:
+    - {fileID: 8300000, guid: 5a2517a6ef44d446a89e6ccfe36c7e6f, type: 3}
+    - {fileID: 8300000, guid: a8ab56927b36444709c2943981872ff3, type: 3}
+    - {fileID: 8300000, guid: 2321c55b1c68545c9a3234e6ca059f95, type: 3}
+    volume: 0.75
+    pitchRandomness: 0.045
+    minimumInterval: 0.04
+    gain: 1
+    maximumDuration: 0
+  - eventName: sword_swing
+    clips:
+    - {fileID: 8300000, guid: bd983acbc30f448a28d27c764b8bb35b, type: 3}
+    - {fileID: 8300000, guid: 4c6d4f9383f9f496c857c0971c51b6ce, type: 3}
+    - {fileID: 8300000, guid: 226a118e522ba45f1868cd9e971c7bea, type: 3}
+    volume: 0.75
+    pitchRandomness: 0.045
+    minimumInterval: 0.04
+    gain: 1
+    maximumDuration: 0
+  - eventName: ui_back
+    clips:
+    - {fileID: 8300000, guid: ff4790bb217d547238ffff9447d2343b, type: 3}
+    - {fileID: 8300000, guid: 8417441b2500c4990b71c80a49b26a38, type: 3}
+    - {fileID: 8300000, guid: 6313eff1255f145219b2af59c1d7d42e, type: 3}
+    volume: 0.75
+    pitchRandomness: 0.045
+    minimumInterval: 0.04
+    gain: 1
+    maximumDuration: 0
+  - eventName: ui_select
+    clips:
+    - {fileID: 8300000, guid: d8feb897762a44336bdae6367fc1a37c, type: 3}
+    - {fileID: 8300000, guid: f1015eca41d3042efb6ac513dab04391, type: 3}
+    - {fileID: 8300000, guid: 74819ea0420104b22bb20e5afeb40f5a, type: 3}
+    volume: 0.75
+    pitchRandomness: 0.045
+    minimumInterval: 0.04
+    gain: 1
+    maximumDuration: 0
+  masterVolume: 1
+  effectsVolume: 1
+  simultaneousLimit: 12
+  heavyLandingSpeed: 8

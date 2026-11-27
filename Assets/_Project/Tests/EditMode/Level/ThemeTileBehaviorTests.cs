@@ -163,7 +163,22 @@ namespace Game.Tests.EditMode.Level
             nonHookable.SetTile(cell + Vector3Int.right, themeTile);
             gridObject.GetComponent<SolidCellRegistry>().Add(cell + Vector3Int.down);
 
+            ground.RefreshTile(cell);
             Assert.That(ground.GetSprite(cell), Is.SameAs(sprites[7]));
+        }
+
+        [Test]
+        public void GetTileData_RebuildsCacheAfterSiblingMapAppears()
+        {
+            Object.DestroyImmediate(nonHookable.gameObject);
+            nonHookable = null;
+            var cell = new Vector3Int(3, 3, 0);
+            ground.SetTile(cell, themeTile);
+            Assert.That(ground.GetSprite(cell), Is.Null);
+
+            nonHookable = CreateTilemap("NonHookable");
+            ground.RefreshTile(cell);
+            Assert.That(ground.GetSprite(cell), Is.SameAs(sprites[0]));
         }
 
         [Test]

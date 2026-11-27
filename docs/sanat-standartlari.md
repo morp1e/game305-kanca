@@ -208,6 +208,16 @@ Boss'un saldırıları ve süreleri `docs/boss-zincirli-bekci.md` belgesinde. G�
 - Kalkanın gevşek hali oyunda şu an renk değişimiyle (sarı) gösteriliyor.
 - **Boyut:** standart boss boyu 3-6 kare (48-96 px); boss belgesi 48×48 hedefliyor. Yer tutucu boss bundan çok büyük (yaklaşık 144 px). Son boyut boyama evresinde kesinleşecek. *(geçici)*
 
+#### Kalkanlı Ağır görsel seti
+
+Kalkanlı Ağır'ın ilk piksel seti bu bölüm için istisnadır: gpt-image-2 kaynak pozlarında kalkan gövdeye çizilidir. Her kare 128×112 px, 16 PPU ve alt-orta pivot kullanır. Idle'da miğferden ayak tabanına gövde yüksekliği 64 px'tir. Görsel ölçeği 1'dir; çarpışma gövdesi ve kalkan hitbox'ı kendi oyun ölçülerinde kalır.
+
+- Kalkan pozun parçasıdır. Görsel set yüklüyken prefab üzerindeki ayrı kalkan sprite'ı boş bırakılır; `BossShield`, kalkan fiziği, koruma yayı ve hitbox çalışmaya devam eder. Kalkanın yukarı veya Recover sırasında aşağı durması pozdan okunur.
+- Set sağa bakar. `idle` iki kare nefes döngüsüdür. `walk`, `walk_b`, `idle`, `walk_b` bir piksel yukarı, `idle` sırasını kullanır. Kalkan konumu hatalı olan `walk_a` kullanılmaz.
+- BossAnimator'ın kullandığı klip adları `idle`, `move`, `windup`, `attack`, `recover`, `stagger`, `hurt` ve `death` olarak tutulur. `move` hücum pozudur. Kalkan darbesi ve yer vuruşu pozları ayrıca `bash_windup`, `bash_hit`, `slam_windup` ve `slam_impact` adlarıyla set içinde bulunur.
+- Mevcut BossAnimator Telegraph için tek `windup`, hücum Active durumu için `move`, diğer Active durumları için tek `attack` seçer. Patrol ve Chase şu an `idle` klibine düşer. Saldırı türüne göre bash ve slam pozlarını ayıracak bir animasyon seçicisi de henüz yoktur.
+- Kaynak PNG'lerdeki yaklaşık 8 px sahte piksel ızgarası merkezden örneklenir, Bible görselinden çıkarılan ortak en çok 32 renge en yakın komşuyla indirilir. Kroma anahtarı yeşili ve saçakları kaldırılır; alfa yalnız 0 veya 255'tir.
+
 ---
 
 ## 5. Boyalı arka plan kuralları

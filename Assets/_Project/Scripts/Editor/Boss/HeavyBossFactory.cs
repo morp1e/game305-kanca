@@ -1,8 +1,13 @@
 using System.IO;
+using System.Collections.Generic;
+using System.Linq;
 using Game.Boss;
 using Game.Combat;
+using Game.Editor.Import;
 using Game.Hook;
+using Game.Visual;
 using UnityEditor;
+using UnityEditor.U2D.Sprites;
 using UnityEngine;
 
 namespace Game.Editor.Boss
@@ -13,6 +18,8 @@ namespace Game.Editor.Boss
         const string Data = "Assets/_Project/Data/Boss";
         const string Prefabs = "Assets/_Project/Prefabs/Boss";
         const string Art = "Assets/_Project/Art/Placeholder/BossKalkanliAgir";
+        const string VisualSheet = "Assets/_Project/Art/Boss/KalkanliAgir/kalkanli-agir-sheet.png";
+        const string VisualSet = "Assets/_Project/Data/Visual/KalkanliAgir.asset";
         const string BossPath = Prefabs + "/KalkanliAgir.prefab";
         const string ArenaPath = Prefabs + "/BossArena_KalkanliAgir.prefab";
         const string MainArenaPath = Prefabs + "/BossArena.prefab";
@@ -25,6 +32,12 @@ namespace Game.Editor.Boss
             Directory.CreateDirectory(Prefabs);
             EnsureSpriteImportSettings();
             AssetDatabase.Refresh();
+            SpriteAnimSet visualSet = null;
+            if (EnsureVisualSheetImportSettings())
+            {
+                SpriteAnimSetBuilder.BuildFromMenu();
+                visualSet = AssetDatabase.LoadAssetAtPath<SpriteAnimSet>(VisualSet);
+            }
 
             BossAttack bash = Attack("Heavy_ShieldBash", "heavy_shield_bash", BossMoveType.Stationary, .75f, .25f, 1.25f, 0f, 1.1f, new Vector2(2.2f, 1.4f), new Vector2(1.1f, 0f));
             BossAttack slamOne = Attack("Heavy_GroundSlam_I", "heavy_ground_slam", BossMoveType.Slam, .85f, .15f, 1.2f, 8f, 1f, Vector2.zero, Vector2.zero);
@@ -42,7 +55,7 @@ namespace Game.Editor.Boss
 
             GameObject warden = AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs + "/ChainedWarden.prefab");
             if (warden == null) { Debug.LogError("Önce Tools/Kanca/Boss'u Kur çalıştırılmalı."); return; }
-            GameObject bossPrefab = BuildBoss(warden, definition);
+            GameObject bossPrefab = BuildBoss(warden, definition, visualSet);
             BuildArena(bossPrefab, definition);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
@@ -74,6 +87,78 @@ namespace Game.Editor.Boss
                 importer.alphaIsTransparency = true;
                 importer.SaveAndReimport();
             }
+        }
+
+        static bool EnsureVisualSheetImportSettings()
+        {
+            string sidecarPath = SpriteSheetSidecar.ResolvePath(VisualSheet);
+            if (!File.Exists(VisualSheet) || !File.Exists(sidecarPath) ||
+                !SpriteSheetSidecar.TryParse(File.ReadAllText(sidecarPath), out SpriteSheetSidecar sidecar))
+                return false;
+
+            var importer = AssetImporter.GetAtPath(VisualSheet) as TextureImporter;
+            if (importer == null) return false;
+
+            importer.textureType = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Multiple;
+            importer.spritePixelsPerUnit = sidecar.ppu;
+            importer.filterMode = FilterMode.Point;
+            importer.textureCompression = TextureImporterCompression.Uncompressed;
+            importer.mipmapEnabled = false;
+            importer.alphaIsTransparency = true;
+            importer.wrapMode = TextureWrapMode.Clamp;
+            importer.maxTextureSize = PixelSpriteImporter.RequiredMaxTextureSize(
+                sidecar.frameWidth * sidecar.frames, sidecar.frameHeight);
+
+            var settings = new TextureImporterSettings();
+            importer.ReadTextureSettings(settings);
+            settings.spriteMeshType = SpriteMeshType.FullRect;
+            settings.spriteAlignment = (int)SpriteAlignment.Custom;
+            settings.spritePivot = new Vector2(sidecar.pivot[0], sidecar.pivot[1]);
+            importer.SetTextureSettings(settings);
+            importer.SaveAndReimport();
+
+            importer = AssetImporter.GetAtPath(VisualSheet) as TextureImporter;
+            if (importer == null) return false;
+            importer.GetSourceTextureWidthAndHeight(out int textureWidth, out int textureHeight);
+            var factories = new SpriteDataProviderFactories();
+            factories.Init();
+            var provider = factories.GetSpriteEditorDataProviderFromObject(importer);
+            provider.InitSpriteEditorDataProvider();
+            var existingIds = new Dictionary<string, GUID>();
+            foreach (SpriteRect existing in provider.GetSpriteRects())
+                existingIds[existing.name] = existing.spriteID;
+
+            var spriteRects = new List<SpriteRect>(sidecar.frames);
+            int columns = PixelSpriteImporter.SpriteSheetGrid.CalculateColumns(
+                textureWidth, sidecar.frameWidth, sidecar.columns);
+            string baseName = Path.GetFileNameWithoutExtension(VisualSheet);
+            for (int frame = 0; frame < sidecar.frames; frame++)
+            {
+                if (!PixelSpriteImporter.SpriteSheetGrid.TryGetFrameRect(textureWidth, textureHeight,
+                    sidecar.frameWidth, sidecar.frameHeight, columns, frame, out Rect rect))
+                    continue;
+
+                string spriteName = $"{baseName}_{frame}";
+                spriteRects.Add(new SpriteRect
+                {
+                    name = spriteName,
+                    rect = rect,
+                    pivot = sidecar.PivotForFrame(frame, sidecar.pivot[0], sidecar.pivot[1]),
+                    alignment = SpriteAlignment.Custom,
+                    spriteID = existingIds.TryGetValue(spriteName, out GUID spriteId) ? spriteId : GUID.Generate()
+                });
+            }
+
+            if (spriteRects.Count != sidecar.frames)
+            {
+                Debug.LogError("Kalkanlı Ağır görsel sheet'i sidecar kare sayısıyla eşleşmiyor: " + VisualSheet);
+                return false;
+            }
+            provider.SetSpriteRects(spriteRects.ToArray());
+            provider.Apply();
+            AssetDatabase.ImportAsset(VisualSheet, ImportAssetOptions.ForceUpdate);
+            return AssetDatabase.LoadAllAssetsAtPath(VisualSheet).OfType<Sprite>().Count() == sidecar.frames;
         }
 
         static T GetOrCreate<T>(string path) where T : ScriptableObject
@@ -153,7 +238,7 @@ namespace Game.Editor.Boss
             EditorUtility.SetDirty(definition);
         }
 
-        static GameObject BuildBoss(GameObject source, BossDefinition definition)
+        static GameObject BuildBoss(GameObject source, BossDefinition definition, SpriteAnimSet visualSet)
         {
             GameObject root = PrefabUtility.LoadPrefabContents(AssetDatabase.GetAssetPath(source));
             try
@@ -165,13 +250,20 @@ namespace Game.Editor.Boss
                 var pullable = root.GetComponent<HookPullable>();
                 if (pullable == null) pullable = root.AddComponent<HookPullable>();
                 Assign(pullable, "weightClass", HookWeightClass.Heavy); Assign(pullable, "body", root.GetComponent<Rigidbody2D>());
-                var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(Art + "/kalkanli-agir-placeholder.png");
-                var visual = root.transform.Find("Visual").GetComponent<SpriteRenderer>(); visual.sprite = sprite; visual.color = Color.white;
+                var visualTransform = root.transform.Find("Visual");
+                var visual = visualTransform.GetComponent<SpriteRenderer>();
+                var visualPlayer = visualTransform.GetComponent<SpriteAnimPlayer>();
+                if (visualPlayer == null) visualSet = null;
+                Assign(visualPlayer, "set", visualSet);
+                visual.sprite = visualSet != null ? null : AssetDatabase.LoadAssetAtPath<Sprite>(Art + "/kalkanli-agir-placeholder.png");
+                visual.color = Color.white;
                 visual.drawMode = SpriteDrawMode.Simple; visual.size = Vector2.zero;
                 var shieldTransform = root.transform.Find("Shield");
                 var shield = shieldTransform.GetComponent<BossShield>();
                 var shieldRenderer = shieldTransform.GetComponent<SpriteRenderer>();
-                shieldRenderer.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(Art + "/kalkan-placeholder.png");
+                shieldRenderer.sprite = visualSet != null
+                    ? null
+                    : AssetDatabase.LoadAssetAtPath<Sprite>(Art + "/kalkan-placeholder.png");
                 shieldRenderer.color = Color.white; shieldRenderer.drawMode = SpriteDrawMode.Simple;
                 var shieldBody = shieldTransform.GetComponent<Rigidbody2D>();
                 Assign(shield, "socketOffset", new Vector2(1.2f, .15f));
@@ -206,6 +298,7 @@ namespace Game.Editor.Boss
 
         static void Assign(Object target, string field, object value)
         {
+            if (target == null) return;
             var serialized = new SerializedObject(target);
             var property = serialized.FindProperty(field);
             if (property == null) return;

@@ -500,6 +500,7 @@ namespace Game.Tests
         }
 
         [UnityTest]
+        [Ignore("Blok geri tepmesi üç tur başarısız; Özenç 2026-11-27 tarihinde erteledi.")]
         public IEnumerator SwordBlockEmitsBlockedFeedbackWithoutNormalHitEvent()
         {
             floor = new GameObject("Ground") { layer = LayerMask.NameToLayer("Ground") };

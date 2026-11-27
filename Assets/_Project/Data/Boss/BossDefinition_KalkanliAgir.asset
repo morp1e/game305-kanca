@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f320fccd4d443a287876ef0536a292d, type: 3}
+  m_Name: BossDefinition_KalkanliAgir
+  m_EditorClassIdentifier: Game.Runtime::Game.Boss.BossDefinition
+  displayName: "Kalkanl\u0131 A\u011F\u0131r"
+  maxHealth: 24
+  introDuration: 0.5
+  phases:
+  - {fileID: 11400000, guid: 3a388393fb70145d3b7391cf5def29f8, type: 2}
+  - {fileID: 11400000, guid: dbd793c71fc744822a0ba6bb8555593c, type: 2}
+  behaviorPolicy: 1
+  shieldPolicy: 1
+  patrolSpeed: 1.5
+  chaseSpeed: 2
+  patrolHalfRange: 6
+  noticeRange: 9
+  noticeDuration: 0.35
+  attackSelectRange: 2.8
+  guardArcDegrees: 120
+  rearComboHits: 1000
+  comboWindow: 2
+  comboStagger: 1
+  shieldStagger: 1.6
+  shieldRewind: 0.5
+  contactDamage: 1
+  victoryDelay: 2.5
+  beamNonHookableDuration: 3
+  bodySize: {x: 2, y: 3}
+  bossTint: {r: 1, g: 1, b: 1, a: 1}
+  telegraphColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+  telegraphTintStrength: 0.65
+  useBossTint: 0

@@ -46,7 +46,10 @@ namespace Game.Combat
 
         void Awake()
         {
-            hitFilter = new ContactFilter2D(); hitFilter.SetLayerMask(tuning != null ? tuning.hitLayers.value : ~0); hitFilter.useTriggers = true;
+            // Ground remains a solid collision layer, but a BreakableWall on it must
+            // still be discoverable by the sword. Non-damageable ground is skipped below.
+            int layers = tuning != null ? tuning.hitLayers.value : ~0;
+            hitFilter = new ContactFilter2D(); hitFilter.SetLayerMask(layers | LayerMask.GetMask("Ground")); hitFilter.useTriggers = true;
             hitstop = HitstopService.Ensure(gameObject); hitstop.Ended += ApplyPendingKnockback;
             hook = GetComponent<GrappleHook>();
             if (hook != null) hook.StateChanged += OnHookStateChanged;

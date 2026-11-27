@@ -33,7 +33,7 @@ namespace Game.Audio
             button = GetComponent<Button>();
             if (hook != null) { previousHook = hook.State; hook.StateChanged += OnHookState; }
             if (hook != null) hook.NonHookableHit += OnNonHookableHit;
-            if (sword != null) { sword.HitOccurred += OnHit; sword.BlockedHitOccurred += OnBlocked; }
+            if (sword != null) { sword.SlashStarted += OnSlashStarted; sword.HitOccurred += OnHit; sword.BlockedHitOccurred += OnBlocked; }
             if (motor != null) { motor.Jumped += OnJump; motor.Landed += OnLand; }
             if (playerHealth != null) playerHealth.Damaged += OnPlayerHurt;
             if (enemy != null) enemy.StateChanged += OnEnemyState;
@@ -51,7 +51,7 @@ namespace Game.Audio
         {
             if (hook != null) hook.StateChanged -= OnHookState;
             if (hook != null) hook.NonHookableHit -= OnNonHookableHit;
-            if (sword != null) { sword.HitOccurred -= OnHit; sword.BlockedHitOccurred -= OnBlocked; }
+            if (sword != null) { sword.SlashStarted -= OnSlashStarted; sword.HitOccurred -= OnHit; sword.BlockedHitOccurred -= OnBlocked; }
             if (motor != null) { motor.Jumped -= OnJump; motor.Landed -= OnLand; }
             if (playerHealth != null) playerHealth.Damaged -= OnPlayerHurt;
             if (enemy != null) enemy.StateChanged -= OnEnemyState;
@@ -82,6 +82,9 @@ namespace Game.Audio
             if (next == HookState.Returning) SfxPlayer.Play("hook_retract");
             previousHook = next;
         }
+
+        void OnSlashStarted(int step, Vector2 pivot, float aimAngle, float arcDegrees,
+            float windup, float active, float handTipDistance) => SfxPlayer.Play("sword_swing");
 
         void OnHit(Vector2 point, Vector2 direction, bool killed)
         {
