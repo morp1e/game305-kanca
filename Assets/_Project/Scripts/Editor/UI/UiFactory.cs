@@ -2,6 +2,7 @@ using System.IO;
 using System.Linq;
 using Game.Core;
 using Game.Flow;
+using Game.Settings;
 using Game.UI;
 using TMPro;
 using UnityEditor;
@@ -26,6 +27,9 @@ namespace Game.Editor.UI
         const string ResourcesFlowDir = Root + "/Resources/Flow";
         const string SceneDir = Root + "/Scenes";
         static readonly Vector2 Reference = new Vector2(1920f, 1080f);
+        const string ChurchBackground = "Assets/ThirdParty/GothicVania/church/environment/derived/backgrounds-cathedral-base.png";
+        const string HeartSprite = "Assets/_Project/Art/UI/Menu/heart-pixel.png";
+        const string PanelSprite = "Assets/_Project/Art/UI/Menu/panel-frame.png";
 
         [MenuItem("Tools/Kanca/Arayuzu Kur")]
         public static void BuildAll()
@@ -85,16 +89,17 @@ namespace Game.Editor.UI
             var healthRoot = CreateRect("PlayerHealth", canvas.transform);
             Anchor(healthRoot, new Vector2(0f, 1f), new Vector2(56f, -48f), new Vector2(400f, 48f));
             var layout = healthRoot.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.spacing = 18f;
+            layout.spacing = 10f;
             layout.childAlignment = TextAnchor.MiddleLeft;
             layout.childControlWidth = layout.childControlHeight = false;
             layout.childForceExpandWidth = layout.childForceExpandHeight = false;
             var template = CreateRect("MaskTemplate", healthRoot);
-            template.sizeDelta = new Vector2(30f, 30f);
-            template.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            template.sizeDelta = new Vector2(34f, 34f);
             var templateImage = template.gameObject.AddComponent<Image>();
             templateImage.color = UiPalette.Text;
             templateImage.raycastTarget = false;
+            templateImage.sprite = LoadSprite(HeartSprite);
+            templateImage.preserveAspect = true;
             var hud = healthRoot.gameObject.AddComponent<HealthHud>();
             Set(hud, ("health", playerHealth), ("container", healthRoot), ("iconTemplate", templateImage));
 
@@ -108,7 +113,9 @@ namespace Game.Editor.UI
             nameLabel.characterSpacing = 6f;
             var frame = CreateRect("Frame", bossRoot);
             Anchor(frame, new Vector2(0.5f, 0f), new Vector2(0f, 0f), new Vector2(960f, 20f));
-            frame.gameObject.AddComponent<Image>().color = UiPalette.Panel;
+            var frameImage = frame.gameObject.AddComponent<Image>();
+            frameImage.sprite = LoadSprite(PanelSprite, 4);
+            frameImage.type = Image.Type.Sliced;
             var trail = CreateBar("DamageTrail", frame, UiPalette.Damage);
             var fill = CreateBar("Health", frame, UiPalette.Accent);
             var bar = bossRoot.gameObject.AddComponent<BossHealthBar>();
@@ -125,18 +132,24 @@ namespace Game.Editor.UI
             Stretch(root);
             var panel = CreateRect("Panel", root);
             Stretch(panel);
-            panel.gameObject.AddComponent<Image>().color = UiPalette.Panel;
+            var pausePanelImage = panel.gameObject.AddComponent<Image>();
+            pausePanelImage.sprite = LoadSprite(PanelSprite, 4);
+            pausePanelImage.type = Image.Type.Sliced;
             var heading = CreateText("Heading", panel, "DURAKLATILDI", 64f, UiPalette.Text, TextAlignmentOptions.Center);
             Anchor(heading.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 230f), new Vector2(900f, 90f));
             heading.characterSpacing = 18f;
             var resume = CreateButton("Resume", panel, "Devam", new Vector2(0f, 90f));
-            var checkpoint = CreateButton("Checkpoint", panel, "Son checkpoint'e dön", new Vector2(0f, 0f));
-            var title = CreateButton("Title", panel, "Başlık ekranı", new Vector2(0f, -90f));
-            var quit = CreateButton("Quit", panel, "Oyundan çık", new Vector2(0f, -180f));
+            var settings = BuildSettingsMenu(root);
+            var settingsButton = CreateButton("Settings", panel, "Ayarlar", new Vector2(0f, 0f));
+            var restart = CreateButton("Restart", panel, "Bölümü yeniden başlat", new Vector2(0f, -90f));
+            var title = CreateButton("Title", panel, "Ana menü", new Vector2(0f, -180f));
+            var quit = CreateButton("Quit", panel, "Çıkış", new Vector2(0f, -270f));
             var menu = root.gameObject.AddComponent<PauseMenu>();
             Set(menu, ("panel", panel.gameObject), ("headingLabel", heading),
                 ("resumeButton", resume.button), ("resumeLabel", resume.label),
-                ("checkpointButton", checkpoint.button), ("checkpointLabel", checkpoint.label),
+                ("settingsButton", settingsButton.button), ("settingsLabel", settingsButton.label),
+                ("settingsMenu", settings),
+                ("restartButton", restart.button), ("restartLabel", restart.label),
                 ("titleButton", title.button), ("titleLabel", title.label),
                 ("quitButton", quit.button), ("quitLabel", quit.label));
             panel.gameObject.SetActive(false);
@@ -147,24 +160,106 @@ namespace Game.Editor.UI
         static void BuildTitleScene()
         {
             var scene = NewMenuScene(out var canvas);
-            var title = CreateText("Title", canvas, "KANCA", 200f, UiPalette.Text, TextAlignmentOptions.Center);
-            Anchor(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 210f), new Vector2(1400f, 240f));
-            title.characterSpacing = 40f;
+            var background = CreateRect("CathedralBackground", canvas);
+            Stretch(background);
+            var backgroundImage = background.gameObject.AddComponent<Image>();
+            backgroundImage.sprite = LoadSprite(ChurchBackground);
+            backgroundImage.preserveAspect = false;
+            backgroundImage.color = new Color(0.54f, 0.56f, 0.66f, 1f);
+            backgroundImage.raycastTarget = false;
+            var shade = CreateRect("Shade", canvas);
+            Stretch(shade);
+            var shadeImage = shade.gameObject.AddComponent<Image>();
+            shadeImage.color = new Color(0.03f, 0.04f, 0.08f, 0.58f);
+            shadeImage.raycastTarget = false;
+            var title = CreateText("Title", canvas, "NECROSWORD", 128f, UiPalette.Text, TextAlignmentOptions.Center);
+            Anchor(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 270f), new Vector2(1500f, 200f));
+            title.characterSpacing = 24f;
             title.fontStyle = FontStyles.Bold;
             var rule = CreateRect("Rule", canvas);
-            Anchor(rule, new Vector2(0.5f, 0.5f), new Vector2(0f, 88f), new Vector2(120f, 4f));
+            Anchor(rule, new Vector2(0.5f, 0.5f), new Vector2(0f, 160f), new Vector2(180f, 6f));
             rule.gameObject.AddComponent<Image>().color = UiPalette.Accent;
             var subtitle = CreateText("Subtitle", canvas, "", 30f, UiPalette.TextDim, TextAlignmentOptions.Center);
-            Anchor(subtitle.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 40f), new Vector2(1400f, 50f));
-            var start = CreateButton("Start", canvas, "Başla", new Vector2(0f, -90f));
-            var quit = CreateButton("Quit", canvas, "Çık", new Vector2(0f, -180f));
+            Anchor(subtitle.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 110f), new Vector2(1400f, 50f));
+            var start = CreateButton("Start", canvas, "Başla", new Vector2(0f, 10f));
+            var settingsButton = CreateButton("Settings", canvas, "Ayarlar", new Vector2(0f, -80f));
+            var quit = CreateButton("Quit", canvas, "Çıkış", new Vector2(0f, -170f));
+            var settings = BuildSettingsMenu(canvas);
             var controls = CreateText("Controls", canvas, "", 24f, UiPalette.TextDim, TextAlignmentOptions.Center);
-            Anchor(controls.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 70f), new Vector2(1700f, 40f));
+            Anchor(controls.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 54f), new Vector2(1700f, 40f));
             var menu = canvas.gameObject.AddComponent<TitleMenu>();
             Set(menu, ("titleLabel", title), ("subtitleLabel", subtitle), ("controlsLabel", controls),
                 ("startButton", start.button), ("startLabel", start.label),
+                ("settingsButton", settingsButton.button), ("settingsMenu", settings),
                 ("quitButton", quit.button), ("quitLabel", quit.label));
             EditorSceneManager.SaveScene(scene, SceneDir + "/Title.unity");
+        }
+
+        static SettingsMenu BuildSettingsMenu(Transform parent)
+        {
+            var root = CreateRect("SettingsMenu", parent);
+            Stretch(root);
+            var panel = CreateRect("Panel", root);
+            Anchor(panel, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1000f, 820f));
+            var settingsPanelImage = panel.gameObject.AddComponent<Image>();
+            settingsPanelImage.sprite = LoadSprite(PanelSprite, 4);
+            settingsPanelImage.type = Image.Type.Sliced;
+            var heading = CreateText("Heading", panel, "AYARLAR", 54f, UiPalette.Text, TextAlignmentOptions.Center);
+            Anchor(heading.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -44f), new Vector2(800f, 72f));
+            var masterSlider = CreateSettingSlider(panel, "Ana ses", 260f, out var masterValue);
+            var musicSlider = CreateSettingSlider(panel, "Müzik", 160f, out var musicValue);
+            var sfxSlider = CreateSettingSlider(panel, "Efekt", 60f, out var sfxValue);
+            var shakeSlider = CreateSettingSlider(panel, "Ekran sarsıntısı", -40f, out var shakeValue);
+            var shakeToggle = CreateSettingToggle(panel, "Sarsıntı açık", -100f);
+            var reducedToggle = CreateSettingToggle(panel, "Azaltılmış efekt", -155f);
+            var fullscreenToggle = CreateSettingToggle(panel, "Tam ekran", -210f);
+            var bindings = CreateText("Bindings", panel, "Tuşlar  A/D: yürü   Space: zıpla   Sağ tık: kanca   Sol tık: kılıç   Esc: duraklat\nTuş ataması bu sürümde gösterim amaçlıdır.", 21f, UiPalette.TextDim, TextAlignmentOptions.Center);
+            Anchor(bindings.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -285f), new Vector2(880f, 72f));
+            var close = CreateButton("Close", panel, "Geri", new Vector2(0f, -360f));
+            var settings = root.gameObject.AddComponent<SettingsMenu>();
+            Set(settings, ("panel", panel.gameObject), ("master", masterSlider), ("music", musicSlider), ("sfx", sfxSlider), ("shake", shakeSlider),
+                ("shakeEnabled", shakeToggle), ("reduced", reducedToggle), ("fullscreen", fullscreenToggle), ("masterValue", masterValue), ("musicValue", musicValue),
+                ("sfxValue", sfxValue), ("shakeValue", shakeValue), ("closeButton", close.button));
+            root.gameObject.SetActive(false);
+            return settings;
+        }
+
+        static Slider CreateSettingSlider(Transform parent, string label, float y, out TMP_Text value)
+        {
+            var title = CreateText(label, parent, label, 27f, UiPalette.Text, TextAlignmentOptions.Left);
+            Anchor(title.rectTransform, new Vector2(0f, 0.5f), new Vector2(110f, y), new Vector2(330f, 40f));
+            var sliderRect = CreateRect(label + "Slider", parent);
+            Anchor(sliderRect, new Vector2(0.5f, 0.5f), new Vector2(130f, y), new Vector2(360f, 28f));
+            var track = CreateRect("Track", sliderRect);
+            Stretch(track);
+            track.gameObject.AddComponent<Image>().color = UiPalette.Empty;
+            var fill = CreateRect("Fill", track);
+            fill.anchorMin = Vector2.zero; fill.anchorMax = new Vector2(1f, 1f); fill.offsetMin = Vector2.zero; fill.offsetMax = Vector2.zero;
+            fill.gameObject.AddComponent<Image>().color = UiPalette.Accent;
+            var handle = CreateRect("Handle", sliderRect);
+            handle.sizeDelta = new Vector2(24f, 36f);
+            handle.gameObject.AddComponent<Image>().color = UiPalette.Text;
+            var slider = sliderRect.gameObject.AddComponent<Slider>();
+            slider.fillRect = fill; slider.handleRect = handle; slider.targetGraphic = handle.GetComponent<Image>();
+            slider.direction = Slider.Direction.LeftToRight; slider.minValue = 0f; slider.maxValue = 1f;
+            value = CreateText(label + "Value", parent, "100%", 23f, UiPalette.Accent, TextAlignmentOptions.Right);
+            Anchor(value.rectTransform, new Vector2(1f, 0.5f), new Vector2(-110f, y), new Vector2(100f, 40f));
+            return slider;
+        }
+
+        static Toggle CreateSettingToggle(Transform parent, string label, float y)
+        {
+            var rect = CreateRect(label + "Toggle", parent);
+            Anchor(rect, new Vector2(0.5f, 0.5f), new Vector2(0f, y), new Vector2(500f, 48f));
+            var bg = CreateRect("Box", rect);
+            Anchor(bg, new Vector2(0f, 0.5f), new Vector2(0f, 0f), new Vector2(32f, 32f));
+            var image = bg.gameObject.AddComponent<Image>(); image.color = UiPalette.Empty;
+            var check = CreateRect("Check", bg); Stretch(check); check.gameObject.AddComponent<Image>().color = UiPalette.Accent;
+            var text = CreateText("Label", rect, label, 26f, UiPalette.Text, TextAlignmentOptions.Left);
+            Anchor(text.rectTransform, new Vector2(0f, 0.5f), new Vector2(48f, 0f), new Vector2(440f, 42f));
+            var toggle = rect.gameObject.AddComponent<Toggle>();
+            toggle.targetGraphic = image; toggle.graphic = check.GetComponent<Image>(); toggle.isOn = false;
+            return toggle;
         }
 
         static void BuildEndScene()
@@ -326,6 +421,27 @@ namespace Game.Editor.UI
             asset = ScriptableObject.CreateInstance<T>();
             AssetDatabase.CreateAsset(asset, path);
             return asset;
+        }
+
+        static Sprite LoadSprite(string path, int border = 0)
+        {
+            var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+            if (importer != null && path.StartsWith("Assets/_Project/Art/UI/Menu/"))
+            {
+                bool changed = importer.textureType != TextureImporterType.Sprite || importer.spriteImportMode != SpriteImportMode.Single;
+                importer.textureType = TextureImporterType.Sprite;
+                importer.spriteImportMode = SpriteImportMode.Single;
+                importer.mipmapEnabled = false;
+                importer.filterMode = FilterMode.Point;
+                importer.textureCompression = TextureImporterCompression.Uncompressed;
+                if (border > 0 && importer.spriteBorder != new Vector4(border, border, border, border))
+                {
+                    importer.spriteBorder = new Vector4(border, border, border, border);
+                    changed = true;
+                }
+                if (changed) importer.SaveAndReimport();
+            }
+            return AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().FirstOrDefault();
         }
 
         static void EnsureFolder(string path)
