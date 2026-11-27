@@ -5,6 +5,7 @@ using Game.Audio;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Serialization;
+using System.Collections.Generic;
 
 namespace Game.Dialogue
 {
@@ -43,6 +44,7 @@ namespace Game.Dialogue
         float displayRemaining;
         float lastShieldHint = float.NegativeInfinity;
         int shieldHintCount;
+        readonly List<SwordCue> pendingCues = new List<SwordCue>();
 
         void Awake()
         {
@@ -77,6 +79,7 @@ namespace Game.Dialogue
 
         void Update()
         {
+            FlushCueQueue();
             UpdateIdle();
             UpdateBubble();
         }
@@ -99,7 +102,8 @@ namespace Game.Dialogue
             }
             else if (previousState == HookState.Pulling && next == HookState.Launch)
             {
-                Speak(SwordCue.Launch);
+                QueueCue(SwordCue.Launch);
+                QueueCue(SwordCue.FirstLaunchSuccess);
                 hasLaunched = true;
                 lastLaunchTime = Time.time;
             }
@@ -119,11 +123,34 @@ namespace Game.Dialogue
             Speak(SwordCue.BlockedHitHint);
         }
 
+        public void TriggerCue(SwordCue cue) => QueueCue(cue);
+
+        void QueueCue(SwordCue cue)
+        {
+            if (!pendingCues.Contains(cue)) pendingCues.Add(cue);
+        }
+
+        void FlushCueQueue()
+        {
+            if (pendingCues.Count == 0) return;
+            var selected = selector != null && lines != null
+                ? selector.SelectHighest(lines, pendingCues.ToArray(), Time.time)
+                : null;
+            pendingCues.Clear();
+            if (selected == null) return;
+            ShowLine(selected);
+        }
+
         void Speak(SwordCue cue)
         {
             if (selector == null || lines == null) return;
             var selected = selector.Select(lines, cue, Time.time);
             if (selected == null) return;
+            ShowLine(selected);
+        }
+
+        void ShowLine(string selected)
+        {
             CurrentLine = selected;
             typeElapsed = 0f;
             displayRemaining = lines.displayBaseSeconds + selected.Length * lines.displaySecondsPerCharacter;

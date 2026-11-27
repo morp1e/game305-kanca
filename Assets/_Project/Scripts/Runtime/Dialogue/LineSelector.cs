@@ -7,6 +7,7 @@ namespace Game.Dialogue
     public class LineSelector
     {
         readonly Dictionary<SwordCue, float> cueReadyAt = new Dictionary<SwordCue, float>();
+        readonly Dictionary<SwordCue, int> cueCounts = new Dictionary<SwordCue, int>();
         readonly Func<float> randomValue;
         float globalReadyAt;
         string previousLine;
@@ -18,10 +19,7 @@ namespace Game.Dialogue
 
         public string Select(SwordLineSet set, SwordCue cue, float time)
         {
-            if (set == null || time < globalReadyAt) return null;
-            var entry = set.GetCue(cue);
-            if (entry == null || entry.lines == null || entry.lines.Length == 0) return null;
-            if (cueReadyAt.TryGetValue(cue, out var readyAt) && time < readyAt) return null;
+            if (!CanSelect(set, cue, time, out var entry)) return null;
             if (randomValue() >= UnityEngine.Mathf.Clamp01(entry.chance)) return null;
 
             var available = new List<string>(entry.lines.Length);
@@ -39,7 +37,33 @@ namespace Game.Dialogue
             previousLine = selected;
             globalReadyAt = time + Math.Max(0f, set.globalCooldown);
             cueReadyAt[cue] = time + Math.Max(0f, entry.cooldown);
+            cueCounts[cue] = cueCounts.TryGetValue(cue, out var count) ? count + 1 : 1;
             return selected;
+        }
+
+        public string SelectHighest(SwordLineSet set, SwordCue[] cues, float time)
+        {
+            if (cues == null || cues.Length == 0) return null;
+            SwordCue best = cues[0];
+            var bestPriority = int.MinValue;
+            for (var i = 0; i < cues.Length; i++)
+            {
+                if (!CanSelect(set, cues[i], time, out var entry)) continue;
+                if (entry.priority <= bestPriority) continue;
+                best = cues[i];
+                bestPriority = entry.priority;
+            }
+            return bestPriority == int.MinValue ? null : Select(set, best, time);
+        }
+
+        bool CanSelect(SwordLineSet set, SwordCue cue, float time, out SwordLineSet.CueLines entry)
+        {
+            entry = null;
+            if (set == null || time < globalReadyAt) return false;
+            entry = set.GetCue(cue);
+            if (entry == null || entry.lines == null || entry.lines.Length == 0) return false;
+            if (entry.maxRepeats > 0 && cueCounts.TryGetValue(cue, out var count) && count >= entry.maxRepeats) return false;
+            return !cueReadyAt.TryGetValue(cue, out var readyAt) || time >= readyAt;
         }
     }
 }

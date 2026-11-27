@@ -12,6 +12,14 @@ namespace Game.Dialogue
         Idle,
         HitLanded,
         SwingMissed,
-        BlockedHitHint
+        BlockedHitHint,
+        FirstBrute,
+        FirstBanshee,
+        FirstBloodAcolyte,
+        FirstBreakableWall,
+        BossEntrance,
+        BossSecondPhase,
+        BossDefeated,
+        FirstLaunchSuccess
     }
 }
