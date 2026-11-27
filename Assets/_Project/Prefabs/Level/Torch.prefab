@@ -84,12 +84,12 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 5
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 2ac563920b23b4b8aaf7fea221b01cca, type: 3}
+  m_Sprite: {fileID: 7742277734943886038, guid: 6bf63a337293441f3972ebc604274f34, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 0.375, y: 0.5}
+  m_Size: {x: 0.16, y: 0.24}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -160,7 +160,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game.Runtime::Game.Atmosphere.FlickerSprite
   target: {fileID: 4001304224179150103}
   frames:
-  - {fileID: 21300000, guid: 2ac563920b23b4b8aaf7fea221b01cca, type: 3}
+  - {fileID: 7742277734943886038, guid: 6bf63a337293441f3972ebc604274f34, type: 3}
+  - {fileID: 4523781688862051897, guid: 8329ac0010de849caa1957b9fe3df563, type: 3}
+  - {fileID: -3774427589019924998, guid: ec3b9c5f1d64d40cd9beb239e0609a0e, type: 3}
+  - {fileID: 1309193147623290619, guid: cb6a66b3279464f23b87a26f158a42dc, type: 3}
   framesPerSecond: 10
 --- !u!114 &2001885749423591835
 MonoBehaviour:

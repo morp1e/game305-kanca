@@ -47,6 +47,7 @@ namespace Game.Feedback
             ConfigureTrail();
             ApplyTrailState();
             SetHookVisualVisible(hook != null && hook.State != HookState.InHand);
+            UpdateAimLine();
         }
 
         void OnEnable()

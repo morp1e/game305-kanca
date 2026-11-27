@@ -15,56 +15,54 @@ MonoBehaviour:
   clips:
   - name: idle
     frames:
-    - {fileID: 21300000, guid: 62a46bbf221ec43c6ab458a3b47f19b0, type: 3}
+    - {fileID: 2856469486352127401, guid: 36906c8e557214f11b69b8d759051d1d, type: 3}
+    - {fileID: -8883116540557654466, guid: 36906c8e557214f11b69b8d759051d1d, type: 3}
+    - {fileID: -2350217901897293997, guid: 36906c8e557214f11b69b8d759051d1d, type: 3}
+    - {fileID: 7578867227672907176, guid: 36906c8e557214f11b69b8d759051d1d, type: 3}
     fps: 8
     loop: 1
     eventFrame: -1
   - name: fly
     frames:
-    - {fileID: 21300000, guid: 62a46bbf221ec43c6ab458a3b47f19b0, type: 3}
-    - {fileID: 21300000, guid: d2501f4653d4c469cb0d36fe12b21a6c, type: 3}
-    - {fileID: 21300000, guid: 59cf9d0e48d7f4ff69e303f6a9f1b5df, type: 3}
-    - {fileID: 21300000, guid: 959c26f7f9c0041f78b107a4b5329075, type: 3}
+    - {fileID: 2856469486352127401, guid: 36906c8e557214f11b69b8d759051d1d, type: 3}
+    - {fileID: -8883116540557654466, guid: 36906c8e557214f11b69b8d759051d1d, type: 3}
+    - {fileID: -2350217901897293997, guid: 36906c8e557214f11b69b8d759051d1d, type: 3}
+    - {fileID: 7578867227672907176, guid: 36906c8e557214f11b69b8d759051d1d, type: 3}
     fps: 12
     loop: 1
     eventFrame: -1
   - name: windup
     frames:
-    - {fileID: 21300000, guid: 62a46bbf221ec43c6ab458a3b47f19b0, type: 3}
-    - {fileID: 21300000, guid: d2501f4653d4c469cb0d36fe12b21a6c, type: 3}
+    - {fileID: -2698226862027141216, guid: 36906c8e557214f11b69b8d759051d1d, type: 3}
     fps: 12
     loop: 0
     eventFrame: -1
   - name: attack
     frames:
-    - {fileID: 21300000, guid: d2501f4653d4c469cb0d36fe12b21a6c, type: 3}
-    - {fileID: 21300000, guid: 59cf9d0e48d7f4ff69e303f6a9f1b5df, type: 3}
+    - {fileID: -3493819366155947667, guid: 36906c8e557214f11b69b8d759051d1d, type: 3}
+    - {fileID: 3851896085198612185, guid: 36906c8e557214f11b69b8d759051d1d, type: 3}
     fps: 12
     loop: 0
     eventFrame: 1
   - name: recover
     frames:
-    - {fileID: 21300000, guid: 959c26f7f9c0041f78b107a4b5329075, type: 3}
+    - {fileID: 3566043313552950997, guid: 36906c8e557214f11b69b8d759051d1d, type: 3}
     fps: 12
     loop: 0
     eventFrame: -1
   - name: hurt
     frames:
-    - {fileID: 21300000, guid: d2501f4653d4c469cb0d36fe12b21a6c, type: 3}
+    - {fileID: -5076585583068556532, guid: 36906c8e557214f11b69b8d759051d1d, type: 3}
     fps: 12
     loop: 0
     eventFrame: -1
   - name: death
     frames:
-    - {fileID: 21300000, guid: dc179c1b70b6d40679b9bfab348bcb37, type: 3}
-    - {fileID: 21300000, guid: 3ff5228cead6746e7893a07a2e245ece, type: 3}
-    - {fileID: 21300000, guid: a03149f1143ee41b783c7004c47afc1f, type: 3}
-    - {fileID: 21300000, guid: 5bfed66541b884acb8a61cef63042d98, type: 3}
-    - {fileID: 21300000, guid: d0366ebda11964b9ab9124dd39341d57, type: 3}
-    - {fileID: 21300000, guid: e23037579f1844622825212e71e105bd, type: 3}
+    - {fileID: -5000949571504958176, guid: 36906c8e557214f11b69b8d759051d1d, type: 3}
+    - {fileID: 1439395007320733589, guid: 36906c8e557214f11b69b8d759051d1d, type: 3}
     fps: 12
     loop: 0
     eventFrame: -1
-  visualOffset: {x: 0, y: 0}
+  visualOffset: {x: 0, y: -1.25}
   visualScale: 1
-  spritesFaceLeft: 1
+  spritesFaceLeft: 0

@@ -2,7 +2,7 @@
 
 ## Kilise girişi
 
-`StoryDirector`, `Resources/Story/ChurchStory` verisini bulursa sahne yüklemelerini izler. Başlıktan `Level_01` yüklenince dört kısa kart açılır. Canvas ekranın üstünde koyu yarı saydam bir katman kurar; bölüm görünür kalır. Enter veya Boşluk metni tamamlar ve sonraki karta geçer. Metin tamamlanmışsa aynı tuş ilerletir. Esc tüm kartları kapatır ve zaman ölçeğini geri açar. Kart sırasında oyun zamanı durur, yazı animasyonu gerçek zamanla ilerler.
+`StoryDirector`, `Resources/Story/ChurchStory` verisini bulursa sahne yüklemelerini izler. Başlıktan `Level_01` yüklenince dört kısa kart açılır. Canvas ekranın üstünde koyu yarı saydam bir katman kurar; bölüm görünür kalır. Enter veya Boşluk metni tamamlar ve sonraki karta geçer. Metin tamamlanmışsa aynı tuş ilerletir. Esc tüm kartları kapatır ve kart açılmadan önceki zaman ölçeğini geri yükler. Kart sırasında oyun zamanı durur, yazı animasyonu gerçek zamanla ilerler.
 
 Başlangıç: John, 17. yüzyıl Roma'sında rahip ve tarih öğretmenidir. Lazzaro ile askerleri onu kaçırıp mağaradaki eski kapıyı açmaya zorlar; Lazzaro içeriden bir şey alır. John kaçar ve kiliseye sığınır. Yanındaki yaşayan etten kılıç Nero, eski bir Roma askeriydi ve John'la konuşur. Kanca, John'un diğer aracıdır.
 
@@ -26,4 +26,4 @@ Step("Anlatı verisi", StoryDataFactory.BuildStoryData);
 
 Bu çağrıyı ortak `ContentPipeline.cs` dosyasına bölüm lideri ekler. Projede ayrı piksel TMP font asset'i bulunmadığından fabrika mevcut TMP varsayılan fontunu atar. Tasarım piksel fontu sağladığında `StorySequence.pixelFont` üzerinden atanmalıdır.
 
-Kart canvas'ı StoryDirector tarafından runtime'da oluşturulur; UI factory'si veya UI klasörü değiştirilmez. Intro `Level_01` yüklendikten hemen sonra gösterilir, bu nedenle kartı atlamak bölümde kalır ve oyuncu doğrudan oynayabilir.
+Kart canvas'ı StoryDirector tarafından runtime'da oluşturulur; UI factory'si veya UI klasörü değiştirilmez. Intro `Level_01` yüklendikten hemen sonra gösterilir, bu nedenle kartı atlamak bölümde kalır ve oyuncu doğrudan oynayabilir. QA ve ekran çekimi için `-qa*` komut satırı bayrakları veya `-runTests` kartı atlar; oyuncu sürümü normal giriş kartlarını gösterir. `story.introSeen` PlayerPrefs anahtarı sıfırdan farklıysa kart atlanır.

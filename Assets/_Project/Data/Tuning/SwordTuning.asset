@@ -77,4 +77,12 @@ MonoBehaviour:
   slash3Audio: {fileID: 8300000, guid: 9f85fa1e3a3e544bd877e4c63aa46f22, type: 3}
   hitAudio: {fileID: 8300000, guid: 663860c92b8db4491afff4d97aaa4dda, type: 3}
   finisherHitAudio: {fileID: 8300000, guid: e66c9ab0766264ac1827b8cb24401c56, type: 3}
+  launchStrikeWindow: 0.45
+  launchStrikeDamageMultiplier: 1.5
+  launchStrikeHitstopBonus: 0.035
+  launchStrikeStunBonus: 0.08
+  launchStrikeKnockbackMultiplier: 1.5
+  launchStrikeTraumaMultiplier: 1.5
+  launchStrikeCameraKickMultiplier: 1.5
+  launchStrikeSparkColor: {r: 1, g: 0.48, b: 0.16, a: 1}
   killAudio: {fileID: 8300000, guid: b52feb1559ea24235b404e722879843d, type: 3}

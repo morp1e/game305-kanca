@@ -48,6 +48,7 @@ namespace Game.Editor.Sandbox
         {
             var cameraObject = new GameObject("Main Camera") { tag = "MainCamera" };
             var camera = cameraObject.AddComponent<Camera>(); camera.orthographic = true; camera.orthographicSize = 8.4375f; camera.backgroundColor = new Color(.035f, .04f, .08f); camera.clearFlags = CameraClearFlags.SolidColor;
+            cameraObject.AddComponent<AudioListener>();
             var pixelPerfect = cameraObject.AddComponent<PixelPerfectCamera>();
             pixelPerfect.assetsPPU = 16; pixelPerfect.refResolutionX = 480; pixelPerfect.refResolutionY = 270;
             pixelPerfect.gridSnapping = PixelPerfectCamera.GridSnapping.None; pixelPerfect.cropFrame = PixelPerfectCamera.CropFrame.None;

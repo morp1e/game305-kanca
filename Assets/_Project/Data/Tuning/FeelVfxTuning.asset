@@ -1,0 +1,71 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: acdb0136640034d6388f57f25ad690b9, type: 3}
+  m_Name: FeelVfxTuning
+  m_EditorClassIdentifier: Game.Runtime::Game.VFX.FeelVfxTuning
+  reducedEffects: 0
+  lightLandingSpeed: 5
+  heavyLandingSpeed: 12
+  maximumSquash: 0.18
+  horizontalSquashExpansion: 0.35
+  squashDuration: 0.12
+  takeoffStretch: 0.08
+  takeoffStretchDuration: 0.09
+  squashCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  dustSprite: {fileID: 6529574990177019012, guid: d27eaac2df04342468f6f35bfb9591ac, type: 3}
+  deathSprite: {fileID: 1074560417097646239, guid: 3db8cf1f92d4545e68c209d8b4573f50, type: 3}
+  landingDustCount: 5
+  runDustInterval: 0.24
+  wallDustInterval: 0.18
+  dustLifetime: 0.32
+  dustSpeed: 0.75
+  dustColor: {r: 1, g: 1, b: 1, a: 1}
+  runSpeedThreshold: 0.1
+  runDustCount: 2
+  wallDustCount: 2
+  footOffset: {x: 0, y: -0.28}
+  footCloudSeparation: 0.12
+  wallDustOffset: 0.28
+  particleSizeMin: 0.18
+  particleSizeMax: 0.25
+  particleSortingOrder: 8
+  particleOriginNudge: 0.02
+  scaleRecoverySpeed: 18
+  deathParticleCount: 12
+  deathParticleLifetime: 0.45
+  deathParticleSpeed: 2
+  deathParticleColor: {r: 0.8, g: 0.72, b: 0.5, a: 1}
+  hookDustCount: 6
+  hookDustColor: {r: 0.68, g: 0.62, b: 0.54, a: 1}

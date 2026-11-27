@@ -1,6 +1,7 @@
 using Game.Hook;
 using Game.Level;
 using Game.CameraRig;
+using Game.Editor.Sandbox;
 using TMPro;
 using Unity.Cinemachine;
 using UnityEditor;
@@ -42,7 +43,10 @@ namespace Game.Editor.QA
             CreateDummySamples();
             CreateLevelProps();
             CreateChurchTileSamples(churchTile);
-            CreateCamera(player.transform);
+            Camera camera = CreateCamera(player.transform);
+            SharedSandboxSetup.Set(player.GetComponent<GrappleHook>(), ("aimCamera", camera));
+            SharedSandboxSetup.Set(player.GetComponent<Game.Combat.SwordAttack>(), ("aimCamera", camera));
+            SharedSandboxSetup.Set(player.GetComponent<Game.Player.PlayerArmRig>(), ("aimCamera", camera));
             CreateGlobalLight();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -196,6 +200,7 @@ namespace Game.Editor.QA
             GameObject cameraObject = new GameObject("Main Camera") { tag = "MainCamera" };
             cameraObject.transform.position = new Vector3(0f, 0f, -10f);
             Camera camera = cameraObject.AddComponent<Camera>();
+            cameraObject.AddComponent<AudioListener>();
             camera.orthographic = true;
             camera.orthographicSize = 12f;
             camera.clearFlags = CameraClearFlags.SolidColor;

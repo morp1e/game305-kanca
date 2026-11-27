@@ -4,6 +4,8 @@
 
 `CameraFollowTarget`, oyuncudan ayrı bir dünya konumu üretir ve mevcut `CinemachineCamera.Follow` alanına bağlanır. Yatay hız, `CameraRigMath.LookAheadCurve` ile normalize edilir; yumuşak eğri koşu yönü değiştiğinde bakışın karşı tarafa bir anda sıçramasını önler. Hız sıfıra yaklaştığında bakış hedefi de merkeze döner.
 
+Level ve menü sahnelerinin üretilen `Main Camera` nesnesinde tam bir etkin `AudioListener` bulunur.
+
 Dikey takip oyuncu konumunu `verticalDeadZone` bandında tutar. Oyuncu bandı aşınca kamera merkezi sınırı takip eder. Düşüş hızı `fallLookDistance` değerine kadar aşağı bakışı artırır. Kanca `Pulling` veya `Launch` durumundayken çekiş doğrultusunda küçük bir yatay pay eklenir.
 
 Takip hedefi `pixelsPerUnit` ızgarasına oturtulur. Cinemachine son kamera konumu da aynı ızgaraya oturtur. Bu, piksel katmanını alt piksel kamera hareketinden kaynaklanan görüntü titreşiminden korur. Boyanmış parallax katmanlarının serbest hareketi değişmez.

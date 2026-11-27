@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69ecad937bd874d639486fb19be41ec3, type: 3}
+  m_Name: ChurchStory
+  m_EditorClassIdentifier: Game.Runtime::Game.Story.StorySequence
+  levelScene: Level_01
+  endScene: End
+  openingCards:
+  - heading: Roma, 1657
+    body: "John, rahip ve tarih \xF6\u011Fretmeniydi. K\u0131l\u0131\xE7 ta\u015F\u0131may\u0131
+      hi\xE7 \xF6\u011Frenmedi."
+  - heading: "Ka\xE7\u0131r\u0131l\u0131\u015F"
+    body: "Lazzaro ve askerleri onu \u015Fehrin d\u0131\u015F\u0131ndaki bir ma\u011Faraya
+      g\xF6t\xFCrd\xFC."
+  - heading: "Eski kap\u0131"
+    body: "Lazzaro, John'u ta\u015F kap\u0131y\u0131 a\xE7maya zorlad\u0131. \u0130\xE7eriden
+      bir \u015Fey ald\u0131."
+  - heading: Kilise
+    body: "John ka\xE7t\u0131 ve kiliseye s\u0131\u011F\u0131nd\u0131. Yan\u0131ndaki
+      ya\u015Fayan etten k\u0131l\u0131\xE7 Nero, eski bir Roma askeriydi."
+  endingCards:
+  - heading: Sessizlik
+    body: "Kalkanl\u0131 A\u011F\u0131r yere y\u0131\u011F\u0131ld\u0131. Kilise
+      yeniden sessiz."
+  - heading: Sonraki iz
+    body: "Lazzaro h\xE2l\xE2 d\u0131\u015Far\u0131da. Kan m\xFCritleri de onun pe\u015Finde."
+  pixelFont: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  charactersPerSecond: 28
+  bossFightStarted: {fileID: 11400000, guid: bb7af12e64f1ae943835af85f0b18239, type: 2}
+  bossHealth: {fileID: 11400000, guid: 4cfd5ae583792ce45ae37b6145424d49, type: 2}
+  bossDefeated: {fileID: 11400000, guid: ea646301286d8774e8ef80af3cef9bf0, type: 2}
+  gameWon: {fileID: 11400000, guid: 322e87e3b64deb6478db5c1f183bae61, type: 2}
+  secondPhaseHealthRatio: 0.5

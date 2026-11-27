@@ -2,6 +2,10 @@
 
 `tools/qa-smoke.sh` yalnız Unity Test Framework `Smoke` kategorisini EditMode ve PlayMode'da çalıştırır. Her koşu için XML ve Unity logu `/private/tmp/game305-qa-smoke/runner/` altına yazar; toplam, geçen, kalan, atlanan ve kararsız test sayılarını terminale basar. Çalıştırmadan önce üç Unity slotundan birini kilitler, doluysa 60 saniyede bir dener ve çıkışta slotu bırakır.
 
+`Sandbox_QA` fabrikası `Main Camera` referansını PlayerRig'in kanca, kılıç ve kol nişan bileşenlerine bağlar.
+
+PlayMode test kurulumundaki yedek AudioListener yalnız geçici test sahnesinde gereklidir. Gerçek sahne etkin bir AudioListener içerdiğinde yedek devre dışı kalır; bu kurulum sahne listener'ını doğrulayan testlerin sonucunu değiştirmez.
+
 ## Ölçümler
 
 - `SmokeFactoryTests` Title, Level_01 ve End sahnelerinin varlığını, build listesinde etkinliğini ve SceneCatalog sırasını kontrol eder.

@@ -17,6 +17,7 @@ GameObject:
   - component: {fileID: 2433230354908444149}
   - component: {fileID: 5117919733129798519}
   - component: {fileID: 4368257265569671729}
+  - component: {fileID: 106077637391147722}
   m_Layer: 10
   m_Name: Spitter
   m_TagString: Untagged
@@ -179,6 +180,8 @@ MonoBehaviour:
   bodyRenderer: {fileID: 0}
   visualPlayer: {fileID: 0}
   projectilePrefab: {fileID: 554040394082237422, guid: 1175c7da6bdd69b42a405694413f09d4, type: 3}
+  projectileCount: 3
+  projectileSpreadDegrees: 16
 --- !u!114 &5117919733129798519
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -206,6 +209,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game.Runtime::Game.Enemies.EnemyAnimator
   brain: {fileID: 0}
   player: {fileID: 0}
+--- !u!114 &106077637391147722
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1706641372082152193}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f37d2b76cc1af4cb1bb8780baa0db9b3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Runtime::Game.VFX.EnemyDeathVfx
+  tuning: {fileID: 11400000, guid: ef8745d1969854741878bac90a53fcd0, type: 2}
+  particleSprite: {fileID: 0}
 --- !u!1 &2515466505717529013
 GameObject:
   m_ObjectHideFlags: 0

@@ -20,6 +20,8 @@ MonoBehaviour:
     - "Beni f\u0131rlat, kendini de\u011Fil."
     chance: 1
     cooldown: 0
+    priority: 0
+    maxRepeats: 0
   - cue: 1
     lines:
     - "Tam isabet. Benden beklendi\u011Fi gibi."
@@ -27,6 +29,8 @@ MonoBehaviour:
     - "Duvara de\u011Fil, tam yerine."
     chance: 1
     cooldown: 0
+    priority: 0
+    maxRepeats: 0
   - cue: 2
     lines:
     - "Iskalad\u0131k. Daha \xE7ok ben \u0131skalad\u0131m."
@@ -34,6 +38,8 @@ MonoBehaviour:
     - "Bir daha deneriz. Ben haz\u0131r\u0131m."
     chance: 1
     cooldown: 0
+    priority: 0
+    maxRepeats: 0
   - cue: 3
     lines:
     - "U\xE7 bakal\u0131m, ben tutar\u0131m."
@@ -41,6 +47,8 @@ MonoBehaviour:
     - "G\xFCzel kalk\u0131\u015F. \u0130ni\u015Fi konu\u015Furuz."
     chance: 1
     cooldown: 0
+    priority: 0
+    maxRepeats: 0
   - cue: 4
     lines:
     - "Bir daha m\u0131? Kanat takal\u0131m bari."
@@ -48,6 +56,8 @@ MonoBehaviour:
     - Arka arkaya! Bunu sevdim.
     chance: 1
     cooldown: 0
+    priority: 0
+    maxRepeats: 0
   - cue: 5
     lines:
     - "Ben iyiyim. Sen biraz da\u011F\u0131lm\u0131\u015Fs\u0131n."
@@ -55,6 +65,8 @@ MonoBehaviour:
     - "Bir dahakine daha az \xF6l\xFCm, olur mu?"
     chance: 1
     cooldown: 0
+    priority: 0
+    maxRepeats: 0
   - cue: 6
     lines:
     - "Yeniden buraday\u0131z. Bu kez dikkat."
@@ -62,13 +74,19 @@ MonoBehaviour:
     - "Tamam, plan\u0131 bu kez uygula."
     chance: 1
     cooldown: 0
+    priority: 0
+    maxRepeats: 0
   - cue: 7
     lines:
     - "Mola m\u0131? Benim de keskinli\u011Fim dinlensin."
     - "Hareketsizli\u011Fin etkileyici."
     - Bir yere mi gidiyorduk?
+    - "Biraz uzun mola oldu. D\xFC\u015F\xFCnd\xFC\u011F\xFCn m\xFC?"
+    - "Dinlendik. \u015Eimdi \u015Fu kap\u0131ya."
     chance: 1
     cooldown: 0
+    priority: 0
+    maxRepeats: 0
   - cue: 8
     lines:
     - "\u0130\u015Fte b\xF6yle. Tam k\u0131vam\u0131nda."
@@ -76,6 +94,8 @@ MonoBehaviour:
     - "G\xFCzel vuru\u015F. Devam et."
     chance: 1
     cooldown: 0
+    priority: 0
+    maxRepeats: 0
   - cue: 9
     lines:
     - "Havay\u0131 kestik. Hava te\u015Fekk\xFCr etti."
@@ -83,6 +103,71 @@ MonoBehaviour:
     - "Iskalad\u0131k. Tekrar dene."
     chance: 1
     cooldown: 0
+    priority: 0
+    maxRepeats: 0
+  - cue: 11
+    lines:
+    - "A\u011F\u0131r ad\u0131m. H\u0131zl\u0131 davran, John."
+    chance: 1
+    cooldown: 0
+    priority: 30
+    maxRepeats: 1
+  - cue: 12
+    lines:
+    - "Bu ses ya\u015Fayan birine ait de\u011Fil."
+    chance: 1
+    cooldown: 0
+    priority: 30
+    maxRepeats: 1
+  - cue: 13
+    lines:
+    - "Lazzaro'nun m\xFCritleri. Ne ho\u015F."
+    chance: 1
+    cooldown: 0
+    priority: 30
+    maxRepeats: 1
+  - cue: 14
+    lines:
+    - "Ta\u015F bile senden \xE7ekiniyor."
+    chance: 1
+    cooldown: 0
+    priority: 20
+    maxRepeats: 1
+  - cue: 18
+    lines:
+    - "U\xE7u\u015Fun fena de\u011Fil, John."
+    chance: 1
+    cooldown: 0
+    priority: 25
+    maxRepeats: 1
+  - cue: 15
+    lines:
+    - "Kalkan\u0131 b\xFCy\xFCk. Egodan m\u0131 acaba?"
+    chance: 1
+    cooldown: 0
+    priority: 80
+    maxRepeats: 1
+  - cue: 16
+    lines:
+    - "\xD6fkesi artt\u0131. Ne kadar nazik."
+    chance: 1
+    cooldown: 0
+    priority: 90
+    maxRepeats: 1
+  - cue: 17
+    lines:
+    - "D\xFC\u015Ft\xFC. \u015Eimdi \xE7\u0131k\u0131\u015Fa, rahip."
+    chance: 1
+    cooldown: 0
+    priority: 100
+    maxRepeats: 1
+  - cue: 10
+    lines:
+    - "Kalkan\u0131n \xF6n\xFCne vurma. Arkas\u0131na ge\xE7, sonra indir."
+    chance: 1
+    cooldown: 0
+    priority: 60
+    maxRepeats: 3
   globalCooldown: 1.5
   displayBaseSeconds: 0.8
   displaySecondsPerCharacter: 0.035

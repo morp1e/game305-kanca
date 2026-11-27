@@ -1,4 +1,5 @@
 using System.Collections;
+using System;
 using Game.Boss;
 using Game.Dialogue;
 using Game.Enemies;
@@ -26,6 +27,7 @@ namespace Game.Story
         float typeElapsed;
         bool showing;
         bool introShown;
+        float previousTimeScale = 1f;
         bool endingPending;
         bool secondPhaseSpoken;
         bool bruteSeen;
@@ -75,7 +77,7 @@ namespace Game.Story
             if (scene.name == sequence.levelScene && !introShown)
             {
                 introShown = true;
-                ShowCards(sequence.openingCards);
+                if (!ShouldSkipOpeningCards()) ShowCards(sequence.openingCards);
             }
             else if (scene.name == sequence.endScene && endingPending)
             {
@@ -194,6 +196,7 @@ namespace Game.Story
         void ShowCards(StoryCard[] cards)
         {
             if (cards == null || cards.Length == 0) return;
+            previousTimeScale = Time.timeScale;
             activeCards = cards;
             CreateCanvas();
             canvas.gameObject.SetActive(true);
@@ -269,9 +272,19 @@ namespace Game.Story
         {
             showing = false;
             if (canvas != null) canvas.gameObject.SetActive(false);
-            Time.timeScale = 1f;
+            Time.timeScale = previousTimeScale;
         }
 
         public void SkipCards() => CloseCards();
+
+        static bool ShouldSkipOpeningCards()
+        {
+            if (PlayerPrefs.GetInt("story.introSeen", 0) != 0) return true;
+            foreach (string argument in Environment.GetCommandLineArgs())
+                if (argument.StartsWith("-qa", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(argument, "-runTests", StringComparison.OrdinalIgnoreCase))
+                    return true;
+            return false;
+        }
     }
 }
