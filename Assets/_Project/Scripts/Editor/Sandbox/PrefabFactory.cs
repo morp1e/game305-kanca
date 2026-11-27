@@ -1,7 +1,11 @@
 using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using Game.Core;
 using Game.Combat;
 using Game.Dialogue;
+using Game.Editor.Import;
 using Game.Feedback;
 using Game.Hook;
 using Game.Input;
@@ -9,6 +13,7 @@ using Game.Level;
 using Game.Player;
 using Game.Visual;
 using UnityEditor;
+using UnityEditor.U2D.Sprites;
 using UnityEngine;
 
 namespace Game.Editor.Sandbox
@@ -22,14 +27,104 @@ namespace Game.Editor.Sandbox
         const string PixelDir = Root + "/Art/Pixel/_Greybox";
         const string SparkMaterialPath = Root + "/Art/Materials/Mat_SwordSpark.mat";
         const string ChainSpritePath = Root + "/Art/Pixel/prop_chain.aseprite";
+        static readonly string[] TeamVisualSheets =
+        {
+            Root + "/Art/Characters/John/john-sheet.png",
+            Root + "/Art/Enemies/Banshee/banshee-sheet.png",
+            Root + "/Art/Enemies/KanMuridi/kan-muridi-sheet.png",
+            Root + "/Art/Enemies/KanMuridi/kan-kuresi-sheet.png"
+        };
 
         [MenuItem("Tools/Kanca/Prefabları Üret")]
         public static void BuildMenu()
         {
+            PrepareTeamVisualSheets();
+            SpriteAnimSetBuilder.BuildFromMenu();
             var movement = AssetDatabase.LoadAssetAtPath<PlayerMovementTuning>(DataDir + "/Tuning/PlayerMovementTuning.asset");
             var hook = AssetDatabase.LoadAssetAtPath<GrappleHookTuning>(DataDir + "/Tuning/GrappleHookTuning.asset");
             var armTuning = Tuning(DataDir + "/Tuning/PlayerRigTuning.asset");
             Build(movement, hook, armTuning);
+        }
+
+        internal static void PrepareTeamVisualSheets()
+        {
+            foreach (string path in TeamVisualSheets)
+            {
+                string sidecarPath = SpriteSheetSidecar.ResolvePath(path);
+                if (!File.Exists(path) || !File.Exists(sidecarPath) ||
+                    !SpriteSheetSidecar.TryParse(File.ReadAllText(sidecarPath), out SpriteSheetSidecar sidecar))
+                {
+                    Debug.LogError("Ekip sprite sheet'i veya slice JSON bulunamadı: " + path);
+                    continue;
+                }
+
+                TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
+                if (importer == null) continue;
+                importer.GetSourceTextureWidthAndHeight(out int textureWidth, out int textureHeight);
+                int maxSize = PixelSpriteImporter.RequiredMaxTextureSize(textureWidth, textureHeight);
+                bool settingsChanged = importer.textureType != TextureImporterType.Sprite ||
+                    importer.spriteImportMode != SpriteImportMode.Multiple ||
+                    !Mathf.Approximately(importer.spritePixelsPerUnit, sidecar.ppu) ||
+                    importer.filterMode != FilterMode.Point ||
+                    importer.textureCompression != TextureImporterCompression.Uncompressed ||
+                    importer.mipmapEnabled || !importer.alphaIsTransparency || importer.maxTextureSize != maxSize;
+                importer.textureType = TextureImporterType.Sprite;
+                importer.spriteImportMode = SpriteImportMode.Multiple;
+                importer.spritePixelsPerUnit = sidecar.ppu;
+                importer.filterMode = FilterMode.Point;
+                importer.textureCompression = TextureImporterCompression.Uncompressed;
+                importer.mipmapEnabled = false;
+                importer.alphaIsTransparency = true;
+                importer.wrapMode = TextureWrapMode.Clamp;
+                importer.maxTextureSize = maxSize;
+                var settings = new TextureImporterSettings();
+                importer.ReadTextureSettings(settings);
+                settings.spriteMeshType = SpriteMeshType.FullRect;
+                settings.spriteAlignment = (int)SpriteAlignment.Custom;
+                settings.spritePivot = new Vector2(sidecar.pivot[0], sidecar.pivot[1]);
+                importer.SetTextureSettings(settings);
+                if (settingsChanged) importer.SaveAndReimport();
+
+                importer = AssetImporter.GetAtPath(path) as TextureImporter;
+                if (importer == null) continue;
+                importer.GetSourceTextureWidthAndHeight(out textureWidth, out textureHeight);
+                var factories = new SpriteDataProviderFactories();
+                factories.Init();
+                var provider = factories.GetSpriteEditorDataProviderFromObject(importer);
+                provider.InitSpriteEditorDataProvider();
+                var existingIds = new Dictionary<string, GUID>();
+                foreach (SpriteRect existing in provider.GetSpriteRects()) existingIds[existing.name] = existing.spriteID;
+                var rects = new List<SpriteRect>(sidecar.frames);
+                int columns = PixelSpriteImporter.SpriteSheetGrid.CalculateColumns(
+                    textureWidth, sidecar.frameWidth, sidecar.columns);
+                string baseName = Path.GetFileNameWithoutExtension(path);
+                for (int frame = 0; frame < sidecar.frames; frame++)
+                {
+                    if (!PixelSpriteImporter.SpriteSheetGrid.TryGetFrameRect(textureWidth, textureHeight,
+                        sidecar.frameWidth, sidecar.frameHeight, columns, frame, out Rect rect)) continue;
+                    string spriteName = baseName + "_" + frame;
+                    rects.Add(new SpriteRect
+                    {
+                        name = spriteName,
+                        rect = rect,
+                        pivot = sidecar.PivotForFrame(frame, sidecar.pivot[0], sidecar.pivot[1]),
+                        alignment = SpriteAlignment.Custom,
+                        spriteID = existingIds.TryGetValue(spriteName, out GUID spriteId) ? spriteId : GUID.Generate()
+                    });
+                }
+
+                if (rects.Count != sidecar.frames)
+                {
+                    Debug.LogError("Ekip sprite sheet'i sidecar kare sayısıyla eşleşmiyor: " + path);
+                    continue;
+                }
+                provider.SetSpriteRects(rects.ToArray());
+                provider.Apply();
+                AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+                int importedFrames = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().Count();
+                if (importedFrames != sidecar.frames)
+                    Debug.LogError("Ekip sprite sheet'i beklenen kare sayısıyla içe aktarılmadı: " + path);
+            }
         }
 
         public static void Build(PlayerMovementTuning movement, GrappleHookTuning tuning, PlayerRigTuning armTuning)

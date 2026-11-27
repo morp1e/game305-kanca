@@ -5,71 +5,98 @@
       0,
       0
     ],
+    "visualScale": 1.0,
     "spritesFaceLeft": false,
     "clips": [
       {
         "name": "idle",
-        "source": "Assets/ThirdParty/GothicVania/patreon/gothic-hero-idle.png",
+        "source": "Assets/_Project/Art/Characters/John/john-sheet.png",
         "fps": 8,
         "loop": true,
-        "eventFrame": -1
+        "eventFrame": -1,
+        "frames": [
+          0,
+          3
+        ]
       },
       {
         "name": "run",
-        "source": "Assets/ThirdParty/GothicVania/patreon/gothic-hero-run.png",
+        "source": "Assets/_Project/Art/Characters/John/john-sheet.png",
         "fps": 12,
         "loop": true,
-        "eventFrame": -1
+        "eventFrame": -1,
+        "frames": [
+          4,
+          9
+        ]
       },
       {
         "name": "jump",
-        "source": "Assets/ThirdParty/GothicVania/patreon/gothic-hero-jump.png",
+        "source": "Assets/_Project/Art/Characters/John/john-sheet.png",
         "fps": 12,
         "loop": false,
         "eventFrame": -1,
         "frames": [
-          0,
-          1
+          10,
+          11
         ]
       },
       {
         "name": "fall",
-        "source": "Assets/ThirdParty/GothicVania/patreon/gothic-hero-jump.png",
+        "source": "Assets/_Project/Art/Characters/John/john-sheet.png",
         "fps": 12,
-        "loop": false,
+        "loop": true,
         "eventFrame": -1,
         "frames": [
-          3,
-          4
+          12,
+          12
         ]
       },
       {
-        "name": "wall_slide",
-        "source": "Assets/ThirdParty/GothicVania/patreon/gothic-hero-jump.png",
+        "name": "land",
+        "source": "Assets/_Project/Art/Characters/John/john-sheet.png",
         "fps": 12,
         "loop": false,
         "eventFrame": -1,
         "frames": [
-          2,
-          2
+          13,
+          13
         ]
       },
       {
         "name": "hurt",
-        "source": "Assets/ThirdParty/GothicVania/patreon/spritesheets/gothic-hero-hurt.png",
+        "source": "Assets/_Project/Art/Characters/John/john-sheet.png",
         "fps": 12,
         "loop": false,
-        "eventFrame": -1
+        "eventFrame": -1,
+        "frames": [
+          14,
+          15
+        ]
       },
       {
         "name": "death",
-        "source": "Assets/ThirdParty/GothicVania/patreon/spritesheets/gothic-hero-hurt.png",
+        "source": "Assets/_Project/Art/Characters/John/john-sheet.png",
         "fps": 12,
         "loop": false,
-        "eventFrame": -1
+        "eventFrame": -1,
+        "frames": [
+          16,
+          17
+        ]
+      },
+      {
+        "name": "wall_slide",
+        "source": "Assets/_Project/Art/Characters/John/john-sheet.png",
+        "fps": 12,
+        "loop": true,
+        "eventFrame": -1,
+        "frames": [
+          18,
+          19
+        ]
       }
-    ],
-    "visualScale": 1.24
+    ]
   },
   {
     "set": "Assets/_Project/Data/Visual/Walker.asset",
@@ -146,70 +173,87 @@
     "set": "Assets/_Project/Data/Visual/Flyer.asset",
     "visualOffset": [
       0,
-      0
+      -1.25
     ],
-    "spritesFaceLeft": true,
+    "visualScale": 1.0,
+    "spritesFaceLeft": false,
     "clips": [
       {
         "name": "idle",
-        "source": "Assets/ThirdParty/GothicVania/swamp/ghost/flying/ghost1.png",
+        "source": "Assets/_Project/Art/Enemies/Banshee/banshee-sheet.png",
         "fps": 8,
         "loop": true,
-        "eventFrame": -1
-      },
-      {
-        "name": "fly",
-        "source": "Assets/ThirdParty/GothicVania/swamp/ghost/flying",
-        "fps": 12,
-        "loop": true,
-        "eventFrame": -1
-      },
-      {
-        "name": "windup",
-        "source": "Assets/ThirdParty/GothicVania/swamp/ghost/flying",
-        "fps": 12,
-        "loop": false,
         "eventFrame": -1,
         "frames": [
           0,
-          1
-        ]
-      },
-      {
-        "name": "attack",
-        "source": "Assets/ThirdParty/GothicVania/swamp/ghost/flying",
-        "fps": 12,
-        "loop": false,
-        "eventFrame": 1,
-        "frames": [
-          1,
-          2
-        ]
-      },
-      {
-        "name": "recover",
-        "source": "Assets/ThirdParty/GothicVania/swamp/ghost/flying",
-        "fps": 12,
-        "loop": false,
-        "eventFrame": -1,
-        "frames": [
-          3,
           3
         ]
       },
       {
-        "name": "hurt",
-        "source": "Assets/ThirdParty/GothicVania/swamp/ghost/flying/ghost2.png",
+        "name": "fly",
+        "source": "Assets/_Project/Art/Enemies/Banshee/banshee-sheet.png",
+        "fps": 12,
+        "loop": true,
+        "eventFrame": -1,
+        "frames": [
+          0,
+          3
+        ]
+      },
+      {
+        "name": "windup",
+        "source": "Assets/_Project/Art/Enemies/Banshee/banshee-sheet.png",
         "fps": 12,
         "loop": false,
-        "eventFrame": -1
+        "eventFrame": -1,
+        "frames": [
+          4,
+          4
+        ]
+      },
+      {
+        "name": "attack",
+        "source": "Assets/_Project/Art/Enemies/Banshee/banshee-sheet.png",
+        "fps": 12,
+        "loop": false,
+        "eventFrame": 1,
+        "frames": [
+          5,
+          6
+        ]
+      },
+      {
+        "name": "recover",
+        "source": "Assets/_Project/Art/Enemies/Banshee/banshee-sheet.png",
+        "fps": 12,
+        "loop": false,
+        "eventFrame": -1,
+        "frames": [
+          7,
+          7
+        ]
+      },
+      {
+        "name": "hurt",
+        "source": "Assets/_Project/Art/Enemies/Banshee/banshee-sheet.png",
+        "fps": 12,
+        "loop": false,
+        "eventFrame": -1,
+        "frames": [
+          8,
+          8
+        ]
       },
       {
         "name": "death",
-        "source": "Assets/ThirdParty/GothicVania/swamp/enemy-death/explosion",
+        "source": "Assets/_Project/Art/Enemies/Banshee/banshee-sheet.png",
         "fps": 12,
         "loop": false,
-        "eventFrame": -1
+        "eventFrame": -1,
+        "frames": [
+          9,
+          10
+        ]
       }
     ]
   },
@@ -219,64 +263,85 @@
       0,
       0
     ],
+    "visualScale": 1.0,
     "spritesFaceLeft": false,
     "clips": [
       {
         "name": "idle",
-        "source": "Assets/ThirdParty/GothicVania/church/sprites/wizard/idle-sprites",
+        "source": "Assets/_Project/Art/Enemies/KanMuridi/kan-muridi-sheet.png",
         "fps": 8,
         "loop": true,
-        "eventFrame": -1
+        "eventFrame": -1,
+        "frames": [
+          0,
+          3
+        ]
       },
       {
         "name": "walk",
-        "source": "Assets/ThirdParty/GothicVania/church/sprites/wizard/idle-sprites",
+        "source": "Assets/_Project/Art/Enemies/KanMuridi/kan-muridi-sheet.png",
         "fps": 12,
         "loop": true,
-        "eventFrame": -1
+        "eventFrame": -1,
+        "frames": [
+          0,
+          3
+        ]
       },
       {
         "name": "windup",
-        "source": "Assets/ThirdParty/GothicVania/church/sprites/wizard/fire-sprites",
+        "source": "Assets/_Project/Art/Enemies/KanMuridi/kan-muridi-sheet.png",
         "fps": 12,
         "loop": false,
         "eventFrame": -1,
         "frames": [
-          0,
-          4
+          4,
+          5
         ]
       },
       {
         "name": "attack",
-        "source": "Assets/ThirdParty/GothicVania/church/sprites/wizard/fire-sprites",
+        "source": "Assets/_Project/Art/Enemies/KanMuridi/kan-muridi-sheet.png",
         "fps": 12,
         "loop": false,
-        "eventFrame": 2,
+        "eventFrame": 0,
         "frames": [
-          5,
-          9
+          6,
+          6
         ]
       },
       {
         "name": "recover",
-        "source": "Assets/ThirdParty/GothicVania/church/sprites/wizard/idle-sprites",
+        "source": "Assets/_Project/Art/Enemies/KanMuridi/kan-muridi-sheet.png",
         "fps": 12,
         "loop": false,
-        "eventFrame": -1
+        "eventFrame": -1,
+        "frames": [
+          7,
+          7
+        ]
       },
       {
         "name": "hurt",
-        "source": "Assets/ThirdParty/GothicVania/church/sprites/wizard/idle-sprites/wizard-idle-1.png",
+        "source": "Assets/_Project/Art/Enemies/KanMuridi/kan-muridi-sheet.png",
         "fps": 12,
         "loop": false,
-        "eventFrame": -1
+        "eventFrame": -1,
+        "frames": [
+          8,
+          8
+        ]
       },
       {
         "name": "death",
-        "source": "Assets/ThirdParty/GothicVania/church/sprites/fx/enemy-death/enemy-death-sprites",
+        "source": "Assets/_Project/Art/Enemies/KanMuridi/kan-muridi-sheet.png",
         "fps": 12,
         "loop": false,
-        "eventFrame": -1
+        "eventFrame": -1,
+        "frames": [
+          9,
+          10
+        ]
       }
     ]
   },
@@ -583,6 +648,28 @@
         "frames": [
           10,
           10
+        ]
+      }
+    ]
+  },
+  {
+    "set": "Assets/_Project/Data/Visual/SpitterProjectile.asset",
+    "visualOffset": [
+      0,
+      0
+    ],
+    "visualScale": 1.0,
+    "spritesFaceLeft": false,
+    "clips": [
+      {
+        "name": "fly",
+        "source": "Assets/_Project/Art/Enemies/KanMuridi/kan-kuresi-sheet.png",
+        "fps": 12,
+        "loop": true,
+        "eventFrame": -1,
+        "frames": [
+          0,
+          2
         ]
       }
     ]

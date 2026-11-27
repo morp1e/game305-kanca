@@ -1,9 +1,12 @@
 using Game.Combat;
 using Game.Core;
+using Game.Editor.Import;
+using Game.Editor.Sandbox;
 using Game.Enemies;
 using Game.Hook;
 using Game.Visual;
 using UnityEditor;
+using UnityEditor.Animations;
 using UnityEngine;
 namespace Game.Editor.Enemies
 {
@@ -16,9 +19,14 @@ namespace Game.Editor.Enemies
         const string EventPath = "Assets/_Project/Data/Events/Event_PlayerRespawn.asset";
         const string SwordTuningPath = "Assets/_Project/Data/Tuning/SwordTuning.asset";
         const string VisualDataPath = "Assets/_Project/Data/Visual";
+        const string ProjectileVisualSetPath = VisualDataPath + "/SpitterProjectile.asset";
+        const string ProjectileAnimationPath = VisualDataPath + "/SpitterProjectile.anim";
+        const string ProjectileControllerPath = VisualDataPath + "/SpitterProjectile.controller";
         [MenuItem("Tools/Kanca/Dusmanlari Kur")]
         public static void BuildAll()
         {
+            PrefabFactory.PrepareTeamVisualSheets();
+            SpriteAnimSetBuilder.BuildFromMenu();
             EnsureFolder("Assets/_Project/Data");
             EnsureFolder(DataPath);
             EnsureFolder("Assets/_Project/Prefabs");
@@ -161,7 +169,17 @@ namespace Game.Editor.Enemies
             GameObject root = LoadOrCreateRoot("Projectile_Spit", path, out bool loadedContents);
             if (newPrefab) root.layer = LayerMask.NameToLayer("Enemy");
             SpriteRenderer renderer = Ensure<SpriteRenderer>(root);
-            if (newPrefab)  {
+            SpriteAnimSet visualSet = AssetDatabase.LoadAssetAtPath<SpriteAnimSet>(ProjectileVisualSetPath);
+            SpriteAnimClip fly = visualSet != null ? visualSet.Find("fly") : null;
+            if (fly != null && fly.frames != null && fly.frames.Length > 0)
+            {
+                renderer.sprite = fly.frames[0];
+                Animator animator = Ensure<Animator>(root);
+                animator.applyRootMotion = false;
+                animator.runtimeAnimatorController = BuildProjectileController(fly);
+            }
+            else if (newPrefab)
+            {
                 renderer.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(SpritePath);
                 renderer.color = new Color(.3f, .85f, .3f);
             }
@@ -177,6 +195,50 @@ namespace Game.Editor.Enemies
             }
             Ensure<Projectile>(root);
             return SaveRoot(root, path, loadedContents).GetComponent<Projectile>();
+        }
+
+        static AnimatorController BuildProjectileController(SpriteAnimClip source)
+        {
+            AnimationClip clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(ProjectileAnimationPath);
+            if (clip == null)
+            {
+                clip = new AnimationClip();
+                AssetDatabase.CreateAsset(clip, ProjectileAnimationPath);
+            }
+
+            float fps = Mathf.Max(0.01f, source.fps);
+            clip.frameRate = fps;
+            var keys = new ObjectReferenceKeyframe[source.frames.Length + 1];
+            for (int i = 0; i < keys.Length; i++)
+            {
+                keys[i] = new ObjectReferenceKeyframe
+                {
+                    time = i / fps,
+                    value = source.frames[i % source.frames.Length]
+                };
+            }
+            var binding = EditorCurveBinding.PPtrCurve(string.Empty, typeof(SpriteRenderer), "m_Sprite");
+            AnimationUtility.SetObjectReferenceCurve(clip, binding, keys);
+            AnimationClipSettings clipSettings = AnimationUtility.GetAnimationClipSettings(clip);
+            clipSettings.loopTime = source.loop;
+            AnimationUtility.SetAnimationClipSettings(clip, clipSettings);
+            EditorUtility.SetDirty(clip);
+
+            AnimatorController controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(ProjectileControllerPath);
+            if (controller == null) controller = AnimatorController.CreateAnimatorControllerAtPath(ProjectileControllerPath);
+            AnimatorStateMachine stateMachine = controller.layers[0].stateMachine;
+            AnimatorState state = null;
+            foreach (ChildAnimatorState child in stateMachine.states)
+            {
+                if (child.state.name != "fly") continue;
+                state = child.state;
+                break;
+            }
+            if (state == null) state = stateMachine.AddState("fly");
+            state.motion = clip;
+            stateMachine.defaultState = state;
+            EditorUtility.SetDirty(controller);
+            return controller;
         }
         static void EnsureShield(GameObject root, SpriteRenderer parent, Vector2 bodySize)
         {

@@ -42,6 +42,7 @@ Yayıncılara yapılan pitch'lerdeki bütçe slaytının yerine burada kapsam ve
 - İçeriğin sahipliği ekipte kalır, itch.io yalnız münhasır olmayan bir dağıtım lisansı alır.
 - Üretken yapay zekâ kullanıldıysa itch.io'da **etiketlenmeli** ve proje açıklamasında belirtilmelidir.
 - 2026-11-27'de Kalkanlı Ağır'ın ilk boss poz PNG'leri OpenAI gpt-image-2 ile üretildi. Projedeki görseller bu kaynaklardan kroma anahtarı temizliği, ortak palet, piksel ızgarasına örnekleme ve en yakın komşu ölçekleme ile türetildi. Yayın sayfasında üretken yapay zekâ etiketi ve açıklaması kullanılmalı.
+- John (`char.png`), Banshee (`enemy2.png`) ve Kan Muridi (`enemy1.png`, Lazzaro tasarımı) ekip arkadaşlarının özgün tasarımlarına dayanır. Piksel model sheet'leri ve animasyon şeritleri ekipçe onaylanmıştır. Bu teslimde yeni kare çizmek için üretken yapay zekâ kullanılmadı; kaynak kareler yerel dönüştürme betiğiyle temizlenip örneklendi ve paletlenmiştir. Kalkanlı Ağır'ın AI üretimi kaynak notu bu karakterlerden ayrıdır.
 - Steam yalnız "ileride" notu: Steam Direct ücreti ürün başına 100 USD, içerik anketi zorunlu, Almanya'da yaş derecelendirmesi olmayan oyun görünmüyor.
 
 ### 3.2 Motor lisansı

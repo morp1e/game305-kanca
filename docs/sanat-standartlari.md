@@ -96,6 +96,18 @@ Oyuncu gövdesi ve kollar ayrı teslim edilir: gövde animasyon dosyası **kolsu
 | Ölüm | `death` | geçici | hayır | son kare yerde kalan poz |
 | Saldırıda öne eğilme | `attack_lean` | 2-3 | hayır | **isteğe bağlı**; kılıç vuruşunda gövdenin hafif öne yüklenmesi. Kare sayısı geçici |
 
+### 3.3.1 Ekip sprite setleri
+
+Kilise sprint 2 ekip setlerinde ortak kare 64×64 px, PPU 16, pivot alt-ortadır. Bütün karelerde yatay merkez sabit tutulur. John, Banshee ve Kan Muridi kendi model sheet'lerinin kafa ölçüsüne göre ölçeklenir; ayaklı pozlarda ayak tabanı tuvalin alt kenarına oturur. Alfa yalnız 0 veya 255, dış çizgi kesintisizdir. Her karakterin bible görselinden çıkarılan palet en fazla 24 renktir.
+
+| Oyun seti | Tasarım kaynağı | Hedef gövde boyu | Hizalama ve klipler |
+|---|---|---:|---|
+| Player, John | Ekip çizimi `char.png` | yaklaşık 40 px | Ayaklar Player collider tabanında. `idle`, `run`, `jump`, `fall`, `land`, `wall_slide`, `hurt`, `death`. Görsel set varken kol rig'i gizlenir. |
+| Flyer, Banshee | Ekip çizimi `enemy2.png` | yaklaşık 48 px | Uçuşta gövde merkezi Flyer collider merkeziyle hizalanır. `idle`, `fly`, `windup`, `attack`, `recover`, `hurt`, `death`. |
+| Spitter, Kan Muridi | Ekip çizimi `enemy1.png` içindeki Lazzaro tasarımı | yaklaşık 44 px | Ayaklar Spitter collider tabanında. `idle`, `windup`, `attack`, `recover`, `hurt`, `death`; `walk` klibi idle döngüsünü kullanır. Kan küresi ayrı üç karelik sprite setidir. |
+
+Piksel model sheet'leri ve şeritler ekip tarafından onaylanan kaynaklardır. Yeşil anahtar temizliği, 8 px örnekleme, 24 renge indirgeme ve ortak tuvale yerleştirme teslim betiğiyle yapılmıştır. Kan Muridi'nin saldırı şeridinde 1-2 hazırlık, 3 fırlatma, 4 toparlanma karesidir. John'un duvar şeridindeki taş duvar sprite'a alınmaz.
+
 ### 3.4 Kollar ve omuz soketi
 
 Oyuncunun iki kolu vardır ve oyunda fare imlecine doğru döner: **sağ kolda kılıç**, **sol kolda kanca**. Sağa bakarken kanca kolu gövdenin arkasında, kılıç kolu önündedir; sola dönünce oyun bunu kendisi aynalar. Siz yalnız sağa bakan hali çizersiniz.
