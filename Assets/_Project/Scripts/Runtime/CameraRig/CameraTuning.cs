@@ -20,8 +20,27 @@ namespace Game.CameraRig
         [SerializeField, Min(0.001f)] float directionalKickDuration = 0.2f;
         [Tooltip("Yönlü vuruşun en yüksek konumu, unit. Kaynak: Ö.")]
         [SerializeField, Min(0f)] float directionalKickStrength = 0.15f;
-        [Tooltip("Sarsıntı ofsetini 1/16 unit ızgarasına oturtur. Kaynak: Ö.")]
+        [Tooltip("Son kamera konumunu piksel ızgarasına oturtur. Kaynak: Ö.")]
         [SerializeField] bool snapShakeToPixels = true;
+        [Header("Takip")]
+        [Tooltip("Yönlü bakışın en yüksek mesafesi, unit.")]
+        [SerializeField, Min(0f)] float lookAheadDistance = 1.25f;
+        [Tooltip("Bu yatay hızda yönlü bakış tam mesafeye ulaşır, unit/s.")]
+        [SerializeField, Min(0.01f)] float lookAheadFullSpeed = 8f;
+        [Tooltip("Yönlü bakışın yumuşama hızı, 1/s.")]
+        [SerializeField, Min(0f)] float lookAheadResponse = 5f;
+        [Tooltip("Dikey ölü bölgenin yarı yüksekliği, unit.")]
+        [SerializeField, Min(0f)] float verticalDeadZone = 1.25f;
+        [Tooltip("Düşerken kameranın baktığı en düşük ek mesafe, unit.")]
+        [SerializeField, Min(0f)] float fallLookDistance = 2f;
+        [Tooltip("Düşüş bakışının tam mesafeye ulaştığı hız, unit/s.")]
+        [SerializeField, Min(0.01f)] float fallLookFullSpeed = 12f;
+        [Tooltip("Kanca çekişinde çekiş yönüne eklenen bakış mesafesi, unit.")]
+        [SerializeField, Min(0f)] float hookLookAheadDistance = 0.5f;
+        [Tooltip("Boss arena kamerasına geçiş süresi, saniye.")]
+        [SerializeField, Min(0f)] float arenaBlendDuration = 0.65f;
+        [Tooltip("Takip merkezi ve sarsıntı için piksel başına unit.")]
+        [SerializeField, Min(1)] int pixelsPerUnit = 16;
 
         public float TraumaDecay => traumaDecay;
         public float ShakeExponent => shakeExponent;
@@ -31,5 +50,14 @@ namespace Game.CameraRig
         public float DirectionalKickDuration => directionalKickDuration;
         public float DirectionalKickStrength => directionalKickStrength;
         public bool SnapShakeToPixels => snapShakeToPixels;
+        public float LookAheadDistance => lookAheadDistance;
+        public float LookAheadFullSpeed => lookAheadFullSpeed;
+        public float LookAheadResponse => lookAheadResponse;
+        public float VerticalDeadZone => verticalDeadZone;
+        public float FallLookDistance => fallLookDistance;
+        public float FallLookFullSpeed => fallLookFullSpeed;
+        public float HookLookAheadDistance => hookLookAheadDistance;
+        public float ArenaBlendDuration => arenaBlendDuration;
+        public int PixelsPerUnit => pixelsPerUnit;
     }
 }

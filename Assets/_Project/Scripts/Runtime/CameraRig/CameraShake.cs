@@ -17,6 +17,14 @@ namespace Game.CameraRig
         [SerializeField] Vector2Event kickEvent;
 
         public float Trauma { get; private set; }
+        public float EffectiveShakeScale => ShakePreferenceMath.Scale(
+            PlayerPrefs.GetFloat(ShakePreferenceMath.ShakeKey, 1f),
+            PlayerPrefs.GetInt(ShakePreferenceMath.ReducedKey, 0) == 1);
+        public float EffectiveShakeAmplitude => tuning != null
+            ? ShakePreferenceMath.Amplitude(Trauma, tuning.ShakeExponent,
+                PlayerPrefs.GetFloat(ShakePreferenceMath.ShakeKey, 1f),
+                PlayerPrefs.GetInt(ShakePreferenceMath.ReducedKey, 0) == 1)
+            : 0f;
 
         static readonly Vector2 XSeed = new Vector2(13.17f, 71.31f);
         static readonly Vector2 YSeed = new Vector2(47.73f, 19.91f);
@@ -66,24 +74,32 @@ namespace Game.CameraRig
 
             float now = Time.time;
             float frequency = tuning.NoiseFrequency;
+            float shakeScale = EffectiveShakeScale;
             Vector2 noise = new Vector2(
                 Noise(now * frequency, XSeed),
                 Noise(now * frequency, YSeed));
-            Vector2 offset = TraumaMath.Offset(noise, Trauma, tuning.ShakeExponent, tuning.MaxShakeOffset);
+            Vector2 offset = TraumaMath.Offset(noise, Trauma, tuning.ShakeExponent,
+                tuning.MaxShakeOffset * shakeScale);
 
             float kickAge = now - kickStartedAt;
             if (kickDuration > 0f && kickAge >= 0f && kickAge < kickDuration)
             {
                 float kickWeight = 1f - kickAge / kickDuration;
-                offset += kickDirection * (tuning.DirectionalKickStrength * kickWeight);
+                offset += kickDirection * (tuning.DirectionalKickStrength * kickWeight * shakeScale);
             }
 
             if (tuning.SnapShakeToPixels)
                 offset = new Vector2(SnapMath.Snap(offset.x, 1f / 16f), SnapMath.Snap(offset.y, 1f / 16f));
 
             state.PositionCorrection += new Vector3(offset.x, offset.y, 0f);
-            float angle = Noise(now * frequency, AngleSeed) * TraumaMath.ShakeAmount(Trauma, tuning.ShakeExponent) * tuning.MaxShakeAngle;
+            float angle = Noise(now * frequency, AngleSeed) * TraumaMath.ShakeAmount(Trauma, tuning.ShakeExponent) * tuning.MaxShakeAngle * shakeScale;
             state.OrientationCorrection *= Quaternion.AngleAxis(angle, Vector3.forward);
+            if (tuning.SnapShakeToPixels && tuning.PixelsPerUnit > 0)
+            {
+                Vector3 finalPosition = state.GetFinalPosition();
+                Vector3 snappedPosition = SnapMath.Snap(finalPosition, 1f / tuning.PixelsPerUnit);
+                state.PositionCorrection += snappedPosition - finalPosition;
+            }
         }
 
         static float Noise(float time, Vector2 seed) => (Mathf.PerlinNoise(seed.x + time, seed.y) - 0.5f) * 2f;
