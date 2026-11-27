@@ -29,6 +29,7 @@ namespace Game.Editor.Build
             Step("Anlatı verisi", Game.Editor.Story.StoryDataFactory.BuildStoryData);
             Step("Düşmanlar", EnemyFactory.BuildAll);
             Step("Düşman AI cilası", EnemyAiPolishFactory.BuildAll);
+            Step("VFX prefab bağlama", Game.Editor.VFX.FeelVfxPrefabBinder.Apply);
             Step("Bölüm öğeleri", LevelPropFactory.BuildMenu);
             Step("Meşale", TorchPrefabFactory.BuildFromAvailableTheme);
             Step("Tema karoları", ThemeTileFactory.BuildFromAvailableThemes);
