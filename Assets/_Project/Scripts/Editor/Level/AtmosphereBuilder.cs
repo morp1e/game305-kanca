@@ -147,7 +147,7 @@ namespace Game.Editor.Level
 
             ParallaxLayer parallax = layer.AddComponent<ParallaxLayer>();
             parallax.Configure(camera, new Vector2(Mathf.Clamp01(data.parallax), Mathf.Clamp01(parallaxY)),
-                viewBottom, data.y, pivotY, renderHeight);
+                viewBottom, data.y, pivotY, renderHeight, data.tileX, cells.width);
         }
 
         static void ConfigureLayerImporter(string path, float ppu, bool tileX, bool tileY = false)

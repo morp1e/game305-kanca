@@ -1,5 +1,6 @@
 using Game.Atmosphere;
 using NUnit.Framework;
+using UnityEngine;
 
 namespace Game.Tests.Atmosphere
 {
@@ -64,6 +65,34 @@ namespace Game.Tests.Atmosphere
 
             Assert.That(bottomPivot.y, Is.EqualTo(6f).Within(0.001f));
             Assert.That(centerPivot.y, Is.EqualTo(12f).Within(0.001f));
+        }
+
+        [TestCase(16f / 9f)]
+        [TestCase(16f / 10f)]
+        [TestCase(21f / 9f)]
+        [TestCase(857f / 483f)]
+        public void ViewBottomLayer_CoversCameraBottomAcrossAspectAndVerticalTravel(float aspect)
+        {
+            const float spriteHeight = 18f;
+            const float pivot = 0.25f;
+            const float offset = -0.2f;
+            const float orthographicSize = 8.4375f;
+            float height = Mathf.Max(spriteHeight, orthographicSize * 2f);
+            float halfWidth = orthographicSize * aspect;
+            float tiledWidth = AtmosphereMath.TiledLayerWidth(80f, halfWidth, 0.9f);
+            Assert.That(tiledWidth, Is.GreaterThanOrEqualTo(halfWidth * 2f));
+
+            foreach (float cameraY in new[] { -40f, 0f, 27.5f })
+            {
+                float cameraBottom = AtmosphereMath.LayerBottomY(cameraY, orthographicSize, offset);
+                float transformY = AtmosphereMath.LayerPivotY(cameraBottom, height, pivot);
+                float renderedBottom = transformY - height * pivot;
+                float renderedTop = transformY + height * (1f - pivot);
+                float cameraTop = cameraY + orthographicSize;
+
+                Assert.That(renderedBottom, Is.EqualTo(cameraBottom).Within(0.001f));
+                Assert.That(renderedTop, Is.GreaterThanOrEqualTo(cameraTop - offset));
+            }
         }
 
         [Test]

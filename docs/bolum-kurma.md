@@ -59,4 +59,6 @@ Tema JSON dosyası ve TXT haritası bölümün kanonik kaynaklarıdır. `@theme 
 
 Tema PNG sayfası seçiliyken **Tools > Kanca > Tema Karolarini Kur** menüsünü çalıştırarak varlıkları yenileyebilirsiniz. Bölümü TXT'den yeniden kurmak için **Tools > Kanca > Bolumu Haritadan Kur** menüsünü kullanın. Tile Palette içinde tema ThemeTile varlığını seçip elle boyamak mümkündür; bu yalnızca görsel ve çarpışma denemesidir. Kalıcı bölüm değişiklikleri TXT ve tema JSON dosyasına yazılır, elle boyama kanonik kaynak değildir.
 
+Kırılabilir `W` duvarı kalıcı kırıldığında katı hücre kaydı silinir ve iki yüzey Tilemap'inin o hücre çevresindeki ThemeTile'ları yenilenir. Çöken `%` bloğunun görsel maskesi ise kayıtta kalır; blok geçici olarak kaybolsa da komşu kenar çizimi değişmez. Bu görsel davranış kasıtlıdır.
+
 Atmosfer katmanlarında `anchor` varsayılan olarak `world`; `viewBottom` katmanın alt kenarını kamera altına bağlar. `tileY: true` yalnızca dikeyde dikişsiz görsellerde kullanılır. Atmosfer PNG'leri 16 PPU, Point filtre ve sıkıştırmasız içe alınır. Taban arka planı referans 480x270 ekranda en az 272 px yüksek, yatay ve dikey dikişsiz olmalı; dünya ölçeğinde tam sayı karo ölçülerinde hazırlanmalıdır.

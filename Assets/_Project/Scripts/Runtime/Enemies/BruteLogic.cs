@@ -15,5 +15,11 @@ namespace Game.Enemies
         {
             return distance <= effectiveRange && cooldownRemaining <= 0f;
         }
+
+        public static bool IsInsideAttackBox(Vector2 targetOffset, float effectiveRange, Vector2 boxSize)
+        {
+            return Mathf.Abs(targetOffset.x) <= effectiveRange &&
+                Mathf.Abs(targetOffset.y) <= Mathf.Max(0f, boxSize.y) * .5f;
+        }
     }
 }

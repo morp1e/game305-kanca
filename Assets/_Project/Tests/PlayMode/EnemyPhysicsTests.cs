@@ -449,6 +449,7 @@ namespace Game.Tests
             playerObject.transform.position = new Vector2(5f, .9f);
             playerObject.GetComponent<Rigidbody2D>().position = playerObject.transform.position;
             HoldPlayerInPlace();
+            enemy.GetComponent<ContactDamage>().enabled = false;
             Physics2D.SyncTransforms();
 
             float initialX = enemy.transform.position.x;
@@ -498,8 +499,8 @@ namespace Game.Tests
             Assert.That(shield.transform.localPosition.y, Is.LessThan(raisedY));
         }
 
-        [Test]
-        public void SwordBlockEmitsBlockedFeedbackWithoutNormalHitEvent()
+        [UnityTest]
+        public IEnumerator SwordBlockEmitsBlockedFeedbackWithoutNormalHitEvent()
         {
             BruteBrain brute = BuildBrute();
             definition.shieldArcDegrees = 120f;
@@ -526,11 +527,19 @@ namespace Game.Tests
             Physics2D.SyncTransforms();
 
             var step = new ComboStep { damage = 1f, knockback = 10f };
+            Vector2 playerStart = playerObject.GetComponent<Rigidbody2D>().position;
+            Vector2 bruteStart = enemy.GetComponent<Rigidbody2D>().position;
             typeof(SwordAttack).GetMethod("CheckBladeAt", Private).Invoke(swordAttack, new object[] { 0f, step });
+
+            for (int i = 0; i < 12; i++) yield return new WaitForFixedUpdate();
 
             Assert.That(health.Health, Is.EqualTo(5f));
             Assert.That(blockedHit, Is.True);
             Assert.That(normalHit, Is.False);
+            Assert.That(playerObject.GetComponent<Rigidbody2D>().position.x, Is.LessThan(playerStart.x - .3f),
+                "önden blok oyuncuyu en az 0,3 birim geri itmeli");
+            Assert.That(Vector2.Distance(enemy.GetComponent<Rigidbody2D>().position, bruteStart), Is.LessThan(.03f),
+                "blokta Brute itilmemeli");
         }
 
         /// <summary>Zeminsiz test sahnesinde oyuncu yerçekimiyle saniyede ~10 karo düşer; hedef olarak sabit dursun.</summary>

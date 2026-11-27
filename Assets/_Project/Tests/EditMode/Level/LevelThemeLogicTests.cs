@@ -80,5 +80,37 @@ namespace Game.Tests.EditMode.Level
         {
             Assert.AreEqual(11, LevelThemeLogic.GetMask(true, true, false, true));
         }
+
+        [Test]
+        public void SelectTile_DoesNotUseFillWeightsForAnUnweightedMaskRule()
+        {
+            var surface = new LevelThemeSurface();
+            surface.Fill.Add(new LevelThemeTile(90, 0));
+            surface.Fill.Add(new LevelThemeTile(91, 0));
+            surface.FillWeights.Add(1);
+            surface.FillWeights.Add(99);
+            surface.Rules.Add(1, new List<LevelThemeTile>
+            {
+                new LevelThemeTile(1, 0), new LevelThemeTile(2, 0)
+            });
+
+            LevelThemeTile selected = LevelThemeLogic.SelectTile(surface, 1, 13, 19);
+
+            Assert.That(selected, Is.EqualTo(surface.Rules[1][LevelThemeLogic.SelectVariant(13, 19, 2)]));
+        }
+
+        [Test]
+        public void SelectWeightedVariant_ApproximatesConfiguredRatioAcrossLargeMap()
+        {
+            const int sampleCount = 100000;
+            int firstVariantCount = 0;
+            var weights = new[] { 3, 1 };
+            for (int y = 0; y < sampleCount / 100; y++)
+            for (int x = 0; x < 100; x++)
+                if (LevelThemeLogic.SelectWeightedVariant(x, y, weights) == 0) firstVariantCount++;
+
+            float ratio = (float)firstVariantCount / sampleCount;
+            Assert.That(ratio, Is.EqualTo(0.75f).Within(0.03f));
+        }
     }
 }

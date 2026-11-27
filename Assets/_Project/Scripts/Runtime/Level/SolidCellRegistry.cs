@@ -13,6 +13,14 @@ namespace Game.Level
         }
 
         public bool Contains(Vector3Int cell) => cells.Contains(cell);
+
+        public bool Remove(Vector3Int cell)
+        {
+            if (!cells.Remove(cell)) return false;
+            ThemeTile.RefreshCell(transform, cell);
+            return true;
+        }
+
         public void Clear() => cells.Clear();
     }
 }

@@ -67,6 +67,9 @@ namespace Game.Level
                 if (solidCollider != null) solidCollider.enabled = false;
                 if (visual != null) visual.enabled = false;
                 if (debris != null) debris.Play();
+                SolidCellRegistry registry = GetComponentInParent<SolidCellRegistry>();
+                Grid grid = registry != null ? registry.GetComponent<Grid>() : null;
+                if (registry != null && grid != null) registry.Remove(grid.WorldToCell(transform.position));
                 return;
             }
 

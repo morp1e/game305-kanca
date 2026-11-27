@@ -1,3 +1,4 @@
+using Game.Atmosphere;
 using Unity.Cinemachine;
 using UnityEngine;
 
@@ -11,9 +12,14 @@ namespace Game.CameraRig
         [SerializeField] float bottomOffset;
         [SerializeField] float pivotY = 0.5f;
         [SerializeField] float renderedHeight;
+        [SerializeField] bool tiledX;
+        [SerializeField] float sectionWidth;
 
         Vector3 cameraStart;
         Vector3 layerStart;
+        SpriteRenderer spriteRenderer;
+        float lastAspect = -1f;
+        float lastOrthographicSize = -1f;
 
         void OnEnable()
         {
@@ -26,7 +32,8 @@ namespace Game.CameraRig
 
         void OnDisable() => CinemachineCore.CameraUpdatedEvent.RemoveListener(OnCameraUpdated);
 
-        public void Configure(Camera camera, Vector2 parallax, bool anchorToViewBottom, float yOffset, float spritePivotY, float height)
+        public void Configure(Camera camera, Vector2 parallax, bool anchorToViewBottom, float yOffset, float spritePivotY, float height,
+            bool repeatHorizontally = false, float sectionWorldWidth = 0f)
         {
             targetCamera = camera;
             factor = parallax;
@@ -34,11 +41,33 @@ namespace Game.CameraRig
             bottomOffset = yOffset;
             pivotY = spritePivotY;
             renderedHeight = height;
+            tiledX = repeatHorizontally;
+            sectionWidth = sectionWorldWidth;
+            spriteRenderer = GetComponent<SpriteRenderer>();
             if (targetCamera != null)
             {
                 cameraStart = targetCamera.transform.position;
                 layerStart = transform.position;
             }
+            UpdateTiledWidth(true);
+        }
+
+        void LateUpdate() => UpdateTiledWidth(false);
+
+        void UpdateTiledWidth(bool force)
+        {
+            if (!tiledX || targetCamera == null) return;
+            if (spriteRenderer == null) spriteRenderer = GetComponent<SpriteRenderer>();
+            if (spriteRenderer == null) return;
+            float aspect = targetCamera.aspect;
+            float orthographicSize = targetCamera.orthographicSize;
+            if (!force && Mathf.Approximately(aspect, lastAspect) &&
+                Mathf.Approximately(orthographicSize, lastOrthographicSize)) return;
+            Vector2 size = spriteRenderer.size;
+            size.x = AtmosphereMath.TiledLayerWidth(sectionWidth, orthographicSize * aspect, factor.x);
+            spriteRenderer.size = size;
+            lastAspect = aspect;
+            lastOrthographicSize = orthographicSize;
         }
 
         void OnCameraUpdated(CinemachineBrain brain)

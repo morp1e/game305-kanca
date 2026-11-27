@@ -1,3 +1,4 @@
+using System.IO;
 using Game.Level;
 using NUnit.Framework;
 
@@ -49,6 +50,25 @@ namespace Game.Tests.EditMode.Level
 
             Assert.Throws<System.FormatException>(() => LevelThemeJsonParser.Parse(badWeights));
             Assert.Throws<System.FormatException>(() => LevelThemeJsonParser.Parse(badPattern));
+        }
+
+        [Test]
+        public void Parse_ArtDirectorChurchTheme_ParsesPatternMasksAndWeights()
+        {
+            string json = File.ReadAllText("Assets/_Project/Data/Levels/Themes/church.theme.json");
+
+            LevelThemeData theme = LevelThemeJsonParser.Parse(json);
+
+            Assert.That(theme.Id, Is.EqualTo("church"));
+            LevelThemeSurface ground = theme.Surfaces["ground"];
+            Assert.That(ground.FillPatternWidth, Is.EqualTo(16));
+            Assert.That(ground.FillPatternHeight, Is.EqualTo(8));
+            Assert.That(ground.RulePatterns[15], Has.Count.EqualTo(128));
+            for (int mask = 0; mask < 15; mask++)
+            {
+                Assert.That(ground.Rules[mask], Has.Count.EqualTo(4));
+                Assert.That(ground.RuleWeights[mask], Is.EqualTo(new[] { 4, 3, 2, 1 }));
+            }
         }
     }
 }

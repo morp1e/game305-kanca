@@ -49,7 +49,9 @@ namespace Game.Level
                 return Pattern(pattern, size.width, size.height, x, y);
             }
             List<LevelThemeTile> choices = surface.Rules.TryGetValue(mask, out var rule) ? rule : surface.Fill;
-            List<int> weights = surface.RuleWeights.TryGetValue(mask, out var ruleWeights) ? ruleWeights : surface.FillWeights;
+            List<int> weights = surface.Rules.ContainsKey(mask)
+                ? surface.RuleWeights.TryGetValue(mask, out var ruleWeights) ? ruleWeights : null
+                : surface.FillWeights;
             if (choices == null || choices.Count == 0)
             {
                 if (surface.FillPatternWidth > 0 && surface.FillPatternHeight > 0)

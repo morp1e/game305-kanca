@@ -296,6 +296,20 @@ namespace Game.Enemies
             LastSeenPosition = transform.position;
             LastSeenTime = Time.time;
             ChangeState(EnemyState.Patrol);
+            OnBrainReset();
+        }
+        protected virtual void OnBrainReset() { }
+
+        /// <summary>Engelde veya kenarda durur, hedefe bakan yönü korur.</summary>
+        protected bool CanAdvanceOnGround()
+        {
+            Collider2D collider = GetComponent<Collider2D>();
+            Bounds bounds = collider != null ? collider.bounds : new Bounds(transform.position, Vector3.one);
+            Vector2 edgeOrigin = new Vector2(bounds.center.x + Facing * (bounds.extents.x + .05f), bounds.min.y + .05f);
+            Vector2 wallOrigin = new Vector2(bounds.center.x + Facing * (bounds.extents.x + .03f), bounds.center.y);
+            bool wall = Physics2D.Raycast(wallOrigin, Vector2.right * Facing, .2f, groundLayers).collider != null;
+            bool ground = Physics2D.Raycast(edgeOrigin, Vector2.down, .15f, groundLayers).collider != null;
+            return !wall && ground;
         }
         protected bool GroundOrWallAhead()
         {

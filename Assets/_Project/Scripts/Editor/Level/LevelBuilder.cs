@@ -46,6 +46,29 @@ namespace Game.Editor.Level
             var legend = GetLegend();
             var map = LevelMapParser.Parse(text.text, GetKnown(legend));
             foreach (var warning in map.Warnings) Debug.LogWarning(warning);
+            BuildParsedMap(map, scenePath, overwrite, true);
+        }
+
+        public static void BuildTextForSmokeTest(string text)
+        {
+            var legend = GetLegend();
+            var map = LevelMapParser.Parse(text, GetKnown(legend));
+            foreach (var warning in map.Warnings) Debug.LogWarning(warning);
+            BuildParsedMap(map, null, true, false);
+        }
+
+        public static void BuildAssetForSmokeTest(string mapAssetPath)
+        {
+            var text = AssetDatabase.LoadAssetAtPath<TextAsset>(mapAssetPath);
+            if (text == null) throw new FileNotFoundException("Harita bulunamadı: " + mapAssetPath);
+            var legend = GetLegend();
+            var map = LevelMapParser.Parse(text.text, GetKnown(legend));
+            BuildParsedMap(map, null, true, false);
+        }
+
+        static void BuildParsedMap(LevelMapData map, string scenePath, bool overwrite, bool saveScene)
+        {
+            LevelLegend legend = GetLegend();
             LevelThemeData theme = null;
             if (!string.IsNullOrWhiteSpace(map.ThemeId))
             {
@@ -61,8 +84,8 @@ namespace Game.Editor.Level
                     theme = null;
                 }
             }
-            if (File.Exists(scenePath) && !overwrite) throw new IOException("Sahne zaten var: " + scenePath);
-            EnsureFolder(Path.GetDirectoryName(scenePath).Replace('\\', '/'));
+            if (saveScene && File.Exists(scenePath) && !overwrite) throw new IOException("Sahne zaten var: " + scenePath);
+            if (saveScene) EnsureFolder(Path.GetDirectoryName(scenePath).Replace('\\', '/'));
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var grid = new GameObject("Grid", typeof(Grid));
             SolidCellRegistry solidCells = grid.AddComponent<SolidCellRegistry>();
@@ -93,6 +116,7 @@ namespace Game.Editor.Level
                         ? c == '#' && LevelMapParser.IsTopTile(map, x, y) ? top[(x + y) % top.Length] : c == '#' ? body : LoadTile(SurfaceTiles.TryGetValue(c, out int idx) ? idx : 20)
                         : c == '#' ? ThemeImporter.GetSurfaceTile(theme.Id, "ground")
                         : c == 'X' ? ThemeImporter.GetSurfaceTile(theme.Id, "nonHookable")
+                        : c == '~' ? ThemeImporter.GetSurfaceTile(theme.Id, "decor")
                         : GetThemeTile(theme, c, x, y, map);
                     if (tile != null) target.SetTile(cell, tile);
                     continue;
@@ -127,11 +151,14 @@ namespace Game.Editor.Level
             DressLevel(grid.transform, map.ThemeId, new RectInt(0, 0, map.Width, map.Height));
             SpawnOptional("UI/GameHud", entities.transform, new Vector3(0,0,0));
             SpawnOptional("UI/EventSystem", entities.transform, Vector3.zero);
-            EditorSceneManager.SaveScene(scene, scenePath);
-            SharedSandboxSetup.EnsureBuildScene(scenePath);
-            AssetDatabase.SaveAssets();
-            OrderBuildScenes(scenePath);
-            Debug.Log($"Bölüm kuruldu: {scenePath} ({map.Width}x{map.Height}).");
+            if (saveScene)
+            {
+                EditorSceneManager.SaveScene(scene, scenePath);
+                SharedSandboxSetup.EnsureBuildScene(scenePath);
+                AssetDatabase.SaveAssets();
+                OrderBuildScenes(scenePath);
+                Debug.Log($"Bölüm kuruldu: {scenePath} ({map.Width}x{map.Height}).");
+            }
         }
 
         static IEnumerable<char> GetKnown(LevelLegend legend) { foreach (var entry in legend.entries) if (!string.IsNullOrEmpty(entry.character)) yield return entry.character[0]; }
@@ -220,12 +247,13 @@ namespace Game.Editor.Level
             go.GetComponent<TilemapRenderer>().sortingOrder = name == "Decor" ? -2 : name == "Ground" ? -1 : 0;
             if (collider)
             {
+                Rigidbody2D body = go.AddComponent<Rigidbody2D>();
+                body.bodyType = RigidbodyType2D.Static;
                 TilemapCollider2D tilemapCollider = go.AddComponent<TilemapCollider2D>();
                 tilemapCollider.compositeOperation = Collider2D.CompositeOperation.Merge;
                 CompositeCollider2D composite = go.AddComponent<CompositeCollider2D>();
                 composite.geometryType = CompositeCollider2D.GeometryType.Polygons;
                 composite.generationType = CompositeCollider2D.GenerationType.Synchronous;
-                go.AddComponent<Rigidbody2D>().bodyType = RigidbodyType2D.Static;
             }
             if (nonHookable) go.AddComponent<NonHookable>();
             return go.GetComponent<Tilemap>();

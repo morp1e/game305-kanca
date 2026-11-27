@@ -1,3 +1,4 @@
+using System.IO;
 using Game.Atmosphere;
 using NUnit.Framework;
 using UnityEngine;
@@ -6,6 +7,21 @@ namespace Game.Tests.Atmosphere
 {
     public sealed class AtmosphereJsonTests
     {
+        [Test]
+        public void TryParse_ArtDirectorChurchAtmosphere_ReadsAnchorsAndVerticalParallax()
+        {
+            string json = File.ReadAllText("Assets/_Project/Data/Levels/Themes/church.atmosphere.json");
+
+            Assert.That(AtmosphereJson.TryParse(json, out AtmosphereDefinition definition, out string error), Is.True, error);
+            Assert.That(definition.layers, Has.Length.EqualTo(3));
+            Assert.That(definition.layers[0].anchor, Is.EqualTo("viewBottom"));
+            Assert.That(definition.layers[0].hasParallaxY, Is.True);
+            Assert.That(definition.layers[0].parallaxY, Is.EqualTo(1f));
+            Assert.That(definition.layers[1].anchor, Is.EqualTo("world"));
+            Assert.That(definition.layers[1].hasParallaxY, Is.True);
+            Assert.That(definition.layers[1].parallaxY, Is.EqualTo(0f));
+        }
+
         [Test]
         public void TryParse_ReadsThemeAndColor()
         {

@@ -162,7 +162,11 @@ namespace Game.Combat
                 if (hitResult == HitResult.Blocked)
                 {
                     if (body != null && !body.ExternalControl)
-                        body.Velocity = -direction * Mathf.Max(.5f, step.knockback * .15f);
+                    {
+                        Game.Player.PlayerHealth playerHealth = body.GetComponent<Game.Player.PlayerHealth>();
+                        float controlLock = playerHealth != null ? playerHealth.HurtControlLockSeconds : 0f;
+                        body.ApplyKnockback(-direction * Mathf.Max(.5f, step.knockback * .15f), controlLock);
+                    }
                     BlockedHitOccurred?.Invoke(hitPoint, direction);
                     continue;
                 }

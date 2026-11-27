@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
@@ -28,6 +29,15 @@ namespace Game.Level
         [SerializeField] Sprite[] sprites = Array.Empty<Sprite>();
         [SerializeField] int columns;
         [NonSerialized] LevelThemeSurface cachedSurface;
+        static readonly Dictionary<int, GridCache> GridCaches = new Dictionary<int, GridCache>();
+
+        sealed class GridCache
+        {
+            public Transform Grid;
+            public Tilemap Ground;
+            public Tilemap NonHookable;
+            public SolidCellRegistry Registry;
+        }
 
         public void Configure(LevelThemeSurface surface, Sprite[] sheetSprites, int sheetColumns)
         {
@@ -82,16 +92,15 @@ namespace Game.Level
             RefreshNeighbors(tilemap, position);
 
             Tilemap own = tilemap.GetComponent<Tilemap>();
-            Transform grid = own == null ? null : own.transform.parent;
-            if (grid == null) return;
+            GridCache cache = GetGridCache(own);
+            if (cache == null) return;
 
             // The edge mask includes solid cells in both sibling maps. A change on one
             // map can therefore change the sprite of a tile on the other map.
-            foreach (Tilemap sibling in grid.GetComponentsInChildren<Tilemap>(true))
-            {
-                if (sibling == own || (sibling.name != "Ground" && sibling.name != "NonHookable")) continue;
-                RefreshNeighbors(sibling, position);
-            }
+            Tilemap first = cache.Ground;
+            Tilemap second = cache.NonHookable;
+            if (first != null && first != own) RefreshNeighbors(first, position);
+            if (second != null && second != own && second != first) RefreshNeighbors(second, position);
         }
 
         static void RefreshNeighbors(ITilemap tilemap, Vector3Int position)
@@ -115,27 +124,54 @@ namespace Game.Level
         int GetMask(Vector3Int position, ITilemap tilemap)
         {
             Tilemap own = tilemap.GetComponent<Tilemap>();
-            Transform grid = own == null ? null : own.transform.parent;
-            bool north = HasSolid(tilemap, grid, position + Vector3Int.up);
-            bool east = HasSolid(tilemap, grid, position + Vector3Int.right);
-            bool south = HasSolid(tilemap, grid, position + Vector3Int.down);
-            bool west = HasSolid(tilemap, grid, position + Vector3Int.left);
+            GridCache cache = GetGridCache(own);
+            bool north = HasSolid(tilemap, cache, position + Vector3Int.up);
+            bool east = HasSolid(tilemap, cache, position + Vector3Int.right);
+            bool south = HasSolid(tilemap, cache, position + Vector3Int.down);
+            bool west = HasSolid(tilemap, cache, position + Vector3Int.left);
             return LevelThemeLogic.GetMask(north, east, south, west);
         }
 
-        static bool HasSolid(ITilemap tilemap, Transform grid, Vector3Int position)
+        static bool HasSolid(ITilemap tilemap, GridCache cache, Vector3Int position)
         {
             if (tilemap.GetTile(position) != null) return true;
-            if (grid == null) return false;
-            SolidCellRegistry registry = grid.GetComponent<SolidCellRegistry>();
-            if (registry != null && registry.Contains(position)) return true;
+            if (cache == null) return false;
+            if (cache.Registry != null && cache.Registry.Contains(position)) return true;
+            Tilemap own = tilemap.GetComponent<Tilemap>();
+            return cache.Ground != null && cache.Ground != own && cache.Ground.GetTile(position) != null
+                || cache.NonHookable != null && cache.NonHookable != own && cache.NonHookable.GetTile(position) != null;
+        }
+
+        static GridCache GetGridCache(Tilemap own)
+        {
+            Transform grid = own == null ? null : own.transform.parent;
+            if (grid == null) return null;
+            int id = grid.GetInstanceID();
+            if (GridCaches.TryGetValue(id, out GridCache cached) && cached.Grid == grid) return cached;
             Tilemap[] maps = grid.GetComponentsInChildren<Tilemap>(true);
+            cached = new GridCache { Grid = grid, Registry = grid.GetComponent<SolidCellRegistry>() };
             foreach (Tilemap map in maps)
             {
-                if (map == tilemap.GetComponent<Tilemap>() || (map.name != "Ground" && map.name != "NonHookable")) continue;
-                if (map.GetTile(position) != null) return true;
+                if (map.name == "Ground") cached.Ground = map;
+                else if (map.name == "NonHookable") cached.NonHookable = map;
             }
-            return false;
+            GridCaches[id] = cached;
+            return cached;
+        }
+
+        public static void RefreshCell(Transform grid, Vector3Int position)
+        {
+            if (grid == null) return;
+            GridCache cache = null;
+            if (GridCaches.TryGetValue(grid.GetInstanceID(), out GridCache found) && found.Grid == grid) cache = found;
+            if (cache == null)
+            {
+                Tilemap any = grid.GetComponentInChildren<Tilemap>(true);
+                cache = GetGridCache(any);
+            }
+            if (cache == null) return;
+            if (cache.Ground != null) RefreshNeighbors(cache.Ground, position);
+            if (cache.NonHookable != null) RefreshNeighbors(cache.NonHookable, position);
         }
 
         LevelThemeSurface GetSurface()

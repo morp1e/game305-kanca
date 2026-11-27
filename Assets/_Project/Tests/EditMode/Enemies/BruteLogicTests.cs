@@ -20,5 +20,14 @@ namespace Game.Tests
             Assert.That(BruteLogic.CanStartAttack(2.01f, 2f, 0f), Is.False);
             Assert.That(BruteLogic.CanStartAttack(1f, 2f, .1f), Is.False);
         }
+
+        [Test]
+        public void AttackRangeRejectsTargetsOutsideVerticalBoxExtent()
+        {
+            Vector2 boxSize = new Vector2(2f, 1.5f);
+
+            Assert.That(BruteLogic.IsInsideAttackBox(new Vector2(1.5f, .75f), 2f, boxSize), Is.True);
+            Assert.That(BruteLogic.IsInsideAttackBox(new Vector2(1.5f, .76f), 2f, boxSize), Is.False);
+        }
     }
 }

@@ -28,7 +28,7 @@ namespace Game.Enemies
                         ChangeState(EnemyState.Telegraph);
                         break;
                     }
-                    if (!GroundOrWallAhead(false)) SetHorizontal(0f);
+                    if (!CanAdvanceOnGround()) SetHorizontal(0f);
                     else SetHorizontal(Tuning.chaseSpeed);
                     break;
                 case EnemyState.Telegraph:
@@ -37,7 +37,6 @@ namespace Game.Enemies
                     if (StateTime >= Tuning.telegraphDuration)
                     {
                         attackHitboxRemaining = Tuning.attackDuration;
-                        cooldownRemaining = Tuning.attackCooldown;
                         ChangeState(EnemyState.Attack);
                     }
                     break;
@@ -50,7 +49,10 @@ namespace Game.Enemies
                 case EnemyState.Recover:
                     SetHorizontal(0f);
                     if (StateTime >= Tuning.recoverDuration)
+                    {
+                        cooldownRemaining = Tuning.attackCooldown;
                         ChangeState(CanSeePlayer() ? EnemyState.Chase : EnemyState.Patrol);
+                    }
                     break;
             }
         }
@@ -58,10 +60,17 @@ namespace Game.Enemies
         bool IsInAttackRange()
         {
             if (!HasTarget) return false;
-            float distance = Mathf.Abs(TargetPosition.x - transform.position.x);
+            Vector2 offset = TargetPosition - (Vector2)transform.position;
             float range = BruteLogic.EffectiveAttackRange(Tuning.attackRange,
                 Tuning.attackBoxForward, Tuning.attackBoxSize);
-            return BruteLogic.CanStartAttack(distance, range, cooldownRemaining);
+            return BruteLogic.IsInsideAttackBox(offset, range, Tuning.attackBoxSize) &&
+                BruteLogic.CanStartAttack(Mathf.Abs(offset.x), range, cooldownRemaining);
+        }
+
+        protected override void OnBrainReset()
+        {
+            attackHitboxRemaining = 0f;
+            cooldownRemaining = 0f;
         }
         void HitPlayerInFront()
         {
