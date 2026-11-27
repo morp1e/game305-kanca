@@ -1,0 +1,55 @@
+{
+  "format": "game305-slice-v1",
+  "pixelsPerUnit": 16,
+  "filter": "Point",
+  "compression": "None",
+  "alphaMode": "0-or-255",
+  "texture": {
+    "width": 48,
+    "height": 16
+  },
+  "origin": "bottom-left",
+  "frames": [
+    {
+      "name": "impact_01",
+      "rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "name": "impact_02",
+      "rect": [
+        16,
+        0,
+        16,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "name": "impact_03",
+      "rect": [
+        32,
+        0,
+        16,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    }
+  ],
+  "layout": "horizontal-strip",
+  "frameCount": 3
+}

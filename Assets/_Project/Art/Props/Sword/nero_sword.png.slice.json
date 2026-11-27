@@ -1,0 +1,31 @@
+{
+  "format": "game305-slice-v1",
+  "pixelsPerUnit": 16,
+  "filter": "Point",
+  "compression": "None",
+  "alphaMode": "0-or-255",
+  "texture": {
+    "width": 72,
+    "height": 24
+  },
+  "origin": "bottom-left",
+  "frames": [
+    {
+      "name": "nero_sword",
+      "rect": [
+        0,
+        0,
+        72,
+        24
+      ],
+      "pivot": [
+        0.13,
+        0.5
+      ]
+    }
+  ],
+  "referenceBladePixels": 48,
+  "referenceBladeUnits": 3.0,
+  "defaultBladeUnits": 1.4,
+  "defaultTransformScale": 0.4666666666666666
+}

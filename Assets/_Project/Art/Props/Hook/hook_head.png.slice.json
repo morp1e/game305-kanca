@@ -1,0 +1,29 @@
+{
+  "format": "game305-slice-v1",
+  "pixelsPerUnit": 16,
+  "filter": "Point",
+  "compression": "None",
+  "alphaMode": "0-or-255",
+  "texture": {
+    "width": 24,
+    "height": 24
+  },
+  "origin": "bottom-left",
+  "frames": [
+    {
+      "name": "hook_head",
+      "rect": [
+        0,
+        0,
+        24,
+        24
+      ],
+      "pivot": [
+        0.0,
+        0.5
+      ]
+    }
+  ],
+  "orientation": "+X",
+  "pivotDescription": "arka zincir baglanti ucu"
+}

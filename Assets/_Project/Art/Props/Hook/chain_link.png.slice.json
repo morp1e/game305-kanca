@@ -1,0 +1,29 @@
+{
+  "format": "game305-slice-v1",
+  "pixelsPerUnit": 16,
+  "filter": "Point",
+  "compression": "None",
+  "alphaMode": "0-or-255",
+  "texture": {
+    "width": 8,
+    "height": 6
+  },
+  "origin": "bottom-left",
+  "frames": [
+    {
+      "name": "chain_link",
+      "rect": [
+        0,
+        0,
+        8,
+        6
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    }
+  ],
+  "tileable": "horizontal",
+  "periodPixels": 8
+}

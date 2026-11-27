@@ -1,0 +1,59 @@
+{
+  "format": "game305-slice-v1",
+  "pixelsPerUnit": 16,
+  "filter": "Point",
+  "compression": "None",
+  "alphaMode": "0-or-255",
+  "texture": {
+    "width": 144,
+    "height": 48
+  },
+  "origin": "bottom-left",
+  "frames": [
+    {
+      "name": "slash_01",
+      "rect": [
+        0,
+        0,
+        48,
+        48
+      ],
+      "pivot": [
+        0.0,
+        0.5
+      ]
+    },
+    {
+      "name": "slash_02",
+      "rect": [
+        48,
+        0,
+        48,
+        48
+      ],
+      "pivot": [
+        0.0,
+        0.5
+      ]
+    },
+    {
+      "name": "slash_03",
+      "rect": [
+        96,
+        0,
+        48,
+        48
+      ],
+      "pivot": [
+        0.0,
+        0.5
+      ]
+    }
+  ],
+  "layout": "horizontal-strip",
+  "frameCount": 3,
+  "palette": [
+    "#701422",
+    "#FF8430"
+  ]
+}
