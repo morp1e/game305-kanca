@@ -25,6 +25,7 @@ namespace Game.Hook
         public LayerMask HookableLayers => tuning != null ? tuning.hookableLayers : 0;
         public HookPullable ActivePullable => activePullable;
         public Vector2 AimPoint => input != null && aimCamera != null ? input.PointerWorld(aimCamera) : (Vector2)transform.position;
+        public Transform AimReticle => reticle;
         public Vector2 ActivePoint { get; private set; }
         public Vector2 ActiveNormal { get; private set; }
         public event Action<HookState> StateChanged;
@@ -111,7 +112,7 @@ namespace Game.Hook
         {
             var distance = Mathf.Min(tuning.throwSpeed * dt, Mathf.Max(0f, tuning.maxRange - flightDistance));
             throwFilter.SetLayerMask(tuning.hookableLayers | tuning.pullableLayers);
-            var hit = FirstThrowHit(Physics2D.CircleCast(hookVisual.position, tuning.hookRadius, throwDirection, throwFilter, throwHits, distance));
+            var hit = HookAimQuery.FirstHit(hookVisual.position, throwDirection, distance, tuning.hookRadius, throwFilter, throwHits, body);
             if (hit.collider != null)
             {
                 hookVisual.position = hit.point;
@@ -132,17 +133,17 @@ namespace Game.Hook
             if (flightDistance >= tuning.maxRange) EnterReturning();
         }
 
-        /// <summary>Cast sonuçları mesafeye göre sıralıdır; oyuncunun kendi collider'ı atlanır.</summary>
-        RaycastHit2D FirstThrowHit(int count)
+        public HookAimResult GetAimResult()
         {
-            for (var i = 0; i < count; i++)
-            {
-                var candidate = throwHits[i];
-                if (candidate.collider == null) continue;
-                if (body != null && candidate.collider.attachedRigidbody != null && candidate.collider.attachedRigidbody.gameObject == body.gameObject) continue;
-                return candidate;
-            }
-            return default;
+            if (tuning == null || body == null) return new HookAimResult { State = HookAimState.None };
+            throwFilter.SetLayerMask(tuning.hookableLayers | tuning.pullableLayers);
+            var origin = HandPosition();
+            var target = AimPoint;
+            if ((target - origin).sqrMagnitude <= Mathf.Epsilon)
+                target = origin + Vector2.right * bodyFacing();
+            return HookAimQuery.Query(
+                origin, target, tuning.maxRange, tuning.hookRadius, throwFilter, throwHits,
+                tuning.hookableLayers, tuning.pullableLayers, body);
         }
 
         void Stick(RaycastHit2D hit)

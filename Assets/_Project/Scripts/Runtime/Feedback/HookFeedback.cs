@@ -9,6 +9,7 @@ namespace Game.Feedback
     public class HookFeedback : MonoBehaviour
     {
         [SerializeField] GrappleHook hook;
+        [SerializeField] HookFeedbackTuning tuning = new HookFeedbackTuning();
         [SerializeField, FormerlySerializedAs("sword")] Transform hookVisual;
         [SerializeField] LineRenderer aimLine;
         [SerializeField] TrailRenderer trail;
@@ -32,11 +33,16 @@ namespace Game.Feedback
         Material generatedMaterial;
         Material generatedTrailMaterial;
         bool trailWasEmitting;
+        HookAimPattern currentPattern;
+        SpriteRenderer reticleRenderer;
+        public HookAimState CurrentAimState { get; private set; } = HookAimState.None;
 
         void Awake()
         {
             if (aimLine == null) aimLine = CreateAimLine();
             if (trail == null) trail = CreateTrail();
+            if (hook != null && hook.AimReticle != null)
+                reticleRenderer = hook.AimReticle.GetComponent<SpriteRenderer>();
             ConfigureAimLine();
             ConfigureTrail();
             ApplyTrailState();
@@ -111,13 +117,15 @@ namespace Game.Feedback
         {
             aimLine.positionCount = 2;
             aimLine.useWorldSpace = true;
-            aimLine.startWidth = aimWidth;
-            aimLine.endWidth = aimWidth;
+            aimLine.startWidth = tuning != null ? tuning.lineWidth : aimWidth;
+            aimLine.endWidth = tuning != null ? tuning.lineWidth : aimWidth;
             aimLine.textureMode = LineTextureMode.Tile;
             aimLine.sortingLayerName = "UI_World";
-            aimLine.startColor = aimColor;
-            aimLine.endColor = aimColor;
-            dashTexture = HookFeedbackMath.CreateDashTexture(dashTextureWidth, dashLength);
+            var lineColor = tuning != null ? tuning.lineColor : aimColor;
+            aimLine.startColor = lineColor;
+            aimLine.endColor = lineColor;
+            currentPattern = HookAimPattern.Dashed;
+            dashTexture = CreateTexture(currentPattern);
             var shader = FindSpriteShader();
             if (shader != null)
             {
@@ -207,10 +215,42 @@ namespace Game.Feedback
             }
 
             aimLine.enabled = true;
-            aimLine.startColor = aimColor;
-            aimLine.endColor = aimColor;
+            var result = hook.GetAimResult();
+            var color = tuning != null ? tuning.lineColor : aimColor;
+            aimLine.startColor = color;
+            aimLine.endColor = color;
             aimLine.SetPosition(0, hookVisual.position);
-            aimLine.SetPosition(1, hook.AimPoint);
+            aimLine.SetPosition(1, result.EndPoint);
+            UpdateAimState(result.State);
+        }
+
+        void UpdateAimState(HookAimState state)
+        {
+            CurrentAimState = state;
+            if (reticleRenderer == null && hook != null && hook.AimReticle != null)
+                reticleRenderer = hook.AimReticle.GetComponent<SpriteRenderer>();
+            if (reticleRenderer == null) return;
+
+            var index = HookFeedbackMath.Index(state);
+            var color = HookFeedbackMath.ColorFor(tuning, state);
+            reticleRenderer.color = color;
+            if (tuning != null && tuning.icons != null && index < tuning.icons.Length && tuning.icons[index] != null)
+                reticleRenderer.sprite = tuning.icons[index];
+
+            var pattern = HookFeedbackMath.PatternFor(tuning, state);
+            if (pattern == currentPattern || aimLine == null) return;
+            currentPattern = pattern;
+            if (dashTexture != null) Destroy(dashTexture);
+            dashTexture = CreateTexture(pattern);
+            if (generatedMaterial != null) generatedMaterial.mainTexture = dashTexture;
+        }
+
+        Texture2D CreateTexture(HookAimPattern pattern)
+        {
+            var width = tuning != null ? tuning.textureWidth : dashTextureWidth;
+            var dash = tuning != null ? tuning.dashLength : dashLength;
+            var dot = tuning != null ? tuning.dotLength : 1;
+            return HookFeedbackMath.CreatePatternTexture(width, pattern, dash, dot);
         }
     }
 }

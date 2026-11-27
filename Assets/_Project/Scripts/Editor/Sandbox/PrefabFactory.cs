@@ -76,6 +76,7 @@ namespace Game.Editor.Sandbox
             SetOptional(respawnController, "visual", player.transform.Find("Visual").gameObject);
             var feedback = player.AddComponent<HookFeedback>();
             Set(feedback, ("hook", hook), ("hookVisual", hookVisual.transform), ("kickEvent", kick));
+            ConfigureHookAimIcons(feedback);
             var chain = player.GetComponent<GrappleChainVisual>();
             if (chain == null) chain = player.AddComponent<GrappleChainVisual>();
             var armRig = player.GetComponent<PlayerArmRig>();
@@ -193,6 +194,32 @@ namespace Game.Editor.Sandbox
         {
             var reticle = new GameObject("Reticle"); var renderer = reticle.AddComponent<SpriteRenderer>(); renderer.sprite = sprite;
             renderer.sortingLayerName = "UI_World"; reticle.transform.localScale = Vector3.one * .5f; return reticle;
+        }
+
+        static void ConfigureHookAimIcons(HookFeedback feedback)
+        {
+            const string iconDir = Root + "/Art/UI/HookAim";
+            string[] names = { "hookable", "nonhookable", "heavy", "light", "none", "out_of_range" };
+            var serialized = new SerializedObject(feedback);
+            var icons = serialized.FindProperty("tuning").FindPropertyRelative("icons");
+            icons.arraySize = names.Length;
+            for (var i = 0; i < names.Length; i++)
+            {
+                var path = iconDir + "/" + names[i] + ".png";
+                var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+                if (importer != null && (importer.textureType != TextureImporterType.Sprite ||
+                    importer.filterMode != FilterMode.Point || importer.spritePixelsPerUnit != 16f))
+                {
+                    importer.textureType = TextureImporterType.Sprite;
+                    importer.filterMode = FilterMode.Point;
+                    importer.spritePixelsPerUnit = 16f;
+                    importer.textureCompression = TextureImporterCompression.Uncompressed;
+                    importer.SaveAndReimport();
+                }
+                serialized.FindProperty("tuning").FindPropertyRelative("icons").GetArrayElementAtIndex(i).objectReferenceValue =
+                    AssetDatabase.LoadAssetAtPath<Sprite>(path);
+            }
+            serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
         static void CreateHazardPrefab(Sprite sprite)

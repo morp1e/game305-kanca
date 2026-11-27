@@ -4,7 +4,7 @@ using Game.Hook;
 namespace Game.Feedback
 {
     /// <summary>Kanca geri bildiriminin Unity nesnesinden bağımsız hesapları.</summary>
-    public static class HookFeedbackMath
+    public static partial class HookFeedbackMath
     {
         public static bool ShouldEmitTrail(HookState state) =>
             state == HookState.Thrown || state == HookState.Returning;
