@@ -15,6 +15,8 @@ namespace Game.Combat
         PlayableGraph clipGraph;
         AnimationPlayableOutput clipOutput;
         [SerializeField] SpriteRenderer spriteRenderer;
+        [SerializeField] SpriteRenderer bladeSpriteRenderer;
+        [SerializeField] Sprite bladeSprite;
         [SerializeField] MeshFilter meshFilter;
         [SerializeField] MeshRenderer meshRenderer;
         [SerializeField] ParticleSystem spark;
@@ -27,12 +29,16 @@ namespace Game.Combat
         Coroutine spriteRoutine;
         Coroutine proceduralRoutine;
         SwordAttack attack;
+        LaunchStrikeWindow launchStrike;
         float lastAimAngle;
         float lastArc;
         float lastAlpha;
         float lastHandTipDistance;
         bool hasSmearGeometry;
         Color defaultSparkColor = Color.white;
+        Color slashBaseColor = Color.white;
+        Color activeSlashColor = Color.white;
+        public int CurrentSpriteFrame { get; private set; } = -1;
 
         void Awake()
         {
@@ -40,6 +46,8 @@ namespace Game.Combat
             if (meshRenderer == null) meshRenderer = GetComponent<MeshRenderer>();
             if (spriteRenderer == null) spriteRenderer = GetComponent<SpriteRenderer>();
             if (hideBladeSprite && spriteRenderer != null) spriteRenderer.enabled = false;
+            if (spriteRenderer != null) slashBaseColor = spriteRenderer.color;
+            ConfigureBladeSprite();
             mesh = new Mesh { name = "SwordProceduralSmear" };
             if (meshFilter != null) meshFilter.sharedMesh = mesh;
             if (meshRenderer != null)
@@ -80,6 +88,7 @@ namespace Game.Combat
                 sparkRenderer.sharedMaterial = sparkMaterial != null ? sparkMaterial : CreateSparkMaterial();
             }
             attack = GetComponentInParent<SwordAttack>();
+            launchStrike = GetComponentInParent<LaunchStrikeWindow>();
             if (attack != null) { attack.SlashStarted += BeginSlash; attack.HitOccurred += OnHit; }
         }
 
@@ -116,6 +125,10 @@ namespace Game.Combat
             transform.position = origin;
             if (proceduralRoutine != null) StopCoroutine(proceduralRoutine);
             StopSprites();
+            activeSlashColor = launchStrike != null && launchStrike.IsActive && tuning != null
+                    ? tuning.launchStrikeSparkColor
+                    : slashBaseColor;
+            if (spriteRenderer != null) spriteRenderer.color = activeSlashColor;
             hasSmearGeometry = false;
             ClearMesh();
             if (UsesProceduralStep(step))
@@ -217,18 +230,49 @@ namespace Game.Combat
         {
             StopSprites();
             if (spriteRenderer == null) return;
+            spriteRenderer.color = activeSlashColor;
             spriteRenderer.enabled = true;
             if (meshRenderer != null) meshRenderer.enabled = false;
+            CurrentSpriteFrame = -1;
             spriteRoutine = StartCoroutine(AnimateSprites(step));
         }
         IEnumerator AnimateSprites(int step)
         {
             Sprite[] frames = spriteSteps[step].frames;
             for (int i = 0; i < frames.Length; i++)
-            { spriteRenderer.sprite = frames[i]; yield return new WaitForSeconds(tuning != null ? tuning.spriteFrameSeconds : 0f); }
-            spriteRenderer.sprite = null; spriteRoutine = null;
+            {
+                CurrentSpriteFrame = i;
+                spriteRenderer.sprite = frames[i];
+                yield return new WaitForSeconds(tuning != null ? tuning.spriteFrameSeconds : 0f);
+            }
+            spriteRenderer.sprite = null;
+            CurrentSpriteFrame = -1;
+            spriteRoutine = null;
         }
-        void StopSprites() { if (spriteRoutine != null) StopCoroutine(spriteRoutine); spriteRoutine = null; if (spriteRenderer != null) spriteRenderer.sprite = null; }
+        void StopSprites()
+        {
+            if (spriteRoutine != null) StopCoroutine(spriteRoutine);
+            spriteRoutine = null;
+            CurrentSpriteFrame = -1;
+            if (spriteRenderer != null)
+            {
+                spriteRenderer.sprite = null;
+                spriteRenderer.color = slashBaseColor;
+            }
+        }
+
+        void ConfigureBladeSprite()
+        {
+            if (bladeSpriteRenderer == null) return;
+            bladeSpriteRenderer.sprite = bladeSprite;
+            bladeSpriteRenderer.enabled = bladeSprite != null;
+            bladeSpriteRenderer.sortingOrder = 3;
+            if (bladeSprite != null && tuning != null)
+            {
+                float scale = Mathf.Max(0f, tuning.bladeLength) / 3f;
+                bladeSpriteRenderer.transform.localScale = Vector3.one * scale;
+            }
+        }
         void OnHit(Vector2 point, Vector2 direction, bool killed)
         {
             if (spark != null)

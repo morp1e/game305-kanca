@@ -161,8 +161,9 @@ namespace Game.Editor.Sandbox
             var player = CreatePlayer(square, movement, tuning, armTuning, trauma, healthTuning, healthEvent, damagedEvent, swordTuning, kick);
             player.transform.SetParent(rig.transform, false);
             player.transform.localPosition = Vector3.zero;
-            var hookVisual = CreateHookVisual(square); hookVisual.transform.SetParent(rig.transform, false);
-            var reticle = CreateReticle(circle); reticle.transform.SetParent(rig.transform, false);
+            // Kanca görselleri Player.prefab içinde kalmalı; rig dışındaki referans Player kaydında null olur.
+            var hookVisual = CreateHookVisual(square); hookVisual.transform.SetParent(player.transform, false);
+            var reticle = CreateReticle(circle); reticle.transform.SetParent(player.transform, false);
             var hook = player.GetComponent<GrappleHook>();
             Set(hook, ("hookVisual", hookVisual.transform), ("reticle", reticle.transform));
             Set(hook, ("aimCamera", null));

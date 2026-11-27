@@ -13,7 +13,28 @@ namespace Game.Editor.Import
     {
         const string ThirdPartyRoot = "Assets/ThirdParty/GothicVania/";
         const string ProjectPixelRoot = "Assets/_Project/Art/Pixel/";
+        const string ProjectPropsRoot = "Assets/_Project/Art/Props/";
         const string ChurchDerivedRoot = "Assets/ThirdParty/GothicVania/church/environment/derived/";
+
+        [Serializable]
+        sealed class PropsSlice
+        {
+            public string format;
+            public int pixelsPerUnit;
+            public PropsSliceTexture texture;
+            public PropsSliceFrame[] frames;
+        }
+
+        [Serializable]
+        sealed class PropsSliceTexture { public int width; public int height; }
+
+        [Serializable]
+        sealed class PropsSliceFrame
+        {
+            public string name;
+            public int[] rect;
+            public float[] pivot;
+        }
 
         public static class SpriteSheetGrid
         {
@@ -42,11 +63,15 @@ namespace Game.Editor.Import
             }
         }
 
-        static bool IsPropTiled(string path) => path.StartsWith(ProjectPixelRoot, StringComparison.OrdinalIgnoreCase)
-            && Path.GetFileNameWithoutExtension(path).StartsWith("prop_", StringComparison.OrdinalIgnoreCase);
+        static bool IsPropTiled(string path) =>
+            path.StartsWith(ProjectPixelRoot, StringComparison.OrdinalIgnoreCase)
+                && Path.GetFileNameWithoutExtension(path).StartsWith("prop_", StringComparison.OrdinalIgnoreCase)
+            || path.StartsWith(ProjectPropsRoot, StringComparison.OrdinalIgnoreCase)
+                && string.Equals(Path.GetFileNameWithoutExtension(path), "chain_link", StringComparison.OrdinalIgnoreCase);
 
         static bool IsPixelPath(string path) => path.StartsWith(ThirdPartyRoot, StringComparison.OrdinalIgnoreCase)
-            || path.StartsWith(ProjectPixelRoot, StringComparison.OrdinalIgnoreCase);
+            || path.StartsWith(ProjectPixelRoot, StringComparison.OrdinalIgnoreCase)
+            || path.StartsWith(ProjectPropsRoot, StringComparison.OrdinalIgnoreCase);
 
         public static bool ShouldProcessPixelTexture(string path)
         {
@@ -89,6 +114,8 @@ namespace Game.Editor.Import
             importer.wrapMode = IsPropTiled(assetPath) ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
 
             string sidecarPath = SpriteSheetSidecar.ResolvePath(assetPath);
+            if (assetPath.StartsWith(ProjectPropsRoot, StringComparison.OrdinalIgnoreCase)
+                && TryApplyPropsSlice(importer, sidecarPath)) return;
             if (File.Exists(sidecarPath) && SpriteSheetSidecar.TryParse(File.ReadAllText(sidecarPath), out SpriteSheetSidecar sidecar))
             {
                 ApplySheet(importer, sidecar);
@@ -98,6 +125,47 @@ namespace Game.Editor.Import
             importer.spriteImportMode = SpriteImportMode.Single;
             importer.spritePixelsPerUnit = DefaultPixelsPerUnit(assetPath);
             importer.spritePivot = new Vector2(0.5f, 0f);
+        }
+
+        static bool TryApplyPropsSlice(TextureImporter importer, string sidecarPath)
+        {
+            if (!File.Exists(sidecarPath)) return false;
+            PropsSlice slice;
+            try { slice = JsonUtility.FromJson<PropsSlice>(File.ReadAllText(sidecarPath)); }
+            catch (ArgumentException) { return false; }
+            if (slice == null || slice.format != "game305-slice-v1" || slice.pixelsPerUnit <= 0
+                || slice.frames == null || slice.frames.Length == 0) return false;
+
+            importer.spriteImportMode = SpriteImportMode.Multiple;
+            importer.spritePixelsPerUnit = slice.pixelsPerUnit;
+            importer.wrapMode = IsPropTiled(importer.assetPath) ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
+            importer.GetSourceTextureWidthAndHeight(out int textureWidth, out int textureHeight);
+            var factories = new SpriteDataProviderFactories();
+            factories.Init();
+            var provider = factories.GetSpriteEditorDataProviderFromObject(importer);
+            provider.InitSpriteEditorDataProvider();
+            var existingIds = new Dictionary<string, GUID>();
+            foreach (SpriteRect existing in provider.GetSpriteRects()) existingIds[existing.name] = existing.spriteID;
+            var spriteRects = new List<SpriteRect>(slice.frames.Length);
+            foreach (PropsSliceFrame frame in slice.frames)
+            {
+                if (frame == null || string.IsNullOrEmpty(frame.name) || frame.rect == null || frame.rect.Length != 4
+                    || frame.pivot == null || frame.pivot.Length != 2) return false;
+                int x = frame.rect[0], y = frame.rect[1], width = frame.rect[2], height = frame.rect[3];
+                if (x < 0 || y < 0 || width <= 0 || height <= 0
+                    || x + width > textureWidth || y + height > textureHeight) return false;
+                spriteRects.Add(new SpriteRect
+                {
+                    name = frame.name,
+                    rect = new Rect(x, y, width, height),
+                    pivot = new Vector2(frame.pivot[0], frame.pivot[1]),
+                    alignment = SpriteAlignment.Custom,
+                    spriteID = existingIds.TryGetValue(frame.name, out GUID spriteId) ? spriteId : GUID.Generate()
+                });
+            }
+            provider.SetSpriteRects(spriteRects.ToArray());
+            provider.Apply();
+            return true;
         }
 
         static void ApplySheet(TextureImporter importer, SpriteSheetSidecar sidecar)

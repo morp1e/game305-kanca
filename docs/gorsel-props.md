@@ -1,6 +1,6 @@
 # Kanca, kılıç ve portre görselleri
 
-Bu belge `Art/Props` ve `Art/UI/Portraits` altındaki piksel varlıklarının ölçülerini, kaynak dönüşümünü ve sonraki entegrasyon adımlarını kaydeder. Yalnız PNG ve slice JSON üretildi. Unity `.meta`, prefab, asset ve kod dosyası yazılmadı.
+Bu belge `Art/Props` ve `Art/UI/Portraits` altındaki piksel varlıklarının ölçülerini, kaynak dönüşümünü ve oyun prefab'larına bağlanma sonucunu kaydeder. Unity `.meta` dosyaları editör tarafından üretilir.
 
 ## Kaynak ve dönüşüm
 
@@ -12,7 +12,7 @@ Kaynaklar `ekip-sprite/ham/kanca_bible.png` ve `ekip-sprite/ham/nero_bible.png` 
 - Alfa yalnız 0 veya 255'tir. Yumuşatma ve yarı saydam kenar yoktur.
 - Doku importu Sprite, PPU 16, Point, sıkıştırmasız, mipmapsiz ve Full Rect olmalıdır. Zincir dokusunda ayrıca Wrap Repeat kullanılır.
 
-`.slice.json` dosyaları `game305-slice-v1` biçimindedir. `rect` koordinatları sol-alt köşeyi başlangıç alır. Çok kareli şeritlerde her kare kendi adı, dikdörtgeni ve pivotuyla listelenir. Fabrika veya editör entegrasyonu bu dosyaları okuyup Unity Sprite dilimlerini oluşturmalıdır.
+`.slice.json` dosyaları `game305-slice-v1` biçimindedir. `rect` koordinatları sol-alt köşeyi başlangıç alır. Çok kareli şeritlerde her kare kendi adı, dikdörtgeni ve pivotuyla listelenir. `PixelSpriteImporter` bu verilerden Unity Sprite dilimlerini oluşturur.
 
 ## Üretilen varlıklar
 
@@ -32,17 +32,19 @@ Kaynaklar `ekip-sprite/ham/kanca_bible.png` ve `ekip-sprite/ham/nero_bible.png` 
 
 Tek kılıç dokusu 48 px bıçak uzunluğu, yani 3,0 birim için çizildi. JSON'daki `referenceBladeUnits` değeri 3,0'dır. Entegrasyon kodu ölçeği `SwordTuning.bladeLength / referenceBladeUnits` ile hesaplar. Böylece 1,4 varsayılanında ölçek yaklaşık 0,467, 3,0 değerinde 1,0 olur. İkinci PNG varyantı üretilmez.
 
-## Sonraki bağlama
-
-- `hook_head.png`, `GrappleHook.hookVisual` alanının işaret ettiği Transform üzerinde bir SpriteRenderer ile gösterilir. Görselin kök pivotu kanca sapı/bağlantı ucunda kalmalıdır.
-- `chain_link.png`, `GrappleChainVisual.linkSprite` alanına atanır. Mevcut bileşen `SpriteDrawMode.Tiled` ve `SpriteTileMode.Continuous` kullanır. `pixelsPerUnit` 16, genişlik 6/16 birimdir.
-- `impact_dust.png` için mevcut `HookFeedback` alanlarında bir impact sprite veya kare dizisi yoktur. Hook lane entegrasyonu `HookFeedback`'e bir etki alanı eklemeli ya da ayrı bir etki bileşeni kullanmalı; saplanma durumunda üç kareyi oynatmalıdır.
-- `slash_arc.png` kareleri sırayla `SwordVisual.spriteSteps[0].frames`, `[1].frames` ve `[2].frames` dizilerine atanır. `spriteFrameSeconds` mevcut süre ayarıdır.
-- `nero_sword.png` için `SwordVisual` üzerinde ayrı bir kılıç SpriteRenderer alanı gerekir. Mevcut `SwordVisual.spriteRenderer` savuruş karelerini de gösterir; `StopSprites` sonunda sprite'ı null yapar. Aynı renderer'a kılıç ve yay atanırsa kılıç görünümü geri yüklenmez. Combat entegrasyonu ayrı blade renderer kullanmalı veya temel sprite'ı kare animasyonu sonrasında geri yüklemelidir.
-- Portreler, kurulacak diyalog arayüzünün `UnityEngine.UI.Image.sprite` alanına atanır. Mevcut Runtime/Dialogue kodunda portre alanı bulunmadı.
-
 Önizlemeler istekle belirtilen `ekip-sprite/piksel/props_kontak.png` ve `props_oyun.png` konumlarına yazıldı. Temas sayfası nearest-neighbor ile 4x büyütülmüştür. Oyun ölçeği görselinde mevcut GothicVania oyuncu sprite'ı referans olarak kullanıldı.
 
-## ContentPipeline
+## Bağlama sonucu
 
-Bu lane yalnız görsel ve dokümantasyon üretti; izin verilen yazma alanı dışında Editor C# dosyası eklemedi. Bu nedenle `PropsFactory` MenuItem metodu henüz yoktur. Fabrika entegrasyon lane'inde oluşturulduktan sonra ContentPipeline'a eklenecek tek satır `Step("Kanca, kılıç ve portre görselleri", PropsFactory.Build);` olur. Bu satır, varlıkları kullanan prefab üretiminden önce çalışmalıdır.
+`Game.Editor.Visual.PropsVisualFactory.Build`, `Player.prefab` üzerinde props görsellerini kurar. Menü yolu `Tools/Kanca/Kanca ve Kılıç Görsellerini Bağla`'dır. Fabrika içerik varlıklarını önce yeniden içe aktarır, prefab içeriğini yükler, bağları kurar ve prefab'ı editör API'siyle kaydeder. `PrefabFactory`, kanca görseli ve nişangâhı Player nesnesinin altına koyar; bu çocuklar Player prefab'ı kaydedilirken dış referans olarak kaybolmaz.
+
+- `GrappleHook.hookVisual` altındaki SpriteRenderer `hook_head` kullanır. Kaynak +X yönlü çizildiği için kanca uçuş ve geri dönüş kodunun `Transform.right` dönüşü sprite'ı hareket yönüne çevirir.
+- `GrappleChainVisual.linkSprite`, `chain_link` sprite'ını kullanır. SpriteRenderer Tiled/Continuous modunda ve 6/16 birim genişlikte kalır. Importer bu dokuya Repeat sarma uygular.
+- `HookImpactDustVisual`, kanca `Stuck` durumuna girince `impact_01..03` karelerini sırayla gösterir.
+- `SwordVisual` üzerindeki bağımsız bıçak renderer'ı `nero_sword` kullanır ve SwordArm `HandTip` noktasına bağlıdır. Ölçeği `SwordTuning.bladeLength / 3.0` olarak ayarlanır; 3.0, kaynak kılıcın 48 px referans bıçak uzunluğudur.
+- Savuruş renderer'ının her üç kombo adımı da `slash_01..03` karelerini `SwordTuning.spriteFrameSeconds` süresiyle oynatır. Fırlama vuruşu penceresi açıkken başlayan yay, `launchStrikeSparkColor` tonunu alır.
+- `Art/Props/` PNG'leri importer tarafından Sprite, 16 PPU, Point, sıkıştırmasız ve mipmapsiz işlenir. Yalnız `chain_link.png` Repeat kullanır. Unity'nin ürettiği PNG `.meta` dosyaları varlıklarla birlikte tutulmalıdır.
+
+Kanca, zincir ve kılıç bağlantılarını doğrulayan EditMode testi `PropsVisualFactoryTests`; üç yay karesinin oynadığını doğrulayan PlayMode testi `SwordVisualSpriteAnimationTests`'tir. Portreler bu entegrasyonun dışında, UI lane'indedir.
+
+ContentPipeline entegrasyonu için liderin ekleyeceği tek çağrı: `Step("Kanca ve kılıç görselleri", PropsVisualFactory.Build);`. Bu adım `Player.prefab` üreten `PrefabFactory.Build` adımından sonra çalışmalıdır.

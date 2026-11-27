@@ -13,6 +13,8 @@ namespace Game.Tests
         [TestCase("Assets/ThirdParty/GothicVania/church/environment/tileset.png", false)]
         [TestCase("Assets/ThirdParty/GothicVania/church/environment/derived/tileset-iron.png", false)]
         [TestCase("Assets/_Project/Art/Pixel/prop_crate.png", true)]
+        [TestCase("Assets/_Project/Art/Props/Hook/hook_head.png", true)]
+        [TestCase("Assets/_Project/Art/Props/Sword/slash_arc.png", true)]
         [TestCase("Assets/Other/texture.png", false)]
         public void PixelImporterPathFilter_PreservesCharactersAndSkipsThemeEnvironment(string path, bool expected)
         {
@@ -35,6 +37,7 @@ namespace Game.Tests
             AssetDatabase.DeleteAsset("Assets/_Project/Art/Pixel/_test_import.png");
             AssetDatabase.DeleteAsset("Assets/_Project/Art/Painted/_test_import.png");
             AssetDatabase.DeleteAsset("Assets/_Project/Art/Tiles/_test_import.png");
+            AssetDatabase.DeleteAsset("Assets/_Project/Art/Props/Hook/_test_import.png");
         }
 
         [Test]
@@ -66,6 +69,24 @@ namespace Game.Tests
             Assert.AreEqual(FilterMode.Bilinear, ti.filterMode);
             Assert.AreEqual(2048, ti.maxTextureSize);
             Assert.IsFalse(ti.mipmapEnabled);
+        }
+
+        [Test]
+        public void PropsFolder_GetsPixelSettingsAndChainRepeats()
+        {
+            var ti = ImportTemp("Assets/_Project/Art/Props/Hook");
+            Assert.AreEqual(TextureImporterType.Sprite, ti.textureType);
+            Assert.AreEqual(16f, ti.spritePixelsPerUnit);
+            Assert.AreEqual(FilterMode.Point, ti.filterMode);
+            Assert.AreEqual(TextureImporterCompression.Uncompressed, ti.textureCompression);
+            Assert.AreEqual(TextureWrapMode.Clamp, ti.wrapMode);
+
+            const string chainPath = "Assets/_Project/Art/Props/Hook/chain_link.png";
+            AssetDatabase.ImportAsset(chainPath, ImportAssetOptions.ForceUpdate | ImportAssetOptions.ForceSynchronousImport);
+            var chain = (TextureImporter)AssetImporter.GetAtPath(chainPath);
+            Assert.AreEqual(16f, chain.spritePixelsPerUnit);
+            Assert.AreEqual(FilterMode.Point, chain.filterMode);
+            Assert.AreEqual(TextureWrapMode.Repeat, chain.wrapMode);
         }
     }
 }
