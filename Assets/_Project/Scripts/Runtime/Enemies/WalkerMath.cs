@@ -21,6 +21,12 @@ namespace Game.Enemies
             return WalkerBehavior.Chase;
         }
 
+        /// <summary>Durma, yaklaşma ve saldırı hazırlığı aynı mesafe eşiğini kullanır.</summary>
+        public static bool ShouldPositionForAttack(float distance, float attackRange, float tooCloseDistance)
+        {
+            return DecideBehavior(distance, attackRange, tooCloseDistance) == WalkerBehavior.Attack;
+        }
+
         /// <summary>variationSample -1 ile 1 arasında olmalıdır; uç değerler güvenle sınırlanır.</summary>
         public static float VaryDuration(float duration, float variation, float variationSample)
         {

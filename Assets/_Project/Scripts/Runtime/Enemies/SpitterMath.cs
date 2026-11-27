@@ -5,6 +5,25 @@ namespace Game.Enemies
     /// <summary>Spitter kaçış ve blink kararları için saf yardımcılar.</summary>
     public static class SpitterMath
     {
+        public static Vector2[] CreateShotDirections(Vector2 aimDirection, int count, float spreadDegrees)
+        {
+            int safeCount = Mathf.Clamp(count, 1, 9);
+            Vector2 forward = aimDirection.sqrMagnitude > Mathf.Epsilon ? aimDirection.normalized : Vector2.right;
+            Vector2[] directions = new Vector2[safeCount];
+            if (safeCount == 1)
+            {
+                directions[0] = forward;
+                return directions;
+            }
+
+            float spread = Mathf.Clamp(spreadDegrees, 0f, 180f);
+            float start = -spread * .5f;
+            float step = spread / (safeCount - 1);
+            for (int i = 0; i < safeCount; i++)
+                directions[i] = Quaternion.Euler(0f, 0f, start + step * i) * forward;
+            return directions;
+        }
+
         public static bool ShouldRetreat(float distance, float fleeRadius)
         {
             return fleeRadius > 0f && distance <= fleeRadius;

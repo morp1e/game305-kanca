@@ -7,6 +7,8 @@ namespace Game.Enemies
     public class SpitterBrain : EnemyBrain
     {
         [SerializeField] Projectile projectilePrefab;
+        [SerializeField, Range(1, 9)] int projectileCount = 3;
+        [SerializeField, Range(0f, 90f)] float projectileSpreadDegrees = 16f;
 
         SpriteRenderer preparationRenderer;
         Color preparationBaseColor;
@@ -132,10 +134,12 @@ namespace Game.Enemies
             Vector2 edgeOrigin = new Vector2(bounds.center.x + direction * (bounds.extents.x + .05f),
                 bounds.min.y + .05f);
             int groundMask = LayerMask.GetMask("Ground");
-            bool wallAhead = Physics2D.Raycast(wallOrigin, Vector2.right * direction,
-                .15f, groundMask).collider != null;
-            bool groundAhead = Physics2D.Raycast(edgeOrigin, Vector2.down, .15f,
-                groundMask).collider != null;
+            float probeWidth = Mathf.Max(.08f, bounds.size.x * .2f);
+            Vector2 probeSize = new Vector2(probeWidth, .02f);
+            bool wallAhead = Physics2D.BoxCast(wallOrigin, probeSize, 0f,
+                Vector2.right * direction, .15f, groundMask).collider != null;
+            bool groundAhead = Physics2D.BoxCast(edgeOrigin, probeSize, 0f,
+                Vector2.down, .15f, groundMask).collider != null;
             return SpitterMath.IsCornered(groundAhead, wallAhead);
         }
 
@@ -230,9 +234,16 @@ namespace Game.Enemies
         {
             if (projectilePrefab == null || Tuning.projectile == null || !HasTarget) return;
             Vector2 origin = transform.position;
-            Vector2 direction = (TargetPosition - origin).normalized;
-            Projectile projectile = Instantiate(projectilePrefab, origin + direction * .6f, Quaternion.identity);
-            projectile.Initialize(Tuning.projectile, direction, this);
+            Vector2 aimDirection = (TargetPosition - origin).normalized;
+            Vector2[] directions = SpitterMath.CreateShotDirections(
+                aimDirection, projectileCount, projectileSpreadDegrees);
+            for (int i = 0; i < directions.Length; i++)
+            {
+                Vector2 direction = directions[i];
+                Projectile projectile = Instantiate(projectilePrefab,
+                    origin + direction * .6f, Quaternion.identity);
+                projectile.Initialize(Tuning.projectile, direction, this);
+            }
         }
     }
 }

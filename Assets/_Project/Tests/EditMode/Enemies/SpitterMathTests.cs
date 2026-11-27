@@ -15,6 +15,20 @@ namespace Game.Tests
         }
 
         [Test]
+        public void ShotDirectionsSupportStraightAndSymmetricArcPatterns()
+        {
+            Vector2[] straight = SpitterMath.CreateShotDirections(Vector2.right, 1, 30f);
+            Assert.That(straight, Has.Length.EqualTo(1));
+            Assert.That(straight[0], Is.EqualTo(Vector2.right));
+
+            Vector2[] arc = SpitterMath.CreateShotDirections(Vector2.right, 3, 20f);
+            Assert.That(arc, Has.Length.EqualTo(3));
+            Assert.That(arc[0].y, Is.EqualTo(-arc[2].y).Within(.0001f));
+            Assert.That(Vector2.Distance(arc[1], Vector2.right), Is.LessThan(.0001f));
+            Assert.That(SpitterMath.CreateShotDirections(Vector2.zero, 0, -5f), Has.Length.EqualTo(1));
+        }
+
+        [Test]
         public void CornerMeansWallOrMissingGround()
         {
             Assert.That(SpitterMath.IsCornered(true, false), Is.False);

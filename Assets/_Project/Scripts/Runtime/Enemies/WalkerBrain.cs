@@ -45,12 +45,14 @@ namespace Game.Enemies
                     if (!HasTarget || !CanSeePlayer())
                         break;
                     float noticeDistance = DistanceToTarget();
-                    if (noticeDistance > Tuning.attackRange)
+                    WalkerBehavior noticeBehavior = WalkerMath.DecideBehavior(noticeDistance,
+                        Tuning.attackRange, Tuning.tooCloseDistance);
+                    if (noticeBehavior == WalkerBehavior.Chase)
                     {
                         ChangeState(EnemyState.Chase);
                         break;
                     }
-                    if (noticeDistance <= Tuning.tooCloseDistance)
+                    if (noticeBehavior == WalkerBehavior.Backstep)
                     {
                         backstepRemaining = Tuning.backstepDuration;
                         backstepConsumed = true;
@@ -110,7 +112,8 @@ namespace Game.Enemies
                 TickBackstep();
                 return;
             }
-            if (behavior == WalkerBehavior.Attack)
+            if (WalkerMath.ShouldPositionForAttack(distance, Tuning.attackRange,
+                    Tuning.tooCloseDistance))
             {
                 SetHorizontal(0f);
                 ChangeState(EnemyState.Notice);
@@ -167,8 +170,12 @@ namespace Game.Enemies
                 bounds.center.x + direction * (bounds.extents.x + .05f),
                 bounds.min.y + .05f);
             int groundMask = LayerMask.GetMask("Ground");
-            bool wallAhead = Physics2D.Raycast(wallOrigin, Vector2.right * direction, .15f, groundMask).collider != null;
-            bool groundAhead = Physics2D.Raycast(edgeOrigin, Vector2.down, .15f, groundMask).collider != null;
+            float probeWidth = Mathf.Max(.08f, bounds.size.x * .2f);
+            Vector2 probeSize = new Vector2(probeWidth, .02f);
+            bool wallAhead = Physics2D.BoxCast(wallOrigin, probeSize, 0f,
+                Vector2.right * direction, .15f, groundMask).collider != null;
+            bool groundAhead = Physics2D.BoxCast(edgeOrigin, probeSize, 0f,
+                Vector2.down, .15f, groundMask).collider != null;
             return !wallAhead && groundAhead;
         }
 

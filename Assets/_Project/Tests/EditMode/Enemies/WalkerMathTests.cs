@@ -14,6 +14,25 @@ namespace Game.Tests
         }
 
         [Test]
+        public void PositioningAndAttackPreparationShareDecisionAcrossTuningSweep()
+        {
+            float[] attackRanges = { 0f, .5f, 1.2f, 2f, 4f, 8f };
+            float[] tooCloseDistances = { 0f, .25f, 1.2f, 3f, 9f };
+
+            foreach (float attackRange in attackRanges)
+            foreach (float tooClose in tooCloseDistances)
+            for (float distance = 0f; distance <= 10f; distance += .025f)
+            {
+                WalkerBehavior decision = WalkerMath.DecideBehavior(distance,
+                    attackRange, tooClose);
+                bool shouldPosition = WalkerMath.ShouldPositionForAttack(distance,
+                    attackRange, tooClose);
+                Assert.That(shouldPosition, Is.EqualTo(decision == WalkerBehavior.Attack),
+                    $"range={attackRange}, tooClose={tooClose}, distance={distance}");
+            }
+        }
+
+        [Test]
         public void TimingVariationStaysWithinConfiguredBounds()
         {
             Assert.That(WalkerMath.VaryDuration(1f, .2f, -1f), Is.EqualTo(.8f).Within(.0001f));
