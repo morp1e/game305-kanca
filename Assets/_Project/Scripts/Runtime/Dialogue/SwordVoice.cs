@@ -24,6 +24,9 @@ namespace Game.Dialogue
         [Tooltip("Balonun kılıca göre konumu.")]
         [SerializeField] Vector3 bubbleOffset = new Vector3(0f, 0.8f, 0f);
 
+        /// <summary>Balon yazı boyu; ~0.45 birim satır (16 PPU'da ~7 px), oyun ölçeğinde okunur.</summary>
+        public const float BubbleFontSize = 3.8f;
+
         /// <summary>Şu an gösterilen replik; yoksa null.</summary>
         public string CurrentLine { get; private set; }
 
@@ -239,7 +242,9 @@ namespace Game.Dialogue
             textObject.transform.SetParent(bubble.transform, false);
             label = textObject.AddComponent<TextMeshPro>();
             label.font = defaultFont;
-            label.fontSize = 0.32f;
+            // TextMeshPro (3D) yazı boyunu 0.1 ile ölçekler: 0.32 satırı ~0.04 birim yapıyordu,
+            // replik piksel kamerada iki nokta gibi görünen boş koyu kutuya dönüşüyordu.
+            label.fontSize = BubbleFontSize;
             label.alignment = TextAlignmentOptions.Center;
             label.color = Color.white;
             label.textWrappingMode = TextWrappingModes.Normal;

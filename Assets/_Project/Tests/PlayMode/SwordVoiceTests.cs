@@ -3,6 +3,7 @@ using System.Reflection;
 using Game.Core;
 using Game.Dialogue;
 using NUnit.Framework;
+using TMPro;
 using UnityEngine;
 using UnityEngine.TestTools;
 
@@ -50,6 +51,20 @@ namespace Game.Tests
             deathEvent.Raise();
             Assert.That(voice.CurrentLine, Is.EqualTo("Yine mi?"));
             yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator Bubble_TextIsReadableAtGameScale()
+        {
+            deathEvent.Raise();
+            yield return null;
+            var bubble = GameObject.Find("SwordVoiceBubble");
+            if (bubble == null) Assert.Ignore("TMP varsayılan fontu yok; balon kurulmadı.");
+            var label = bubble.GetComponentInChildren<TextMeshPro>(true);
+            Assert.That(label, Is.Not.Null);
+            // 16 PPU piksel kamerada en az ~6 px satır: 0.35 birim.
+            Assert.That(label.fontSize * 0.1f, Is.GreaterThanOrEqualTo(0.35f), "balon yazısı oyun ölçeğinde nokta gibi kalıyor");
+            Assert.That(SwordVoice.BubbleFontSize, Is.EqualTo(label.fontSize));
         }
     }
 }
