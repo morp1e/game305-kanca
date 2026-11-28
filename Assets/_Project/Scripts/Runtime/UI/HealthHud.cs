@@ -15,6 +15,9 @@ namespace Game.UI
         [SerializeField] HealthEvent health;
         [SerializeField] RectTransform container;
         [SerializeField] Image iconTemplate;
+        [SerializeField] Sprite fullSprite;
+        [SerializeField] Sprite emptySprite;
+        [SerializeField] Sprite crackedSprite;
         [SerializeField] Color fullColor = UiPalette.Text;
         [SerializeField] Color emptyColor = UiPalette.Empty;
         [Tooltip("Can kaybında ikonun vurgu süresi, s. Ö: oynayarak ayarlanacak.")]
@@ -62,28 +65,43 @@ namespace Game.UI
             }
 
             filledCount = Mathf.Clamp(Mathf.CeilToInt(current), 0, count);
-            for (int i = 0; i < count; i++) icons[i].color = i < filledCount ? fullColor : emptyColor;
+            for (int i = 0; i < count; i++)
+            {
+                icons[i].color = i < filledCount ? fullColor : emptyColor;
+                icons[i].sprite = i < filledCount ? fullSprite : emptySprite;
+            }
 
             // Kaybedilen ikonlar kısa bir vurgu yapar.
             if (lastCurrent >= 0f && current < lastCurrent && isActiveAndEnabled)
             {
                 int lostTo = Mathf.Min(count, Mathf.CeilToInt(lastCurrent));
-                for (int i = filledCount; i < lostTo; i++) StartCoroutine(Pulse(icons[i].rectTransform));
+                for (int i = filledCount; i < lostTo; i++) StartCoroutine(Break(icons[i]));
             }
             lastCurrent = current;
         }
 
-        IEnumerator Pulse(RectTransform target)
+        IEnumerator Break(Image icon)
         {
             float elapsed = 0f;
+            if (icon == null) yield break;
+            if (crackedSprite != null) icon.sprite = crackedSprite;
+            var target = icon.rectTransform;
             while (elapsed < pulseDuration && target != null)
             {
                 elapsed += Time.unscaledDeltaTime;
                 float t = pulseDuration <= 0f ? 1f : Mathf.Clamp01(elapsed / pulseDuration);
+                float shake = Mathf.Sin(elapsed * 75f) * (1f - t) * 0.12f;
                 target.localScale = Vector3.one * Mathf.Lerp(pulseScale, 1f, t);
+                target.localRotation = Quaternion.Euler(0f, 0f, shake * 45f);
                 yield return null;
             }
-            if (target != null) target.localScale = Vector3.one;
+            if (icon != null)
+            {
+                icon.sprite = emptySprite;
+                icon.color = emptyColor;
+                target.localScale = Vector3.one;
+                target.localRotation = Quaternion.identity;
+            }
         }
     }
 }

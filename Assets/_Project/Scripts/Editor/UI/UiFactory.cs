@@ -28,8 +28,11 @@ namespace Game.Editor.UI
         const string SceneDir = Root + "/Scenes";
         static readonly Vector2 Reference = new Vector2(1920f, 1080f);
         const string ChurchBackground = "Assets/ThirdParty/GothicVania/church/environment/derived/backgrounds-cathedral-base.png";
-        const string HeartSprite = "Assets/_Project/Art/UI/Menu/heart-pixel.png";
-        const string PanelSprite = "Assets/_Project/Art/UI/Menu/panel-frame.png";
+        const string CandleFullSprite = "Assets/_Project/Art/UI/Menu/candle-full.png";
+        const string CandleEmptySprite = "Assets/_Project/Art/UI/Menu/candle-empty.png";
+        const string CandleCrackedSprite = "Assets/_Project/Art/UI/Menu/candle-cracked.png";
+        const string HookCursorSprite = "Assets/_Project/Art/UI/Menu/hook-cursor.png";
+        const string PanelSprite = "Assets/_Project/Art/UI/Menu/stone-tablet.png";
 
         [MenuItem("Tools/Kanca/Arayuzu Kur")]
         public static void BuildAll()
@@ -85,7 +88,7 @@ namespace Game.Editor.UI
             var canvas = CreateCanvas("GameHud", null, 10);
             canvas.gameObject.AddComponent<FlowBootstrap>();
 
-            // Sol üst: can maskeleri (45 derece dönmüş kareler).
+            // Sol üst: kilise mumu biçimli can göstergeleri.
             var healthRoot = CreateRect("PlayerHealth", canvas.transform);
             Anchor(healthRoot, new Vector2(0f, 1f), new Vector2(56f, -48f), new Vector2(400f, 48f));
             var layout = healthRoot.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -96,12 +99,14 @@ namespace Game.Editor.UI
             var template = CreateRect("MaskTemplate", healthRoot);
             template.sizeDelta = new Vector2(34f, 34f);
             var templateImage = template.gameObject.AddComponent<Image>();
-            templateImage.color = UiPalette.Text;
+            templateImage.color = Color.white;
             templateImage.raycastTarget = false;
-            templateImage.sprite = LoadSprite(HeartSprite);
+            templateImage.sprite = LoadSprite(CandleFullSprite);
             templateImage.preserveAspect = true;
             var hud = healthRoot.gameObject.AddComponent<HealthHud>();
-            Set(hud, ("health", playerHealth), ("container", healthRoot), ("iconTemplate", templateImage));
+            Set(hud, ("health", playerHealth), ("container", healthRoot), ("iconTemplate", templateImage),
+                ("fullSprite", LoadSprite(CandleFullSprite)), ("emptySprite", LoadSprite(CandleEmptySprite)),
+                ("crackedSprite", LoadSprite(CandleCrackedSprite)));
 
             // Üst orta: boss çubuğu. Altta olunca arena kamerasında zemin şeridine ve zemin boyunca giden şok dalgasına biniyordu.
             var bossRoot = CreateRect("BossHealth", canvas.transform);
@@ -112,9 +117,9 @@ namespace Game.Editor.UI
             Anchor(nameLabel.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 0f), new Vector2(960f, 40f));
             nameLabel.characterSpacing = 6f;
             var frame = CreateRect("Frame", bossRoot);
-            Anchor(frame, new Vector2(0.5f, 0f), new Vector2(0f, 0f), new Vector2(960f, 20f));
+            Anchor(frame, new Vector2(0.5f, 0f), new Vector2(0f, 0f), new Vector2(960f, 30f));
             var frameImage = frame.gameObject.AddComponent<Image>();
-            frameImage.sprite = LoadSprite(PanelSprite, 4);
+            frameImage.sprite = LoadSprite(PanelSprite, 6);
             frameImage.type = Image.Type.Sliced;
             var trail = CreateBar("DamageTrail", frame, UiPalette.Damage);
             var fill = CreateBar("Health", frame, UiPalette.Accent);
@@ -130,11 +135,19 @@ namespace Game.Editor.UI
         {
             var root = CreateRect("PauseMenu", canvas);
             Stretch(root);
+            var canvasGroup = root.gameObject.AddComponent<CanvasGroup>();
+            canvasGroup.alpha = 0f;
+            var shade = CreateRect("DimOverlay", root);
+            Stretch(shade);
+            var shadeImage = shade.gameObject.AddComponent<Image>();
+            shadeImage.color = new Color(0.015f, 0.02f, 0.035f, 0.82f);
+            shadeImage.raycastTarget = true;
             var panel = CreateRect("Panel", root);
-            Stretch(panel);
+            Anchor(panel, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(920f, 800f));
             var pausePanelImage = panel.gameObject.AddComponent<Image>();
-            pausePanelImage.sprite = LoadSprite(PanelSprite, 4);
+            pausePanelImage.sprite = LoadSprite(PanelSprite, 6);
             pausePanelImage.type = Image.Type.Sliced;
+            pausePanelImage.color = Color.white;
             var heading = CreateText("Heading", panel, "DURAKLATILDI", 64f, UiPalette.Text, TextAlignmentOptions.Center);
             Anchor(heading.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 230f), new Vector2(900f, 90f));
             heading.characterSpacing = 18f;
@@ -145,14 +158,16 @@ namespace Game.Editor.UI
             var title = CreateButton("Title", panel, "Ana menü", new Vector2(0f, -180f));
             var quit = CreateButton("Quit", panel, "Çıkış", new Vector2(0f, -270f));
             var menu = root.gameObject.AddComponent<PauseMenu>();
-            Set(menu, ("panel", panel.gameObject), ("headingLabel", heading),
+            Set(menu, ("panel", panel.gameObject), ("transitionGroup", canvasGroup), ("headingLabel", heading),
                 ("resumeButton", resume.button), ("resumeLabel", resume.label),
                 ("settingsButton", settingsButton.button), ("settingsLabel", settingsButton.label),
                 ("settingsMenu", settings),
                 ("restartButton", restart.button), ("restartLabel", restart.label),
                 ("titleButton", title.button), ("titleLabel", title.label),
                 ("quitButton", quit.button), ("quitLabel", quit.label));
+            root.gameObject.SetActive(true);
             panel.gameObject.SetActive(false);
+            canvasGroup.alpha = 0f;
         }
 
         // ---------- Sahneler ----------
@@ -172,6 +187,13 @@ namespace Game.Editor.UI
             var shadeImage = shade.gameObject.AddComponent<Image>();
             shadeImage.color = new Color(0.03f, 0.04f, 0.08f, 0.58f);
             shadeImage.raycastTarget = false;
+            var tablet = CreateRect("TitleTablet", canvas);
+            Anchor(tablet, new Vector2(0.5f, 0.5f), new Vector2(0f, 10f), new Vector2(1100f, 940f));
+            var tabletImage = tablet.gameObject.AddComponent<Image>();
+            tabletImage.sprite = LoadSprite(PanelSprite, 6);
+            tabletImage.type = Image.Type.Sliced;
+            tabletImage.color = Color.white;
+            tabletImage.raycastTarget = false;
             var title = CreateText("Title", canvas, "NECROSWORD", 128f, UiPalette.Text, TextAlignmentOptions.Center);
             Anchor(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 270f), new Vector2(1500f, 200f));
             title.characterSpacing = 24f;
@@ -202,7 +224,7 @@ namespace Game.Editor.UI
             var panel = CreateRect("Panel", root);
             Anchor(panel, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1000f, 820f));
             var settingsPanelImage = panel.gameObject.AddComponent<Image>();
-            settingsPanelImage.sprite = LoadSprite(PanelSprite, 4);
+            settingsPanelImage.sprite = LoadSprite(PanelSprite, 6);
             settingsPanelImage.type = Image.Type.Sliced;
             var heading = CreateText("Heading", panel, "AYARLAR", 54f, UiPalette.Text, TextAlignmentOptions.Center);
             Anchor(heading.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -44f), new Vector2(800f, 72f));
@@ -373,6 +395,9 @@ namespace Game.Editor.UI
             label.alignment = alignment;
             label.textWrappingMode = TextWrappingModes.NoWrap;
             label.raycastTarget = false;
+            var outline = label.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color(0.025f, 0.03f, 0.045f, 0.96f);
+            outline.effectDistance = new Vector2(1.5f, -1.5f);
             return label;
         }
 
@@ -394,16 +419,15 @@ namespace Game.Editor.UI
             button.colors = colors;
             var label = CreateText("Label", rect, text, 32f, UiPalette.Text, TextAlignmentOptions.Center);
             Stretch(label.rectTransform);
-            // Düğmenin solunda ince amber çizgi: menülerin ortak işareti.
-            var marker = CreateRect("Marker", rect);
-            marker.anchorMin = new Vector2(0f, 0f);
-            marker.anchorMax = new Vector2(0f, 1f);
-            marker.pivot = new Vector2(0f, 0.5f);
-            marker.sizeDelta = new Vector2(6f, 0f);
-            marker.anchoredPosition = Vector2.zero;
-            var markerImage = marker.gameObject.AddComponent<Image>();
-            markerImage.color = UiPalette.Accent;
-            markerImage.raycastTarget = false;
+            // Seçim sırasında etiketin yanında kanca imleci görünür.
+            var cursor = CreateRect("HookCursor", rect);
+            Anchor(cursor, new Vector2(0f, 0.5f), new Vector2(38f, 0f), new Vector2(24f, 24f));
+            var cursorImage = cursor.gameObject.AddComponent<Image>();
+            cursorImage.sprite = LoadSprite(HookCursorSprite);
+            cursorImage.preserveAspect = true;
+            cursorImage.raycastTarget = false;
+            cursor.gameObject.SetActive(false);
+            rect.gameObject.AddComponent<MenuHookCursor>().Initialize(cursorImage);
             return (button, label);
         }
 

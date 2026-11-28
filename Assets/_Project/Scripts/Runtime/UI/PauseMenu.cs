@@ -1,3 +1,4 @@
+using System.Collections;
 using Game.Flow;
 using Game.Combat;
 using Game.Input;
@@ -16,6 +17,7 @@ namespace Game.UI
     public sealed class PauseMenu : MonoBehaviour
     {
         [SerializeField] GameObject panel;
+        [SerializeField] CanvasGroup transitionGroup;
         [SerializeField] Button resumeButton;
         [SerializeField] Button restartButton;
         [SerializeField] Button settingsButton;
@@ -36,6 +38,8 @@ namespace Game.UI
         [SerializeField] string quitText = "Çıkış";
 
         float previousTimeScale = 1f;
+        Coroutine transitionRoutine;
+        const float TransitionDuration = 0.16f;
 
         public bool IsPaused { get; private set; }
 
@@ -79,6 +83,7 @@ namespace Game.UI
             previousTimeScale = HitstopService.Instance != null ? HitstopService.Instance.ScaleForPauseResume : Time.timeScale;
             Time.timeScale = 0f;
             if (panel != null) panel.SetActive(true);
+            FadePanel(1f, false);
             if (resumeButton != null && EventSystem.current != null) EventSystem.current.SetSelectedGameObject(resumeButton.gameObject);
         }
 
@@ -87,7 +92,8 @@ namespace Game.UI
             if (!IsPaused) return;
             IsPaused = false;
             Time.timeScale = previousTimeScale;
-            if (panel != null) panel.SetActive(false);
+            if (transitionGroup != null && panel != null && panel.activeSelf) FadePanel(0f, true);
+            else if (panel != null) panel.SetActive(false);
             if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
             ClearPlayerBuffers();
         }
@@ -113,6 +119,32 @@ namespace Game.UI
             if (!IsPaused) return;
             IsPaused = false;
             Time.timeScale = 1f;
+        }
+
+        void FadePanel(float target, bool hideOnComplete)
+        {
+            if (transitionGroup == null)
+            {
+                if (hideOnComplete && panel != null) panel.SetActive(false);
+                return;
+            }
+            if (transitionRoutine != null) StopCoroutine(transitionRoutine);
+            transitionRoutine = StartCoroutine(Fade(target, hideOnComplete));
+        }
+
+        IEnumerator Fade(float target, bool hideOnComplete)
+        {
+            float start = transitionGroup.alpha;
+            float elapsed = 0f;
+            while (elapsed < TransitionDuration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                transitionGroup.alpha = Mathf.Lerp(start, target, elapsed / TransitionDuration);
+                yield return null;
+            }
+            transitionGroup.alpha = target;
+            if (hideOnComplete && panel != null) panel.SetActive(false);
+            transitionRoutine = null;
         }
     }
 }

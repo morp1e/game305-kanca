@@ -64,6 +64,27 @@ namespace Game.Tests
         }
 
         [UnityTest]
+        public IEnumerator HealthHud_UsesFullEmptyAndCrackedCandleSprites()
+        {
+            var channel = Track(ScriptableObject.CreateInstance<HealthEvent>());
+            var full = Track(Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 1, 1), Vector2.one * 0.5f));
+            var empty = Track(Sprite.Create(Texture2D.blackTexture, new Rect(0, 0, 1, 1), Vector2.one * 0.5f));
+            var crackedTexture = Track(new Texture2D(1, 1));
+            var cracked = Track(Sprite.Create(crackedTexture, new Rect(0, 0, 1, 1), Vector2.one * 0.5f));
+            var hud = BuildHealthHud(channel);
+            SetField(hud, "fullSprite", full);
+            SetField(hud, "emptySprite", empty);
+            SetField(hud, "crackedSprite", cracked);
+            channel.Raise(2f, 2f);
+            Assert.That(hud.GetComponentInChildren<Image>().sprite, Is.EqualTo(full));
+
+            channel.Raise(1f, 2f);
+            Assert.That(hud.GetComponentsInChildren<Image>()[1].sprite, Is.EqualTo(cracked));
+            yield return new WaitForSecondsRealtime(0.3f);
+            Assert.That(hud.GetComponentsInChildren<Image>()[1].sprite, Is.EqualTo(empty));
+        }
+
+        [UnityTest]
         public IEnumerator BossBar_HiddenUntilStarted_FillTracksHealth_TrailLagsBehind_HidesOnRespawn()
         {
             var started = Track(ScriptableObject.CreateInstance<StringEvent>());

@@ -2,7 +2,9 @@
 
 ## Görsel dil
 
-Menülerde gece laciverti, kemik beyazı ve amber vurgu kullanılır. Başlık sahnesi `GothicVania/church/environment/derived/backgrounds-cathedral-base.png` görselini ekran arka planı olarak kullanır; karartma katmanı yazı kontrastını korur. Tekrarlanabilir menü panelleri ve can ikonları `Art/UI/Menu/` altındaki 16×16 piksel PNG'lerdir. Başlık ve metinler projedeki Liberation Sans SDF TMP fontuyla çizilir; bu depoda ayrı piksel fontu bulunmadığı için küçük yazıda okunurluk korunur.
+Menülerde gece laciverti, kemik beyazı ve amber vurgu kullanılır. Başlık sahnesi `GothicVania/church/environment/derived/backgrounds-cathedral-base.png` görselini arka plan olarak kullanır; karartma katmanı yazı kontrastını korur. Taş tablet paneller, mum alevi can ikonları ve kanca seçim imleci `Art/UI/Menu/` altındaki nokta filtreli PNG'lerdir. Can kaybında mum kısa bir kırılma parlaması ve sarsıntı oynatır. Boss çubuğunda taş çerçeve ve karşılaşma adı bulunur. Metinler ortak TMP fontuyla çizilir, koyu kenar gölgesi okunurluğu artırır.
+
+Duraklatma ekranı oyunu durdurur ve sahneyi bulanıklaştırmadan koyu bir katmanla örter. Menü ve sahne geçişleri kısa, zaman ölçeğinden bağımsız fade kullanır. Nero için `NeroDialogueView` taş tablet balonunu ve `Art/UI/Portraits/nero_eye_32.png` portresini kullanır; prefab `Tools/Kanca/Nero Diyalog Arayuzunu Kur` ile üretilir. Anlatı sistemine bağlamak için prefabın `StoryDirector` akışına eklenmesi gerekir.
 
 ## Akış ve kontroller
 
@@ -17,8 +19,8 @@ Ses kaydırıcıları sırasıyla `audio.master`, `audio.music`, `audio.sfx` Pla
 
 ## Kurulum
 
-`Tools/Kanca/Arayuzu Kur` menüsü Title/End sahnelerini, oyun HUD prefab'ını ve akış verisini yeniden üretir. `Editor/Build/ContentPipeline.cs` içinde bu menünün fabrikasına mevcut `UiFactory.BuildAll` çağrısı zaten bağlıdır; entegrasyon için yeni çağrı gerekmez.
+`Tools/Kanca/Arayuzu Kur` menüsü Title/End sahnelerini, oyun HUD prefab'ını ve akış verisini yeniden üretir. Nero balon prefabı ayrıca `Tools/Kanca/Nero Diyalog Arayuzunu Kur` ile üretilir. İçerik hattına `Step("Nero diyalog görseli", UiArtFactory.BuildAll);` adımı eklenebilir.
 
 ## Test kapsamı
 
-EditMode'da ses değeri sınırlandırma/kaydetme/yükleme ve menü seçim indeksinin sarımı sınanır. PlayMode'da Title → Level_01 akışı, duraklatıp devam etme ve slider değişince PlayerPrefs yazılması sınanır.
+EditMode'da ses değeri sınırlandırma/kaydetme/yükleme ve menü seçim indeksinin sarımı sınanır. PlayMode'da can ikonlarının sayısı/doluluğu, boss çubuğu akışı, Title → Level_01 akışı, duraklatıp devam etme ve slider değişince PlayerPrefs yazılması sınanır.
