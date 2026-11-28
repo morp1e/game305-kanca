@@ -1,0 +1,11 @@
+{
+  "ppu": 16,
+  "frameWidth": 64,
+  "frameHeight": 64,
+  "frames": 23,
+  "columns": 23,
+  "pivot": [
+    0.5,
+    0.0
+  ]
+}
