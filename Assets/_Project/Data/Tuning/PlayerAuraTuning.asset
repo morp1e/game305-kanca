@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed5c3322c3284519b69f9a618330ebde, type: 3}
+  m_Name: PlayerAuraTuning
+  m_EditorClassIdentifier: Game.Runtime::Game.VFX.PlayerAura.PlayerAuraTuning
+  baseAlpha: 0.16
+  pulseAmplitude: 0.025
+  pulseFrequency: 0.7
+  launchBoost: 0.14
+  voiceBoost: 0.1
+  damageBoost: 0.16
+  damageDuration: 0.22
+  reducedAlpha: 0.09
+  outlinePixels: 1.25
+  color: {r: 0.9, g: 0.04, b: 0.09, a: 1}
