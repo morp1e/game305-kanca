@@ -27,7 +27,7 @@ namespace Game.Dialogue
         [SerializeField] Vector3 headBubbleOffset = new Vector3(0f, 2.75f, 0f);
 
         /// <summary>Balon yazı boyu; ~0.45 birim satır (16 PPU'da ~7 px), oyun ölçeğinde okunur.</summary>
-        public const float BubbleFontSize = 3.8f;
+        public const float BubbleFontSize = 8.5f;
 
         /// <summary>Şu an gösterilen replik; yoksa null.</summary>
         public string CurrentLine { get; private set; }
@@ -224,7 +224,8 @@ namespace Game.Dialogue
             // TMP_Settings.defaultFontAsset, TMP Essential Resources kurulu değilse NullReference atar.
             // Kurulum Tools/Kanca/Projeyi Kur'dadır; burada yalnız çökmemek için önce ayar dosyasına bakılır.
             var settings = Resources.Load<TMP_Settings>("TMP Settings");
-            var defaultFont = settings != null ? TMP_Settings.defaultFontAsset : null;
+            var defaultFont = Resources.Load<TMP_FontAsset>("Fonts & Materials/Pixelify Sans Bitmap") ??
+                (settings != null ? TMP_Settings.defaultFontAsset : null);
             if (defaultFont == null)
             {
                 Debug.LogWarning("[SwordVoice] TMP varsayılan fontu yok; replik yalnız CurrentLine'da tutulacak.", this);
@@ -267,9 +268,9 @@ namespace Game.Dialogue
             if (background == null || label == null || label.font == null) return;
             // Kısıtsız ölçü kısa replikte dar balon verir; uzun replik 5 birimde sarılır.
             var size = label.GetPreferredValues(text);
-            if (size.x > 4.7f) size = label.GetPreferredValues(text, 4.7f, 0f);
-            var width = Mathf.Clamp(size.x + 0.3f, 0.8f, 5f);
-            var height = Mathf.Clamp(size.y + 0.2f, 0.55f, 2f);
+            if (size.x > 7f) size = label.GetPreferredValues(text, 7f, 0f);
+            var width = Mathf.Clamp(size.x + 0.3f, 0.8f, 7.3f);
+            var height = Mathf.Max(3.2f, Mathf.Min(size.y + 0.2f, 3.6f));
             background.transform.localScale = new Vector3(width, height, 1f);
             label.rectTransform.sizeDelta = new Vector2(width - 0.2f, height - 0.1f);
         }

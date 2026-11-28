@@ -4,6 +4,7 @@
     "references": [
         "Game.Runtime",
         "Game.Editor",
+        "Unity.TextMeshPro",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

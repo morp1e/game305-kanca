@@ -24,6 +24,7 @@ namespace Game.Editor.Build
         public static void BuildAllContent()
         {
             Step("Roslyn yalnız Editor", EditorOnlyPluginPolicy.ApplyAll);
+            Step("Türkçe piksel font atlası", Game.Editor.UI.FontAtlasFactory.Build);
             Step("Kanca çekişi görsel ayarları", ConfigurePullVisualTuning);
             Step("Ekip karakter sprite sheetleri", PrefabFactory.PrepareTeamVisualSheets);
             Step("Brute görsel sheetleri", Game.Editor.Brute.BruteArtFactory.Build);
