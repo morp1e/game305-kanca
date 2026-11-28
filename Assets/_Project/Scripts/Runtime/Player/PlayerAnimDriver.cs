@@ -16,9 +16,12 @@ namespace Game.Player
         [SerializeField, Tooltip("Animasyon setini oynatan bileşen.")] SpriteAnimPlayer animPlayer;
         [SerializeField, Tooltip("Kanca durumlarını sağlayan oyuncu kancası.")] GrappleHook hook;
         [SerializeField, Tooltip("Kanca kullanırken ayrı kılıç ucunu saklayan görsel.")] SwordVisual swordVisual;
+        [SerializeField, Tooltip("Kombo adımını animasyon klibine bağlayan kılıç saldırısı.")] SwordAttack swordAttack;
         [SerializeField, Min(0f), Tooltip("Bu yatay hızın üstünde koşu klibi oynar.")] float runSpeedThreshold = 0.1f;
 
         float hurtRemaining;
+        float attackRemaining;
+        string attackClip;
         float landRemaining;
         float pullReleaseRemaining;
         float visualLeanVelocity;
@@ -50,6 +53,12 @@ namespace Game.Player
         }
 
         public static bool IsFacingLeft(int facing) => facing < 0;
+
+        public static string SelectAttackClip(int step, bool isAirborne)
+        {
+            if (isAirborne) return "air_attack";
+            return "attack_" + (Mathf.Clamp(step, 0, 2) + 1);
+        }
 
         public static float PullRootLean(Vector2 pullDirection, int facing, float spriteLeanDegrees, float maxAddedLeanDegrees)
         {
@@ -93,6 +102,7 @@ namespace Game.Player
             landRemaining = 0f;
             hasBeenAirborne = false;
             pullReleaseRemaining = 0f;
+            ClearAttack();
             ActiveClipName = null;
             Play("idle");
         }
@@ -104,6 +114,7 @@ namespace Game.Player
             if (armRig == null) armRig = GetComponentInParent<PlayerArmRig>();
             if (animPlayer == null) animPlayer = GetComponent<SpriteAnimPlayer>();
             if (hook == null) hook = GetComponentInParent<GrappleHook>();
+            if (swordAttack == null) swordAttack = GetComponentInParent<SwordAttack>();
             if (swordVisual == null)
             {
                 PlayerMotor player = GetComponentInParent<PlayerMotor>();
@@ -125,6 +136,7 @@ namespace Game.Player
                 health.Died += HandleDied;
             }
             if (hook != null) hook.StateChanged += HandleHookStateChanged;
+            if (swordAttack != null) swordAttack.SlashStarted += HandleSlashStarted;
             if (motor != null) motor.Landed += HandleLanded;
             UpdateBladeSuppression();
         }
@@ -137,8 +149,10 @@ namespace Game.Player
                 health.Died -= HandleDied;
             }
             if (hook != null) hook.StateChanged -= HandleHookStateChanged;
+            if (swordAttack != null) swordAttack.SlashStarted -= HandleSlashStarted;
             if (motor != null) motor.Landed -= HandleLanded;
             if (swordVisual != null) swordVisual.SetBladeSuppressed(false);
+            ClearAttack();
         }
 
         void Update()
@@ -154,7 +168,11 @@ namespace Game.Player
                 ActiveClipName = null;
             }
 
-            if (health != null && health.CurrentHealth <= 0f) dead = true;
+            if (health != null && health.CurrentHealth <= 0f)
+            {
+                dead = true;
+                ClearAttack();
+            }
             if (!motor.IsGrounded) hasBeenAirborne = true;
             string clip;
             if (dead)
@@ -171,9 +189,20 @@ namespace Game.Player
             {
                 hurtRemaining = Mathf.Max(0f, hurtRemaining - Time.deltaTime);
                 landRemaining = Mathf.Max(0f, landRemaining - Time.deltaTime);
+                attackRemaining = Mathf.Max(0f, attackRemaining - Time.deltaTime);
+                if (attackRemaining <= 0f) attackClip = null;
                 bool isHurt = hurtRemaining > 0f;
-                if (isHurt) pullReleaseRemaining = 0f;
-                if (landRemaining > 0f && !isHurt && (hook == null || hook.State == HookState.InHand))
+                if (isHurt)
+                {
+                    pullReleaseRemaining = 0f;
+                    ClearAttack();
+                }
+                if (!isHurt && attackRemaining > 0f && attackClip != null
+                    && (hook == null || hook.State == HookState.InHand))
+                {
+                    clip = attackClip;
+                }
+                else if (landRemaining > 0f && !isHurt && (hook == null || hook.State == HookState.InHand))
                 {
                     clip = "land";
                     landRemaining = Mathf.Max(0f, landRemaining - Time.deltaTime);
@@ -220,9 +249,27 @@ namespace Game.Player
         void HandleDamaged()
         {
             hurtRemaining = health != null ? health.HurtControlLockSeconds : 0f;
+            ClearAttack();
         }
 
-        void HandleDied() => dead = true;
+        void HandleDied()
+        {
+            dead = true;
+            ClearAttack();
+        }
+
+        void HandleSlashStarted(int step, Vector2 pivot, float aimAngle, float arcDegrees,
+            float windup, float active, float handTipDistance)
+        {
+            if (dead || hurtRemaining > 0f || animPlayer == null) return;
+            string selected = SelectAttackClip(step, motor != null && !motor.IsGrounded);
+            float duration = animPlayer.GetClipDuration(selected);
+            if (duration <= 0f) return;
+            attackClip = selected;
+            attackRemaining = duration;
+            ActiveClipName = selected;
+            animPlayer.Play(selected, true);
+        }
 
         void HandleLanded()
         {
@@ -236,6 +283,7 @@ namespace Game.Player
         void HandleHookStateChanged(HookState state)
         {
             if (dead) return;
+            if (state != HookState.InHand) ClearAttack();
             if (state == HookState.Launch)
             {
                 PlayerRigTuning tuning = VisualTuning;
@@ -249,6 +297,12 @@ namespace Game.Player
                 if (hookClip != null) Play(hookClip);
             }
             UpdateBladeSuppression();
+        }
+
+        void ClearAttack()
+        {
+            attackRemaining = 0f;
+            attackClip = null;
         }
 
         PlayerRigTuning VisualTuning => armRig != null ? armRig.Tuning : null;

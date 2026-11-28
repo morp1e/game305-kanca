@@ -14,6 +14,8 @@ PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHAR_DIR = os.path.join(PROJECT, "Assets/_Project/Art/Characters/John")
 SHEET_PATH = os.path.join(CHAR_DIR, "john-sheet.png")
 BASE_SHEET_PATH = os.path.join(PROJECT, "tools/art-source/john-sheet.png")
+BASE_COMBAT_SHEET_PATH = os.path.join(PROJECT, "tools/art-source/john-sheet-base-25.png")
+COMBAT_BUILDER_PATH = os.path.join(PROJECT, "tools/build_john_combat_art.py")
 SIDECAR_PATH = SHEET_PATH + ".slice.json"
 INBOX = "/Users/morp1e/Documents/Morp1eOS/📥 000-Inbox/Dump/kilise-duzeltme-2026-11-27/ekip-sprite/ham"
 PULL_PATH = os.path.join(INBOX, "john_pull.png")
@@ -204,6 +206,11 @@ def main():
     print(f"frames={len(frames)} size={len(frames) * FRAME}x{FRAME} PPU=16 pivot=0.5,0")
     print(f"palette={len(palette)} pull_scale={scale:.4f} sampled_pull_bounds={pull_bounds}")
     print(f"air_third_bounds={air_bounds[2]} new_frame_indices=20-24 (fall second=24)")
+
+    # Keep the legacy pull sheet build as the reproducible base for combat additions.
+    with open(SHEET_PATH, "rb") as source, open(BASE_COMBAT_SHEET_PATH, "wb") as destination:
+        destination.write(source.read())
+    subprocess.check_call(["python3", "-I", COMBAT_BUILDER_PATH])
 
 
 if __name__ == "__main__":

@@ -33,6 +33,17 @@ namespace Game.Tests
                 PlayerAnimDriver.SelectClip(Vector2.left, true, false, false, false, 0.1f));
         }
 
+        [TestCase(0, false, "attack_1")]
+        [TestCase(1, false, "attack_2")]
+        [TestCase(2, false, "attack_3")]
+        [TestCase(8, false, "attack_3")]
+        [TestCase(0, true, "air_attack")]
+        [TestCase(2, true, "air_attack")]
+        public void SwordAttackStepSelectsGroundComboOrAirClip(int step, bool airborne, string expected)
+        {
+            Assert.AreEqual(expected, PlayerAnimDriver.SelectAttackClip(step, airborne));
+        }
+
         [Test]
         public void HookStateSelectsGripAndFlightClips()
         {

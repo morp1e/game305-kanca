@@ -53,17 +53,49 @@ MonoBehaviour:
     fps: 12
     loop: 0
     eventFrame: -1
+  - name: attack_1
+    frames:
+    - {fileID: 802474173, guid: df959bb895b8d4a61948a56ac974870d, type: 3}
+    - {fileID: 205069339, guid: df959bb895b8d4a61948a56ac974870d, type: 3}
+    - {fileID: -2066888688, guid: df959bb895b8d4a61948a56ac974870d, type: 3}
+    fps: 12
+    loop: 0
+    eventFrame: 1
+  - name: attack_2
+    frames:
+    - {fileID: -1382618617, guid: df959bb895b8d4a61948a56ac974870d, type: 3}
+    - {fileID: -843159153, guid: df959bb895b8d4a61948a56ac974870d, type: 3}
+    - {fileID: -881747275, guid: df959bb895b8d4a61948a56ac974870d, type: 3}
+    fps: 12
+    loop: 0
+    eventFrame: 1
+  - name: attack_3
+    frames:
+    - {fileID: 2051772928, guid: df959bb895b8d4a61948a56ac974870d, type: 3}
+    - {fileID: -686999144, guid: df959bb895b8d4a61948a56ac974870d, type: 3}
+    - {fileID: 874473910, guid: df959bb895b8d4a61948a56ac974870d, type: 3}
+    fps: 12
+    loop: 0
+    eventFrame: 1
+  - name: air_attack
+    frames:
+    - {fileID: 1218961898, guid: df959bb895b8d4a61948a56ac974870d, type: 3}
+    - {fileID: 337349491, guid: df959bb895b8d4a61948a56ac974870d, type: 3}
+    fps: 12
+    loop: 0
+    eventFrame: 1
   - name: hurt
     frames:
-    - {fileID: -4761932650020993239, guid: df959bb895b8d4a61948a56ac974870d, type: 3}
-    - {fileID: -1463525698862121624, guid: df959bb895b8d4a61948a56ac974870d, type: 3}
+    - {fileID: -2073443912, guid: df959bb895b8d4a61948a56ac974870d, type: 3}
+    - {fileID: 887072534, guid: df959bb895b8d4a61948a56ac974870d, type: 3}
     fps: 12
     loop: 0
     eventFrame: -1
   - name: death
     frames:
-    - {fileID: -5736104974847642610, guid: df959bb895b8d4a61948a56ac974870d, type: 3}
-    - {fileID: 6150601397477026878, guid: df959bb895b8d4a61948a56ac974870d, type: 3}
+    - {fileID: -1605748324, guid: df959bb895b8d4a61948a56ac974870d, type: 3}
+    - {fileID: -1252513837, guid: df959bb895b8d4a61948a56ac974870d, type: 3}
+    - {fileID: 771765065, guid: df959bb895b8d4a61948a56ac974870d, type: 3}
     fps: 12
     loop: 0
     eventFrame: -1

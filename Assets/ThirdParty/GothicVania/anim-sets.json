@@ -68,14 +68,58 @@
         ]
       },
       {
+        "name": "attack_1",
+        "source": "Assets/_Project/Art/Characters/John/john-sheet.png",
+        "fps": 12,
+        "loop": false,
+        "eventFrame": 1,
+        "frames": [
+          25,
+          27
+        ]
+      },
+      {
+        "name": "attack_2",
+        "source": "Assets/_Project/Art/Characters/John/john-sheet.png",
+        "fps": 12,
+        "loop": false,
+        "eventFrame": 1,
+        "frames": [
+          28,
+          30
+        ]
+      },
+      {
+        "name": "attack_3",
+        "source": "Assets/_Project/Art/Characters/John/john-sheet.png",
+        "fps": 12,
+        "loop": false,
+        "eventFrame": 1,
+        "frames": [
+          31,
+          33
+        ]
+      },
+      {
+        "name": "air_attack",
+        "source": "Assets/_Project/Art/Characters/John/john-sheet.png",
+        "fps": 12,
+        "loop": false,
+        "eventFrame": 1,
+        "frames": [
+          34,
+          35
+        ]
+      },
+      {
         "name": "hurt",
         "source": "Assets/_Project/Art/Characters/John/john-sheet.png",
         "fps": 12,
         "loop": false,
         "eventFrame": -1,
         "frames": [
-          14,
-          15
+          36,
+          37
         ]
       },
       {
@@ -85,8 +129,8 @@
         "loop": false,
         "eventFrame": -1,
         "frames": [
-          16,
-          17
+          38,
+          40
         ]
       },
       {
@@ -388,64 +432,85 @@
       0,
       0
     ],
-    "spritesFaceLeft": true,
+    "visualScale": 1.0,
+    "spritesFaceLeft": false,
     "clips": [
       {
         "name": "idle",
-        "source": "Assets/ThirdParty/GothicVania/patreon/with-stroke/hell-beast-idle.png",
+        "source": "Assets/_Project/Art/Enemies/Brute/brute-sheet.png",
         "fps": 8,
         "loop": true,
-        "eventFrame": -1
-      },
-      {
-        "name": "walk",
-        "source": "Assets/ThirdParty/GothicVania/patreon/with-stroke/hell-beast-idle.png",
-        "fps": 12,
-        "loop": true,
-        "eventFrame": -1
-      },
-      {
-        "name": "windup",
-        "source": "Assets/ThirdParty/GothicVania/patreon/with-stroke/hell-beast-breath.png",
-        "fps": 12,
-        "loop": false,
         "eventFrame": -1,
         "frames": [
           0,
-          1
-        ]
-      },
-      {
-        "name": "attack",
-        "source": "Assets/ThirdParty/GothicVania/patreon/with-stroke/hell-beast-breath.png",
-        "fps": 12,
-        "loop": false,
-        "eventFrame": 0,
-        "frames": [
-          2,
           3
         ]
       },
       {
-        "name": "recover",
-        "source": "Assets/ThirdParty/GothicVania/patreon/with-stroke/hell-beast-idle.png",
+        "name": "walk",
+        "source": "Assets/_Project/Art/Enemies/Brute/brute-sheet.png",
+        "fps": 12,
+        "loop": true,
+        "eventFrame": -1,
+        "frames": [
+          4,
+          9
+        ]
+      },
+      {
+        "name": "windup",
+        "source": "Assets/_Project/Art/Enemies/Brute/brute-sheet.png",
         "fps": 12,
         "loop": false,
-        "eventFrame": -1
+        "eventFrame": -1,
+        "frames": [
+          10,
+          11
+        ]
+      },
+      {
+        "name": "attack",
+        "source": "Assets/_Project/Art/Enemies/Brute/brute-sheet.png",
+        "fps": 12,
+        "loop": false,
+        "eventFrame": 1,
+        "frames": [
+          12,
+          14
+        ]
+      },
+      {
+        "name": "recover",
+        "source": "Assets/_Project/Art/Enemies/Brute/brute-sheet.png",
+        "fps": 12,
+        "loop": false,
+        "eventFrame": -1,
+        "frames": [
+          15,
+          16
+        ]
       },
       {
         "name": "hurt",
-        "source": "Assets/ThirdParty/GothicVania/patreon/with-stroke/hell-beast-idle.png",
+        "source": "Assets/_Project/Art/Enemies/Brute/brute-sheet.png",
         "fps": 12,
         "loop": false,
-        "eventFrame": -1
+        "eventFrame": -1,
+        "frames": [
+          17,
+          18
+        ]
       },
       {
         "name": "death",
-        "source": "Assets/ThirdParty/GothicVania/church/sprites/fx/enemy-death/enemy-death-sprites",
+        "source": "Assets/_Project/Art/Enemies/Brute/brute-sheet.png",
         "fps": 12,
         "loop": false,
-        "eventFrame": -1
+        "eventFrame": -1,
+        "frames": [
+          19,
+          22
+        ]
       }
     ]
   },
