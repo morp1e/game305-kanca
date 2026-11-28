@@ -26,9 +26,9 @@ namespace Game.Editor.Lighting
 
         // Rim: John'un baş-omuz kenarını ayıran soğuk, küçük, üstte bir ışık. Merkezde ve 0.035'te seçilmiyordu;
         // bloom yok, yarıçap gövdeyi doldurmaz, bu yüzden John soluklaşmaz.
-        const float PlayerRimIntensity = 0.28f;
-        const float PlayerRimRadius = 1.6f;
-        static readonly Vector2 PlayerRimOffset = new Vector2(-0.35f, 1.7f);
+        const float PlayerRimIntensity = 0.12f;
+        const float PlayerRimRadius = 1.3f;
+        static readonly Vector2 PlayerRimOffset = new Vector2(-0.45f, 2.0f);
 
         [MenuItem("Tools/Kanca/Kilise Isiklarini Kur")]
         public static void BuildAll()
