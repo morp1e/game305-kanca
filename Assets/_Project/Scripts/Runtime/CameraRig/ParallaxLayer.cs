@@ -58,7 +58,19 @@ namespace Game.CameraRig
             UpdateTiledWidth(true);
         }
 
-        void LateUpdate() => UpdateTiledWidth(false);
+        void LateUpdate()
+        {
+            UpdateTiledWidth(false);
+            if (!viewBottomAnchor || targetCamera == null) return;
+
+            // Capture and gameplay camera rigs can move the output camera without
+            // raising Cinemachine's update event (for example while teleporting).
+            // Keep the base layer attached to the visible viewport every frame.
+            Vector3 position = transform.position;
+            float bottom = targetCamera.transform.position.y - targetCamera.orthographicSize + bottomOffset;
+            position.y = AtmosphereMath.LayerPivotY(bottom, renderedHeight, pivotY);
+            transform.position = position;
+        }
 
         void UpdateTiledWidth(bool force)
         {

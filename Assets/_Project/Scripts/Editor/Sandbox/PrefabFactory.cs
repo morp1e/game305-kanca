@@ -27,6 +27,8 @@ namespace Game.Editor.Sandbox
         const string PixelDir = Root + "/Art/Pixel/_Greybox";
         const string SparkMaterialPath = Root + "/Art/Materials/Mat_SwordSpark.mat";
         const string ChainSpritePath = Root + "/Art/Pixel/prop_chain.aseprite";
+        const string ChurchSpikeSpritePath = Root + "/Art/Level/church_iron_spikes.png";
+        const string ChurchCheckpointSpritePath = Root + "/Art/Level/church_checkpoint_shrine.png";
         static readonly string[] TeamVisualSheets =
         {
             Root + "/Art/Characters/John/john-sheet.png",
@@ -133,6 +135,8 @@ namespace Game.Editor.Sandbox
             EnsureFolder(DataDir + "/Tuning");
             EnsureFolder(Root + "/Art/Materials");
             var square = AssetDatabase.LoadAssetAtPath<Sprite>(PixelDir + "/greybox_square.png");
+            var churchSpikes = LoadChurchPixelSprite(ChurchSpikeSpritePath);
+            var churchCheckpoint = LoadChurchPixelSprite(ChurchCheckpointSpritePath);
             var circle = AssetDatabase.LoadAssetAtPath<Sprite>(PixelDir + "/greybox_circle.png");
             var death = Event<GameEvent>(DataDir + "/Events/Event_PlayerDeath.asset");
             var respawn = Event<GameEvent>(DataDir + "/Events/Event_PlayerRespawn.asset");
@@ -206,8 +210,8 @@ namespace Game.Editor.Sandbox
             SavePrefab(rig, PrefabDir + "/PlayerRig.prefab");
             UnityEngine.Object.DestroyImmediate(rig);
 
-            CreateHazardPrefab(square);
-            CreateCheckpointPrefab(square);
+            CreateHazardPrefab(churchSpikes);
+            CreateCheckpointPrefab(churchCheckpoint);
             CreateTargetPrefab(square, "TrainingDummy", true, false, dummyTuning, swordTuning);
             CreateTargetPrefab(square, "HeavyDummy", true, true, dummyTuning, swordTuning);
             CreateTargetPrefab(square, "Crate", false, false, dummyTuning, swordTuning);
@@ -321,17 +325,55 @@ namespace Game.Editor.Sandbox
         static void CreateHazardPrefab(Sprite sprite)
         {
             var go = new GameObject("Hazard_Spikes"); go.layer = LayerMask.NameToLayer("Hazard");
-            var renderer = go.AddComponent<SpriteRenderer>(); renderer.sprite = sprite; renderer.color = new Color(.72f, .34f, .38f);
-            var collider = go.AddComponent<BoxCollider2D>(); collider.isTrigger = true; collider.size = new Vector2(1, .5f);
+            var renderer = go.AddComponent<SpriteRenderer>(); renderer.sprite = sprite; renderer.color = Color.white;
+            var collider = go.AddComponent<BoxCollider2D>(); collider.isTrigger = true; collider.size = new Vector2(1, .5f); collider.offset = new Vector2(0f, .5f);
             go.AddComponent<Hazard>(); SavePrefab(go, PrefabDir + "/Hazard_Spikes.prefab"); UnityEngine.Object.DestroyImmediate(go);
         }
 
         static void CreateCheckpointPrefab(Sprite sprite)
         {
             var go = new GameObject("Checkpoint");
-            var renderer = go.AddComponent<SpriteRenderer>(); renderer.sprite = sprite; renderer.color = new Color(.55f, .8f, .72f);
-            var collider = go.AddComponent<BoxCollider2D>(); collider.isTrigger = true; collider.size = new Vector2(1, 3);
+            var renderer = go.AddComponent<SpriteRenderer>(); renderer.sprite = sprite; renderer.color = Color.white;
+            var collider = go.AddComponent<BoxCollider2D>(); collider.isTrigger = true; collider.size = new Vector2(1, 3); collider.offset = new Vector2(0f, .5f);
             go.AddComponent<Checkpoint>(); SavePrefab(go, PrefabDir + "/Checkpoint.prefab"); UnityEngine.Object.DestroyImmediate(go);
+        }
+
+        static Sprite LoadChurchPixelSprite(string path)
+        {
+            TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
+            if (importer == null) throw new FileNotFoundException("Kilise piksel sprite'ı bulunamadı: " + path);
+            var settings = new TextureImporterSettings();
+            importer.ReadTextureSettings(settings);
+            bool changed = importer.textureType != TextureImporterType.Sprite ||
+                importer.spriteImportMode != SpriteImportMode.Single ||
+                !Mathf.Approximately(importer.spritePixelsPerUnit, 16f) ||
+                importer.filterMode != FilterMode.Point ||
+                importer.textureCompression != TextureImporterCompression.Uncompressed ||
+                importer.mipmapEnabled || importer.wrapMode != TextureWrapMode.Clamp ||
+                settings.spriteMeshType != SpriteMeshType.FullRect;
+            if (changed)
+            {
+                importer.textureType = TextureImporterType.Sprite;
+                importer.spriteImportMode = SpriteImportMode.Single;
+                importer.spritePixelsPerUnit = 16f;
+                importer.filterMode = FilterMode.Point;
+                importer.textureCompression = TextureImporterCompression.Uncompressed;
+                importer.mipmapEnabled = false;
+                importer.wrapMode = TextureWrapMode.Clamp;
+                settings.spriteMeshType = SpriteMeshType.FullRect;
+                importer.SetTextureSettings(settings);
+                importer.textureType = TextureImporterType.Sprite;
+                importer.spriteImportMode = SpriteImportMode.Single;
+                importer.spritePixelsPerUnit = 16f;
+                importer.filterMode = FilterMode.Point;
+                importer.textureCompression = TextureImporterCompression.Uncompressed;
+                importer.mipmapEnabled = false;
+                importer.wrapMode = TextureWrapMode.Clamp;
+                importer.SaveAndReimport();
+            }
+            Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+            if (sprite == null) throw new InvalidOperationException("Kilise piksel sprite'ı içe aktarılamadı: " + path);
+            return sprite;
         }
 
         static void CreateTargetPrefab(Sprite sprite, string name, bool damageable, bool heavy, TrainingDummyTuning dummyTuning, SwordTuning swordTuning)

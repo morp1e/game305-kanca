@@ -4,7 +4,7 @@
   "ambientIntensity": 0.75,
   "layers": [
     {
-      "path": "Assets/ThirdParty/GothicVania/church/environment/derived/backgrounds-cathedral-base.png",
+      "path": "Assets/ThirdParty/GothicVania/church/environment/derived/backgrounds-cathedral-base-tall.png",
       "ppu": 16,
       "parallax": 0.9,
       "parallaxY": 1.0,
@@ -12,7 +12,7 @@
       "y": 0,
       "sortingOrder": -100,
       "tileX": true,
-      "tileY": true,
+      "tileY": false,
       "anchor": "viewBottom"
     },
     {
@@ -46,5 +46,5 @@
     "color": "#FF9A3C",
     "radius": 5
   },
-  "cameraBackground": "#111121"
+  "cameraBackground": "#211D32"
 }

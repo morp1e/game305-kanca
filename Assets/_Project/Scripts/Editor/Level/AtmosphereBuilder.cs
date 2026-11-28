@@ -174,6 +174,13 @@ namespace Game.Editor.Level
             importer.wrapMode = tileX || tileY ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
             settings.spriteMeshType = SpriteMeshType.FullRect;
             importer.SetTextureSettings(settings);
+            importer.textureType = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Single;
+            importer.spritePixelsPerUnit = 16f;
+            importer.filterMode = FilterMode.Point;
+            importer.textureCompression = TextureImporterCompression.Uncompressed;
+            importer.mipmapEnabled = false;
+            importer.wrapMode = tileX || tileY ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
             importer.SaveAndReimport();
         }
 
