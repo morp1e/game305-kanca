@@ -23,6 +23,8 @@ namespace Game.Dialogue
         [SerializeField] Transform player;
         [Tooltip("Balonun kılıca göre konumu.")]
         [SerializeField] Vector3 bubbleOffset = new Vector3(0f, 0.8f, 0f);
+        [Tooltip("Kılıç elde iken balonun oyuncu merkezine göre konumu; John'un başının üstü.")]
+        [SerializeField] Vector3 headBubbleOffset = new Vector3(0f, 2.75f, 0f);
 
         /// <summary>Balon yazı boyu; ~0.45 birim satır (16 PPU'da ~7 px), oyun ölçeğinde okunur.</summary>
         public const float BubbleFontSize = 3.8f;
@@ -172,8 +174,7 @@ namespace Game.Dialogue
             if (CurrentLine == null) return;
             if (bubble != null && bubble.activeSelf)
             {
-                var follow = hookVisual != null ? hookVisual : transform;
-                bubble.transform.position = follow.position + bubbleOffset;
+                bubble.transform.position = BubbleAnchor();
                 bubble.transform.rotation = Quaternion.identity;
                 if (label != null)
                 {
@@ -188,6 +189,15 @@ namespace Game.Dialogue
                 if (bubble != null) bubble.SetActive(false);
                 CurrentLine = null;
             }
+        }
+
+        /// <summary>Kılıç elde iken balon John'un başının üstünde durur (gövdeyi kapatmaz); kanca uçtayken kılıcın üstünde.</summary>
+        Vector3 BubbleAnchor()
+        {
+            bool swordInHand = hook == null || hook.State == HookState.InHand;
+            if (swordInHand && player != null) return player.position + headBubbleOffset;
+            var follow = hookVisual != null ? hookVisual : transform;
+            return follow.position + bubbleOffset;
         }
 
         void UpdateIdle()
@@ -255,7 +265,9 @@ namespace Game.Dialogue
         void FitBubble(string text)
         {
             if (background == null || label == null || label.font == null) return;
-            var size = label.GetPreferredValues(text, 5f, 2f);
+            // Kısıtsız ölçü kısa replikte dar balon verir; uzun replik 5 birimde sarılır.
+            var size = label.GetPreferredValues(text);
+            if (size.x > 4.7f) size = label.GetPreferredValues(text, 4.7f, 0f);
             var width = Mathf.Clamp(size.x + 0.3f, 0.8f, 5f);
             var height = Mathf.Clamp(size.y + 0.2f, 0.55f, 2f);
             background.transform.localScale = new Vector3(width, height, 1f);
