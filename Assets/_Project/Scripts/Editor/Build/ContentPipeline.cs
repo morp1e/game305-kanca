@@ -31,6 +31,7 @@ namespace Game.Editor.Build
             Step("Animasyon setleri", SpriteAnimSetBuilder.BuildFromMenu);
             Step("Oyun hissi VFX ayarı", Game.Editor.VFX.FeelVfxFactory.CreateTuning);
             Step("Oyuncu ve savaş prefabları", PrefabFactory.BuildMenu);
+            Step("Oyuncu aurası", Game.Editor.VFX.PlayerAuraFactory.Build);
             Step("Kanca ve kılıç görselleri", Game.Editor.Visual.PropsVisualFactory.Build);
             Step("Oyuncu canı", PlayerHealthSetup.Apply);
             Step("Arayüz ve sahne akışı", UiFactory.BuildAll);
