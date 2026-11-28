@@ -139,23 +139,40 @@ namespace Game.Editor.Level
                 Color.white, new Vector2(0.12f, 0.72f), 0);
             post.transform.localPosition = new Vector3(0f, -0.2f, 0f);
             GameObject board = CreateSpriteChild(root.transform, "Board", boardSprite,
-                Color.white, new Vector2(7.4f, 1.55f), 1);
+                Color.white, new Vector2(3.6f, 1.55f), 1);
             board.transform.localPosition = new Vector3(0f, 0.8f, 0f);
+            SpriteRenderer boardRenderer = board.GetComponent<SpriteRenderer>();
+            boardRenderer.sharedMaterial = AssetDatabase.GetBuiltinExtraResource<Material>("Sprites-Default.mat");
+            GameObject shadowObject = new GameObject("MessageShadow");
+            shadowObject.transform.SetParent(root.transform, false);
+            shadowObject.transform.localPosition = new Vector3(0.035f, 0.765f, -0.025f);
+            TextMeshPro shadow = shadowObject.AddComponent<TextMeshPro>();
+            shadow.font = font;
+            shadow.fontSize = 2.5f;
+            shadow.fontStyle = FontStyles.Bold;
+            shadow.alignment = TextAlignmentOptions.Center;
+            shadow.textWrappingMode = TextWrappingModes.Normal;
+            shadow.overflowMode = TextOverflowModes.Overflow;
+            shadow.color = new Color(0.16f, 0.105f, 0.08f, 0.8f);
+            shadow.rectTransform.sizeDelta = new Vector2(3.1f, 1.3f);
+            shadow.sortingOrder = 2;
             GameObject labelObject = new GameObject("Message");
             labelObject.transform.SetParent(root.transform, false);
             labelObject.transform.localPosition = new Vector3(0f, 0.8f, -0.02f);
             TextMeshPro label = labelObject.AddComponent<TextMeshPro>();
             label.font = font;
-            label.fontSize = 0.66f;
+            label.fontSize = 2.5f;
+            label.fontStyle = FontStyles.Bold;
             label.alignment = TextAlignmentOptions.Center;
             label.textWrappingMode = TextWrappingModes.Normal;
             label.overflowMode = TextOverflowModes.Overflow;
-            label.color = new Color(0.96f, 0.92f, 0.82f);
+            label.color = new Color(0.22f, 0.16f, 0.15f);
             label.text = "Sag tik: kanca";
-            label.rectTransform.sizeDelta = new Vector2(6.8f, 1.15f);
+            label.rectTransform.sizeDelta = new Vector2(3.1f, 1.3f);
             label.sortingOrder = 3;
             TutorialSign sign = root.AddComponent<TutorialSign>();
-            Set(sign, ("label", label));
+            Set(sign, ("label", label), ("labelShadow", shadow), ("fadeRenderer", boardRenderer));
+            SetFloat(sign, ("radius", 3.6f), ("fadeSpeed", 2.6f));
             SavePrefab(root, "TutorialSign");
         }
 
@@ -256,6 +273,18 @@ namespace Game.Editor.Level
             {
                 SerializedProperty property = serialized.FindProperty(values[i].name);
                 if (property != null) property.objectReferenceValue = values[i].value;
+            }
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(target);
+        }
+
+        static void SetFloat(Object target, params (string name, float value)[] values)
+        {
+            var serialized = new SerializedObject(target);
+            for (int i = 0; i < values.Length; i++)
+            {
+                SerializedProperty property = serialized.FindProperty(values[i].name);
+                if (property != null) property.floatValue = values[i].value;
             }
             serialized.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(target);
