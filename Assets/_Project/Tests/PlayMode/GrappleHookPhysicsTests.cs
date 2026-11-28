@@ -104,29 +104,58 @@ namespace Game.Tests
             Assert.That(motor.ExternalControl, Is.False);
         }
 
+        [DefaultExecutionOrder(10000)]
+        sealed class RenderTimeHookProbe : MonoBehaviour
+        {
+            public GrappleHook hook;
+            public Transform head;
+            public PlayerMotor motor;
+            public int pullingFrames;
+            public float maxDrift;
+            public float firstDistance = -1f, lastDistance = -1f;
+
+            // Çizimden hemen önceki konum: oyuncunun gördüğü kanca başı.
+            void LateUpdate()
+            {
+                if (hook == null || hook.State != HookState.Pulling) return;
+                pullingFrames++;
+                maxDrift = Mathf.Max(maxDrift, Vector2.Distance(head.position, hook.ActivePoint));
+                float distance = Vector2.Distance(head.position, motor.transform.position);
+                if (firstDistance < 0f) firstDistance = distance;
+                lastDistance = distance;
+            }
+        }
+
         [UnityTest]
         public IEnumerator PlayerChildHookHead_StaysAtAnchorWhilePulling()
         {
             // Prefab'da kanca başı oyuncunun çocuğudur; çekişte oyuncuyla taşınırsa zincir sabit boylu çubuk olur.
             hookVisual.transform.SetParent(player.transform, true);
-            for (int i = 0; i < 30; i++) yield return new WaitForFixedUpdate();
-            FireAt(new Vector2(12f, 1f));
-            float maxDrift = 0f;
-            int pullingFrames = 0;
-            float firstDistance = -1f, lastDistance = -1f;
-            for (int i = 0; i < 240 && hook.State != HookState.InHand; i++)
+            var probe = new GameObject("HookProbe").AddComponent<RenderTimeHookProbe>();
+            probe.hook = hook; probe.head = hookVisual.transform; probe.motor = motor;
+            // Batchmode karesi uzun olabilir; sabit 1/60 sn kare, çekişin birçok çizim karesine yayılmasını sağlar.
+            int previousCaptureRate = Time.captureFramerate;
+            Time.captureFramerate = 60;
+            try
             {
-                yield return null;
-                if (hook.State != HookState.Pulling) continue;
-                pullingFrames++;
-                maxDrift = Mathf.Max(maxDrift, Vector2.Distance(hookVisual.transform.position, hook.ActivePoint));
-                float distance = Vector2.Distance(hookVisual.transform.position, motor.Position);
-                if (firstDistance < 0f) firstDistance = distance;
-                lastDistance = distance;
+                for (int i = 0; i < 30; i++) yield return new WaitForFixedUpdate();
+                FireAt(new Vector2(12f, 1f));
+                bool left = false;
+                for (int i = 0; i < 400; i++)
+                {
+                    yield return null;
+                    if (hook.State != HookState.InHand) left = true;
+                    else if (left) break;
+                }
+                Assert.That(probe.pullingFrames, Is.GreaterThan(1), "çekiş karesi gözlenmedi");
+                Assert.That(probe.maxDrift, Is.LessThan(0.01f), "kanca başı çekişte saplandığı noktadan kaydı");
+                Assert.That(probe.lastDistance, Is.LessThan(probe.firstDistance - 0.5f), "çekişte el ile kanca başı arası kısalmadı");
             }
-            Assert.That(pullingFrames, Is.GreaterThan(1), "çekiş karesi gözlenmedi");
-            Assert.That(maxDrift, Is.LessThan(0.01f), "kanca başı çekişte saplandığı noktadan kaydı");
-            Assert.That(lastDistance, Is.LessThan(firstDistance - 0.5f), "çekişte el ile kanca başı arası kısalmadı");
+            finally
+            {
+                Time.captureFramerate = previousCaptureRate;
+                Object.Destroy(probe.gameObject);
+            }
         }
 
         [UnityTest]
