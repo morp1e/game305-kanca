@@ -43,9 +43,12 @@ namespace Game.Editor.Build
             Step("Dev Sandbox", DevSandboxSetup.Build);
             Step("Boss", BossFactory.BuildAll);
             Step("Kalkanlı Ağır", HeavyBossFactory.BuildAll);
+            Step("Boss sunumu", Game.Editor.Boss.BossPresentationFactory.BuildAll);
             Step("Ses kutuphanesi ve import ayarlari", SfxLibraryFactory.Build);
             Step("Müzik ve ambiyans", MusicFactory.BuildMusicRuntime);
             Step("QA Sandbox", Game.Editor.QA.SandboxQaFactory.Build);
+            Step("Işıklandırma", Game.Editor.Lighting.LightingFactory.BuildAll);
+            Step("Post FX profili", Game.Editor.Rendering.PostFxFactory.Build);
             AssetDatabase.SaveAssets();
             Debug.Log("[ContentPipeline] Tüm içerik kuruldu.");
         }
