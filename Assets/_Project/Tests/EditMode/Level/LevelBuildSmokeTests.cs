@@ -55,6 +55,37 @@ namespace Game.Tests.EditMode.Level
                 $"Level_01 kurulum süresi {timer.Elapsed.TotalSeconds:F2} saniye.");
         }
 
+        [Test]
+        public void ApplyLevelVisuals_AddsTowerSpritesWithoutChangingTilesOrCollider()
+        {
+            AssetDatabase.CreateFolder("Assets/_Project/Tests/EditMode/Level", "TempLevelBuildSmoke");
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            GameObject grid = new GameObject("Grid", typeof(Grid));
+            GameObject surface = new GameObject("NonHookable", typeof(Tilemap), typeof(TilemapRenderer),
+                typeof(TilemapCollider2D));
+            surface.transform.SetParent(grid.transform, false);
+            Tilemap tilemap = surface.GetComponent<Tilemap>();
+            Tile tile = ScriptableObject.CreateInstance<Tile>();
+            AssetDatabase.CreateAsset(tile, TempAssetFolder + "/tower-test-tile.asset");
+            Vector3Int cell = new Vector3Int(8, 12, 0);
+            tilemap.SetTile(cell, tile);
+            TilemapCollider2D collider = surface.GetComponent<TilemapCollider2D>();
+            EditorSceneManager.SaveScene(scene, TempAssetFolder + "/tower-visual-test.unity");
+
+            LevelPropFactory.ApplyLevelVisuals();
+
+            Assert.That(tilemap.GetTile(cell), Is.SameAs(tile));
+            Assert.That(surface.GetComponent<TilemapCollider2D>(), Is.SameAs(collider));
+            Assert.That(collider.enabled, Is.True);
+            Transform visuals = grid.transform.Find("LevelArtVisuals");
+            Assert.That(visuals, Is.Not.Null);
+            Assert.That(visuals.childCount, Is.EqualTo(1));
+            SpriteRenderer renderer = visuals.GetChild(0).GetComponent<SpriteRenderer>();
+            Assert.That(renderer, Is.Not.Null);
+            Assert.That(renderer.sprite, Is.EqualTo(AssetDatabase.LoadAssetAtPath<Sprite>(
+                "Assets/_Project/Art/Level/church_tower_iron_top.png")));
+        }
+
         static void AssertComposite(Tilemap tilemap, bool expectMerged)
         {
             TilemapCollider2D tilemapCollider = tilemap.GetComponent<TilemapCollider2D>();

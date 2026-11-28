@@ -43,6 +43,7 @@ namespace Game.Editor.Build
             Step("Meşale", TorchPrefabFactory.BuildFromAvailableTheme);
             Step("Tema karoları", ThemeTileFactory.BuildFromAvailableThemes);
             Step("Level_01", LevelBuilder.BuildLevel01);
+            Step("Kule platform görselleri", LevelPropFactory.ApplyLevelVisuals);
             Step("Kilise dekoru", Game.Editor.Level.Decor.ChurchDecorFactory.BuildActiveLevel01);
             Step("Kilise ortam VFX", Game.Editor.VFX.AmbientVfxFactory.BuildLevel01);
             Step("Dev Sandbox", DevSandboxSetup.Build);
