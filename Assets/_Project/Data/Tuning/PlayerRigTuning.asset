@@ -20,6 +20,10 @@ MonoBehaviour:
   facingDeadZone: 0.15
   swordRestAngle: 0
   hookHandOffset: {x: 0, y: -0.5}
+  swordRestPose: 1
+  swordRestHand: {x: 0.36, y: 0.66}
+  swordRestBladeAngle: -55
+  swordBehindBodyAboveDegrees: 40
   pullSpriteLeanDegrees: 40
   maxPullLeanDegrees: 12
   maxPullStretch: 0.1
