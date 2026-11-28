@@ -1,0 +1,16 @@
+{
+  "shots": [
+    {
+      "id": "pull_seq",
+      "scene": "Assets/_Project/Scenes/Sandbox/Sandbox_QA.unity",
+      "playerPos": [-12.0, 0.5],
+      "cameraFollowsPlayer": true,
+      "steps": 2,
+      "notes": "Kanca çekişi kare dizisi: atış, saplanma, çekiş, bırakış; zincir hareket halinde.",
+      "hookPullSequence": true,
+      "hookAimPoint": [-15.5, 4.6],
+      "sequenceFrames": 24,
+      "sequencePrefix": "pull_seq"
+    }
+  ]
+}

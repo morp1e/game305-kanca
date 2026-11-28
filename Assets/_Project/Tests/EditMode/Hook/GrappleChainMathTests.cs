@@ -53,6 +53,52 @@ namespace Game.Tests.EditMode.Hook
         }
 
         [Test]
+        public void CurvePoint_PinsEndsAndBendsMiddle()
+        {
+            Vector2 a = Vector2.zero, b = new Vector2(4f, 0f);
+            Assert.That(Vector2.Distance(GrappleChainMath.CurvePoint(a, b, 0f, 0.2f, 1.5f, 0.3f, 0.4f), a), Is.LessThan(1e-4f));
+            Assert.That(Vector2.Distance(GrappleChainMath.CurvePoint(a, b, 1f, 0.2f, 1.5f, 0.3f, 0.4f), b), Is.LessThan(1e-4f));
+            Vector2 sagged = GrappleChainMath.CurvePoint(a, b, 0.5f, 0f, 1f, 0f, 0.4f);
+            Assert.That(sagged.y, Is.EqualTo(-0.4f).Within(1e-4f), "geri dönüşte zincir ortası sarkmalı");
+            Vector2 taut = GrappleChainMath.CurvePoint(a, b, 0.5f, 0f, 1f, 0f, 0f);
+            Assert.That(taut, Is.EqualTo(new Vector2(2f, 0f)), "gergin zincir düz olmalı");
+            Vector2 waved = GrappleChainMath.CurvePoint(a, b, 0.25f, 0.2f, 1f, 0f, 0f);
+            Assert.That(Mathf.Abs(waved.y), Is.GreaterThan(0.1f), "atış dalgası zinciri yana bükmeli");
+        }
+
+        [Test]
+        public void LinkCount_ShrinksAsChainShortens()
+        {
+            const float spacing = 8f / 16f;
+            Assert.That(GrappleChainMath.LinkCount(0f, spacing), Is.EqualTo(0));
+            Assert.That(GrappleChainMath.LinkCount(4f, spacing), Is.EqualTo(8));
+            Assert.That(GrappleChainMath.LinkCount(2f, spacing), Is.LessThan(GrappleChainMath.LinkCount(4f, spacing)));
+            Assert.That(GrappleChainMath.LinkCount(0.1f, spacing), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void SpriteSocketWorld_MirrorsWithFlipX()
+        {
+            var texture = new Texture2D(64, 64);
+            var sprite = Sprite.Create(texture, new Rect(0f, 0f, 64f, 64f), new Vector2(0.5f, 0f), 16f);
+            var go = new GameObject("SocketTest");
+            try
+            {
+                go.transform.position = new Vector3(1f, 2f, 0f);
+                Vector2 right = GrappleChainMath.SpriteSocketWorld(go.transform, sprite, new Vector2(48f, 32f), false);
+                Vector2 left = GrappleChainMath.SpriteSocketWorld(go.transform, sprite, new Vector2(48f, 32f), true);
+                Assert.That(Vector2.Distance(right, new Vector2(2f, 4f)), Is.LessThan(1e-4f));
+                Assert.That(Vector2.Distance(left, new Vector2(0f, 4f)), Is.LessThan(1e-4f));
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+                Object.DestroyImmediate(sprite);
+                Object.DestroyImmediate(texture);
+            }
+        }
+
+        [Test]
         public void Visual_CreatesPointFilteredTiledPlaceholderWithoutHook()
         {
             var gameObject = new GameObject("GrappleChainVisualTest");

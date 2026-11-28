@@ -105,6 +105,31 @@ namespace Game.Tests
         }
 
         [UnityTest]
+        public IEnumerator PlayerChildHookHead_StaysAtAnchorWhilePulling()
+        {
+            // Prefab'da kanca başı oyuncunun çocuğudur; çekişte oyuncuyla taşınırsa zincir sabit boylu çubuk olur.
+            hookVisual.transform.SetParent(player.transform, true);
+            for (int i = 0; i < 30; i++) yield return new WaitForFixedUpdate();
+            FireAt(new Vector2(12f, 1f));
+            float maxDrift = 0f;
+            int pullingFrames = 0;
+            float firstDistance = -1f, lastDistance = -1f;
+            for (int i = 0; i < 240 && hook.State != HookState.InHand; i++)
+            {
+                yield return null;
+                if (hook.State != HookState.Pulling) continue;
+                pullingFrames++;
+                maxDrift = Mathf.Max(maxDrift, Vector2.Distance(hookVisual.transform.position, hook.ActivePoint));
+                float distance = Vector2.Distance(hookVisual.transform.position, motor.Position);
+                if (firstDistance < 0f) firstDistance = distance;
+                lastDistance = distance;
+            }
+            Assert.That(pullingFrames, Is.GreaterThan(1), "çekiş karesi gözlenmedi");
+            Assert.That(maxDrift, Is.LessThan(0.01f), "kanca başı çekişte saplandığı noktadan kaydı");
+            Assert.That(lastDistance, Is.LessThan(firstDistance - 0.5f), "çekişte el ile kanca başı arası kısalmadı");
+        }
+
+        [UnityTest]
         public IEnumerator TriggerInFlightPath_IsIgnoredAndHookSticksToWallBehind()
         {
             // Checkpoint ve diken-dönüş bölgesi Default katmanında trigger'dır; Default pullableLayers içinde.

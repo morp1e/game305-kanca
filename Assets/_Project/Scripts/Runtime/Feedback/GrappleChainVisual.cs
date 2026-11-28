@@ -25,12 +25,33 @@ namespace Game.Feedback
         Color tint = Color.white;
         [SerializeField, Tooltip("Kullanılacak zincir SpriteRenderer. Boşsa çocuk nesne oluşturulur. Ö")]
         SpriteRenderer chainRenderer;
+        [SerializeField, Tooltip("Halka periyodu, piksel. Halkalar bu aralıkla tek tek dizilir. Ö")]
+        float linkPeriodPixels = 8f;
+        [SerializeField, Tooltip("Atışta zincirin yan dalga genliği, birim. Ö")]
+        float throwWaveAmplitude = 0.16f;
+        [SerializeField, Tooltip("Atış dalgasının zincir boyunca tur sayısı. Ö")]
+        float throwWaveCycles = 1.5f;
+        [SerializeField, Tooltip("Geri dönüşte zincirin aşağı sarkma miktarı, birim. Ö")]
+        float returnSag = 0.35f;
+        [SerializeField, Tooltip("Saplanınca kanca başından ele koşan gerilme dalgasının genliği, birim. Ö")]
+        float stuckPulseAmplitude = 0.12f;
+        [SerializeField, Tooltip("Gerilme dalgasının sönme süresi, saniye. Ö")]
+        float stuckPulseDuration = 0.16f;
+        [SerializeField, Tooltip("John'un çekiş karelerinde zincirin çıktığı el noktası, sprite pikseli (sol alt köken). Ö")]
+        Vector2 pullHandSocketPixels = new Vector2(54f, 46f);
 
         Texture2D generatedTexture;
         Sprite generatedSprite;
-        float pullTightnessRemaining;
         float launchPulseRemaining;
         Vector2 launchPulseAnchor;
+        float stateTime;
+        Transform linkRoot;
+        readonly System.Collections.Generic.List<SpriteRenderer> links = new System.Collections.Generic.List<SpriteRenderer>();
+        SpriteRenderer bodyRenderer;
+        SpriteRenderer headRenderer;
+
+        /// <summary>Son yenilemede görünen halka sayısı (test ve QA için).</summary>
+        public int VisibleLinkCount { get; private set; }
 
         void Awake()
         {
@@ -47,6 +68,7 @@ namespace Game.Feedback
         {
             if (hook != null) hook.StateChanged -= OnStateChanged;
             if (chainRenderer != null) chainRenderer.enabled = false;
+            HideLinks(0);
         }
 
         void OnDestroy()
@@ -65,8 +87,8 @@ namespace Game.Feedback
 
         void LateUpdate()
         {
-            pullTightnessRemaining = Mathf.Max(0f, pullTightnessRemaining - Time.deltaTime);
             launchPulseRemaining = Mathf.Max(0f, launchPulseRemaining - Time.deltaTime);
+            stateTime += Time.deltaTime;
             RefreshNow();
         }
 
@@ -74,58 +96,134 @@ namespace Game.Feedback
         public void RefreshNow()
         {
             if (chainRenderer == null) return;
+            // Tek parça döşeme yalnız şablondur; zinciri tek tek halkalar çizer.
+            chainRenderer.enabled = false;
             if (hook == null || endAnchor == null || (!IsVisibleState(hook.State) && launchPulseRemaining <= 0f))
             {
-                chainRenderer.enabled = false;
+                HideLinks(0);
                 return;
             }
 
-            var resolvedStartAnchor = ResolveStartAnchor();
-            var start = (Vector2)resolvedStartAnchor.position;
-            var end = (Vector2)endAnchor.position;
+            var start = ResolveStartPoint();
+            // Saplıyken uç dünya noktasıdır; kanca başı oyuncuyla taşınsa bile zincir kısalır.
+            Vector2 end = GrappleHook.IsAnchoredState(hook.State) ? hook.ActivePoint : (Vector2)endAnchor.position;
             if (hook.State == HookState.InHand && launchPulseRemaining > 0f)
             {
                 float duration = hook.Tuning != null ? Mathf.Max(0.01f, hook.Tuning.chainResponseDuration) : 0.2f;
                 float retract = 1f - launchPulseRemaining / duration;
                 end = Vector2.Lerp(launchPulseAnchor, start, Mathf.Clamp01(retract));
             }
-            GrappleChainMath.Compute(start, end, out var center, out var angleDeg, out var length);
-            if (length <= 0.0001f)
+
+            GrappleChainMath.Compute(start, end, out _, out _, out var length);
+            float spacing = Mathf.Max(0.01f, linkPeriodPixels / Mathf.Max(1f, pixelsPerUnit));
+            int count = GrappleChainMath.LinkCount(length, spacing);
+            if (count == 0)
             {
-                chainRenderer.enabled = false;
+                HideLinks(0);
                 return;
             }
 
-            chainRenderer.enabled = true;
-            var rotation = Quaternion.Euler(0f, 0f, angleDeg);
-            chainRenderer.transform.rotation = rotation;
-            float tightness = 0f;
-            var hookTuning = hook.Tuning;
-            float responseDuration = hookTuning != null ? hookTuning.chainResponseDuration : 0f;
-            if (hookTuning != null && responseDuration > 0f)
-            {
-                tightness += hookTuning.chainPullTightness * pullTightnessRemaining / responseDuration;
-                tightness += hookTuning.chainLaunchPulse * launchPulseRemaining / responseDuration;
-            }
-            float tileLength = Mathf.Max(0.01f, 1f - tightness);
-            chainRenderer.size = new Vector2(length * tileLength, width);
-            chainRenderer.transform.localScale = new Vector3(1f / tileLength, 1f, 1f);
-            var pivotOffset = GrappleChainMath.ComputePivotOffset(
-                chainRenderer.sprite.pivot,
-                chainRenderer.sprite.rect.size,
-                chainRenderer.size);
-            chainRenderer.transform.position = center
-                + (Vector2)chainRenderer.transform.right * pivotOffset.x
-                + (Vector2)chainRenderer.transform.up * pivotOffset.y;
-            chainRenderer.color = tint;
+            ResolveShape(out float wave, out float cycles, out float phase, out float sag);
+            EnsureLinks(count);
             ApplySortingOrder();
+            for (int i = 0; i < count; i++)
+            {
+                // Halkalar kanca ucundan ele doğru sabit aralıkla dizilir; zincir kısaldıkça eldeki halkalar kaybolur.
+                float distanceFromEnd = (i + 0.5f) * spacing;
+                float t = Mathf.Clamp01(1f - distanceFromEnd / length);
+                Vector2 point = GrappleChainMath.CurvePoint(start, end, t, wave, cycles, phase, sag);
+                Vector2 ahead = GrappleChainMath.CurvePoint(start, end, Mathf.Clamp01(t + 0.02f), wave, cycles, phase, sag);
+                Vector2 behind = GrappleChainMath.CurvePoint(start, end, Mathf.Clamp01(t - 0.02f), wave, cycles, phase, sag);
+                Vector2 tangent = ahead - behind;
+                float angle = tangent.sqrMagnitude > 1e-8f ? Mathf.Atan2(tangent.y, tangent.x) * Mathf.Rad2Deg : 0f;
+                SpriteRenderer link = links[i];
+                link.transform.SetPositionAndRotation(point, Quaternion.Euler(0f, 0f, angle));
+                link.enabled = true;
+                link.color = tint;
+            }
+            HideLinks(count);
+            VisibleLinkCount = count;
+        }
+
+        void ResolveShape(out float wave, out float cycles, out float phase, out float sag)
+        {
+            wave = 0f; cycles = 1f; phase = 0f; sag = 0f;
+            switch (hook.State)
+            {
+                case HookState.Thrown:
+                    // Atış: zincir kanca başının arkasından dalgalanarak açılır.
+                    wave = throwWaveAmplitude;
+                    cycles = throwWaveCycles;
+                    phase = stateTime * 40f;
+                    break;
+                case HookState.Stuck:
+                    // Saplanma: kısa, sönen gerilme dalgası; sonra zincir dümdüz gerilir.
+                    float k = stuckPulseDuration <= 0f ? 1f : Mathf.Clamp01(stateTime / stuckPulseDuration);
+                    wave = stuckPulseAmplitude * (1f - k);
+                    cycles = 2.5f;
+                    phase = stateTime * 60f;
+                    break;
+                case HookState.Returning:
+                    sag = returnSag;
+                    wave = throwWaveAmplitude * 0.5f;
+                    cycles = 1f;
+                    phase = stateTime * 25f;
+                    break;
+                case HookState.InHand:
+                    sag = returnSag * 0.5f;
+                    break;
+            }
+        }
+
+        void EnsureLinks(int count)
+        {
+            if (linkRoot == null)
+            {
+                var root = new GameObject("GrappleChainLinks");
+                root.transform.SetParent(transform, false);
+                linkRoot = root.transform;
+            }
+            while (links.Count < count)
+            {
+                var child = new GameObject("Link" + links.Count);
+                child.transform.SetParent(linkRoot, false);
+                var renderer = child.AddComponent<SpriteRenderer>();
+                renderer.sprite = linkSprite != null ? linkSprite : chainRenderer.sprite;
+                renderer.drawMode = SpriteDrawMode.Simple;
+                renderer.enabled = false;
+                links.Add(renderer);
+            }
+        }
+
+        void HideLinks(int fromIndex)
+        {
+            for (int i = fromIndex; i < links.Count; i++)
+                if (links[i] != null) links[i].enabled = false;
+            if (fromIndex == 0) VisibleLinkCount = 0;
+        }
+
+        Vector2 ResolveStartPoint()
+        {
+            // Çekişte John'un çizili elindeki zincir ucu gerçek zincirin başlangıcıdır; iki zincir üst üste binmez.
+            if (GrappleHook.IsAnchoredState(hook.State))
+            {
+                if (bodyRenderer == null)
+                {
+                    var driver = hook.GetComponentInChildren<PlayerAnimDriver>(true);
+                    if (driver != null) bodyRenderer = driver.GetComponent<SpriteRenderer>();
+                }
+                if (bodyRenderer != null && bodyRenderer.sprite != null && bodyRenderer.enabled)
+                    return GrappleChainMath.SpriteSocketWorld(bodyRenderer.transform, bodyRenderer.sprite,
+                        pullHandSocketPixels, bodyRenderer.flipX);
+            }
+            return ResolveStartAnchor().position;
         }
 
         void OnStateChanged(HookState state)
         {
+            stateTime = 0f;
             if (hook != null && hook.Tuning != null)
             {
-                if (state == HookState.Pulling) pullTightnessRemaining = hook.Tuning.chainResponseDuration;
                 if (state == HookState.Launch)
                 {
                     launchPulseRemaining = hook.Tuning.chainResponseDuration;
@@ -223,7 +321,8 @@ namespace Game.Feedback
         void ApplySortingOrder()
         {
             if (chainRenderer == null) return;
-            if (endAnchor != null && endAnchor.GetComponentInChildren<SpriteRenderer>() is SpriteRenderer headRenderer)
+            if (headRenderer == null && endAnchor != null) headRenderer = endAnchor.GetComponentInChildren<SpriteRenderer>();
+            if (headRenderer != null)
             {
                 chainRenderer.sortingLayerID = headRenderer.sortingLayerID;
                 chainRenderer.sortingOrder = headRenderer.sortingOrder + sortingOrderOffset;
@@ -232,13 +331,21 @@ namespace Game.Feedback
             {
                 chainRenderer.sortingOrder = sortingOrderOffset;
             }
+            for (int i = 0; i < links.Count; i++)
+            {
+                if (links[i] == null) continue;
+                links[i].sortingLayerID = chainRenderer.sortingLayerID;
+                links[i].sortingOrder = chainRenderer.sortingOrder;
+                links[i].sharedMaterial = chainRenderer.sharedMaterial;
+            }
         }
 
         void ApplyVisibility()
         {
-            if (chainRenderer != null)
-                chainRenderer.enabled = hook != null && endAnchor != null &&
-                    (IsVisibleState(hook.State) || launchPulseRemaining > 0f);
+            if (chainRenderer != null) chainRenderer.enabled = false;
+            bool visible = hook != null && endAnchor != null &&
+                (IsVisibleState(hook.State) || launchPulseRemaining > 0f);
+            if (!visible) HideLinks(0);
         }
 
         static bool IsVisibleState(HookState state)

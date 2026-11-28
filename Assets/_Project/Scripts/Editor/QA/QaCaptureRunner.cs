@@ -45,6 +45,8 @@ namespace Game.Editor.QA
         static GrappleHook hookProbeHook;
         static PlayerAnimDriver hookProbeDriver;
         static bool hookProbeComplete;
+        static int hookSequenceCount;
+        static int hookSequenceLastFrame;
         static int actionCaptureFrame;
         static int actionComboIndex;
         static int actionComboCount;
@@ -63,6 +65,10 @@ namespace Game.Editor.QA
             public string notes;
             public bool hookPullSequence;
             public float[] hookAimPoint;
+            [Tooltip("Kanca çekişinde kanca elden çıktıktan sonra art arda çekilecek kare sayısı; 0 kapalı.")]
+            public int sequenceFrames;
+            [Tooltip("Kare dizisi dosya önadı; boşsa shot id kullanılır.")]
+            public string sequencePrefix;
             public QaAction action;
         }
 
@@ -334,6 +340,10 @@ namespace Game.Editor.QA
             hookProbeHook.PullProgressChanged += OnHookProbePullProgressChanged;
             hookProbeDriver.VisualPoseUpdated += OnHookProbeVisualPoseUpdated;
             hookProbeStartedAt = Time.realtimeSinceStartup;
+            hookSequenceCount = 0;
+            hookSequenceLastFrame = -1;
+            // Kare dizisinde her kare sabit 1/60 sn ilerler; batchmode'un düzensiz kare süresi hareketi bozmaz.
+            if (shot.sequenceFrames > 0) Time.captureFramerate = 60;
             input.TriggerThrowForTest();
         }
 
@@ -356,6 +366,7 @@ namespace Game.Editor.QA
             PlayerAnimDriver driver = motor != null ? motor.GetComponentInChildren<PlayerAnimDriver>(true) : null;
             if (hook == null || driver == null) throw new InvalidOperationException("Kanca probe'u sırasında oyuncu veya animasyon sürücüsü kayboldu.");
             SpriteAnimPlayer animPlayer = motor.GetComponentInChildren<SpriteAnimPlayer>(true);
+            CaptureHookSequenceFrame(shot, hook, motor);
             if (hookProbeStage >= 4 && driver.ActiveClipName == "fall" &&
                 animPlayer != null && animPlayer.CurrentSpriteName == "john-sheet_24")
                 hookProbeComplete = true;
@@ -420,6 +431,27 @@ namespace Game.Editor.QA
             {
                 FailPlayModeSession(exception);
             }
+        }
+
+        /// <summary>Kanca elden çıktıktan sonra her kareyi kaydeder; tek kare çekimin göremediği hareket kusurları için.</summary>
+        static void CaptureHookSequenceFrame(QaShot shot, GrappleHook hook, PlayerMotor motor)
+        {
+            if (shot.sequenceFrames <= 0 || hookSequenceCount >= shot.sequenceFrames) return;
+            if (hook.State == HookState.InHand && hookSequenceCount == 0) return;
+            if (Time.frameCount == hookSequenceLastFrame) return;
+            hookSequenceLastFrame = Time.frameCount;
+            Camera camera = Camera.main;
+            if (camera == null) camera = UnityEngine.Object.FindFirstObjectByType<Camera>(FindObjectsInactive.Include);
+            if (camera == null || !camera.isActiveAndEnabled) return;
+            GrappleChainVisual chain = motor.GetComponent<GrappleChainVisual>();
+            if (chain != null) chain.RefreshNow();
+            string outputDirectory = SessionState.GetString(SessionOutputKey, string.Empty);
+            string prefix = string.IsNullOrEmpty(shot.sequencePrefix) ? shot.id : shot.sequencePrefix;
+            string stem = Path.Combine(outputDirectory, prefix + "_" + hookSequenceCount.ToString("00", CultureInfo.InvariantCulture));
+            RenderPngPair(camera, stem);
+            Debug.Log("[QaCaptureRunner] Kanca kare dizisi " + hookSequenceCount + " | state=" + hook.State +
+                " | progress=" + hook.PullProgress.ToString("0.00", CultureInfo.InvariantCulture) + ".");
+            hookSequenceCount++;
         }
 
         static void UnsubscribeHookProbeEvents()
@@ -493,6 +525,7 @@ namespace Game.Editor.QA
 
         static void FinishPlayModeSession(int exitCode)
         {
+            Time.captureFramerate = 0;
             EditorApplication.update -= CaptureAfterPlaySteps;
             SessionState.SetBool(SessionActiveKey, false);
             SessionState.EraseString(SessionShotsKey);

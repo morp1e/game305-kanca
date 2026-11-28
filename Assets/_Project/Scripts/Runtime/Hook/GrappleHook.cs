@@ -74,6 +74,16 @@ namespace Game.Hook
             UpdateReticle();
         }
 
+        // Kanca başı oyuncunun çocuğudur; saplıyken her kare dünya noktasına sabitlenmezse oyuncuyla
+        // birlikte taşınır ve zincir uzunluğu sabit kalır (çekişte "çubuk" görüntüsü).
+        void LateUpdate()
+        {
+            if (hookVisual == null) return;
+            if (IsAnchoredState(State)) hookVisual.position = ActivePoint;
+        }
+
+        public static bool IsAnchoredState(HookState state) => state == HookState.Stuck || state == HookState.Pulling;
+
         void FixedUpdate()
         {
             if (tuning == null || input == null || body == null || hookVisual == null) return;
@@ -222,10 +232,8 @@ namespace Game.Hook
         {
             if (activeSurface == null) { EnterReturning(); return; }
             if (activePullable != null && activePullable.Body != null)
-            {
                 ActivePoint = activePullable.Body.position + pullableLocalOffset;
-                hookVisual.position = ActivePoint;
-            }
+            hookVisual.position = ActivePoint;
             body.ExternalControl = true;
             body.Velocity = Vector2.zero;
             freezeRemaining -= dt;
@@ -242,10 +250,8 @@ namespace Game.Hook
         {
             if (activeSurface == null) { ChangeState(HookState.Launch); return; }
             if (activePullable != null && activePullable.Body != null)
-            {
                 ActivePoint = activePullable.Body.position + pullableLocalOffset;
-                hookVisual.position = ActivePoint;
-            }
+            hookVisual.position = ActivePoint;
             body.ExternalControl = true;
             var offset = ActivePoint - body.Position;
             var remaining = offset.magnitude;
