@@ -49,6 +49,6 @@ MonoBehaviour:
     color: {r: 0.68, g: 0.61, b: 0.8, a: 1}
     intensity: 0.52
   transitionSpeed: 1.6
-  playerLightIntensity: 0.12
+  playerLightIntensity: 0
   playerLightRadius: 1.3
   playerLightOffset: {x: -0.45, y: 2}

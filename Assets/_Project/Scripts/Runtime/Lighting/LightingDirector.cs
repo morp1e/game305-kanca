@@ -11,6 +11,8 @@ namespace Game.Lighting
         Light2D playerLight;
         int activeZone = -1;
 
+        void Awake() => Configure(profile, globalLight, player);
+
         public void Configure(ChurchLightingProfile lightingProfile, Light2D global, Transform target)
         {
             profile = lightingProfile;

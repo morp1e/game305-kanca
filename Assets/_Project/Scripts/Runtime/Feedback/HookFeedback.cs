@@ -1,5 +1,6 @@
 using Game.Core;
 using Game.Hook;
+using Game.Player;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -307,9 +308,16 @@ namespace Game.Feedback
             endColor.a *= 0.35f;
             aimLine.startColor = color;
             aimLine.endColor = endColor;
-            aimLine.SetPosition(0, hookVisual.position);
+            aimLine.SetPosition(0, AimOrigin());
             aimLine.SetPosition(1, result.EndPoint);
             UpdateAimState(result.State);
+        }
+
+        Vector3 AimOrigin()
+        {
+            PlayerArmRig armRig = hook.GetComponent<PlayerArmRig>();
+            if (armRig != null && armRig.HookHandTip != null) return armRig.HookHandTip.position;
+            return hookVisual.position;
         }
 
         void UpdateAimState(HookAimState state)

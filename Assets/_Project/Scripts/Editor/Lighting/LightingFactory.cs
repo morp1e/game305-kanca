@@ -24,9 +24,8 @@ namespace Game.Editor.Lighting
         const int MaxLevelTorchLights = 7;
         const int WindowCountPerBackgroundTile = 4;
 
-        // Rim: John'un baş-omuz kenarını ayıran soğuk, küçük, üstte bir ışık. Merkezde ve 0.035'te seçilmiyordu;
-        // bloom yok, yarıçap gövdeyi doldurmaz, bu yüzden John soluklaşmaz.
-        const float PlayerRimIntensity = 0.12f;
+        // John'un okunurluğu sahne ışığı ve sprite değer kontrastından gelir; oyuncuya ışık eklenmez.
+        const float PlayerRimIntensity = 0f;
         const float PlayerRimRadius = 1.3f;
         static readonly Vector2 PlayerRimOffset = new Vector2(-0.45f, 2.0f);
 

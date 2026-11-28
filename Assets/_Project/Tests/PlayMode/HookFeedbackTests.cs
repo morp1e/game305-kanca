@@ -124,6 +124,20 @@ namespace Game.Tests
             Assert.That(line.enabled, Is.True);
             Assert.That(line.startColor.a, Is.LessThan(1f), "çizgi düşük opaklıkta çizilmeli");
             Assert.That(line.endWidth, Is.LessThan(line.startWidth), "çizgi hedefe doğru incelmeli");
+
+            var armRig = player.AddComponent<PlayerArmRig>();
+            var armPivot = new GameObject("HookArmPivot").transform;
+            armPivot.SetParent(player.transform, false);
+            armPivot.localPosition = new Vector3(0.3f, 0.8f, 0f);
+            var handTip = new GameObject("HandTip").transform;
+            handTip.SetParent(armPivot, false);
+            handTip.localPosition = new Vector3(0.55f, 0.1f, 0f);
+            SetField(armRig, "hookArmPivot", armPivot);
+            feedback.RefreshNow();
+            Assert.That(Vector2.Distance(line.GetPosition(0), handTip.position), Is.LessThanOrEqualTo(0.1f),
+                "nişan çizgisi zincirle aynı kanca eli noktasından başlamalı");
+            Assert.That(Vector2.Distance(line.GetPosition(0), hookVisual.transform.position), Is.GreaterThan(0.1f),
+                "test eli ayak/kanca görseli başlangıcından ayrı olmalı");
             yield return new WaitForSecondsRealtime(1f);
             feedback.RefreshNow();
             Assert.That(feedback.AimVisibility, Is.EqualTo(0f), "hareketsiz imleçte çizgi sönmeli");

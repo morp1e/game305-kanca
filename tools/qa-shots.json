@@ -149,6 +149,24 @@
       "steps": 2,
       "notes": "Yakın plan; John saldırı klibi ve kılıç sprite'ı üst üste binme kontrolü.",
       "action": { "type": "swordAttack", "direction": "right", "comboIndex": 3, "framesAfter": 4 }
+    },
+    {
+      "id": "level01_aim_line_hand_origin",
+      "scene": "Assets/_Project/Scenes/Levels/Level_01.unity",
+      "playerPos": [4.5, 12.0],
+      "cameraFollowsPlayer": true,
+      "steps": 3,
+      "notes": "Nişan çizgisinin kanca eli noktasından başladığını gösterir.",
+      "action": { "type": "hookAim", "target": [8.0, 13.0], "framesAfter": 4 }
+    },
+    {
+      "id": "level01_normal_movement",
+      "scene": "Assets/_Project/Scenes/Levels/Level_01.unity",
+      "playerPos": [4.5, 12.0],
+      "cameraFollowsPlayer": true,
+      "steps": 3,
+      "notes": "John normal yatay hareket sırasında sahne ışığında.",
+      "action": { "type": "move", "direction": "right", "framesAfter": 18 }
     }
   ]
 }

@@ -595,6 +595,18 @@ namespace Game.Editor.QA
                     throw new FormatException("hookThrow target iki değer içermeli: " + shot.id + ".");
                 return;
             }
+            if (action.type == "hookAim")
+            {
+                if (action.target == null || action.target.Length != 2)
+                    throw new FormatException("hookAim target iki değer içermeli: " + shot.id + ".");
+                return;
+            }
+            if (action.type == "move")
+            {
+                if (action.direction != "left" && action.direction != "right")
+                    throw new FormatException("move direction left veya right olmalı: " + shot.id + ".");
+                return;
+            }
             throw new FormatException("Bilinmeyen action.type: " + action.type + ".");
         }
 
@@ -611,6 +623,21 @@ namespace Game.Editor.QA
             {
                 input.SetPointerWorldOverride(new Vector2(action.target[0], action.target[1]));
                 input.TriggerThrowForTest();
+                actionCaptureFrame = Time.frameCount + Mathf.Max(1, action.framesAfter);
+                return;
+            }
+            if (action.type == "hookAim")
+            {
+                input.SetPointerWorldOverride(new Vector2(action.target[0], action.target[1]));
+                HookFeedback feedback = motor.GetComponent<HookFeedback>();
+                if (feedback != null) feedback.MarkPointerActivity();
+                actionCaptureFrame = Time.frameCount + Mathf.Max(1, action.framesAfter);
+                return;
+            }
+            if (action.type == "move")
+            {
+                motor.ExternalControl = false;
+                input.SetMoveXOverride(action.direction == "left" ? -1f : 1f);
                 actionCaptureFrame = Time.frameCount + Mathf.Max(1, action.framesAfter);
                 return;
             }
