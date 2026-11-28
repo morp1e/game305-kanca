@@ -35,12 +35,22 @@ namespace Game.Feedback
         bool trailWasEmitting;
         HookAimPattern currentPattern;
         SpriteRenderer reticleRenderer;
+        SpriteRenderer lockFlashRenderer;
+        Vector2 lastPointerScreen;
+        bool hasPointerSample;
+        float lastPointerMoveTime = float.NegativeInfinity;
+        float lockFlashStartTime = float.NegativeInfinity;
+        bool aimAlways;
+        /// <summary>Nişan çizgisinin son hesaplanan görünürlüğü (0..1).</summary>
+        public float AimVisibility { get; private set; }
         public HookAimState CurrentAimState { get; private set; } = HookAimState.None;
 
         void Awake()
         {
             if (aimLine == null) aimLine = CreateAimLine();
             if (trail == null) trail = CreateTrail();
+            aimAlways = tuning != null && !string.IsNullOrEmpty(tuning.aimAlwaysPreferenceKey)
+                && PlayerPrefs.GetInt(tuning.aimAlwaysPreferenceKey, 0) == 1;
             if (hook != null && hook.AimReticle != null)
                 reticleRenderer = hook.AimReticle.GetComponent<SpriteRenderer>();
             ConfigureAimLine();
@@ -86,8 +96,56 @@ namespace Game.Feedback
         public void RefreshNow()
         {
             UpdateAimLine();
+            UpdateLockFlash();
             UpdateTrailPosition();
             ApplyTrailState();
+        }
+
+        /// <summary>Erişilebilirlik: nişan çizgisini sürekli gösterir.</summary>
+        public void SetAimAlways(bool value) => aimAlways = value;
+
+        /// <summary>Testler ve QA çekimi için imleç hareketini şimdi olmuş sayar.</summary>
+        public void MarkPointerActivity() => lastPointerMoveTime = Time.unscaledTime;
+
+        void SamplePointerActivity()
+        {
+            if (hook == null) return;
+            var screen = hook.PointerScreen;
+            if (hasPointerSample && (screen - lastPointerScreen).sqrMagnitude > 0.25f)
+                lastPointerMoveTime = Time.unscaledTime;
+            lastPointerScreen = screen;
+            hasPointerSample = true;
+        }
+
+        void UpdateLockFlash()
+        {
+            if (tuning == null) return;
+            var alpha = HookFeedbackMath.LockFlashAlpha(Time.unscaledTime - lockFlashStartTime, tuning.lockFlashSeconds);
+            if (alpha <= 0f)
+            {
+                if (lockFlashRenderer != null) lockFlashRenderer.enabled = false;
+                return;
+            }
+            if (lockFlashRenderer == null) lockFlashRenderer = CreateLockFlash();
+            if (lockFlashRenderer == null) return;
+            lockFlashRenderer.enabled = true;
+            lockFlashRenderer.transform.position = hook.ActivePoint;
+            var color = tuning.lockFlashColor;
+            color.a *= alpha;
+            lockFlashRenderer.color = color;
+        }
+
+        SpriteRenderer CreateLockFlash()
+        {
+            var index = HookFeedbackMath.Index(HookAimState.Hookable);
+            if (tuning.icons == null || index >= tuning.icons.Length || tuning.icons[index] == null) return null;
+            var child = new GameObject("HookLockFlash");
+            child.transform.SetParent(transform, false);
+            var renderer = child.AddComponent<SpriteRenderer>();
+            renderer.sprite = tuning.icons[index];
+            renderer.sortingLayerName = "UI_World";
+            renderer.sortingOrder = 10;
+            return renderer;
         }
 
         void UpdateTrailPosition()
@@ -99,6 +157,7 @@ namespace Game.Feedback
         void OnStateChanged(HookState state)
         {
             ApplyTrailState(state);
+            if (state == HookState.Stuck) lockFlashStartTime = Time.unscaledTime;
             SetHookVisualVisible(IsHookVisible(state));
             SetReticleVisible(state == HookState.InHand);
             // Yön saplanılan yüzey noktasından alınır.
@@ -128,7 +187,7 @@ namespace Game.Feedback
             aimLine.positionCount = 2;
             aimLine.useWorldSpace = true;
             aimLine.startWidth = tuning != null ? tuning.lineWidth : aimWidth;
-            aimLine.endWidth = tuning != null ? tuning.lineWidth : aimWidth;
+            aimLine.endWidth = tuning != null ? tuning.lineWidth * tuning.lineEndWidthMultiplier : aimWidth;
             aimLine.textureMode = LineTextureMode.Tile;
             aimLine.sortingLayerName = "UI_World";
             var lineColor = tuning != null ? tuning.lineColor : aimColor;
@@ -236,11 +295,18 @@ namespace Game.Feedback
             }
 
             SetReticleVisible(true);
-            aimLine.enabled = true;
+            SamplePointerActivity();
             var result = hook.GetAimResult();
+            AimVisibility = tuning == null ? 1f : HookFeedbackMath.AimAlpha(
+                aimAlways, false, Time.unscaledTime - lastPointerMoveTime,
+                tuning.pointerActivitySeconds, tuning.fadeSeconds);
+            aimLine.enabled = AimVisibility > 0f;
             var color = tuning != null ? tuning.lineColor : aimColor;
+            color.a *= AimVisibility * (tuning != null ? tuning.aimAlpha : 1f);
+            var endColor = color;
+            endColor.a *= 0.35f;
             aimLine.startColor = color;
-            aimLine.endColor = color;
+            aimLine.endColor = endColor;
             aimLine.SetPosition(0, hookVisual.position);
             aimLine.SetPosition(1, result.EndPoint);
             UpdateAimState(result.State);

@@ -108,5 +108,28 @@ namespace Game.Tests
             Assert.That(renderer.enabled, Is.True, "Kanca ele dönünce nişangah yeniden görünmeli");
             yield return null;
         }
+
+        [UnityTest]
+        public IEnumerator AimLineIsHiddenUntilPointerMovesThenFades()
+        {
+            feedback.SetAimAlways(false);
+            feedback.RefreshNow();
+            var line = feedback.transform.Find("AimLine").GetComponent<LineRenderer>();
+            Assert.That(feedback.AimVisibility, Is.EqualTo(0f), "nişan alınmazken çizgi görünmemeli");
+            Assert.That(line.enabled, Is.False);
+            var screen = (Vector2)cameraObject.GetComponent<Camera>().WorldToScreenPoint(new Vector2(4f, 3f));
+            SetField(input, "<PointerScreen>k__BackingField", screen);
+            feedback.RefreshNow();
+            Assert.That(feedback.AimVisibility, Is.EqualTo(1f), "imleç hareket edince çizgi görünmeli");
+            Assert.That(line.enabled, Is.True);
+            Assert.That(line.startColor.a, Is.LessThan(1f), "çizgi düşük opaklıkta çizilmeli");
+            Assert.That(line.endWidth, Is.LessThan(line.startWidth), "çizgi hedefe doğru incelmeli");
+            yield return new WaitForSecondsRealtime(1f);
+            feedback.RefreshNow();
+            Assert.That(feedback.AimVisibility, Is.EqualTo(0f), "hareketsiz imleçte çizgi sönmeli");
+            feedback.SetAimAlways(true);
+            feedback.RefreshNow();
+            Assert.That(feedback.AimVisibility, Is.EqualTo(1f), "ui.aimAlways seçeneği çizgiyi sürekli göstermeli");
+        }
     }
 }

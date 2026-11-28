@@ -1,14 +1,13 @@
 using UnityEngine;
-using Game.Hook;
 
 namespace Game.Feedback
 {
-    /// <summary>Nişan durumunun görsel ayarlarını saf biçimde seçer.</summary>
+    /// <summary>Nişan geri bildiriminin saf görsel hesapları.</summary>
     public static partial class HookFeedbackMath
     {
-        public static int Index(HookAimState state) => (int)state;
+        public static int Index(Game.Hook.HookAimState state) => (int)state;
 
-        public static Color ColorFor(HookFeedbackTuning tuning, HookAimState state)
+        public static Color ColorFor(Game.Hook.HookFeedbackTuning tuning, Game.Hook.HookAimState state)
         {
             var index = Index(state);
             return tuning != null && tuning.stateColors != null && index < tuning.stateColors.Length
@@ -16,19 +15,23 @@ namespace Game.Feedback
                 : Color.white;
         }
 
-        public static HookAimPattern PatternFor(HookFeedbackTuning tuning, HookAimState state)
+        public static Game.Hook.HookAimPattern PatternFor(Game.Hook.HookFeedbackTuning tuning, Game.Hook.HookAimState state)
         {
             var index = Index(state);
             return tuning != null && tuning.patterns != null && index < tuning.patterns.Length
                 ? tuning.patterns[index]
-                : HookAimPattern.Solid;
+                : Game.Hook.HookAimPattern.Solid;
         }
 
-        public static Texture2D CreatePatternTexture(int width, HookAimPattern pattern, int dashLength, int dotLength)
+        public static Texture2D CreatePatternTexture(
+            int width,
+            Game.Hook.HookAimPattern pattern,
+            int dashLength,
+            int dotLength)
         {
             width = Mathf.Max(1, width);
-            var length = pattern == HookAimPattern.Solid ? width :
-                Mathf.Clamp(pattern == HookAimPattern.Dotted ? dotLength : dashLength, 1, width);
+            var length = pattern == Game.Hook.HookAimPattern.Solid ? width :
+                Mathf.Clamp(pattern == Game.Hook.HookAimPattern.Dotted ? dotLength : dashLength, 1, width);
             var texture = new Texture2D(width, 1, TextureFormat.RGBA32, false)
             {
                 name = "HookAimPattern",
@@ -40,6 +43,25 @@ namespace Game.Feedback
             texture.SetPixels(pixels);
             texture.Apply();
             return texture;
+        }
+
+        public static float AimAlpha(
+            bool alwaysVisible,
+            bool hookHeld,
+            float secondsSincePointerMove,
+            float activitySeconds,
+            float fadeSeconds)
+        {
+            if (alwaysVisible || hookHeld) return 1f;
+            if (secondsSincePointerMove < 0f || secondsSincePointerMove > activitySeconds + fadeSeconds) return 0f;
+            if (fadeSeconds <= 0f || secondsSincePointerMove <= activitySeconds) return 1f;
+            return Mathf.Clamp01(1f - (secondsSincePointerMove - activitySeconds) / fadeSeconds);
+        }
+
+        public static float LockFlashAlpha(float elapsedSeconds, float durationSeconds)
+        {
+            if (durationSeconds <= 0f || elapsedSeconds < 0f || elapsedSeconds >= durationSeconds) return 0f;
+            return 1f - Mathf.Clamp01(elapsedSeconds / durationSeconds);
         }
     }
 }

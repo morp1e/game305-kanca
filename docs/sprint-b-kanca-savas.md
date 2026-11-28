@@ -25,15 +25,34 @@ B2 ayrı lane'dir; kanca geri bildirimi ve kanca kodu bu B1 değişikliğinin ka
 
 ## B2: Kanca nişan göstergesi
 
-Nişan göstergesi, kanca atışının kullandığı aynı `CircleCast`, katman maskesi, trigger filtresi ve ilk geçerli collider seçimini paylaşır. Öndeki engel arkadaki hedefi geçersiz kılar. Kanca davranışı değişmeden kalır. Nişan çizgisi sarıdır; durumu çizgi deseni, renkli uç simgesi ve durum rengiyle birlikte bildirir. Simge dokuları 8×8 piksel, 16 PPU ve Point filtre ayarlıdır.
+Nişan göstergesi, yalnız oyuncu nişan alırken görünür: kanca tuşu basılıyken veya imleç son 0,6 saniye içinde hareket etmişken. Etkinlik bitince çizgi ve simge tuning'deki süre boyunca yumuşakça söner. `PlayerPrefs` içindeki `ui.aimAlways` değeri `1` ise gösterge erişilebilirlik için sürekli görünür. Atıştan sonra nişan göstergesi kapanır.
 
-| Durum | Anlamı | Renk | Çizgi | Uç simgesi |
-|---|---|---|---|---|
-| Hookable | Taşa tutunur, oyuncu hedefe çekilir | Yeşil | Düz | Halka |
-| NonHookable | Demir veya ahşaba çarpar, kanca seker | Turuncu | Kesik | Çarpı |
-| Heavy | Ağır hedef oyuncuyu kendine çeker | Camgöbeği | Noktalı | İçe ok |
-| Light | Hafif hedef oyuncuya çekilir | Sarı | Kesik | Dışa ok |
-| Yok | Menzil içinde hedef bulunamadı | Beyaz | Noktalı | Boş halka |
-| MenzilDışı | Nişan noktası azami menzilin ötesinde | Gri | Kesik | Kesik halka |
+Görünür gösterge, kancanın atışla aynı `CircleCast`, katman maskesi, trigger filtresi ve ilk geçerli collider seçimini kullanır. Öndeki engel arkadaki hedefi geçersiz kılar. İz ince, düşük opaklıklı ve hedefe yaklaşırken incelir; kesik desen kullanılmaz. Kanca saplandığında hedef noktasında tuning ile ayarlanan kısa kilit flaşı görünür. Kanca atış/çekiş davranışı değişmez.
 
-Durum renkleri tek başına kullanılmaz; desen ve pikselli simgeler renk körlüğü için ikinci ayırt etme yoludur. Saf seçim ve menzil mantığı EditMode testleriyle, gösterge-atış eşleşmesi taş, demir, Brute, Walker, boşluk ve menzil dışı senaryolarında PlayMode ile doğrulanır.
+| Durum | Anlamı | Renk | Simge |
+|---|---|---|---|
+| Hookable | Taşa tutunur, oyuncu hedefe çekilir | Yeşil | Kilit |
+| NonHookable | Demir veya ahşaba çarpar, kanca seker | Turuncu | Çarpı |
+| Heavy | Ağır hedef oyuncuyu kendine çeker | Camgöbeği | İçe ok |
+| Light | Hafif hedef oyuncuya çekilir | Sarı | Dışa ok |
+| None | Menzil içinde hedef bulunamadı | Beyaz | Boş halka |
+| OutOfRange | Nişan noktası azami menzilin ötesinde | Gri | Kesik halka |
+
+Durum anlamları ve renkleri atış sorgusuyla eşleşmeye devam eder. Her simge 8×8 pikseldir ve koyu konturuyla arka plandan ayrılır.
+
+### B2 başlangıç tuning değerleri
+
+Tüm değerler **Ö: oynayarak ayarlanacak**. `HookFeedbackTuning` içindeki gösterge ayarları düzenlenebilir; `ui.aimAlways` kullanıcı tercihi `PlayerPrefs` anahtarıdır.
+
+| Ayar | Başlangıç | Birim |
+|---|---:|---|
+| İmleç etkinlik belleği | 0,6 | saniye |
+| Sönme süresi | 0,16 | saniye |
+| İz opaklığı | 0,42 | alfa |
+| İz başlangıç kalınlığı | 1/16 | dünya birimi |
+| Hedefte iz kalınlığı | 0,25 | çarpan |
+| Kilit flaşı | 0,12 | saniye |
+| Kilit flaşı rengi | beyaz | renk |
+| Her zaman göster | `ui.aimAlways = 1` | PlayerPrefs |
+
+Durum anlamları korunur; renk tek ayırt etme yolu değildir. İkon dokuları 8×8 piksel, 16 PPU ve Point filtre ayarlıdır. Saf görünürlük/zamanlama mantığı EditMode ile, gösterge-atış eşleşmesi taş, demir, Heavy, Light, boşluk ve menzil dışı senaryolarında PlayMode ile doğrulanır. Görünürlük testi, nişan etkinliği yokken alfa değerinin sıfır olduğunu da doğrular.

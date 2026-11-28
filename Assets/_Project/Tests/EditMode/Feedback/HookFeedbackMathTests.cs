@@ -8,6 +8,26 @@ namespace Game.Tests
     public class HookFeedbackMathTests
     {
         [Test]
+        public void AimAlpha_IsZeroWhenThereIsNoRecentAimActivity()
+        {
+            Assert.That(HookFeedbackMath.AimAlpha(false, false, 0.8f, 0.6f, 0.16f), Is.Zero);
+        }
+
+        [Test]
+        public void AimAlpha_StaysVisibleWhileHeldAndFadesAfterPointerActivity()
+        {
+            Assert.That(HookFeedbackMath.AimAlpha(false, true, 2f, 0.6f, 0.16f), Is.EqualTo(1f));
+            Assert.That(HookFeedbackMath.AimAlpha(false, false, 0.68f, 0.6f, 0.16f), Is.EqualTo(0.5f).Within(0.001f));
+            Assert.That(HookFeedbackMath.AimAlpha(true, false, 2f, 0.6f, 0.16f), Is.EqualTo(1f));
+        }
+
+        [Test]
+        public void LockFlashAlpha_FadesToZeroAtConfiguredEnd()
+        {
+            Assert.That(HookFeedbackMath.LockFlashAlpha(0f, 0.12f), Is.EqualTo(1f));
+            Assert.That(HookFeedbackMath.LockFlashAlpha(0.12f, 0.12f), Is.Zero);
+        }
+        [Test]
         public void PulseMultiplier_StaysWithinConfiguredBounds()
         {
             for (var i = 0; i < 100; i++)

@@ -27,6 +27,8 @@ namespace Game.Hook
         public Transform HookVisual => hookVisual;
         public Vector2 AimPoint => input != null && aimCamera != null ? input.PointerWorld(aimCamera) : (Vector2)transform.position;
         public Transform AimReticle => reticle;
+        /// <summary>İmlecin ekran konumu; nişan göstergesinin etkinlik algısı için.</summary>
+        public Vector2 PointerScreen => input != null ? input.PointerScreen : Vector2.zero;
         public Vector2 ActivePoint { get; private set; }
         public GrappleHookTuning Tuning => tuning;
         public Vector2 ActiveNormal { get; private set; }
