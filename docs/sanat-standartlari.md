@@ -248,6 +248,7 @@ Kalkanlı Ağır'ın ilk piksel seti bu bölüm için istisnadır: gpt-image-2 k
 - **Tek dosya en fazla 4096 piksel genişlikte olabilir.** Daha geniş katmanları sırayla birbirine değen parçalara bölün: `_01`, `_02`, ...
 - **Kaynak dosya:** katmanları korunmuş PSD/PSB (Photoshop'ta "Maximize Compatibility" açık) veya `.kra` (Krita).
 - Arka planda oyuncunun basabileceği bir şeymiş gibi görünen yüzey çizmeyin. Basılabilir her şey piksel katmanındadır.
+- **Kilise bölge katmanı istisnası:** Kripta, kule tepesi ve boss arenası arka planları 16 PPU piksel art'tır. Her katman yatayda dikişsiz tekrarlanır, yeşil anahtar rengi saydamlaştırılır ve ortak koyu mor kamera dolgusunun üstünde düşük kontrastla görünür. Bu istisna kilise bölümünün bölge dekorları içindir.
 
 ---
 
@@ -390,8 +391,16 @@ Her sayfanın köşesine bölüm adını, sürümünü ve tarihi yazın. Fotoğr
 
 - Zemin ve demir yüzeyi 16 PPU piksel karolar kullanır. Tam dolu yüzey 16×8 karo, yani 256×128 px dünya sabitli bir makro desendir. Taş birleşimleri karo hücrelerini aşar; her hücre ayrı çerçeve gibi görünmez.
 - Karo kural maskesinde kuzey, doğu, güney ve batı komşuları sırasıyla 1, 2, 4 ve 8 değeridir. Kenar yalnız komşu olmayan yönde çizilir. İki açık yön aynı köşede birleşir. İç dolguda aynı makro desen kullanılır; kenar varyantları 4:3:2:1 ağırlıkla seçilir.
-- Arka plan tabanı `backgrounds-cathedral-base.png`, 512×288 px ve 16 PPU'dur. Tonozlar, vitraylar, uzak kolonlar ve alt taş bandı kadrajın tümünde görünür kalır. Taban `viewBottom` ankrajında yatay ve dikey tekrar eder; her kamera yüksekliğinde kadrajı kaplamalıdır.
+- Arka plan tabanı `backgrounds-cathedral-base.png`, 512×288 px ve 16 PPU'dur. Tonozlar, vitraylar, uzak kolonlar ve alt taş bandı kadrajın tümünde görünür kalır. Taban yatay tekrar eder; `viewBottom` ankrajı altını kamera kadrajının altına bağlar ve dikey kapsama korunur.
+- Kripta (`backgrounds-crypt.png`) taş lahitleri, kemik nişleri ve alçak tonozları; kule (`backgrounds-tower-top.png`) çanı, kirişleri, pencereleri ve ay ışığını; boss arenası (`backgrounds-boss-arena.png`) büyük apsisi, kırık gül vitrayını ve sütun sırasını gösterir. Üç görsel de 512×288 px, 16 PPU, yatayda dikişsiz ve saydam boşlukludur.
+- Bölge katmanları `viewBottom` ile kameranın dikey hareketini izler. `church.atmosphere.json` içindeki `startX`, `endX` ve `fadeWidth` alanları kamera X konumuna göre yumuşak görünme ve kaybolmayı tanımlar. Bölge ağırlığı artarken genel katedral katmanları söner; saydam boşluklarda düz koyu mor kamera dolgusu görünür. Katmanlar dikişsiz döşenir.
 - Kolon ve korkuluk katmanları dünya ankrajlıdır; yatay paralaksları sırasıyla 0.55 ve 0.25, dikey paralaksları 0'dır. `church.atmosphere.json` içinde `decorative: true` olarak işaretlenirler. Bu katmanlar derinlik dekorudur, dikey kapsama zorunluluğu taşımaz.
 - Katmanlar 16 PPU, Point filtreli ve sıkıştırmasız içe aktarılır. Kesirli ölçek kullanılmaz.
 - Arka plan düşük kontrastlı, düşük doygunluklu ve orta parlaklıkta arduvaz-mor palet kullanır; siyaha gömülmez. Oyuncu, düşman ve oynanabilir zemin ilk bakışta arka plandan ayrılmalıdır.
 - Tabela taş çerçeveli ve koyu yazı yüzeyli, meşale mum gövdeli ve sıcak alevli, çöken blok ile kırılabilir duvar çatlaklı taş, kasa ise tahta çapraz kuşaklı görünür. Prop görselleri 16 PPU, Point filtreli piksel sprite'tır; görsel değişikliği collider ölçüsünü veya davranışı değiştirmez.
+
+### 9.1 Diken ve kule demiri
+
+- Dikenler güvenli taş zeminden güçlü siluetle ayrılır: koyu metal taban şeridi, açık çelik uçlar ve uç dibinde ölçülü pas kırmızısı kullanılır. Sprite 16×16 px ve 16 PPU'dur; tehlike collider'ı görselden bağımsız kalır.
+- Diken dizisinin altındaki koyu taban çizgisi tehlike sınırını uzaktan belirtir. Uçların açık tonu arka plan ve güvenli zeminden gri tonlamada da ayrılmalıdır.
+- Kuledeki açık `X` blokları çöken veya tek yönlü platform değil, kancayı geri döndüren `NonHookable` demir yüzeyleridir. Görsel koyu ahşap kiriş ve demir kafes kullanır; açık üst kenar iniş yüzünü gösterir. Görsel overlay yalnız `NonHookable` Tilemap'ini örter, harita hücrelerini, kanca kuralını ve collider'ları değiştirmez.

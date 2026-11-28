@@ -2,7 +2,10 @@ using Game.Level;
 using System.IO;
 using TMPro;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.Tilemaps;
 
 namespace Game.Editor.Level
 {
@@ -14,6 +17,7 @@ namespace Game.Editor.Level
         const string ArtDir = ProjectRoot + "/Art/Level";
         const string FontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset";
         const string CratePrefabPath = ProjectRoot + "/Prefabs/Crate.prefab";
+        const string SpikePrefabPath = ProjectRoot + "/Prefabs/Hazard_Spikes.prefab";
 
         [MenuItem("Tools/Kanca/Bolum Ogelerini Kur")]
         public static void BuildMenu()
@@ -26,13 +30,65 @@ namespace Game.Editor.Level
             Sprite signBoard = LoadPixelSprite(ArtDir + "/church_stone_sign.png");
             Sprite signPost = LoadPixelSprite(ArtDir + "/church_stone_sign_post.png");
             Sprite crate = LoadPixelSprite(ArtDir + "/church_crate.png");
+            Sprite spikes = LoadPixelSprite(ArtDir + "/church_iron_spikes.png");
             TMP_FontAsset font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
             BuildCrumble(crumble);
             BuildBreakableWall(breakableWall);
             BuildTutorialSign(signBoard, signPost, font);
             BuildCrate(crate);
+            ApplySpikeSprite(spikes);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
+        }
+
+        /// <summary>Temalı NonHookable hücrelerine koyu demir ve ahşap görünüm verir; Tilemap collider'larına dokunmaz.</summary>
+        public static void ApplyLevelVisuals()
+        {
+            Scene scene = SceneManager.GetActiveScene();
+            if (!scene.IsValid() || !scene.isLoaded) throw new System.InvalidOperationException("Kurulu bölüm sahnesi açık değil.");
+            GameObject grid = GameObject.Find("Grid");
+            Tilemap nonHookable = grid != null ? grid.transform.Find("NonHookable")?.GetComponent<Tilemap>() : null;
+            if (nonHookable == null) throw new System.InvalidOperationException("Bölümün NonHookable Tilemap'i bulunamadı.");
+
+            Sprite top = LoadPixelSprite(ArtDir + "/church_tower_iron_top.png");
+            Sprite body = LoadPixelSprite(ArtDir + "/church_tower_iron_body.png");
+            Transform previous = grid.transform.Find("LevelArtVisuals");
+            if (previous != null) Object.DestroyImmediate(previous.gameObject);
+            var visuals = new GameObject("LevelArtVisuals");
+            visuals.transform.SetParent(grid.transform, false);
+            BoundsInt bounds = nonHookable.cellBounds;
+            foreach (Vector3Int cell in bounds.allPositionsWithin)
+            {
+                if (nonHookable.GetTile(cell) == null) continue;
+                bool landingEdge = nonHookable.GetTile(cell + Vector3Int.up) == null;
+                var visual = new GameObject(landingEdge ? "IronLandingEdge" : "IronLattice");
+                visual.transform.SetParent(visuals.transform, false);
+                visual.transform.localPosition = nonHookable.GetCellCenterLocal(cell);
+                SpriteRenderer renderer = visual.AddComponent<SpriteRenderer>();
+                renderer.sprite = landingEdge ? top : body;
+                renderer.sortingOrder = 1;
+            }
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene))
+                throw new System.IO.IOException("Bölümün görsel düzeni kaydedilemedi.");
+        }
+
+        static void ApplySpikeSprite(Sprite sprite)
+        {
+            GameObject root = PrefabUtility.LoadPrefabContents(SpikePrefabPath);
+            try
+            {
+                SpriteRenderer renderer = root.GetComponent<SpriteRenderer>();
+                if (renderer == null) throw new MissingComponentException("Diken prefabında SpriteRenderer bulunamadı.");
+                renderer.sprite = sprite;
+                renderer.color = Color.white;
+                EditorUtility.SetDirty(renderer);
+                PrefabUtility.SaveAsPrefabAsset(root, SpikePrefabPath);
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
         }
 
         [MenuItem("Tools/Kanca/Kilise Gorsellerini Kur")]
@@ -40,6 +96,14 @@ namespace Game.Editor.Level
         {
             BuildMenu();
             TorchPrefabFactory.BuildFromAvailableTheme();
+            AssetDatabase.SaveAssets();
+        }
+
+        [MenuItem("Tools/Kanca/Tehlike ve Kule Gorsellerini Kur")]
+        public static void BuildGameplayVisuals()
+        {
+            ApplySpikeSprite(LoadPixelSprite(ArtDir + "/church_iron_spikes.png"));
+            ApplyLevelVisuals();
             AssetDatabase.SaveAssets();
         }
 
