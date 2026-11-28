@@ -48,6 +48,7 @@ namespace Game.Tests.Smoke
             Assert.That(AtmosphereJson.TryParse(File.ReadAllText(AtmospherePath), out AtmosphereDefinition atmosphere, out string error),
                 Is.True, error);
             Assert.That(atmosphere.layers.Length, Is.GreaterThan(0), "Kilise atmosfer katmanı bulunamadı.");
+            Assert.That(atmosphere.regions, Has.Length.EqualTo(3), "Kilise bölge arka planları bulunamadı.");
             ParallaxLayer baseLayer = FindLayer(layers, 0);
             Assert.That(baseLayer, Is.Not.Null, "Arka plan taban katmanı bulunamadı.");
 
@@ -81,6 +82,22 @@ namespace Game.Tests.Smoke
                     }
                     CheckCoverage(layer, layer.name, position, bottom, top, gaps);
                 }
+
+                foreach (AtmosphereRegionDefinition region in atmosphere.regions)
+                {
+                    if (AtmosphereRegionBlend.CalculateWeight(position.x, region.startX, region.endX, region.fadeWidth) <= 0f)
+                        continue;
+                    for (int i = 0; i < region.layers.Length; i++)
+                    {
+                        ParallaxLayer layer = FindRegionLayer(layers, region.id, i);
+                        if (layer == null)
+                        {
+                            gaps.Add($"AtmosphereRegion_{region.id}_{i} eksik x={position.x} y={position.y}.");
+                            continue;
+                        }
+                        CheckCoverage(layer, layer.name, position, bottom, top, gaps);
+                    }
+                }
             }
             Assert.That(gaps, Is.Empty, string.Join(" | ", gaps));
         }
@@ -88,6 +105,14 @@ namespace Game.Tests.Smoke
         static ParallaxLayer FindLayer(ParallaxLayer[] layers, int index)
         {
             string targetName = "AtmosphereLayer_" + index;
+            foreach (ParallaxLayer layer in layers)
+                if (layer.name == targetName) return layer;
+            return null;
+        }
+
+        static ParallaxLayer FindRegionLayer(ParallaxLayer[] layers, string regionId, int index)
+        {
+            string targetName = "AtmosphereRegion_" + regionId + "_" + index;
             foreach (ParallaxLayer layer in layers)
                 if (layer.name == targetName) return layer;
             return null;

@@ -40,7 +40,18 @@ namespace Game.Editor.Level
             ApplyCameraBackground(camera, definition.cameraBackground);
             Vector3 cameraStart = GetCameraStart(camera);
             for (int i = 0; i < definition.layers.Length; i++)
-                BuildLayer(root, definition.layers[i], i, cells, camera, cameraStart);
+            {
+                GameObject layer = BuildLayer(root, definition.layers[i], i, cells, camera, cameraStart);
+                if (layer != null && definition.regions.Length > 0)
+                    layer.AddComponent<AtmosphereRegionBlend>().ConfigureOutsideRegions(camera, definition.regions);
+            }
+            for (int regionIndex = 0; regionIndex < definition.regions.Length; regionIndex++)
+            {
+                AtmosphereRegionDefinition region = definition.regions[regionIndex];
+                if (region == null || region.layers == null) continue;
+                for (int layerIndex = 0; layerIndex < region.layers.Length; layerIndex++)
+                    BuildLayer(root, region.layers[layerIndex], layerIndex, cells, camera, cameraStart, region);
+            }
 
             BuildDust(root, camera);
         }
@@ -90,22 +101,35 @@ namespace Game.Editor.Level
             global.intensity = Mathf.Max(0f, intensity);
         }
 
-        static void BuildLayer(Transform root, AtmosphereLayerDefinition data, int index, RectInt cells, Camera camera, Vector3 cameraStart)
+        static GameObject BuildLayer(Transform root, AtmosphereLayerDefinition data, int index, RectInt cells, Camera camera,
+            Vector3 cameraStart, AtmosphereRegionDefinition region = null)
         {
-            if (data == null || string.IsNullOrWhiteSpace(data.path)) return;
+            if (data == null || string.IsNullOrWhiteSpace(data.path)) return null;
             ConfigureLayerImporter(data.path, 16f, data.tileX, data.tileY);
             Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(data.path);
             if (sprite == null)
             {
                 Debug.LogWarning("Atmosfer katmanının sprite'ı bulunamadı: " + data.path);
-                return;
+                return null;
             }
 
-            GameObject layer = new GameObject("AtmosphereLayer_" + index);
+            string layerName = region == null
+                ? "AtmosphereLayer_" + index
+                : "AtmosphereRegion_" + region.id + "_" + index;
+            GameObject layer = new GameObject(layerName);
             layer.transform.SetParent(root, false);
             float pivotY = sprite.rect.height <= 0f ? 0.5f : sprite.pivot.y / sprite.rect.height;
             bool viewBottom = data.anchor == "viewBottom";
             layer.transform.position = AtmosphereMath.LayerPosition(cells, sprite.bounds.size.y, pivotY, data.y, data.parallax, cameraStart.x);
+            float sectionWidth = cells.width;
+            if (region != null)
+            {
+                float regionCenterX = (region.startX + region.endX) * 0.5f;
+                Vector3 position = layer.transform.position;
+                position.x = regionCenterX + Mathf.Clamp01(data.parallax) * (cameraStart.x - regionCenterX);
+                layer.transform.position = position;
+                sectionWidth = region.endX - region.startX;
+            }
             if (viewBottom && camera != null)
             {
                 float bottom = AtmosphereMath.LayerBottomY(cameraStart.y, camera.orthographicSize, data.y);
@@ -140,14 +164,20 @@ namespace Game.Editor.Level
             float halfWidth = camera != null ? camera.orthographicSize * camera.aspect : 15f;
             float viewHeight = camera != null ? camera.orthographicSize * 2f : 16.875f;
             float renderWidth = data.tileX
-                ? AtmosphereMath.TiledLayerWidth(cells.width, halfWidth, data.parallax)
+                ? AtmosphereMath.TiledLayerWidth(sectionWidth, halfWidth, data.parallax)
                 : sprite.bounds.size.x;
             float renderHeight = data.tileY ? Mathf.Max(sprite.bounds.size.y, viewHeight) : sprite.bounds.size.y;
             if (data.tileX || data.tileY) renderer.size = new Vector2(renderWidth, renderHeight);
 
             ParallaxLayer parallax = layer.AddComponent<ParallaxLayer>();
             parallax.Configure(camera, new Vector2(Mathf.Clamp01(data.parallax), Mathf.Clamp01(parallaxY)),
-                viewBottom, data.y, pivotY, renderHeight, data.tileX, cells.width);
+                viewBottom, data.y, pivotY, renderHeight, data.tileX, sectionWidth);
+            if (region != null)
+            {
+                layer.AddComponent<AtmosphereRegionBlend>().Configure(camera,
+                    region.startX, region.endX, region.fadeWidth);
+            }
+            return layer;
         }
 
         static void ConfigureLayerImporter(string path, float ppu, bool tileX, bool tileY = false)

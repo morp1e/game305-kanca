@@ -10,6 +10,7 @@ namespace Game.Atmosphere
         public float ambientIntensity;
         public string cameraBackground;
         public AtmosphereLayerDefinition[] layers = new AtmosphereLayerDefinition[0];
+        public AtmosphereRegionDefinition[] regions = new AtmosphereRegionDefinition[0];
         public AtmosphereTorchDefinition torch;
     }
 }

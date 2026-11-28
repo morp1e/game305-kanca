@@ -39,19 +39,28 @@ namespace Game.Atmosphere
             }
 
             definition.layers ??= System.Array.Empty<AtmosphereLayerDefinition>();
-            foreach (AtmosphereLayerDefinition layer in definition.layers)
-            {
-                if (layer == null) continue;
-                if (string.IsNullOrWhiteSpace(layer.tint)) layer.tint = "#FFFFFF";
-                if (string.IsNullOrWhiteSpace(layer.anchor)) layer.anchor = "world";
-            }
             MarkOptionalLayerFields(json, definition.layers);
-            foreach (AtmosphereLayerDefinition layer in definition.layers)
+            if (!NormalizeLayers(definition.layers, out error))
             {
-                if (layer != null && layer.anchor != "world" && layer.anchor != "viewBottom")
+                definition = null;
+                return false;
+            }
+
+            definition.regions ??= System.Array.Empty<AtmosphereRegionDefinition>();
+            MarkRegionOptionalLayerFields(json, definition.regions);
+            foreach (AtmosphereRegionDefinition region in definition.regions)
+            {
+                if (region == null || string.IsNullOrWhiteSpace(region.id) || region.endX <= region.startX || region.fadeWidth < 0f)
                 {
                     definition = null;
-                    error = "Atmosfer katmanı anchor değeri world veya viewBottom olmalı.";
+                    error = "Atmosfer bölgesi kimlik, artan startX/endX ve negatif olmayan fadeWidth gerektirir.";
+                    return false;
+                }
+
+                region.layers ??= System.Array.Empty<AtmosphereLayerDefinition>();
+                if (!NormalizeLayers(region.layers, out error))
+                {
+                    definition = null;
                     return false;
                 }
             }
@@ -64,6 +73,40 @@ namespace Game.Atmosphere
         {
             int arrayStart = FindRootPropertyValue(json, "layers");
             if (arrayStart < 0 || json[arrayStart] != '[') return;
+
+            MarkOptionalLayerArray(json, layers, arrayStart);
+        }
+
+        static void MarkRegionOptionalLayerFields(string json, AtmosphereRegionDefinition[] regions)
+        {
+            int arrayStart = FindRootPropertyValue(json, "regions");
+            if (arrayStart < 0 || json[arrayStart] != '[') return;
+
+            int index = arrayStart + 1;
+            int regionIndex = 0;
+            while (index < json.Length && regionIndex < regions.Length)
+            {
+                SkipWhitespace(json, ref index);
+                if (index >= json.Length || json[index] == ']') return;
+                int valueStart = index;
+                int valueEnd = SkipValue(json, index);
+                if (valueEnd <= valueStart) return;
+                if (json[valueStart] == '{' && regions[regionIndex] != null)
+                {
+                    int layersStart = FindDirectPropertyValue(json, valueStart, valueEnd, "layers");
+                    if (layersStart >= 0 && layersStart < valueEnd && json[layersStart] == '[')
+                        MarkOptionalLayerArray(json, regions[regionIndex].layers, layersStart);
+                    regionIndex++;
+                }
+                index = valueEnd;
+                SkipWhitespace(json, ref index);
+                if (index < json.Length && json[index] == ',') index++;
+            }
+        }
+
+        static void MarkOptionalLayerArray(string json, AtmosphereLayerDefinition[] layers, int arrayStart)
+        {
+            if (layers == null) return;
 
             int index = arrayStart + 1;
             int layerIndex = 0;
@@ -83,6 +126,23 @@ namespace Game.Atmosphere
                 SkipWhitespace(json, ref index);
                 if (index < json.Length && json[index] == ',') index++;
             }
+        }
+
+        static bool NormalizeLayers(AtmosphereLayerDefinition[] layers, out string error)
+        {
+            error = null;
+            foreach (AtmosphereLayerDefinition layer in layers)
+            {
+                if (layer == null) continue;
+                if (string.IsNullOrWhiteSpace(layer.tint)) layer.tint = "#FFFFFF";
+                if (string.IsNullOrWhiteSpace(layer.anchor)) layer.anchor = "world";
+                if (layer.anchor != "world" && layer.anchor != "viewBottom")
+                {
+                    error = "Atmosfer katmanı anchor değeri world veya viewBottom olmalı.";
+                    return false;
+                }
+            }
+            return true;
         }
 
         static int FindRootPropertyValue(string json, string propertyName)
@@ -123,6 +183,25 @@ namespace Game.Atmosphere
                 if (index < objectEnd && json[index] == ',') index++;
             }
             return false;
+        }
+
+        static int FindDirectPropertyValue(string json, int objectStart, int objectEnd, string propertyName)
+        {
+            int index = objectStart + 1;
+            while (index < objectEnd)
+            {
+                SkipWhitespace(json, ref index);
+                if (index >= objectEnd || json[index] == '}') return -1;
+                string key = ReadString(json, ref index);
+                SkipWhitespace(json, ref index);
+                if (index >= objectEnd || json[index++] != ':') return -1;
+                SkipWhitespace(json, ref index);
+                if (key == propertyName) return index;
+                index = SkipValue(json, index);
+                SkipWhitespace(json, ref index);
+                if (index < objectEnd && json[index] == ',') index++;
+            }
+            return -1;
         }
 
         static string ReadString(string json, ref int index)

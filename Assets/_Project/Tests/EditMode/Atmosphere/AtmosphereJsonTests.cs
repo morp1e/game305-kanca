@@ -20,6 +20,10 @@ namespace Game.Tests.Atmosphere
             Assert.That(definition.layers[1].anchor, Is.EqualTo("world"));
             Assert.That(definition.layers[1].hasParallaxY, Is.True);
             Assert.That(definition.layers[1].parallaxY, Is.EqualTo(0f));
+            Assert.That(definition.regions, Has.Length.EqualTo(3));
+            Assert.That(definition.regions[0].id, Is.EqualTo("crypt"));
+            Assert.That(definition.regions[1].layers[0].hasParallaxY, Is.True);
+            Assert.That(definition.regions[2].layers[0].anchor, Is.EqualTo("viewBottom"));
         }
 
         [Test]
@@ -70,6 +74,41 @@ namespace Game.Tests.Atmosphere
             Assert.That(definition.layers[0].tileY, Is.False);
             Assert.That(definition.layers[1].anchor, Is.EqualTo("viewBottom"));
             Assert.That(definition.layers[1].tileY, Is.True);
+        }
+
+        [Test]
+        public void TryParse_RejectsInvalidRegionBoundsAndFadeWidth()
+        {
+            const string invalidBounds = "{\"id\":\"church\",\"ambientColor\":\"#202840\",\"regions\":[{\"id\":\"crypt\",\"startX\":10,\"endX\":10,\"fadeWidth\":2}]}";
+            const string invalidFade = "{\"id\":\"church\",\"ambientColor\":\"#202840\",\"regions\":[{\"id\":\"crypt\",\"startX\":10,\"endX\":20,\"fadeWidth\":-1}]}";
+
+            Assert.That(AtmosphereJson.TryParse(invalidBounds, out _, out _), Is.False);
+            Assert.That(AtmosphereJson.TryParse(invalidFade, out _, out _), Is.False);
+        }
+
+        [Test]
+        public void RegionBlend_CalculatesSmoothSpatialTransitions()
+        {
+            Assert.That(AtmosphereRegionBlend.CalculateWeight(90f, 100f, 200f, 10f), Is.EqualTo(0f));
+            Assert.That(AtmosphereRegionBlend.CalculateWeight(100f, 100f, 200f, 10f), Is.EqualTo(0.5f).Within(0.001f));
+            Assert.That(AtmosphereRegionBlend.CalculateWeight(150f, 100f, 200f, 10f), Is.EqualTo(1f));
+            Assert.That(AtmosphereRegionBlend.CalculateWeight(200f, 100f, 200f, 10f), Is.EqualTo(0.5f).Within(0.001f));
+            Assert.That(AtmosphereRegionBlend.CalculateWeight(210f, 100f, 200f, 10f), Is.EqualTo(0f));
+        }
+
+        [Test]
+        public void RegionBlend_HidesSharedLayersInsideConfiguredRegions()
+        {
+            var regions = new[]
+            {
+                new AtmosphereRegionDefinition { startX = 100f, endX = 150f, fadeWidth = 10f },
+                new AtmosphereRegionDefinition { startX = 150f, endX = 200f, fadeWidth = 10f }
+            };
+
+            Assert.That(AtmosphereRegionBlend.CalculateOutsideRegionsWeight(90f, regions), Is.EqualTo(1f));
+            Assert.That(AtmosphereRegionBlend.CalculateOutsideRegionsWeight(125f, regions), Is.EqualTo(0f));
+            Assert.That(AtmosphereRegionBlend.CalculateOutsideRegionsWeight(150f, regions), Is.EqualTo(0f));
+            Assert.That(AtmosphereRegionBlend.CalculateOutsideRegionsWeight(210f, regions), Is.EqualTo(1f));
         }
     }
 }

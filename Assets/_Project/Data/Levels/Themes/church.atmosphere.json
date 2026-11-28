@@ -40,6 +40,71 @@
       "anchor": "world"
     }
   ],
+  "regions": [
+    {
+      "id": "crypt",
+      "startX": 143,
+      "endX": 190,
+      "fadeWidth": 8,
+      "layers": [
+        {
+          "path": "Assets/ThirdParty/GothicVania/church/environment/derived/backgrounds-crypt.png",
+          "ppu": 16,
+          "parallax": 0.55,
+          "parallaxY": 0,
+          "tint": "#D4D0E1",
+          "y": 0,
+          "sortingOrder": -80,
+          "tileX": true,
+          "tileY": false,
+          "decorative": true,
+          "anchor": "viewBottom"
+        }
+      ]
+    },
+    {
+      "id": "tower-top",
+      "startX": 190,
+      "endX": 238,
+      "fadeWidth": 8,
+      "layers": [
+        {
+          "path": "Assets/ThirdParty/GothicVania/church/environment/derived/backgrounds-tower-top.png",
+          "ppu": 16,
+          "parallax": 0.55,
+          "parallaxY": 0,
+          "tint": "#D4D0E1",
+          "y": 0,
+          "sortingOrder": -80,
+          "tileX": true,
+          "tileY": false,
+          "decorative": true,
+          "anchor": "viewBottom"
+        }
+      ]
+    },
+    {
+      "id": "boss-arena",
+      "startX": 238,
+      "endX": 300,
+      "fadeWidth": 8,
+      "layers": [
+        {
+          "path": "Assets/ThirdParty/GothicVania/church/environment/derived/backgrounds-boss-arena.png",
+          "ppu": 16,
+          "parallax": 0.55,
+          "parallaxY": 0,
+          "tint": "#D4D0E1",
+          "y": 0,
+          "sortingOrder": -80,
+          "tileX": true,
+          "tileY": false,
+          "decorative": true,
+          "anchor": "viewBottom"
+        }
+      ]
+    }
+  ],
   "torch": {
     "sprite": "Assets/_Project/Art/Level/ChurchCandelabrum",
     "fps": 10,
