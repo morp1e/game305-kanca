@@ -1,0 +1,637 @@
+fileFormatVersion: 2
+guid: 9f968ff8f8f91422bbfe0fc0008c4d42
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 7562420925568969957
+    second: walker-strip-preview_0
+  - first:
+      213: -1658504772223966342
+    second: walker-strip-preview_1
+  - first:
+      213: -7275250453785010926
+    second: walker-strip-preview_2
+  - first:
+      213: -104462703753467311
+    second: walker-strip-preview_3
+  - first:
+      213: -7678016345720870062
+    second: walker-strip-preview_4
+  - first:
+      213: -6510136521789505576
+    second: walker-strip-preview_5
+  - first:
+      213: 5816987048891254922
+    second: walker-strip-preview_6
+  - first:
+      213: 4667406746842408704
+    second: walker-strip-preview_7
+  - first:
+      213: -4163872473263451103
+    second: walker-strip-preview_8
+  - first:
+      213: -5984910831062569972
+    second: walker-strip-preview_9
+  - first:
+      213: -3009336369753103576
+    second: walker-strip-preview_10
+  - first:
+      213: 7368416594244372735
+    second: walker-strip-preview_11
+  - first:
+      213: -6278465045867814841
+    second: walker-strip-preview_12
+  - first:
+      213: 5497882787306406262
+    second: walker-strip-preview_13
+  - first:
+      213: -7781617290379268761
+    second: walker-strip-preview_14
+  - first:
+      213: 5036532539209079495
+    second: walker-strip-preview_15
+  - first:
+      213: 4164399011864947688
+    second: walker-strip-preview_16
+  - first:
+      213: -944532995715560875
+    second: walker-strip-preview_17
+  - first:
+      213: 6093481780738390203
+    second: walker-strip-preview_18
+  - first:
+      213: -7410581372080259954
+    second: walker-strip-preview_19
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 9
+  spritePivot: {x: 0.5, y: 0}
+  spritePixelsToUnits: 16
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: walker-strip-preview_0
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 1727
+        width: 176
+        height: 242
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ece48ea3cd13f860800000000000000
+      internalID: 7562420925568969957
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: walker-strip-preview_1
+      rect:
+        serializedVersion: 2
+        x: 353
+        y: 1727
+        width: 176
+        height: 242
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a73ec4162becbf8e0800000000000000
+      internalID: -1658504772223966342
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: walker-strip-preview_2
+      rect:
+        serializedVersion: 2
+        x: 641
+        y: 1727
+        width: 176
+        height: 242
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 21d152a124e190b90800000000000000
+      internalID: -7275250453785010926
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: walker-strip-preview_3
+      rect:
+        serializedVersion: 2
+        x: 923
+        y: 1727
+        width: 170
+        height: 242
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 15a6f7279bfdc8ef0800000000000000
+      internalID: -104462703753467311
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: walker-strip-preview_4
+      rect:
+        serializedVersion: 2
+        x: 1151
+        y: 1727
+        width: 577
+        height: 289
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 25b2aad30d4327590800000000000000
+      internalID: -7678016345720870062
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: walker-strip-preview_5
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 1439
+        width: 176
+        height: 242
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8df707b535957a5a0800000000000000
+      internalID: -6510136521789505576
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: walker-strip-preview_6
+      rect:
+        serializedVersion: 2
+        x: 353
+        y: 1439
+        width: 176
+        height: 242
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a880638b6e61ab050800000000000000
+      internalID: 5816987048891254922
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: walker-strip-preview_7
+      rect:
+        serializedVersion: 2
+        x: 575
+        y: 0
+        width: 1153
+        height: 1687
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 007adcf05b5f5c040800000000000000
+      internalID: 4667406746842408704
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: walker-strip-preview_8
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 1151
+        width: 176
+        height: 242
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 124da15fb04f636c0800000000000000
+      internalID: -4163872473263451103
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: walker-strip-preview_9
+      rect:
+        serializedVersion: 2
+        x: 353
+        y: 1151
+        width: 188
+        height: 248
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c0ca02efe4351fca0800000000000000
+      internalID: -5984910831062569972
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: walker-strip-preview_10
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 863
+        width: 176
+        height: 242
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 823e33f0480bc36d0800000000000000
+      internalID: -3009336369753103576
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: walker-strip-preview_11
+      rect:
+        serializedVersion: 2
+        x: 329
+        y: 863
+        width: 212
+        height: 218
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff887095adfd14660800000000000000
+      internalID: 7368416594244372735
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: walker-strip-preview_12
+      rect:
+        serializedVersion: 2
+        x: 59
+        y: 575
+        width: 194
+        height: 218
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 740a7563e496ed8a0800000000000000
+      internalID: -6278465045867814841
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: walker-strip-preview_13
+      rect:
+        serializedVersion: 2
+        x: 353
+        y: 575
+        width: 176
+        height: 230
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 671022a14476c4c40800000000000000
+      internalID: 5497882787306406262
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: walker-strip-preview_14
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 287
+        width: 176
+        height: 242
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 76de7ec9d44220490800000000000000
+      internalID: -7781617290379268761
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: walker-strip-preview_15
+      rect:
+        serializedVersion: 2
+        x: 353
+        y: 287
+        width: 164
+        height: 230
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7cad043e8ab55e540800000000000000
+      internalID: 5036532539209079495
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: walker-strip-preview_16
+      rect:
+        serializedVersion: 2
+        x: 59
+        y: 0
+        width: 182
+        height: 241
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8eba23d56daeac930800000000000000
+      internalID: 4164399011864947688
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: walker-strip-preview_17
+      rect:
+        serializedVersion: 2
+        x: 329
+        y: 0
+        width: 176
+        height: 193
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 55a0db7ae3854e2f0800000000000000
+      internalID: -944532995715560875
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: walker-strip-preview_18
+      rect:
+        serializedVersion: 2
+        x: 827
+        y: 0
+        width: 14
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bb8f93a1565609450800000000000000
+      internalID: 6093481780738390203
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: walker-strip-preview_19
+      rect:
+        serializedVersion: 2
+        x: 887
+        y: 0
+        width: 242
+        height: 103
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e8c770a4183582990800000000000000
+      internalID: -7410581372080259954
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      walker-strip-preview_0: 7562420925568969957
+      walker-strip-preview_1: -1658504772223966342
+      walker-strip-preview_10: -3009336369753103576
+      walker-strip-preview_11: 7368416594244372735
+      walker-strip-preview_12: -6278465045867814841
+      walker-strip-preview_13: 5497882787306406262
+      walker-strip-preview_14: -7781617290379268761
+      walker-strip-preview_15: 5036532539209079495
+      walker-strip-preview_16: 4164399011864947688
+      walker-strip-preview_17: -944532995715560875
+      walker-strip-preview_18: 6093481780738390203
+      walker-strip-preview_19: -7410581372080259954
+      walker-strip-preview_2: -7275250453785010926
+      walker-strip-preview_3: -104462703753467311
+      walker-strip-preview_4: -7678016345720870062
+      walker-strip-preview_5: -6510136521789505576
+      walker-strip-preview_6: 5816987048891254922
+      walker-strip-preview_7: 4667406746842408704
+      walker-strip-preview_8: -4163872473263451103
+      walker-strip-preview_9: -5984910831062569972
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

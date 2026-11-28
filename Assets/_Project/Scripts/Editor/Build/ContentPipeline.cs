@@ -26,6 +26,7 @@ namespace Game.Editor.Build
             Step("Kanca çekişi görsel ayarları", ConfigurePullVisualTuning);
             Step("Ekip karakter sprite sheetleri", PrefabFactory.PrepareTeamVisualSheets);
             Step("Brute görsel sheetleri", Game.Editor.Brute.BruteArtFactory.Build);
+            Step("Walker visuals", Game.Editor.Art.Walker.WalkerVisualFactory.Build);
             Step("Animasyon setleri", SpriteAnimSetBuilder.BuildFromMenu);
             Step("Oyun hissi VFX ayarı", Game.Editor.VFX.FeelVfxFactory.CreateTuning);
             Step("Oyuncu ve savaş prefabları", PrefabFactory.BuildMenu);

@@ -14,6 +14,7 @@ namespace Game.Editor.Import
         const string ThirdPartyRoot = "Assets/ThirdParty/GothicVania/";
         const string ProjectPixelRoot = "Assets/_Project/Art/Pixel/";
         const string ProjectPropsRoot = "Assets/_Project/Art/Props/";
+        const string ProjectWalkerArtRoot = "Assets/_Project/Art/Enemies/Walker/";
         const string ChurchDerivedRoot = "Assets/ThirdParty/GothicVania/church/environment/derived/";
 
         [Serializable]
@@ -71,7 +72,8 @@ namespace Game.Editor.Import
 
         static bool IsPixelPath(string path) => path.StartsWith(ThirdPartyRoot, StringComparison.OrdinalIgnoreCase)
             || path.StartsWith(ProjectPixelRoot, StringComparison.OrdinalIgnoreCase)
-            || path.StartsWith(ProjectPropsRoot, StringComparison.OrdinalIgnoreCase);
+            || path.StartsWith(ProjectPropsRoot, StringComparison.OrdinalIgnoreCase)
+            || path.StartsWith(ProjectWalkerArtRoot, StringComparison.OrdinalIgnoreCase);
 
         public static bool ShouldProcessPixelTexture(string path)
         {

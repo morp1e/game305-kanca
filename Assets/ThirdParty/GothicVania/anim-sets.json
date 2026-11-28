@@ -185,70 +185,87 @@
       0,
       0
     ],
-    "spritesFaceLeft": true,
+    "spritesFaceLeft": false,
     "clips": [
       {
         "name": "idle",
-        "source": "Assets/ThirdParty/GothicVania/church/sprites/burning-ghoul/sprites/v1/burning-ghoul-1.png",
+        "source": "Assets/_Project/Art/Enemies/Walker/walker-sheet.png",
         "fps": 8,
         "loop": true,
-        "eventFrame": -1
-      },
-      {
-        "name": "walk",
-        "source": "Assets/ThirdParty/GothicVania/church/sprites/burning-ghoul/sprites/v1",
-        "fps": 12,
-        "loop": true,
-        "eventFrame": -1
-      },
-      {
-        "name": "windup",
-        "source": "Assets/ThirdParty/GothicVania/church/sprites/burning-ghoul/sprites/v1",
-        "fps": 12,
-        "loop": false,
         "eventFrame": -1,
         "frames": [
           0,
-          2
+          3
+        ]
+      },
+      {
+        "name": "walk",
+        "source": "Assets/_Project/Art/Enemies/Walker/walker-sheet.png",
+        "fps": 12,
+        "loop": true,
+        "eventFrame": -1,
+        "frames": [
+          4,
+          9
+        ]
+      },
+      {
+        "name": "windup",
+        "source": "Assets/_Project/Art/Enemies/Walker/walker-sheet.png",
+        "fps": 5,
+        "loop": false,
+        "eventFrame": -1,
+        "frames": [
+          10,
+          11
         ]
       },
       {
         "name": "attack",
-        "source": "Assets/ThirdParty/GothicVania/church/sprites/burning-ghoul/sprites/v1",
-        "fps": 12,
+        "source": "Assets/_Project/Art/Enemies/Walker/walker-sheet.png",
+        "fps": 3.75,
         "loop": false,
         "eventFrame": 1,
         "frames": [
-          3,
-          5
+          12,
+          14
         ]
       },
       {
         "name": "recover",
-        "source": "Assets/ThirdParty/GothicVania/church/sprites/burning-ghoul/sprites/v1",
-        "fps": 12,
+        "source": "Assets/_Project/Art/Enemies/Walker/walker-sheet.png",
+        "fps": 2,
         "loop": false,
         "eventFrame": -1,
         "frames": [
-          6,
-          7
+          15,
+          16
         ]
       },
       {
         "name": "hurt",
-        "source": "Assets/ThirdParty/GothicVania/church/sprites/burning-ghoul/sprites/v1/burning-ghoul-2.png",
+        "source": "Assets/_Project/Art/Enemies/Walker/walker-sheet.png",
         "fps": 12,
         "loop": false,
-        "eventFrame": -1
+        "eventFrame": -1,
+        "frames": [
+          17,
+          18
+        ]
       },
       {
         "name": "death",
-        "source": "Assets/ThirdParty/GothicVania/church/sprites/fx/enemy-death/enemy-death-sprites",
-        "fps": 12,
+        "source": "Assets/_Project/Art/Enemies/Walker/walker-sheet.png",
+        "fps": 8,
         "loop": false,
-        "eventFrame": -1
+        "eventFrame": -1,
+        "frames": [
+          19,
+          22
+        ]
       }
-    ]
+    ],
+    "visualScale": 1.0
   },
   {
     "set": "Assets/_Project/Data/Visual/Flyer.asset",

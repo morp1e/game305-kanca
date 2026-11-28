@@ -1,0 +1,92 @@
+{
+  "ppu": 16,
+  "frameWidth": 48,
+  "frameHeight": 48,
+  "frames": 23,
+  "columns": 23,
+  "pivot": [
+    0.5,
+    0.0
+  ],
+  "bodyHeightPixels": 40,
+  "palette": [
+    "#826D69",
+    "#0C0704",
+    "#887570",
+    "#B19F98",
+    "#2F2823",
+    "#3D302E",
+    "#74635C",
+    "#7D6964",
+    "#5B4B48",
+    "#695754",
+    "#483937",
+    "#51423E",
+    "#120C09",
+    "#14120C",
+    "#1B1411",
+    "#261C1A",
+    "#121012",
+    "#B7C689",
+    "#687548",
+    "#D6CBA7"
+  ],
+  "animations": [
+    {
+      "name": "idle",
+      "start": 0,
+      "count": 4,
+      "fps": 8,
+      "loop": true,
+      "eventFrame": -1
+    },
+    {
+      "name": "walk",
+      "start": 4,
+      "count": 6,
+      "fps": 12,
+      "loop": true,
+      "eventFrame": -1
+    },
+    {
+      "name": "windup",
+      "start": 10,
+      "count": 2,
+      "fps": 5,
+      "loop": false,
+      "eventFrame": -1
+    },
+    {
+      "name": "attack",
+      "start": 12,
+      "count": 3,
+      "fps": 3.75,
+      "loop": false,
+      "eventFrame": 1
+    },
+    {
+      "name": "recover",
+      "start": 15,
+      "count": 2,
+      "fps": 2,
+      "loop": false,
+      "eventFrame": -1
+    },
+    {
+      "name": "hurt",
+      "start": 17,
+      "count": 2,
+      "fps": 12,
+      "loop": false,
+      "eventFrame": -1
+    },
+    {
+      "name": "death",
+      "start": 19,
+      "count": 4,
+      "fps": 8,
+      "loop": false,
+      "eventFrame": -1
+    }
+  ]
+}
