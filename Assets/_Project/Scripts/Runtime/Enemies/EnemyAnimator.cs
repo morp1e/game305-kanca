@@ -5,6 +5,7 @@ namespace Game.Enemies
 {
     /// <summary>Düşman mekanik durumlarını görsel animasyon kliplerine bağlar.</summary>
     [DefaultExecutionOrder(-100)]
+    [RequireComponent(typeof(EnemyVisualFeedback))]
     public sealed class EnemyAnimator : MonoBehaviour
     {
         [SerializeField, Tooltip("Durum değişikliklerini bildiren düşman beyni.")]
@@ -23,6 +24,8 @@ namespace Game.Enemies
             if (spriteRenderer == null) spriteRenderer = GetComponentInChildren<SpriteRenderer>();
             if (fallbackSprite == null && spriteRenderer != null)
                 fallbackSprite = spriteRenderer.sprite;
+            if (GetComponent<EnemyVisualFeedback>() == null)
+                gameObject.AddComponent<EnemyVisualFeedback>();
         }
 
         void OnEnable()

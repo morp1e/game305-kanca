@@ -31,9 +31,11 @@ namespace Game.Editor.Build
             Step("Kanca ve kılıç görselleri", Game.Editor.Visual.PropsVisualFactory.Build);
             Step("Oyuncu canı", PlayerHealthSetup.Apply);
             Step("Arayüz ve sahne akışı", UiFactory.BuildAll);
+            Step("Nero diyalog arayüzü", UiArtFactory.BuildAll);
             Step("Anlatı verisi", Game.Editor.Story.StoryDataFactory.BuildStoryData);
             Step("Düşmanlar", EnemyFactory.BuildAll);
             Step("Düşman AI cilası", EnemyAiPolishFactory.BuildAll);
+            Step("Düşman vuruş hissi", EnemyVisualFeedbackFactory.BuildAll);
             Step("VFX prefab bağlama", Game.Editor.VFX.FeelVfxPrefabBinder.Apply);
             Step("Bölüm öğeleri", LevelPropFactory.BuildMenu);
             Step("Meşale", TorchPrefabFactory.BuildFromAvailableTheme);
