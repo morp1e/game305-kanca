@@ -46,7 +46,8 @@ namespace Game.Feedback
             ConfigureAimLine();
             ConfigureTrail();
             ApplyTrailState();
-            SetHookVisualVisible(hook != null && hook.State != HookState.InHand);
+            SetHookVisualVisible(IsHookVisible(hook != null ? hook.State : HookState.InHand));
+            SetReticleVisible(hook == null || hook.State == HookState.InHand);
             UpdateAimLine();
         }
 
@@ -54,7 +55,8 @@ namespace Game.Feedback
         {
             if (hook != null) hook.StateChanged += OnStateChanged;
             ApplyTrailState();
-            SetHookVisualVisible(hook != null && hook.State != HookState.InHand);
+            SetHookVisualVisible(IsHookVisible(hook != null ? hook.State : HookState.InHand));
+            SetReticleVisible(hook == null || hook.State == HookState.InHand);
         }
 
         void OnDisable()
@@ -77,6 +79,12 @@ namespace Game.Feedback
 
         void Update()
         {
+            RefreshNow();
+        }
+
+        /// <summary>Updates hook feedback immediately for a rendered QA snapshot.</summary>
+        public void RefreshNow()
+        {
             UpdateAimLine();
             UpdateTrailPosition();
             ApplyTrailState();
@@ -91,7 +99,8 @@ namespace Game.Feedback
         void OnStateChanged(HookState state)
         {
             ApplyTrailState(state);
-            SetHookVisualVisible(state != HookState.InHand);
+            SetHookVisualVisible(IsHookVisible(state));
+            SetReticleVisible(state == HookState.InHand);
             // Yön saplanılan yüzey noktasından alınır.
             if (state == HookState.Pulling && kickEvent != null)
             {
@@ -184,8 +193,8 @@ namespace Game.Feedback
 
         void ApplyTrailState(HookState state)
         {
-            bool shouldEmit = state == HookState.Thrown || state == HookState.Pulling ||
-                state == HookState.Returning;
+            // Zincir zaten eli kanca başına bağlar; iz ikinci, çubuk gibi bir çizgi üretirdi.
+            const bool shouldEmit = false;
             if (trail != null && shouldEmit != trailWasEmitting)
             {
                 trail.emitting = false;
@@ -201,6 +210,16 @@ namespace Game.Feedback
             }
         }
 
+        static bool IsHookVisible(HookState state) => state == HookState.Thrown
+            || state == HookState.Stuck || state == HookState.Pulling || state == HookState.Reeling;
+
+        void SetReticleVisible(bool visible)
+        {
+            if (reticleRenderer == null && hook != null && hook.AimReticle != null)
+                reticleRenderer = hook.AimReticle.GetComponent<SpriteRenderer>();
+            if (reticleRenderer != null) reticleRenderer.enabled = visible;
+        }
+
         void SetHookVisualVisible(bool visible)
         {
             if (hookVisual != null && hookVisual.gameObject.activeSelf != visible)
@@ -212,9 +231,11 @@ namespace Game.Feedback
             if (aimLine == null || hook == null || hook.State != HookState.InHand || hookVisual == null)
             {
                 if (aimLine != null) aimLine.enabled = false;
+                SetReticleVisible(hook == null || hook.State == HookState.InHand);
                 return;
             }
 
+            SetReticleVisible(true);
             aimLine.enabled = true;
             var result = hook.GetAimResult();
             var color = tuning != null ? tuning.lineColor : aimColor;

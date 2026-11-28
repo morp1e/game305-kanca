@@ -67,5 +67,5 @@ MonoBehaviour:
   deathParticleLifetime: 0.45
   deathParticleSpeed: 2
   deathParticleColor: {r: 0.8, g: 0.72, b: 0.5, a: 1}
-  hookDustCount: 6
+  hookDustCount: 0
   hookDustColor: {r: 0.68, g: 0.62, b: 0.54, a: 1}

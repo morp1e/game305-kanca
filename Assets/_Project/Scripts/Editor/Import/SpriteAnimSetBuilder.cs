@@ -27,6 +27,7 @@ namespace Game.Editor.Import
         public bool loop = true;
         public int eventFrame = -1;
         public int[] frames;
+        public int[] frameIndices;
     }
 
     public static class AnimSetJsonParser
@@ -105,7 +106,9 @@ namespace Game.Editor.Import
                             $"[{clipRow.frames[0]}, {clipRow.frames[1]}] aralığı {sprites.Length} kareye sığmıyor; " +
                             "var olan kareler kullanılacak.");
                     }
-                    sprites = SelectFrames(sprites, clipRow.frames);
+                    sprites = clipRow.frameIndices != null && clipRow.frameIndices.Length > 0
+                        ? SelectFrameIndices(sprites, clipRow.frameIndices)
+                        : SelectFrames(sprites, clipRow.frames);
                     clips.Add(new SpriteAnimClip
                     {
                         name = clipRow.name,
@@ -128,6 +131,18 @@ namespace Game.Editor.Import
             if (first < 0 || last < first || first >= sprites.Length) return Array.Empty<Sprite>();
             last = Mathf.Min(last, sprites.Length - 1);
             return sprites.Skip(first).Take(last - first + 1).ToArray();
+        }
+
+        public static Sprite[] SelectFrameIndices(Sprite[] sprites, int[] indices)
+        {
+            if (sprites == null || indices == null || indices.Length == 0) return Array.Empty<Sprite>();
+            var selected = new List<Sprite>(indices.Length);
+            foreach (int index in indices)
+            {
+                if (index < 0 || index >= sprites.Length) return Array.Empty<Sprite>();
+                selected.Add(sprites[index]);
+            }
+            return selected.ToArray();
         }
 
         static Sprite[] LoadSourceSprites(string source)

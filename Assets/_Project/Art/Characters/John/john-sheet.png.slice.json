@@ -2,8 +2,8 @@
   "ppu": 16,
   "frameWidth": 64,
   "frameHeight": 64,
-  "frames": 20,
-  "columns": 20,
+  "frames": 25,
+  "columns": 25,
   "pivot": [
     0.5,
     0.0

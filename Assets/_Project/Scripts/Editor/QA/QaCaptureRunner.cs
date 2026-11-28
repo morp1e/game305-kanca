@@ -1,10 +1,16 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Reflection;
+using System.Text;
 using Game.Boss;
 using Game.CameraRig;
+using Game.Feedback;
+using Game.Hook;
+using Game.Input;
 using Game.Player;
+using Game.Visual;
 using Unity.Cinemachine;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -30,6 +36,14 @@ namespace Game.Editor.QA
         static int playStartFrame;
         static float playStartFixedTime;
         static int requiredFixedSteps;
+        static int hookProbeStage;
+        static float hookProbeStartedAt;
+        static int lastHookProbeFrame = -1;
+        static string hookProbeCsvPath;
+        static StringBuilder hookProbeCsv;
+        static GrappleHook hookProbeHook;
+        static PlayerAnimDriver hookProbeDriver;
+        static bool hookProbeComplete;
 
         [Serializable]
         public sealed class QaShot
@@ -40,6 +54,8 @@ namespace Game.Editor.QA
             public bool cameraFollowsPlayer;
             public int steps;
             public string notes;
+            public bool hookPullSequence;
+            public float[] hookAimPoint;
         }
 
         [Serializable]
@@ -182,6 +198,8 @@ namespace Game.Editor.QA
                     player.ExternalControl = true;
                     HidePlayerVisualsIfRequested(player, shot.notes);
 
+                    if (shot.hookPullSequence) StartHookPullProbe(shot, player);
+
                     CinemachineBrain brain = Camera.main != null ? Camera.main.GetComponent<CinemachineBrain>() : null;
                     if (brain != null) brain.UpdateMethod = CinemachineBrain.UpdateMethods.SmartUpdate;
                     playStartFrame = Time.frameCount;
@@ -222,13 +240,19 @@ namespace Game.Editor.QA
         static void CaptureAfterPlaySteps()
         {
             if (!EditorApplication.isPlaying) return;
-            int elapsedSteps = Mathf.FloorToInt((Time.fixedTime - playStartFixedTime) / Mathf.Max(0.0001f, Time.fixedDeltaTime));
-            if (elapsedSteps < requiredFixedSteps || Time.frameCount < playStartFrame + 2) return;
-
             try
             {
                 QaShot[] shots = LoadSessionShots();
                 QaShot shot = shots[SessionState.GetInt(SessionIndexKey, 0)];
+                if (shot.hookPullSequence)
+                {
+                    AdvanceHookPullProbe(shot);
+                    return;
+                }
+
+                int elapsedSteps = Mathf.FloorToInt((Time.fixedTime - playStartFixedTime) / Mathf.Max(0.0001f, Time.fixedDeltaTime));
+                if (elapsedSteps < requiredFixedSteps || Time.frameCount < playStartFrame + 2) return;
+
                 Camera camera = Camera.main;
                 if (camera == null)
                     camera = UnityEngine.Object.FindFirstObjectByType<Camera>(FindObjectsInactive.Include);
@@ -247,10 +271,188 @@ namespace Game.Editor.QA
             }
         }
 
+        static void StartHookPullProbe(QaShot shot, PlayerMotor motor)
+        {
+            if (shot.hookAimPoint == null || shot.hookAimPoint.Length != 2)
+                throw new FormatException("hookPullSequence için hookAimPoint iki değer içermeli: " + shot.id);
+
+            GrappleHook hook = motor.GetComponent<GrappleHook>();
+            PlayerInputReader input = motor.GetComponent<PlayerInputReader>();
+            PlayerAnimDriver driver = motor.GetComponentInChildren<PlayerAnimDriver>(true);
+            SpriteAnimPlayer animPlayer = motor.GetComponentInChildren<SpriteAnimPlayer>(true);
+            PlayerArmRig armRig = motor.GetComponent<PlayerArmRig>();
+            if (hook == null || input == null || driver == null)
+                throw new InvalidOperationException("Kanca çekiş probe'u için GrappleHook, PlayerInputReader ve PlayerAnimDriver gerekli.");
+
+            input.SetPointerWorldOverride(new Vector2(shot.hookAimPoint[0], shot.hookAimPoint[1]));
+            // QA çekiminde oyuncuyu hedefe bakarken kaydırmadan başlat; kanca fiziği yine gerçek sahne collider'larıyla çalışır.
+            motor.ExternalControl = true;
+            motor.Velocity = Vector2.zero;
+            string outputDirectory = SessionState.GetString(SessionOutputKey, string.Empty);
+            hookProbeCsvPath = Path.Combine(outputDirectory, shot.id + ".csv");
+            hookProbeCsv = new StringBuilder(4096);
+            hookProbeCsv.AppendLine("time,frame,hook_state,player_x,player_y,velocity_x,velocity_y,grounded,external_control,clip,sprite,visual_z,scale_x,scale_y,pull_elapsed,pull_progress,camera_target_x,camera_target_y,chain_hand_x,chain_hand_y,chain_tip_x,chain_tip_y,hook_tip_x,hook_tip_y,chain_hook_gap");
+            lastHookProbeFrame = -1;
+            hookProbeStage = 0;
+            hookProbeComplete = false;
+            hookProbeHook = hook;
+            hookProbeDriver = driver;
+            hookProbeHook.StateChanged += OnHookProbeStateChanged;
+            hookProbeHook.PullProgressChanged += OnHookProbePullProgressChanged;
+            hookProbeDriver.VisualPoseUpdated += OnHookProbeVisualPoseUpdated;
+            hookProbeStartedAt = Time.realtimeSinceStartup;
+            input.TriggerThrowForTest();
+        }
+
+        static void AdvanceHookPullProbe(QaShot shot)
+        {
+            if (hookProbeComplete)
+            {
+                UnsubscribeHookProbeEvents();
+                SaveHookProbeCsv();
+                EditorApplication.update -= CaptureAfterPlaySteps;
+                EditorApplication.ExitPlaymode();
+                return;
+            }
+
+            if (Time.realtimeSinceStartup - hookProbeStartedAt > 10f)
+                throw new TimeoutException("Kanca çekiş probe'u beklenen aşamaları tamamlamadı.");
+
+            PlayerMotor motor = UnityEngine.Object.FindFirstObjectByType<PlayerMotor>(FindObjectsInactive.Include);
+            GrappleHook hook = motor != null ? motor.GetComponent<GrappleHook>() : null;
+            PlayerAnimDriver driver = motor != null ? motor.GetComponentInChildren<PlayerAnimDriver>(true) : null;
+            if (hook == null || driver == null) throw new InvalidOperationException("Kanca probe'u sırasında oyuncu veya animasyon sürücüsü kayboldu.");
+            SpriteAnimPlayer animPlayer = motor.GetComponentInChildren<SpriteAnimPlayer>(true);
+            if (hookProbeStage >= 4 && driver.ActiveClipName == "fall" &&
+                animPlayer != null && animPlayer.CurrentSpriteName == "john-sheet_24")
+                hookProbeComplete = true;
+            RecordHookProbeSample(hook, motor, driver);
+        }
+
+        static void OnHookProbeStateChanged(HookState state)
+        {
+            if (hookProbeStage == 0 && state == HookState.Thrown) CaptureHookProbeFrame(0);
+            else if (hookProbeStage == 1 && state == HookState.Stuck) CaptureHookProbeFrame(1);
+            else if (hookProbeStage == 3 && state == HookState.Launch) CaptureHookProbeFrame(3);
+        }
+
+        static void OnHookProbePullProgressChanged(float progress)
+        {
+            if (hookProbeHook == null || hookProbeHook.State != HookState.Pulling) return;
+            PlayerMotor motor = hookProbeHook.GetComponent<PlayerMotor>();
+            if (motor != null) RecordHookProbeSample(hookProbeHook, motor, hookProbeDriver);
+            if (hookProbeStage == 2 && progress >= 0.4f) CaptureHookProbeFrame(2);
+        }
+
+        static void OnHookProbeVisualPoseUpdated()
+        {
+            if (hookProbeHook == null || hookProbeDriver == null) return;
+            PlayerMotor motor = hookProbeHook.GetComponent<PlayerMotor>();
+            if (motor != null) RecordHookProbeSample(hookProbeHook, motor, hookProbeDriver);
+        }
+
+        static void CaptureHookProbeFrame(int stage)
+        {
+            if (stage != hookProbeStage || hookProbeComplete) return;
+            try
+            {
+                PlayerMotor motor = UnityEngine.Object.FindFirstObjectByType<PlayerMotor>(FindObjectsInactive.Include);
+                GrappleHook hook = motor != null ? motor.GetComponent<GrappleHook>() : null;
+                PlayerAnimDriver driver = motor != null ? motor.GetComponentInChildren<PlayerAnimDriver>(true) : null;
+                if (hook == null || driver == null) throw new InvalidOperationException("Kanca probe anında oyuncu veya animasyon sürücüsü kayboldu.");
+                RecordHookProbeSample(hook, motor, driver);
+
+                Camera camera = Camera.main;
+                if (camera == null) camera = UnityEngine.Object.FindFirstObjectByType<Camera>(FindObjectsInactive.Include);
+                if (camera == null || !camera.isActiveAndEnabled)
+                    throw new InvalidOperationException("Kanca probe'u sırasında etkin kamera bulunamadı.");
+
+                GrappleChainVisual chain = motor.GetComponent<GrappleChainVisual>();
+                if (chain != null) chain.RefreshNow();
+                HookFeedback feedback = motor.GetComponentInChildren<HookFeedback>(true);
+                if (feedback != null) feedback.RefreshNow();
+                string[] stages = { "01_throw", "02_stuck", "03_pull_mid", "04_release" };
+                string outputDirectory = SessionState.GetString(SessionOutputKey, string.Empty);
+                string stem = Path.Combine(outputDirectory, "john_pull_" + stages[stage]);
+                float previousScale = Time.timeScale;
+                Time.timeScale = 0f;
+                try { RenderPngPair(camera, stem); }
+                finally { Time.timeScale = previousScale; }
+
+                Debug.Log("[QaCaptureRunner] Kanca çekiş anı kaydedildi: " + stages[stage] +
+                    " | state=" + hook.State + " | clip=" + driver.ActiveClipName + ".");
+                hookProbeStage++;
+            }
+            catch (Exception exception)
+            {
+                FailPlayModeSession(exception);
+            }
+        }
+
+        static void UnsubscribeHookProbeEvents()
+        {
+            if (hookProbeHook == null) return;
+            hookProbeHook.StateChanged -= OnHookProbeStateChanged;
+            hookProbeHook.PullProgressChanged -= OnHookProbePullProgressChanged;
+            if (hookProbeDriver != null) hookProbeDriver.VisualPoseUpdated -= OnHookProbeVisualPoseUpdated;
+            hookProbeHook = null;
+            hookProbeDriver = null;
+        }
+
+        static void RecordHookProbeSample(GrappleHook hook, PlayerMotor motor, PlayerAnimDriver driver)
+        {
+            if (hookProbeCsv == null || Time.frameCount == lastHookProbeFrame) return;
+            lastHookProbeFrame = Time.frameCount;
+            SpriteAnimPlayer animPlayer = motor.GetComponentInChildren<SpriteAnimPlayer>(true);
+            PlayerArmRig armRig = motor.GetComponent<PlayerArmRig>();
+            Camera camera = Camera.main;
+            Vector2 playerPosition = motor.Position;
+            Vector2 velocity = motor.Velocity;
+            Vector2 cameraPosition = camera != null ? (Vector2)camera.transform.position : Vector2.zero;
+            Vector2 handPosition = armRig != null && armRig.HookHandTip != null
+                ? (Vector2)armRig.HookHandTip.position
+                : playerPosition;
+            Vector2 hookPosition = hook.HookVisual != null ? (Vector2)hook.HookVisual.position : playerPosition;
+            Vector3 visualScale = driver.transform.localScale;
+
+            hookProbeCsv.Append(F(Time.time)).Append(',')
+                .Append(Time.frameCount).Append(',')
+                .Append(hook.State).Append(',')
+                .Append(F(playerPosition.x)).Append(',').Append(F(playerPosition.y)).Append(',')
+                .Append(F(velocity.x)).Append(',').Append(F(velocity.y)).Append(',')
+                .Append(motor.IsGrounded ? 1 : 0).Append(',')
+                .Append(motor.ExternalControl ? 1 : 0).Append(',')
+                .Append(driver.ActiveClipName ?? string.Empty).Append(',')
+                .Append(animPlayer != null ? animPlayer.CurrentSpriteName ?? string.Empty : string.Empty).Append(',')
+                .Append(F(driver.transform.localEulerAngles.z)).Append(',')
+                .Append(F(visualScale.x)).Append(',').Append(F(visualScale.y)).Append(',')
+                .Append(F(hook.PullElapsed)).Append(',').Append(F(hook.PullProgress)).Append(',')
+                .Append(F(cameraPosition.x)).Append(',').Append(F(cameraPosition.y)).Append(',')
+                .Append(F(handPosition.x)).Append(',').Append(F(handPosition.y)).Append(',')
+                .Append(F(hookPosition.x)).Append(',').Append(F(hookPosition.y)).Append(',')
+                .Append(F(hookPosition.x)).Append(',').Append(F(hookPosition.y)).Append(',')
+                .Append("0\n");
+        }
+
+        static void SaveHookProbeCsv()
+        {
+            if (hookProbeCsv == null || string.IsNullOrEmpty(hookProbeCsvPath)) return;
+            string directory = Path.GetDirectoryName(hookProbeCsvPath);
+            if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
+            File.WriteAllText(hookProbeCsvPath, hookProbeCsv.ToString());
+            hookProbeCsv = null;
+            hookProbeCsvPath = null;
+        }
+
+        static string F(float value) => value.ToString("0.0000000", CultureInfo.InvariantCulture);
+
         static void FailPlayModeSession(Exception exception)
         {
             Debug.LogException(exception);
             SessionState.SetString(SessionFailureKey, exception.ToString());
+            UnsubscribeHookProbeEvents();
+            Time.timeScale = 1f;
+            SaveHookProbeCsv();
             EditorApplication.update -= CaptureAfterPlaySteps;
             if (EditorApplication.isPlaying) EditorApplication.ExitPlaymode();
             else FinishPlayModeSession(1);
@@ -263,6 +465,10 @@ namespace Game.Editor.QA
             SessionState.EraseString(SessionShotsKey);
             SessionState.EraseString(SessionOutputKey);
             SessionState.EraseString(SessionFailureKey);
+            UnsubscribeHookProbeEvents();
+            Time.timeScale = 1f;
+            hookProbeCsv = null;
+            hookProbeCsvPath = null;
             Debug.Log("[QaCaptureRunner] Play Mode çekim oturumu tamamlandı. Çıkış kodu: " + exitCode + ".");
             EditorApplication.Exit(exitCode);
         }
@@ -295,6 +501,8 @@ namespace Game.Editor.QA
                     throw new FormatException("playerPos iki sayı içermeli: " + shot.id + ".");
                 if (shot.steps < 0)
                     throw new FormatException("steps negatif olamaz: " + shot.id + ".");
+                if (shot.hookPullSequence && (shot.hookAimPoint == null || shot.hookAimPoint.Length != 2))
+                    throw new FormatException("hookAimPoint iki değer içermeli: " + shot.id + ".");
             }
 
             return manifest.shots;

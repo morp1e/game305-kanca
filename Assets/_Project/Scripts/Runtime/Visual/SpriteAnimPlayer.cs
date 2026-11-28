@@ -19,6 +19,7 @@ namespace Game.Visual
 
         public event Action<string> ClipFinished;
         public event Action<string> FrameEvent;
+        public string CurrentSpriteName => spriteRenderer != null && spriteRenderer.sprite != null ? spriteRenderer.sprite.name : null;
 
         public float GetClipDuration(string clipName)
         {

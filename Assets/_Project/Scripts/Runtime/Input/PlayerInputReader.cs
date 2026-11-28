@@ -17,6 +17,7 @@ namespace Game.Input
         double jumpActionPressedAt = double.NegativeInfinity;
         double throwPressedAt = double.NegativeInfinity;
         double attackPressedAt = double.NegativeInfinity;
+        bool throwTestTriggered;
 
         /// <summary>-1..1 yatay girdi.</summary>
         public float MoveX { get; private set; }
@@ -36,6 +37,8 @@ namespace Game.Input
         public void SetJumpHeldOverride(bool? value) => jumpHeldOverride = value;
         public void SetDownHeldOverride(bool? value) => downHeldOverride = value;
         public void TriggerJumpForTest() { jumpPressedAt = Now; jumpActionPressedAt = Now; }
+        /// <summary>PlayMode probe'larında kanca atışını gerçek FixedUpdate akışından geçirir.</summary>
+        public void TriggerThrowForTest() => throwTestTriggered = true;
         /// <summary>PlayMode testlerinde saldırı basışını tamponlar.</summary>
         public void TriggerAttackForTest() => attackPressedAt = Now;
 
@@ -46,6 +49,7 @@ namespace Game.Input
             jumpActionPressedAt = double.NegativeInfinity;
             throwPressedAt = double.NegativeInfinity;
             attackPressedAt = double.NegativeInfinity;
+            throwTestTriggered = false;
         }
 
         /// <summary>Basışlar ve tüketim aynı saatle ölçülür; Update ile FixedUpdate arasında kayma olmaz.</summary>
@@ -108,7 +112,12 @@ namespace Game.Input
         public bool HasJumpActionAfter(double pressedAfter, float bufferSeconds) =>
             jumpActionPressedAt >= pressedAfter && Now - jumpActionPressedAt <= bufferSeconds;
         public void ConsumeJumpAction() => jumpActionPressedAt = double.NegativeInfinity;
-        public bool ConsumeThrow(float bufferSeconds) => Consume(ref throwPressedAt, bufferSeconds);
+        public bool ConsumeThrow(float bufferSeconds)
+        {
+            if (!throwTestTriggered) return Consume(ref throwPressedAt, bufferSeconds);
+            throwTestTriggered = false;
+            return true;
+        }
         public bool ConsumeAttack(float bufferSeconds) => Consume(ref attackPressedAt, bufferSeconds);
         public bool HasBufferedAttack(float bufferSeconds) => Now - attackPressedAt <= bufferSeconds;
 

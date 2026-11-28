@@ -28,6 +28,9 @@ namespace Game.Feedback
 
         Texture2D generatedTexture;
         Sprite generatedSprite;
+        float pullTightnessRemaining;
+        float launchPulseRemaining;
+        Vector2 launchPulseAnchor;
 
         void Awake()
         {
@@ -62,8 +65,16 @@ namespace Game.Feedback
 
         void LateUpdate()
         {
+            pullTightnessRemaining = Mathf.Max(0f, pullTightnessRemaining - Time.deltaTime);
+            launchPulseRemaining = Mathf.Max(0f, launchPulseRemaining - Time.deltaTime);
+            RefreshNow();
+        }
+
+        /// <summary>RenderTexture tabanlı QA çekimlerinde zincir hizasını anında günceller.</summary>
+        public void RefreshNow()
+        {
             if (chainRenderer == null) return;
-            if (hook == null || endAnchor == null || !IsVisibleState(hook.State))
+            if (hook == null || endAnchor == null || (!IsVisibleState(hook.State) && launchPulseRemaining <= 0f))
             {
                 chainRenderer.enabled = false;
                 return;
@@ -72,6 +83,12 @@ namespace Game.Feedback
             var resolvedStartAnchor = ResolveStartAnchor();
             var start = (Vector2)resolvedStartAnchor.position;
             var end = (Vector2)endAnchor.position;
+            if (hook.State == HookState.InHand && launchPulseRemaining > 0f)
+            {
+                float duration = hook.Tuning != null ? Mathf.Max(0.01f, hook.Tuning.chainResponseDuration) : 0.2f;
+                float retract = 1f - launchPulseRemaining / duration;
+                end = Vector2.Lerp(launchPulseAnchor, start, Mathf.Clamp01(retract));
+            }
             GrappleChainMath.Compute(start, end, out var center, out var angleDeg, out var length);
             if (length <= 0.0001f)
             {
@@ -82,7 +99,17 @@ namespace Game.Feedback
             chainRenderer.enabled = true;
             var rotation = Quaternion.Euler(0f, 0f, angleDeg);
             chainRenderer.transform.rotation = rotation;
-            chainRenderer.size = new Vector2(length, width);
+            float tightness = 0f;
+            var hookTuning = hook.Tuning;
+            float responseDuration = hookTuning != null ? hookTuning.chainResponseDuration : 0f;
+            if (hookTuning != null && responseDuration > 0f)
+            {
+                tightness += hookTuning.chainPullTightness * pullTightnessRemaining / responseDuration;
+                tightness += hookTuning.chainLaunchPulse * launchPulseRemaining / responseDuration;
+            }
+            float tileLength = Mathf.Max(0.01f, 1f - tightness);
+            chainRenderer.size = new Vector2(length * tileLength, width);
+            chainRenderer.transform.localScale = new Vector3(1f / tileLength, 1f, 1f);
             var pivotOffset = GrappleChainMath.ComputePivotOffset(
                 chainRenderer.sprite.pivot,
                 chainRenderer.sprite.rect.size,
@@ -96,6 +123,15 @@ namespace Game.Feedback
 
         void OnStateChanged(HookState state)
         {
+            if (hook != null && hook.Tuning != null)
+            {
+                if (state == HookState.Pulling) pullTightnessRemaining = hook.Tuning.chainResponseDuration;
+                if (state == HookState.Launch)
+                {
+                    launchPulseRemaining = hook.Tuning.chainResponseDuration;
+                    launchPulseAnchor = endAnchor != null ? endAnchor.position : hook.ActivePoint;
+                }
+            }
             ApplyVisibility();
         }
 
@@ -200,7 +236,9 @@ namespace Game.Feedback
 
         void ApplyVisibility()
         {
-            if (chainRenderer != null) chainRenderer.enabled = hook != null && endAnchor != null && IsVisibleState(hook.State);
+            if (chainRenderer != null)
+                chainRenderer.enabled = hook != null && endAnchor != null &&
+                    (IsVisibleState(hook.State) || launchPulseRemaining > 0f);
         }
 
         static bool IsVisibleState(HookState state)
@@ -208,6 +246,7 @@ namespace Game.Feedback
             return state == HookState.Thrown
                 || state == HookState.Stuck
                 || state == HookState.Pulling
+                || state == HookState.Launch
                 || state == HookState.Reeling
                 || state == HookState.Returning;
         }

@@ -61,6 +61,9 @@ MonoBehaviour:
   pullableMaxTime: 2
   pullableReleaseSpeed: 1
   pullableStunDuration: 0.5
+  chainPullTightness: 0.18
+  chainLaunchPulse: 0.14
+  chainResponseDuration: 0.2
   impactFreeze: 0.05
   pullShakeDuration: 0.2
   traumaOnStick: 0.2

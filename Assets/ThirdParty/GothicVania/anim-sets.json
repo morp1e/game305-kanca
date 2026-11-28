@@ -50,6 +50,10 @@
         "frames": [
           12,
           12
+        ],
+        "frameIndices": [
+          12,
+          24
         ]
       },
       {
@@ -94,6 +98,39 @@
         "frames": [
           18,
           19
+        ]
+      },
+      {
+        "name": "pull_hold",
+        "source": "Assets/_Project/Art/Characters/John/john-sheet.png",
+        "fps": 12,
+        "loop": false,
+        "eventFrame": -1,
+        "frames": [
+          20,
+          20
+        ]
+      },
+      {
+        "name": "pull",
+        "source": "Assets/_Project/Art/Characters/John/john-sheet.png",
+        "fps": 12,
+        "loop": true,
+        "eventFrame": -1,
+        "frames": [
+          21,
+          22
+        ]
+      },
+      {
+        "name": "pull_release",
+        "source": "Assets/_Project/Art/Characters/John/john-sheet.png",
+        "fps": 12,
+        "loop": false,
+        "eventFrame": -1,
+        "frames": [
+          23,
+          23
         ]
       }
     ]

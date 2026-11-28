@@ -44,15 +44,19 @@ namespace Game.CameraRig
             float direction = Mathf.Abs(velocity.x) > 0.01f ? Mathf.Sign(velocity.x) : 0f;
             float desiredLookAhead = direction * CameraRigMath.LookAheadDistance(
                 velocity.x, tuning.LookAheadFullSpeed, tuning.LookAheadDistance);
-            if (hook != null && (hook.State == HookState.Pulling || hook.State == HookState.Launch))
+            float hookLookY = 0f;
+            if (hook != null && (hook.State == HookState.Stuck || hook.State == HookState.Pulling || hook.State == HookState.Launch))
             {
                 Vector2 pullDirection = hook.ActivePoint - (Vector2)player.position;
                 if (pullDirection.sqrMagnitude > 0.0001f)
+                {
                     desiredLookAhead += pullDirection.normalized.x * tuning.HookLookAheadDistance;
+                    hookLookY = pullDirection.normalized.y * tuning.HookLookAheadDistance;
+                }
             }
             lookAhead = CameraRigMath.Smooth(lookAhead, desiredLookAhead, tuning.LookAheadResponse, deltaTime);
 
-            float desiredCenter = CameraRigMath.DeadZoneCenter(verticalCenter, player.position.y, tuning.VerticalDeadZone);
+            float desiredCenter = CameraRigMath.DeadZoneCenter(verticalCenter, player.position.y, tuning.VerticalDeadZone) + hookLookY;
             verticalCenter = CameraRigMath.Smooth(verticalCenter, desiredCenter, tuning.LookAheadResponse, deltaTime);
             float fallAmount = velocity.y < 0f
                 ? CameraRigMath.LookAheadDistance(velocity.y, tuning.FallLookFullSpeed, tuning.FallLookDistance)

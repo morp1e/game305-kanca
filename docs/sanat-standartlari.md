@@ -2,7 +2,7 @@
 
 **Sürüm:** v0.3 (2026-11-15) · **Sahibi:** Özenç · **Değişiklik yolu:** öneriyi Özenç'e ilet, onaylanınca sürüm artar.
 
-**v0.3'te ne değişti:** Kılıç artık fırlatılmıyor. Sağ elde yakın dövüş silahı (3 vuruşlu kombo, sol tık), kanca ise sol elde ayrı bir alet (sağ tık). Bu yüzden eski fırlatma animasyonları (`throw`, `pull`, `launch`, `catch`) ve uçan/saplanmış kılıç sprite'ları (`sword_flying`, `sword_stuck`) kaldırıldı. Oyuncu tablosu kolsuz gövdeye göre yenilendi (3.3). Yeni bölümler: kollar ve omuz soketi (3.4), kılıç savuruşu efekti (3.5), kanca başı (3.6), düşmanlar ve boss (4), yer tutucu paketler ve üstünü boyama (6). Karo ölçüleri arasındaki görünür çelişki (128 px karo ile 16 px karo) 2.1'de açıklandı. Kanca menzili 8 kareye güncellendi. Bölüm numaraları kaydı.
+**v0.3'te ne değişti:** Kılıç artık fırlatılmıyor. Sağ elde yakın dövüş silahı (3 vuruşlu kombo, sol tık), kanca ise sol elde ayrı bir alet (sağ tık). Eski kılıç fırlatma akışına ait `throw`, `pull`, `launch`, `catch` animasyonları ve uçan/saplanmış kılıç sprite'ları (`sword_flying`, `sword_stuck`) kaldırıldı. Kanca çekişi için kullanılan John `pull_hold`, `pull` ve `pull_release` klipleri ayrı bir gövde hareketidir (3.3.1). Oyuncu tablosu kolsuz gövdeye göre yenilendi (3.3). Yeni bölümler: kollar ve omuz soketi (3.4), kılıç savuruşu efekti (3.5), kanca başı (3.6), düşmanlar ve boss (4), yer tutucu paketler ve üstünü boyama (6). Karo ölçüleri arasındaki görünür çelişki (128 px karo ile 16 px karo) 2.1'de açıklandı. Kanca menzili 8 kareye güncellendi. Bölüm numaraları kaydı.
 
 Bu belge, çizimlerin ve bölüm tasarımlarının **yeniden çizilmeden veya düzeltilmeden** oyuna girmesi için uyulması gereken kuralları toplar. Unity açmanız gerekmez. Dosyaları ortak klasöre bırakırsınız, oyuna aktarmayı biz yaparız.
 
@@ -102,11 +102,11 @@ Kilise sprint 2 ekip setlerinde ortak kare 64×64 px, PPU 16, pivot alt-ortadır
 
 | Oyun seti | Tasarım kaynağı | Hedef gövde boyu | Hizalama ve klipler |
 |---|---|---:|---|
-| Player, John | Ekip çizimi `char.png` | yaklaşık 40 px | Ayaklar Player collider tabanında. `idle`, `run`, `jump`, `fall`, `land`, `wall_slide`, `hurt`, `death`. Görsel set varken kol rig'i gizlenir. |
+| Player, John | Ekip çizimi `char.png` ve kanca çekiş şeridi | yaklaşık 50 px | 64×64 kare, 16 PPU, alt-orta pivot. Önceki 1,25 oyun içi boyut ayarı karelere en yakın örneklemeyle işlenir; runtime visualScale 1 kalır. Ayaklar Player collider tabanında. `idle`, `run`, `jump`, `fall`, `land`, `wall_slide`, `hurt`, `death`, `pull_hold`, `pull`, `pull_release`. Görsel set varken kol rig'i gizlenir. |
 | Flyer, Banshee | Ekip çizimi `enemy2.png` | yaklaşık 48 px | Uçuşta gövde merkezi Flyer collider merkeziyle hizalanır. `idle`, `fly`, `windup`, `attack`, `recover`, `hurt`, `death`. |
 | Spitter, Kan Muridi | Ekip çizimi `enemy1.png` içindeki Lazzaro tasarımı | yaklaşık 44 px | Ayaklar Spitter collider tabanında. `idle`, `windup`, `attack`, `recover`, `hurt`, `death`; `walk` klibi idle döngüsünü kullanır. Kan küresi ayrı üç karelik sprite setidir. |
 
-Piksel model sheet'leri ve şeritler ekip tarafından onaylanan kaynaklardır. Yeşil anahtar temizliği, 8 px örnekleme, 24 renge indirgeme ve ortak tuvale yerleştirme teslim betiğiyle yapılmıştır. Kan Muridi'nin saldırı şeridinde 1-2 hazırlık, 3 fırlatma, 4 toparlanma karesidir. John'un duvar şeridindeki taş duvar sprite'a alınmaz.
+Piksel model sheet'leri ve şeritler ekip tarafından onaylanan kaynaklardır. Yeşil anahtar temizliği, 8 px örnekleme, 24 renge indirgeme ve ortak tuvale yerleştirme teslim betiğiyle yapılmıştır. Kan Muridi'nin saldırı şeridinde 1-2 hazırlık, 3 fırlatma, 4 toparlanma karesidir. John'un kanca şeridinde 1 tutunma, 2-3 çekiş döngüsü, 4 bırakış karesidir; düşüş klibinde en az iki farklı poz kullanılır ve iniş klibi yere temasla başlar. John'un duvar şeridindeki taş duvar sprite'a alınmaz.
 
 ### 3.4 Kollar ve omuz soketi
 

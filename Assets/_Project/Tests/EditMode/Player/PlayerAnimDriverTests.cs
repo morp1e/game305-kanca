@@ -1,4 +1,5 @@
 using System.Reflection;
+using Game.Hook;
 using Game.Player;
 using Game.Visual;
 using NUnit.Framework;
@@ -30,6 +31,34 @@ namespace Game.Tests
             Assert.AreEqual(
                 PlayerAnimDriver.SelectClip(Vector2.right, true, false, false, false, 0.1f),
                 PlayerAnimDriver.SelectClip(Vector2.left, true, false, false, false, 0.1f));
+        }
+
+        [Test]
+        public void HookStateSelectsGripAndFlightClips()
+        {
+            Assert.AreEqual("pull_hold", PlayerAnimDriver.SelectHookClip(HookState.Stuck));
+            Assert.AreEqual("pull", PlayerAnimDriver.SelectHookClip(HookState.Pulling));
+            Assert.IsNull(PlayerAnimDriver.SelectHookClip(HookState.Launch));
+            Assert.IsNull(PlayerAnimDriver.SelectHookClip(HookState.InHand));
+        }
+
+        [Test]
+        public void PullLeanCompensatesForAuthoredSpriteAngleAndClampsMismatch()
+        {
+            Vector2 drawnRight = new Vector2(Mathf.Sin(40f * Mathf.Deg2Rad), Mathf.Cos(40f * Mathf.Deg2Rad));
+            Vector2 drawnLeft = new Vector2(-drawnRight.x, drawnRight.y);
+            Assert.That(PlayerAnimDriver.PullRootLean(drawnRight, 1, 40f, 12f), Is.EqualTo(0f).Within(0.01f));
+            Assert.That(PlayerAnimDriver.PullRootLean(drawnLeft, -1, 40f, 12f), Is.EqualTo(0f).Within(0.01f));
+            Assert.That(Mathf.Abs(PlayerAnimDriver.PullRootLean(Vector2.up, 1, 40f, 12f)), Is.EqualTo(12f).Within(0.01f));
+        }
+
+        [Test]
+        public void LandingClipRequiresAirborneContactOutsideHookAndHurtStates()
+        {
+            Assert.IsTrue(PlayerAnimDriver.CanPlayLanding(true, false, false));
+            Assert.IsFalse(PlayerAnimDriver.CanPlayLanding(false, false, false));
+            Assert.IsFalse(PlayerAnimDriver.CanPlayLanding(true, true, false));
+            Assert.IsFalse(PlayerAnimDriver.CanPlayLanding(true, false, true));
         }
 
         [Test]

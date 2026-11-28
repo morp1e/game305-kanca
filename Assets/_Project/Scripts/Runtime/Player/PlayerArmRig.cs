@@ -21,6 +21,7 @@ namespace Game.Player
         bool initialized;
 
         public int Facing { get; private set; } = 1;
+        public PlayerRigTuning Tuning => tuning;
         public Transform SwordArmPivot => swordArmPivot;
         public Transform HookHandTip => hookArmPivot != null ? hookArmPivot.Find("HandTip") : null;
         public Transform SwordHandTip => swordArmPivot != null ? swordArmPivot.Find("HandTip") : null;

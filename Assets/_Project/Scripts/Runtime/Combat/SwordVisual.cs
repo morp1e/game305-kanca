@@ -35,10 +35,30 @@ namespace Game.Combat
         float lastAlpha;
         float lastHandTipDistance;
         bool hasSmearGeometry;
+        bool bladeSuppressed;
+        bool slashActive;
         Color defaultSparkColor = Color.white;
         Color slashBaseColor = Color.white;
         Color activeSlashColor = Color.white;
         public int CurrentSpriteFrame { get; private set; } = -1;
+
+        public void SetBladeSuppressed(bool suppressed)
+        {
+            bladeSuppressed = suppressed;
+            UpdateBladeVisibility();
+        }
+
+        void SetSlashActive(bool active)
+        {
+            slashActive = active;
+            UpdateBladeVisibility();
+        }
+
+        void UpdateBladeVisibility()
+        {
+            if (bladeSpriteRenderer != null)
+                bladeSpriteRenderer.enabled = bladeSprite != null && (slashActive || !bladeSuppressed);
+        }
 
         void Awake()
         {
@@ -122,6 +142,7 @@ namespace Game.Combat
         public void BeginSlash(int step, Vector2 origin, float aimAngle, float arc, float windup,
             float activeDuration, float handTipDistance)
         {
+            SetSlashActive(true);
             transform.position = origin;
             if (proceduralRoutine != null) StopCoroutine(proceduralRoutine);
             StopSprites();
@@ -178,6 +199,7 @@ namespace Game.Combat
                 yield return Procedural(aim, arc, active, handTipDistance);
             }
             ClearMesh(); proceduralRoutine = null;
+            SetSlashActive(false);
         }
 
         IEnumerator Procedural(float aimAngle, float arc, float duration, float handTipDistance)
@@ -265,7 +287,7 @@ namespace Game.Combat
         {
             if (bladeSpriteRenderer == null) return;
             bladeSpriteRenderer.sprite = bladeSprite;
-            bladeSpriteRenderer.enabled = bladeSprite != null;
+            UpdateBladeVisibility();
             bladeSpriteRenderer.sortingOrder = 3;
             if (bladeSprite != null && tuning != null)
             {

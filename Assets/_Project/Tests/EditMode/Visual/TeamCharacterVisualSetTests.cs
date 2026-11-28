@@ -1,6 +1,7 @@
 using System.IO;
 using System.Linq;
 using Game.Editor.Import;
+using Game.Visual;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.Animations;
@@ -24,9 +25,25 @@ namespace Game.Tests
         public void JohnHasRuntimeClipsOnUniformBottomCenterSixteenPpuFrames()
         {
             AnimSetRow row = ReadSet("Assets/_Project/Data/Visual/Player.asset");
-            AssertClips(row, "idle", "run", "jump", "fall", "land", "wall_slide", "hurt", "death");
-            Assert.AreEqual(20, ReadSidecar(JohnSheet).frames);
-            AssertSheet(JohnSheet, new Vector2(.5f, 0f), 40, 42);
+            AssertClips(row, "idle", "run", "jump", "fall", "land", "wall_slide", "hurt", "death", "pull_hold", "pull", "pull_release");
+            Assert.AreEqual(1f, row.visualScale, .001f);
+            Assert.AreEqual(25, ReadSidecar(JohnSheet).frames);
+            AssertSheet(JohnSheet, new Vector2(.5f, 0f), 49, 52);
+
+            SpriteAnimSet set = AssetDatabase.LoadAssetAtPath<SpriteAnimSet>("Assets/_Project/Data/Visual/Player.asset");
+            Assert.AreEqual(2, set.Find("fall").frames.Length);
+            Assert.AreNotEqual(set.Find("fall").frames[0], set.Find("fall").frames[1]);
+        }
+
+        [Test]
+        public void JohnPullAndFallClipsUseDistinctDesignedFrames()
+        {
+            AnimSetRow row = ReadSet("Assets/_Project/Data/Visual/Player.asset");
+            Assert.AreEqual(new[] { 20, 20 }, row.clips.Single(clip => clip.name == "pull_hold").frames);
+            Assert.AreEqual(new[] { 21, 22 }, row.clips.Single(clip => clip.name == "pull").frames);
+            Assert.AreEqual(new[] { 23, 23 }, row.clips.Single(clip => clip.name == "pull_release").frames);
+            Assert.AreEqual(new[] { 12, 12 }, row.clips.Single(clip => clip.name == "fall").frames);
+            Assert.AreEqual(new[] { 12, 24 }, row.clips.Single(clip => clip.name == "fall").frameIndices);
         }
 
         [Test]

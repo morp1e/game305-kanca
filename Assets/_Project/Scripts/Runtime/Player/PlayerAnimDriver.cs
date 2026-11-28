@@ -1,5 +1,8 @@
+using System;
 using Game.Visual;
 using Game.Level;
+using Game.Hook;
+using Game.Combat;
 using UnityEngine;
 
 namespace Game.Player
@@ -11,13 +14,25 @@ namespace Game.Player
         [SerializeField, Tooltip("Oyuncu hasar ve ölüm durumu.")] PlayerHealth health;
         [SerializeField, Tooltip("Yön bilgisi için kol rig'i.")] PlayerArmRig armRig;
         [SerializeField, Tooltip("Animasyon setini oynatan bileşen.")] SpriteAnimPlayer animPlayer;
+        [SerializeField, Tooltip("Kanca durumlarını sağlayan oyuncu kancası.")] GrappleHook hook;
+        [SerializeField, Tooltip("Kanca kullanırken ayrı kılıç ucunu saklayan görsel.")] SwordVisual swordVisual;
         [SerializeField, Min(0f), Tooltip("Bu yatay hızın üstünde koşu klibi oynar.")] float runSpeedThreshold = 0.1f;
 
         float hurtRemaining;
+        float landRemaining;
+        float pullReleaseRemaining;
+        float visualLeanVelocity;
+        float visualStretchVelocity;
+        float visualStretch;
+        float baseLean;
+        Vector3 baseVisualScale = Vector3.one;
         bool dead;
+        bool basePoseCaptured;
+        bool hasBeenAirborne;
         RespawnController respawn;
 
         public string ActiveClipName { get; private set; }
+        public event Action VisualPoseUpdated;
 
         public static string SelectClip(
             Vector2 velocity,
@@ -36,6 +51,28 @@ namespace Game.Player
 
         public static bool IsFacingLeft(int facing) => facing < 0;
 
+        public static float PullRootLean(Vector2 pullDirection, int facing, float spriteLeanDegrees, float maxAddedLeanDegrees)
+        {
+            if (pullDirection.sqrMagnitude <= Mathf.Epsilon) return 0f;
+            int direction = facing < 0 ? -1 : 1;
+            pullDirection.Normalize();
+            float drawnAngle = Mathf.Atan2(pullDirection.x * direction, pullDirection.y) * Mathf.Rad2Deg;
+            return direction * Mathf.Clamp(spriteLeanDegrees - drawnAngle, -maxAddedLeanDegrees, maxAddedLeanDegrees);
+        }
+
+        public static bool CanPlayLanding(bool hasBeenAirborne, bool hookActive, bool isHurt) =>
+            hasBeenAirborne && !hookActive && !isHurt;
+
+        public static string SelectHookClip(HookState state)
+        {
+            switch (state)
+            {
+                case HookState.Stuck: return "pull_hold";
+                case HookState.Pulling: return "pull";
+                default: return null;
+            }
+        }
+
         public float PlayDeath(float maximumDuration)
         {
             if (animPlayer == null) return 0f;
@@ -53,6 +90,9 @@ namespace Game.Player
         {
             dead = false;
             hurtRemaining = 0f;
+            landRemaining = 0f;
+            hasBeenAirborne = false;
+            pullReleaseRemaining = 0f;
             ActiveClipName = null;
             Play("idle");
         }
@@ -63,7 +103,18 @@ namespace Game.Player
             if (health == null) health = GetComponentInParent<PlayerHealth>();
             if (armRig == null) armRig = GetComponentInParent<PlayerArmRig>();
             if (animPlayer == null) animPlayer = GetComponent<SpriteAnimPlayer>();
+            if (hook == null) hook = GetComponentInParent<GrappleHook>();
+            if (swordVisual == null)
+            {
+                PlayerMotor player = GetComponentInParent<PlayerMotor>();
+                if (player != null) swordVisual = player.GetComponentInChildren<SwordVisual>(true);
+            }
             respawn = GetComponentInParent<RespawnController>();
+        }
+
+        void Start()
+        {
+            CaptureBaseVisualPose();
         }
 
         void OnEnable()
@@ -73,6 +124,9 @@ namespace Game.Player
                 health.Damaged += HandleDamaged;
                 health.Died += HandleDied;
             }
+            if (hook != null) hook.StateChanged += HandleHookStateChanged;
+            if (motor != null) motor.Landed += HandleLanded;
+            UpdateBladeSuppression();
         }
 
         void OnDisable()
@@ -82,6 +136,9 @@ namespace Game.Player
                 health.Damaged -= HandleDamaged;
                 health.Died -= HandleDied;
             }
+            if (hook != null) hook.StateChanged -= HandleHookStateChanged;
+            if (motor != null) motor.Landed -= HandleLanded;
+            if (swordVisual != null) swordVisual.SetBladeSuppressed(false);
         }
 
         void Update()
@@ -98,6 +155,7 @@ namespace Game.Player
             }
 
             if (health != null && health.CurrentHealth <= 0f) dead = true;
+            if (!motor.IsGrounded) hasBeenAirborne = true;
             string clip;
             if (dead)
             {
@@ -112,26 +170,51 @@ namespace Game.Player
             else
             {
                 hurtRemaining = Mathf.Max(0f, hurtRemaining - Time.deltaTime);
-                clip = SelectClip(
-                    motor.Velocity,
-                    motor.IsGrounded,
-                    motor.IsWallSliding,
-                    hurtRemaining > 0f,
-                    false,
-                    runSpeedThreshold);
+                landRemaining = Mathf.Max(0f, landRemaining - Time.deltaTime);
+                bool isHurt = hurtRemaining > 0f;
+                if (isHurt) pullReleaseRemaining = 0f;
+                if (landRemaining > 0f && !isHurt && (hook == null || hook.State == HookState.InHand))
+                {
+                    clip = "land";
+                    landRemaining = Mathf.Max(0f, landRemaining - Time.deltaTime);
+                }
+                else if (pullReleaseRemaining > 0f && !isHurt)
+                {
+                    clip = "pull_release";
+                    pullReleaseRemaining = Mathf.Max(0f, pullReleaseRemaining - Time.deltaTime);
+                }
+                else
+                {
+                    string hookClip = hook != null ? SelectHookClip(hook.State) : null;
+                    clip = !isHurt && hookClip != null
+                        ? hookClip
+                        : SelectClip(
+                            motor.Velocity,
+                            motor.IsGrounded,
+                            motor.IsWallSliding,
+                            isHurt,
+                            false,
+                            runSpeedThreshold);
+                }
             }
+
+            ApplyPullVisualPose(Time.deltaTime);
+            UpdateBladeSuppression();
 
             if (clip == "death")
             {
                 Play(clip);
+                VisualPoseUpdated?.Invoke();
                 return;
             }
             if (clip == "hurt")
             {
                 Play(clip, hurtRemaining);
+                VisualPoseUpdated?.Invoke();
                 return;
             }
             Play(clip);
+            VisualPoseUpdated?.Invoke();
         }
 
         void HandleDamaged()
@@ -140,6 +223,84 @@ namespace Game.Player
         }
 
         void HandleDied() => dead = true;
+
+        void HandleLanded()
+        {
+            bool hookActive = hook != null && hook.State != HookState.InHand;
+            if (animPlayer == null || !CanPlayLanding(hasBeenAirborne, hookActive, hurtRemaining > 0f)) return;
+            hasBeenAirborne = false;
+            landRemaining = animPlayer.GetClipDuration("land");
+            if (landRemaining > 0f) Play("land", landRemaining);
+        }
+
+        void HandleHookStateChanged(HookState state)
+        {
+            if (dead) return;
+            if (state == HookState.Launch)
+            {
+                PlayerRigTuning tuning = VisualTuning;
+                pullReleaseRemaining = tuning != null ? tuning.pullReleaseDuration : 0f;
+                if (pullReleaseRemaining > 0f) Play("pull_release", pullReleaseRemaining);
+                else Play("pull_release");
+            }
+            else
+            {
+                string hookClip = SelectHookClip(state);
+                if (hookClip != null) Play(hookClip);
+            }
+            UpdateBladeSuppression();
+        }
+
+        PlayerRigTuning VisualTuning => armRig != null ? armRig.Tuning : null;
+
+        void CaptureBaseVisualPose()
+        {
+            baseVisualScale = transform.localScale;
+            baseLean = transform.localEulerAngles.z;
+            basePoseCaptured = true;
+        }
+
+        void ApplyPullVisualPose(float deltaTime)
+        {
+            if (!basePoseCaptured) CaptureBaseVisualPose();
+            PlayerRigTuning tuning = VisualTuning;
+            float targetLean = 0f;
+            float targetStretch = 0f;
+            if (hook != null && motor != null && hook.State == HookState.Pulling && tuning != null)
+            {
+                Vector2 pullDirection = hook.ActivePoint - motor.Position;
+                if (pullDirection.sqrMagnitude > Mathf.Epsilon)
+                {
+                    pullDirection.Normalize();
+                    targetLean = PullRootLean(pullDirection, armRig != null ? armRig.Facing : 1,
+                        tuning.pullSpriteLeanDegrees, tuning.maxPullLeanDegrees);
+                }
+
+                float speed01 = Mathf.Clamp01(motor.Velocity.magnitude / Mathf.Max(float.Epsilon, tuning.pullPoseMaxSpeed));
+                targetStretch = tuning.maxPullStretch * speed01;
+            }
+
+            float smoothTime = tuning != null ? tuning.pullPoseSmoothTime : 0f;
+            float currentLean = Mathf.SmoothDampAngle(transform.localEulerAngles.z, baseLean + targetLean,
+                ref visualLeanVelocity, smoothTime, Mathf.Infinity, deltaTime);
+            visualStretch = Mathf.SmoothDamp(visualStretch, targetStretch, ref visualStretchVelocity,
+                smoothTime, Mathf.Infinity, deltaTime);
+            transform.localRotation = Quaternion.Euler(0f, 0f, currentLean);
+
+            float squash = tuning != null ? tuning.maxPullHorizontalSquash : 0f;
+            float stretchScale = Mathf.Max(0f, 1f + visualStretch);
+            transform.localScale = new Vector3(
+                baseVisualScale.x * Mathf.Max(0f, 1f - visualStretch * squash),
+                baseVisualScale.y * stretchScale,
+                baseVisualScale.z);
+        }
+
+        void UpdateBladeSuppression()
+        {
+            if (swordVisual == null) return;
+            bool hookActive = (hook != null && hook.State != HookState.InHand) || pullReleaseRemaining > 0f;
+            swordVisual.SetBladeSuppressed(hookActive);
+        }
 
         void Play(string clipName)
         {

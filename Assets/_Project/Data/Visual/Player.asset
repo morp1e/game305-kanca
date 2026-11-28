@@ -43,6 +43,7 @@ MonoBehaviour:
   - name: fall
     frames:
     - {fileID: 2957749344381369849, guid: df959bb895b8d4a61948a56ac974870d, type: 3}
+    - {fileID: 1337499955, guid: df959bb895b8d4a61948a56ac974870d, type: 3}
     fps: 12
     loop: 1
     eventFrame: -1
@@ -72,6 +73,25 @@ MonoBehaviour:
     - {fileID: -4719045611389284362, guid: df959bb895b8d4a61948a56ac974870d, type: 3}
     fps: 12
     loop: 1
+    eventFrame: -1
+  - name: pull_hold
+    frames:
+    - {fileID: -8601406524756420312, guid: df959bb895b8d4a61948a56ac974870d, type: 3}
+    fps: 12
+    loop: 0
+    eventFrame: -1
+  - name: pull
+    frames:
+    - {fileID: -2611389522051455903, guid: df959bb895b8d4a61948a56ac974870d, type: 3}
+    - {fileID: 700313723, guid: df959bb895b8d4a61948a56ac974870d, type: 3}
+    fps: 12
+    loop: 1
+    eventFrame: -1
+  - name: pull_release
+    frames:
+    - {fileID: -1492208806, guid: df959bb895b8d4a61948a56ac974870d, type: 3}
+    fps: 12
+    loop: 0
     eventFrame: -1
   visualOffset: {x: 0, y: 0}
   visualScale: 1

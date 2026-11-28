@@ -57,6 +57,11 @@ namespace Game.Hook
         [Tooltip("Hafif hedef varışındaki bırakma hızı, u/s. Ö: oynayarak ayarlanacak.")] [Min(0f)] public float pullableReleaseSpeed = 1f;
         [Tooltip("Hafif hedef varışındaki sıfır hasarlı sersemletme süresi, s. Kılıcın hazırlık + vuruşu 0,19 s; 0,5 s ile çek-ve-vur oturur. Ö: oynayarak ayarlanacak.")] [Min(0f)] public float pullableStunDuration = 0.5f;
 
+        [Header("Zincir görsel tepkisi")]
+        [Tooltip("Çekiş başında zincir halkalarının sıkılaşma oranı.")] [Range(0f, 0.5f)] public float chainPullTightness = 0.18f;
+        [Tooltip("Fırlama anındaki kısa zincir tepkisinin miktarı.")] [Range(0f, 0.5f)] public float chainLaunchPulse = 0.14f;
+        [Tooltip("Zincir tepkisinin sönme süresi, saniye.")] [Min(0.01f)] public float chainResponseDuration = 0.2f;
+
         [Header("His/sarsıntı")]
         [Tooltip("Saplanma anındaki yerel donma süresi, s. C: Celeste.")]
         public float impactFreeze = 0.05f;

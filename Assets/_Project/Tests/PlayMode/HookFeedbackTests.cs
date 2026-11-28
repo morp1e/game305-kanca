@@ -13,7 +13,7 @@ namespace Game.Tests
 {
     public class HookFeedbackTests
     {
-        GameObject floor, wall, player, hookVisual, cameraObject;
+        GameObject floor, wall, player, hookVisual, cameraObject, reticle;
         PlayerInputReader input;
         GrappleHook hook;
         HookFeedback feedback;
@@ -37,6 +37,8 @@ namespace Game.Tests
             cameraObject = new GameObject("Camera"); cameraObject.transform.position = new Vector3(0f, 0f, -10f);
             var cam = cameraObject.AddComponent<Camera>(); cam.orthographic = true;
             hookVisual = new GameObject("GrappleHookVisual");
+            reticle = new GameObject("Reticle");
+            reticle.AddComponent<SpriteRenderer>();
             kickEvent = ScriptableObject.CreateInstance<Vector2Event>(); kickEvent.Register(_ => kickCount++);
             player = new GameObject("Player") { layer = LayerMask.NameToLayer("Player") };
             player.SetActive(false); player.transform.position = new Vector3(0f, 1f, 0f);
@@ -46,6 +48,7 @@ namespace Game.Tests
             SetField(motor, "tuning", ScriptableObject.CreateInstance<PlayerMovementTuning>()); SetField(motor, "input", input);
             SetField(hook, "tuning", ScriptableObject.CreateInstance<GrappleHookTuning>()); SetField(hook, "input", input);
             SetField(hook, "body", motor); SetField(hook, "hookVisual", hookVisual.transform); SetField(hook, "aimCamera", cam);
+            SetField(hook, "reticle", reticle.transform);
             SetField(feedback, "hook", hook); SetField(feedback, "hookVisual", hookVisual.transform); SetField(feedback, "kickEvent", kickEvent);
             player.SetActive(true); trail = feedback.GetComponentInChildren<TrailRenderer>();
             Assert.That(hookVisual.activeSelf, Is.False, "InHand durumunda kanca görseli gizli olmalı");
@@ -55,12 +58,12 @@ namespace Game.Tests
         [TearDown]
         public void Clean()
         {
-            foreach (var go in new[] { player, hookVisual, wall, floor, cameraObject }) Object.Destroy(go);
+            foreach (var go in new[] { player, hookVisual, reticle, wall, floor, cameraObject }) Object.Destroy(go);
             if (kickEvent != null) Object.Destroy(kickEvent);
         }
 
         [UnityTest]
-        public IEnumerator SurfacePull_UpdatesTrailAndRaisesOneKick()
+        public IEnumerator SurfacePull_RaisesOneKickWithoutTrailAndShowsHook()
         {
             for (var i = 0; i < 30; i++) yield return new WaitForFixedUpdate();
             var screen = (Vector2)cameraObject.GetComponent<Camera>().WorldToScreenPoint(new Vector2(12f, 1f));
@@ -82,11 +85,28 @@ namespace Game.Tests
             };
             typeof(GrappleHook).GetMethod("FireHook", Private).Invoke(hook, null);
             for (var i = 0; i < 100 && hook.State != HookState.InHand; i++) yield return new WaitForFixedUpdate();
-            Assert.That(sawThrown, Is.True, "Thrown durumunda iz açık olmalı");
+            Assert.That(sawThrown, Is.False, "Thrown durumunda zincirin yanında ikinci bir iz çizilmemeli");
             Assert.That(sawThrownVisual, Is.True, "Thrown durumunda kanca görseli görünür olmalı");
             Assert.That(kickCount, Is.EqualTo(1), "yüzey çekiş itkisi bir kez yükseltilmeli");
             Assert.That(hook.State, Is.EqualTo(HookState.InHand));
             Assert.That(trail.emitting, Is.False, "InHand durumunda iz kapalı olmalı");
+        }
+
+        [UnityTest]
+        public IEnumerator AimReticleIsHiddenAfterThrowUntilHookReturnsToHand()
+        {
+            var renderer = reticle.GetComponent<SpriteRenderer>();
+            Assert.That(renderer.enabled, Is.True, "Nişangah eldeyken görünür olmalı");
+            var changeState = typeof(GrappleHook).GetMethod("ChangeState", Private);
+            changeState.Invoke(hook, new object[] { HookState.Thrown });
+            Assert.That(renderer.enabled, Is.False, "Atıştan sonra nişan işareti hedefte kalmamalı");
+            changeState.Invoke(hook, new object[] { HookState.Stuck });
+            Assert.That(renderer.enabled, Is.False, "Tutunmada hedef işareti kanca ucunda görünmemeli");
+            changeState.Invoke(hook, new object[] { HookState.Launch });
+            Assert.That(renderer.enabled, Is.False, "Bırakışta hedef işareti görünmemeli");
+            hook.ResetToHand();
+            Assert.That(renderer.enabled, Is.True, "Kanca ele dönünce nişangah yeniden görünmeli");
+            yield return null;
         }
     }
 }

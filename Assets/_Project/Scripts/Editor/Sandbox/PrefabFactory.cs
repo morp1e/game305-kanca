@@ -410,8 +410,13 @@ namespace Game.Editor.Sandbox
         static PlayerRigTuning Tuning(string path)
         {
             var asset = AssetDatabase.LoadAssetAtPath<PlayerRigTuning>(path);
-            if (asset != null) return asset;
-            asset = ScriptableObject.CreateInstance<PlayerRigTuning>(); AssetDatabase.CreateAsset(asset, path); return asset;
+            if (asset == null)
+            {
+                asset = ScriptableObject.CreateInstance<PlayerRigTuning>();
+                AssetDatabase.CreateAsset(asset, path);
+            }
+            EditorUtility.SetDirty(asset);
+            return asset;
         }
 
         static void SavePrefab(GameObject go, string path)

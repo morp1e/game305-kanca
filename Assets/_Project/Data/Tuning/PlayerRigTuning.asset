@@ -19,3 +19,11 @@ MonoBehaviour:
   angleSnapDegrees: 0
   facingDeadZone: 0.15
   swordRestAngle: 0
+  hookHandOffset: {x: 0, y: -0.5}
+  pullSpriteLeanDegrees: 40
+  maxPullLeanDegrees: 12
+  maxPullStretch: 0.1
+  maxPullHorizontalSquash: 0.04
+  pullPoseSmoothTime: 0.08
+  pullPoseMaxSpeed: 30
+  pullReleaseDuration: 0.12

@@ -5,6 +5,9 @@ using Game.Editor.Level;
 using Game.Editor.Import;
 using Game.Editor.Sandbox;
 using Game.Editor.UI;
+using Game.Hook;
+using Game.Player;
+using Game.VFX;
 using UnityEditor;
 using UnityEngine;
 
@@ -20,6 +23,8 @@ namespace Game.Editor.Build
         [MenuItem("Tools/Kanca/Tum Icerigi Kur")]
         public static void BuildAllContent()
         {
+            Step("Kanca çekişi görsel ayarları", ConfigurePullVisualTuning);
+            Step("Ekip karakter sprite sheetleri", PrefabFactory.PrepareTeamVisualSheets);
             Step("Animasyon setleri", SpriteAnimSetBuilder.BuildFromMenu);
             Step("Oyun hissi VFX ayarı", Game.Editor.VFX.FeelVfxFactory.CreateTuning);
             Step("Oyuncu ve savaş prefabları", PrefabFactory.BuildMenu);
@@ -42,6 +47,31 @@ namespace Game.Editor.Build
             Step("QA Sandbox", Game.Editor.QA.SandboxQaFactory.Build);
             AssetDatabase.SaveAssets();
             Debug.Log("[ContentPipeline] Tüm içerik kuruldu.");
+        }
+
+        static void ConfigurePullVisualTuning()
+        {
+            var rig = AssetDatabase.LoadAssetAtPath<PlayerRigTuning>("Assets/_Project/Data/Tuning/PlayerRigTuning.asset");
+            if (rig != null)
+            {
+                rig.pullSpriteLeanDegrees = 40f;
+                rig.maxPullLeanDegrees = 12f;
+                EditorUtility.SetDirty(rig);
+            }
+            var hook = AssetDatabase.LoadAssetAtPath<GrappleHookTuning>("Assets/_Project/Data/Tuning/GrappleHookTuning.asset");
+            if (hook != null)
+            {
+                hook.chainPullTightness = 0.18f;
+                hook.chainLaunchPulse = 0.14f;
+                hook.chainResponseDuration = 0.2f;
+                EditorUtility.SetDirty(hook);
+            }
+            var feel = AssetDatabase.LoadAssetAtPath<FeelVfxTuning>("Assets/_Project/Data/Tuning/FeelVfxTuning.asset");
+            if (feel != null)
+            {
+                feel.hookDustCount = 0f;
+                EditorUtility.SetDirty(feel);
+            }
         }
 
         static void Step(string label, System.Action action)

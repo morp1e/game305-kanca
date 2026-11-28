@@ -24,11 +24,18 @@ namespace Game.Hook
         public HookState State { get; private set; } = HookState.InHand;
         public LayerMask HookableLayers => tuning != null ? tuning.hookableLayers : 0;
         public HookPullable ActivePullable => activePullable;
+        public Transform HookVisual => hookVisual;
         public Vector2 AimPoint => input != null && aimCamera != null ? input.PointerWorld(aimCamera) : (Vector2)transform.position;
         public Transform AimReticle => reticle;
         public Vector2 ActivePoint { get; private set; }
+        public GrappleHookTuning Tuning => tuning;
         public Vector2 ActiveNormal { get; private set; }
+        public float PullElapsed => pullElapsed;
+        public float PullProgress => pullStartDistance <= Mathf.Epsilon
+            ? 1f
+            : Mathf.Clamp01(1f - Vector2.Distance(body != null ? body.Position : transform.position, ActivePoint) / pullStartDistance);
         public event Action<HookState> StateChanged;
+        public event Action<float> PullProgressChanged;
         public event Action<Collider2D> NonHookableHit;
 
         readonly RaycastHit2D[] pullHits = new RaycastHit2D[8];
@@ -275,6 +282,7 @@ namespace Game.Hook
             else body.Velocity = direction * speed;
 
             pullElapsed += dt;
+            PullProgressChanged?.Invoke(progress);
             if (pullElapsed >= tuning.maxPullTime) ChangeState(HookState.Launch);
         }
 

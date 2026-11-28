@@ -12,6 +12,7 @@ namespace Game.Editor.Visual
     public static class PropsVisualFactory
     {
         const string PlayerPrefabPath = "Assets/_Project/Prefabs/Player.prefab";
+        const string PlayerRigPrefabPath = "Assets/_Project/Prefabs/PlayerRig.prefab";
         const string HookHeadPath = "Assets/_Project/Art/Props/Hook/hook_head.png";
         const string ChainPath = "Assets/_Project/Art/Props/Hook/chain_link.png";
         const string DustPath = "Assets/_Project/Art/Props/Hook/impact_dust.png";
@@ -22,15 +23,18 @@ namespace Game.Editor.Visual
         public static void Build()
         {
             ImportProps();
-            GameObject prefab = PrefabUtility.LoadPrefabContents(PlayerPrefabPath);
-            try
+            foreach (string prefabPath in new[] { PlayerPrefabPath, PlayerRigPrefabPath })
             {
-                ConfigurePlayer(prefab);
-                PrefabUtility.SaveAsPrefabAsset(prefab, PlayerPrefabPath);
-            }
-            finally
-            {
-                PrefabUtility.UnloadPrefabContents(prefab);
+                GameObject prefab = PrefabUtility.LoadPrefabContents(prefabPath);
+                try
+                {
+                    ConfigurePlayer(prefab);
+                    PrefabUtility.SaveAsPrefabAsset(prefab, prefabPath);
+                }
+                finally
+                {
+                    PrefabUtility.UnloadPrefabContents(prefab);
+                }
             }
 
             AssetDatabase.SaveAssets();
@@ -46,15 +50,17 @@ namespace Game.Editor.Visual
             Sprite[] slashFrames = LoadFrames(SlashPath, 3);
 
             GrappleHook hook = player.GetComponent<GrappleHook>();
+            if (hook == null) hook = player.GetComponentInChildren<GrappleHook>(true);
             Transform hookVisual = GetAssignedTransform(hook, "hookVisual");
-            if (hookVisual == null) throw new InvalidOperationException("Player.prefab içinde hookVisual eksik.");
+            if (hookVisual == null) throw new InvalidOperationException("Oyuncu prefab'ında hookVisual eksik.");
             SpriteRenderer hookRenderer = hookVisual.GetComponentInChildren<SpriteRenderer>();
             if (hookRenderer == null) hookRenderer = hookVisual.gameObject.AddComponent<SpriteRenderer>();
             hookRenderer.sprite = hookHead;
             hookVisual.localScale = Vector3.one;
 
             GrappleChainVisual chain = player.GetComponent<GrappleChainVisual>();
-            if (chain == null) throw new InvalidOperationException("Player.prefab içinde GrappleChainVisual eksik.");
+            if (chain == null) chain = player.GetComponentInChildren<GrappleChainVisual>(true);
+            if (chain == null) throw new InvalidOperationException("Oyuncu prefab'ında GrappleChainVisual eksik.");
             var chainSerialized = new SerializedObject(chain);
             chainSerialized.FindProperty("hook").objectReferenceValue = hook;
             chainSerialized.FindProperty("endAnchor").objectReferenceValue = hookVisual;
@@ -70,8 +76,9 @@ namespace Game.Editor.Visual
                 var dustRenderer = dustObject.AddComponent<SpriteRenderer>();
                 dust = dustObject.AddComponent<HookImpactDustVisual>();
                 dustRenderer.enabled = false;
-                dustRenderer.sortingOrder = 4;
             }
+            SpriteRenderer impactDustRenderer = dust.GetComponent<SpriteRenderer>();
+            if (impactDustRenderer != null) impactDustRenderer.sortingOrder = -2;
             var dustVisual = new SerializedObject(dust);
             dustVisual.FindProperty("hook").objectReferenceValue = hook;
             dustVisual.FindProperty("spriteRenderer").objectReferenceValue = dust.GetComponent<SpriteRenderer>();
@@ -81,6 +88,7 @@ namespace Game.Editor.Visual
 
             SwordVisual swordVisual = player.GetComponentInChildren<SwordVisual>();
             PlayerArmRig armRig = player.GetComponent<PlayerArmRig>();
+            if (armRig == null) armRig = player.GetComponentInChildren<PlayerArmRig>(true);
             Transform swordArm = GetAssignedTransform(armRig, "swordArmPivot");
             Transform handTip = swordArm != null ? swordArm.Find("HandTip") : null;
             if (swordVisual == null || handTip == null)
