@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ebdc50ca4afb4c848e170ea52a7cc7df, type: 3}
+  m_Name: NecroswordPostFxTuning
+  m_EditorClassIdentifier: Game.Runtime::Game.Rendering.PostFxTuning
+  bloomIntensity: 0.22
+  bloomThreshold: 1.35
+  reducedBloomIntensity: 0.06
+  filmGrainIntensity: 0.015
+  reducedFilmGrainIntensity: 0
+  vignetteIntensity: 0.16
+  bloomScatter: 0.55
+  vignetteSmoothness: 0.55
+  contrast: 8
+  saturation: -12
+  colorFilter: {r: 0.94, g: 0.92, b: 1, a: 1}
+  lift: {r: 0.98, g: 0.98, b: 1.025, a: 0}
+  gamma: {r: 1.01, g: 0.99, b: 1.02, a: 0}
+  gain: {r: 1.035, g: 1.005, b: 0.975, a: 0}
+  bloomTint: {r: 1, g: 0.82, b: 0.56, a: 1}
