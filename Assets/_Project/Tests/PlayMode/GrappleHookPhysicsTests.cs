@@ -113,6 +113,11 @@ namespace Game.Tests
             public int pullingFrames;
             public float maxDrift;
             public float firstDistance = -1f, lastDistance = -1f;
+            public Game.Feedback.GrappleChainVisual chain;
+            public bool distanceMonotone = true;
+            public int maxLinkCountError;
+            public bool linkCountMonotone = true;
+            int lastLinks = int.MaxValue;
 
             // Çizimden hemen önceki konum: oyuncunun gördüğü kanca başı.
             void LateUpdate()
@@ -121,8 +126,19 @@ namespace Game.Tests
                 pullingFrames++;
                 maxDrift = Mathf.Max(maxDrift, Vector2.Distance(head.position, hook.ActivePoint));
                 float distance = Vector2.Distance(head.position, motor.transform.position);
+                if (lastDistance >= 0f && distance > lastDistance + 1f / 16f) distanceMonotone = false;
                 if (firstDistance < 0f) firstDistance = distance;
                 lastDistance = distance;
+                if (chain != null)
+                {
+                    chain.RefreshNow();
+                    // Zincir her karede elden ankraja güncel mesafeyle çizilir: halka sayısı = ceil(|el - ankraj| / 0.5).
+                    float chainLength = Vector2.Distance(hook.transform.position, hook.ActivePoint);
+                    int expected = Game.Feedback.GrappleChainMath.LinkCount(chainLength, 0.5f);
+                    maxLinkCountError = Mathf.Max(maxLinkCountError, Mathf.Abs(chain.VisibleLinkCount - expected));
+                    if (chain.VisibleLinkCount > lastLinks) linkCountMonotone = false;
+                    lastLinks = chain.VisibleLinkCount;
+                }
             }
         }
 
@@ -133,6 +149,11 @@ namespace Game.Tests
             hookVisual.transform.SetParent(player.transform, true);
             var probe = new GameObject("HookProbe").AddComponent<RenderTimeHookProbe>();
             probe.hook = hook; probe.head = hookVisual.transform; probe.motor = motor;
+            var chainVisual = player.AddComponent<Game.Feedback.GrappleChainVisual>();
+            SetField(chainVisual, "hook", hook);
+            SetField(chainVisual, "endAnchor", hookVisual.transform);
+            chainVisual.EnsureRenderer();
+            probe.chain = chainVisual;
             // Batchmode karesi uzun olabilir; sabit 1/60 sn kare, çekişin birçok çizim karesine yayılmasını sağlar.
             int previousCaptureRate = Time.captureFramerate;
             Time.captureFramerate = 60;
@@ -150,6 +171,9 @@ namespace Game.Tests
                 Assert.That(probe.pullingFrames, Is.GreaterThan(1), "çekiş karesi gözlenmedi");
                 Assert.That(probe.maxDrift, Is.LessThan(0.01f), "kanca başı çekişte saplandığı noktadan kaydı");
                 Assert.That(probe.lastDistance, Is.LessThan(probe.firstDistance - 0.5f), "çekişte el ile kanca başı arası kısalmadı");
+                Assert.That(probe.distanceMonotone, Is.True, "çekişte mesafe bir karede uzadı");
+                Assert.That(probe.maxLinkCountError, Is.LessThanOrEqualTo(1), "zincir güncel el-ankraj mesafesiyle çizilmiyor");
+                Assert.That(probe.linkCountMonotone, Is.True, "zincir çekişte kısalmak yerine uzadı");
             }
             finally
             {
