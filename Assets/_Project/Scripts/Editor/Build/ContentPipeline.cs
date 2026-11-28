@@ -23,6 +23,7 @@ namespace Game.Editor.Build
         [MenuItem("Tools/Kanca/Tum Icerigi Kur")]
         public static void BuildAllContent()
         {
+            Step("Roslyn yalnız Editor", EditorOnlyPluginPolicy.ApplyAll);
             Step("Kanca çekişi görsel ayarları", ConfigurePullVisualTuning);
             Step("Ekip karakter sprite sheetleri", PrefabFactory.PrepareTeamVisualSheets);
             Step("Brute görsel sheetleri", Game.Editor.Brute.BruteArtFactory.Build);
