@@ -93,6 +93,18 @@ namespace Game.Player
             if (angle.HasValue) ResetSwordHand();
         }
 
+        /// <summary>Places Nero's hilt at the hand painted into John's current attack frame.</summary>
+        public void SetSwordHandWorldPose(Vector2 worldHand, float bladeWorldAngle, int facing)
+        {
+            Transform hand = SwordHandTip;
+            if (hand == null || swordArmPivot == null) return;
+            hand.localPosition = swordArmPivot.InverseTransformPoint(worldHand);
+            float mirroredDelta = Mathf.DeltaAngle(swordArmPivot.eulerAngles.z, bladeWorldAngle) * (facing < 0 ? -1f : 1f);
+            hand.localRotation = Quaternion.Euler(0f, 0f, mirroredDelta);
+        }
+
+        public void ClearSwordHandWorldPose() => ResetSwordHand();
+
         void ResetSwordHand()
         {
             Transform swordHand = SwordHandTip;
