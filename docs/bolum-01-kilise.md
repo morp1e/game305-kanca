@@ -18,7 +18,7 @@ Kilise, oyunun ilk mekânı ve oyuncunun Necrosword'un üç fiilini (koş-zıpla
 - Boyut: **300 sütun × 46 satır**. Her satır `##` ile sınırlı; üst satır yalnız yan duvarlardır (eski haritayla aynı).
 - Başlıklar: `@name Level_01`, `@theme church`, `@killHeight -6`, `@cameraPadding 1`, dokuz `@sign` satırı.
 - Ölümcül düşüş yalnız nefteki çukurda var (x 80-87, zemin dibine kadar açık). Diğer bütün düşüşler bir zemine iner. `@killHeight -6` eski haritadaki değerle aynı kaldı.
-- Karakter sayımları: `#` 6355, `%` 9, `1` 1, `2` 1, `3` 1, `4` 1, `5` 1, `6` 1, `7` 1, `8` 1, `9` 1, `B` 1, `C` 9, `E` 1, `L` 32, `S` 1, `W` 12, `X` 38, `^` 18, `b` 2, `d` 1, `f` 1, `k` 1, `t` 1, `w` 3, `z` 4, `~` 99
+- Karakter sayımları: `#` 6415, `%` 9, `1` 1, `2` 1, `3` 1, `4` 1, `5` 1, `6` 1, `7` 1, `8` 1, `9` 1, `B` 1, `C` 9, `E` 1, `L` 32, `S` 1, `W` 12, `X` 38, `^` 18, `b` 2, `d` 1, `f` 1, `k` 1, `t` 1, `w` 3, `z` 4, `~` 99
 
 ## Bölge tablosu
 
@@ -50,13 +50,13 @@ y28 ##          ~~                                ##
 y27 ##          ~~                                ##
 y26 ##          ~~                                ##
 y25 ##          ~~                                ##
-y24 ##          ~~                                ##
-y23 ##          ####################################
-y22 ##          ####################################
-y21 ##          ##          ###           ###     ##
-y20 ##          ##           #             #      ##
-y19 ##          ##           ~             ~
-y18 ##          ##           ~             ~
+y24  ##      ##    ~         ##  ~                 ~  ##
+y23####      ##    ~         ##  ~                 ~  ##
+y22####      ##    ~         ##  ~                 ~  ##
+y21  ##      ##    ~         ##  ~         L       ~  ##
+y20  ##      ##    ~ ####    ##  ~                 ~  ##
+y19          ##    ~         ##  ~       ####      ~  ##
+y18          ##    ~         ##  ~     ########    ~  ##
 y17 ##                       ~      L      ~
 y16 ##                       ~             ~    L
 y15 ##             L         ~             ~
@@ -86,13 +86,13 @@ y28   ###         #####         ###             ###             ####
 y27   ##           ###           ##             ##               ###
 y26   ##            #             #             #                 ##
 y25   ##            ~             ~                 ~             ##
-y24   ##            ~             ~                 ~             ##
-y23 ####            ~             ~                 ~             ##
-y22 ####            ~             ~                 ~             ##
-y21   ##            ~             ~         L       ~             ##
-y20   ##            ~ ####        ~                 ~
-y19                 ~             ~       ####      ~
-y18                 ~             ~     ########    ~
+y24  ##      ##    ~         ##  ~                 ~  ##
+y23####      ##    ~         ##  ~                 ~  ##
+y22####      ##    ~         ##  ~                 ~  ##
+y21  ##      ##    ~         ##  ~         L       ~  ##
+y20  ##      ##    ~ ####    ##  ~                 ~  ##
+y19          ##    ~         ##  ~       ####      ~  ##
+y18          ##    ~         ##  ~     ########    ~  ##
 y17                 ~             ~    ###    ###   ~
 y16 L               ~L ##  L      ~  ###      ~~##L ~         L
 y15                 ~  ##        L~  ##       XX ## ~
@@ -105,7 +105,7 @@ y 9 ####################################        ####################
           x50       x60       x70       x80       x90       x100
 ```
 
-Tavan y 26-31 arasında kemerli; nef kilisenin en yüksek ve en geniş yeri olarak okunur. İlk kanca dersi güvenli: koro paravanı (x 63-64) 5 karo yüksek, zıplamayla aşılmaz. Alt üç sırası ahşap `X`, üstü taş `#`; tam üstünde taş lento (x 62-65, y 20). Tabela 3 kancayı, tabela 4 ahşap ve demirin tutmadığını söyler. Başarısız deneme zemine düşer, ölüm yok. Kancasız erişim denetimi (aşağıda) bu paravanın kancasız geçilemediğini doğruluyor.
+Tavan y 26-31 arasında kemerli; nef kilisenin en yüksek ve en geniş yeri olarak okunur. x 54-55, 70-71 ve 95-96'da y 18-24'e inen üç çift taş sarkıt geniş üst boşluğu kemer ayaklarıyla böler. Ana rota y 12'de kalır ve bu ayakların altında beş karo açıklık bırakır. İlk kanca dersi güvenli: koro paravanı (x 63-64) 5 karo yüksek, zıplamayla aşılmaz. Alt üç sırası ahşap `X`, üstü taş `#`; tam üstünde taş lento (x 62-65, y 20). Tabela 3 kancayı, tabela 4 ahşap ve demirin tutmadığını söyler. Başarısız deneme zemine düşer, ölüm yok. Kancasız erişim denetimi (aşağıda) bu paravanın kancasız geçilemediğini doğruluyor.
 
 Paravandan sonra checkpoint (x 75) ve ilk baskı: 8 karo genişliğinde, dibi açık çukur (x 80-87). Zıplama ~6,7 karo yatay taşır, yetmez. Çukurun üstünde taş kemer var (ayaklarda alt yüz y 15, kenarda 3 karo baş boşluğu); kilit taşı alt yüzü y 18, çukur kenarından uzaklık yaklaşık 5,8 karo (kanca menzili 8). Uzak yarıda alçak asılı demir avize (`X`, x 86-87) daha yakın ve daha çekici görünür ama kancayı geri çevirir: tabela 4'ün dersi burada sınanır. Çukurdan sonra sıralar (`X`) ve meşalelerle bir nefes alanı.
 
@@ -114,13 +114,13 @@ Paravandan sonra checkpoint (x 75) ve ilk baskı: 8 karo genişliğinde, dibi a�
 ```text
 y26   ##
 y25   ####################################
-y24   ####################################
-y23   ####################################
-y22   #####         #########        #######
-y21   ##               ###              ####
-y20                                       ##
-y19                                       ##
-y18             L    L                    ##
+y24  ##      ##    ~         ##  ~                 ~  ##
+y23####      ##    ~         ##  ~                 ~  ##
+y22####      ##    ~         ##  ~                 ~  ##
+y21  ##      ##    ~         ##  ~         L       ~  ##
+y20  ##      ##    ~ ####    ##  ~                 ~  ##
+y19          ##    ~         ##  ~       ####      ~  ##
+y18          ##    ~         ##  ~     ########    ~  ##
 y17                             L       L ##
 y16                k
 y15              ####
@@ -138,7 +138,7 @@ y 9 ########################################
 ### D: Kripta (x 142-197)
 
 ```text
-y18   ##########################################################
+y18          ##    ~         ##  ~     ########    ~  ##
 y17 L ##########################################################
 y16         ####################################################
 y15         ####################################################
@@ -192,13 +192,13 @@ y28   ##               #######
 y27   ##                  ####
 y26   ##                  ####
 y25   ##            %%    ####
-y24   ##                  ####
-y23   ##     L            ####
-y22 ####         %%       ####
-y21 ####                  ####
-y20 ####       C          ####
-y19 ####   ###################
-y18 ####   ##             ####
+y24  ##      ##    ~         ##  ~                 ~  ##
+y23####      ##    ~         ##  ~                 ~  ##
+y22####      ##    ~         ##  ~                 ~  ##
+y21  ##      ##    ~         ##  ~         L       ~  ##
+y20  ##      ##    ~ ####    ##  ~                 ~  ##
+y19          ##    ~         ##  ~       ####      ~  ##
+y18          ##    ~         ##  ~     ########    ~  ##
 y17 ####  ###             ####
 y16 ####   ##             ####
 y15 ####   ##             ####
@@ -231,7 +231,7 @@ y39 WW L                  L     WW    L ##
 y38 WW                          WW      ##
 y37 WW                          WW      ##
 y36 ############%%%#############%%########
-y35 ##        ~       ~       ~
+y35 ##  ######~ ######~ ######~
 y34 ##      L ~       ~ L     ~     L
 y33           ~       ~       ~
 y32           ~       ~       ~
@@ -243,7 +243,7 @@ y27 ######################################
     x218      x228      x238      x248
 ```
 
-Galeri, apsise (arena) giden alçak sütunlu koridor. Checkpoint x 222 ve tabela 9'dan sonra Brute x 231 tek başına gelir: oyuncu yaklaşma ve saldırı telegraph'ını görür, menzilden sıyrılır, Recover'da vurur. İkinci deneme x 240'taki Brute ile x 248 Walker'ı karıştırır. Brute ağırdır: kanca onu çekmez, oyuncuyu ona çeker; kalkan önden bloklar. x 252 checkpoint'i karışık karşılaşmadan sonra güvenli sıfırlamadır. Buradan arena B x=274'e 22 karo düz yol vardır.
+Galeri, apsise (arena) giden alçak sütunlu koridor. x 222-243 arasında üç kısa taş lento, aralarındaki `~` ışıklarla alçak geçişe ritim verir; x 244'ten sonra tavan kalkıp apsis girişine doğru açılır. Bu eşik Brute dersinden önce sıkışık bir yaklaşım, karşılaşma ve checkpoint sonrasında ise arena yönüne nefes alan bir çıkış kurar. Checkpoint x 222 ve tabela 9'dan sonra Brute x 231 tek başına gelir: oyuncu yaklaşma ve saldırı telegraph'ını görür, menzilden sıyrılır, Recover'da vurur. İkinci deneme x 240'taki Brute ile x 248 Walker'ı karıştırır. Brute ağırdır: kanca onu çekmez, oyuncuyu ona çeker; kalkan önden bloklar. x 252 checkpoint'i karışık karşılaşmadan sonra güvenli sıfırlamadır. Buradan arena B x=274'e 22 karo düz yol vardır.
 
 ### G: Kalkanlı Ağır arenası (x 256-297)
 
@@ -269,9 +269,9 @@ y28 ################################################
 y27 ################################################
 y26 ################################################
 y25 ################################################
-y24 ################################################
-y23 ################################################
-y22 ################################################
+y24  ##      ##    ~         ##  ~                 ~  ##
+y23####      ##    ~         ##  ~                 ~  ##
+y22####      ##    ~         ##  ~                 ~  ##
             x260      x270      x280      x290
 ```
 
