@@ -89,9 +89,8 @@ namespace Game.Player
         {
             if (respawn != null) respawn.Respawned -= HandleRespawn;
             if (hook != null) hook.StateChanged -= HandleHookState;
-            if (blinkRoutine != null) StopCoroutine(blinkRoutine);
+            StopBlinkAndRestoreVisual();
             if (deathRoutine != null) StopCoroutine(deathRoutine);
-            SetVisualVisible(true);
             RestoreHitstop(false);
         }
 
@@ -104,7 +103,7 @@ namespace Game.Player
                 {
                     hazardReturnActive = false;
                     invulnerableUntil = Time.time + Mathf.Max(0f, tuning != null ? tuning.invulnerabilitySeconds : 0f);
-                    StartBlink();
+                    StopBlinkAndRestoreVisual();
                 }
             }
             if (hitstopActive)
@@ -151,6 +150,7 @@ namespace Game.Player
         {
             if (DebugInvulnerable || hazardReturnActive || (respawn != null && (respawn.IsDead || respawn.IsReturning || respawn.IsDeathAnimationPending))) return;
             HazardPolicy policy = tuning != null ? tuning.hazardPolicy : HazardPolicy.InstantDeath;
+            if (policy == HazardPolicy.DamageAndReturn && IsInvulnerable) return;
             if (policy == HazardPolicy.InstantDeath) { BeginLethalDeath(); return; }
 
             currentHealth = PlayerHealthMath.ClampHealth(PlayerHealthMath.ApplyDamage(currentHealth, tuning != null ? tuning.hazardDamage : 1f), MaxHealth);
@@ -162,6 +162,7 @@ namespace Game.Player
             if (hook != null && hook.State != HookState.InHand) hook.ResetToHand();
             Vector2 destination = hasHazardPoint ? hazardPoint : respawn != null ? respawn.CurrentCheckpoint : transform.position;
             float delay = Mathf.Max(0f, tuning != null ? tuning.hazardReturnDelay : 0f);
+            StopBlinkAndRestoreVisual();
             hazardReturnActive = true;
             hazardReturnRemaining = delay;
             respawn?.ReturnTo(destination, delay);
@@ -169,7 +170,6 @@ namespace Game.Player
             {
                 hazardReturnActive = false;
                 invulnerableUntil = Time.time + Mathf.Max(0f, tuning != null ? tuning.invulnerabilitySeconds : 0f);
-                StartBlink();
             }
         }
 
@@ -188,6 +188,7 @@ namespace Game.Player
 
         void BeginLethalDeath()
         {
+            StopBlinkAndRestoreVisual();
             NotifyDied();
             if (respawn == null) return;
             float duration = deathAnimDriver != null
@@ -262,6 +263,7 @@ namespace Game.Player
 
         void HandleRespawn()
         {
+            StopBlinkAndRestoreVisual();
             if (tuning != null && tuning.refillOnRespawn)
             {
                 currentHealth = Mathf.Max(0f, tuning.maxHealth);
@@ -274,9 +276,23 @@ namespace Game.Player
 
         void StartBlink()
         {
-            if (blinkRoutine != null) StopCoroutine(blinkRoutine);
+            if (blinkRoutine != null)
+            {
+                StopCoroutine(blinkRoutine);
+                blinkRoutine = null;
+            }
             CacheBlinkRenderers();
             if (isActiveAndEnabled) blinkRoutine = StartCoroutine(BlinkWhileInvulnerable());
+        }
+
+        void StopBlinkAndRestoreVisual()
+        {
+            if (blinkRoutine != null)
+            {
+                StopCoroutine(blinkRoutine);
+                blinkRoutine = null;
+            }
+            RestoreVisualVisibility();
         }
 
         IEnumerator BlinkWhileInvulnerable()

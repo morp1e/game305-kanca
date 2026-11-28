@@ -188,12 +188,20 @@ namespace Game.Tests
             Assert.That(motor.ExternalControl, Is.False);
             Assert.That(health.CurrentHealth, Is.EqualTo(5f));
             Assert.That(animDriver.ActiveClipName, Is.EqualTo("idle"));
+            yield return new WaitForSeconds(.5f);
+            SpriteRenderer bodyRenderer = visual.GetComponent<SpriteRenderer>();
+            Assert.That(bodyRenderer.enabled, Is.True, "ölüm respawn'ından sonra John görünür olmalı");
+            Assert.That(bodyRenderer.color.a, Is.EqualTo(1f).Within(.001f));
+            Assert.That(bodyRenderer.sprite, Is.Not.Null);
+            Assert.That(visual.transform.localScale, Is.EqualTo(Vector3.one));
+            Assert.That(animDriver.ActiveClipName == "idle" || animDriver.ActiveClipName == "fall", Is.True);
         }
 
         [UnityTest]
         public IEnumerator DamageAndReturnMovesPlayerToHazardZoneWithoutDeath()
         {
             BuildPlayer(new Vector2(-3f, 2f));
+            tuning.invulnerabilitySeconds = 1.3f;
             var zone = new GameObject("SafeZone");
             zone.transform.position = new Vector2(-3f, 2f);
             zone.AddComponent<BoxCollider2D>().size = new Vector2(4f, 4f);
@@ -216,6 +224,13 @@ namespace Game.Tests
             Assert.That(motor.Position.x, Is.EqualTo(-3f).Within(.01f));
             Assert.That(motor.Position.y, Is.InRange(2.8f, 3.05f), "oyuncu dönüş noktasında, zeminin üstünde durmalı");
             Assert.That(healthEvent.Current, Is.EqualTo(4f));
+            yield return new WaitForSeconds(.5f);
+            SpriteRenderer bodyRenderer = visual.GetComponent<SpriteRenderer>();
+            Assert.That(bodyRenderer.enabled, Is.True, "diken dönüşünden yarım saniye sonra John görünür olmalı");
+            Assert.That(bodyRenderer.color.a, Is.EqualTo(1f).Within(.001f));
+            Assert.That(bodyRenderer.sprite, Is.Not.Null);
+            Assert.That(visual.transform.localScale, Is.EqualTo(Vector3.one));
+            Assert.That(animDriver.ActiveClipName == "idle" || animDriver.ActiveClipName == "fall", Is.True);
             Object.Destroy(zone);
             Object.Destroy(floor);
             Object.Destroy(spikes);
