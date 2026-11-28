@@ -25,9 +25,10 @@ namespace Game.Tests
         public void JohnHasRuntimeClipsOnUniformBottomCenterSixteenPpuFrames()
         {
             AnimSetRow row = ReadSet("Assets/_Project/Data/Visual/Player.asset");
-            AssertClips(row, "idle", "run", "jump", "fall", "land", "wall_slide", "hurt", "death", "pull_hold", "pull", "pull_release");
+            AssertClips(row, "idle", "run", "jump", "fall", "land", "wall_slide", "hurt", "death", "pull_hold", "pull", "pull_release",
+                "attack_1", "attack_2", "attack_3", "air_attack");
             Assert.AreEqual(1f, row.visualScale, .001f);
-            Assert.AreEqual(25, ReadSidecar(JohnSheet).frames);
+            Assert.AreEqual(41, ReadSidecar(JohnSheet).frames);
             AssertSheet(JohnSheet, new Vector2(.5f, 0f), 49, 52);
 
             SpriteAnimSet set = AssetDatabase.LoadAssetAtPath<SpriteAnimSet>("Assets/_Project/Data/Visual/Player.asset");

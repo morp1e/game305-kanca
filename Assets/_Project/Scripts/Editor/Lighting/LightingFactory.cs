@@ -20,6 +20,8 @@ namespace Game.Editor.Lighting
         const string SandboxPath = "Assets/_Project/Scenes/Sandbox/Sandbox_QA.unity";
         const int MaxLevelTorchLights = 7;
 
+        static readonly bool WindowBeamsEnabled = false;
+
         [MenuItem("Tools/Kanca/Kilise Isiklarini Kur")]
         public static void BuildAll()
         {
@@ -42,7 +44,8 @@ namespace Game.Editor.Lighting
                 AssetDatabase.CreateAsset(profile, ProfilePath);
             }
             profile.transitionSpeed = 1.6f;
-            profile.playerLightIntensity = 0.2f;
+            // Oyuncu takip ışığı bloom ile John'u soluklaştırıyordu (w3 kapı çekimi); kapalı.
+            profile.playerLightIntensity = 0f;
             profile.playerLightRadius = 2.6f;
             profile.zones = new[]
             {
@@ -101,7 +104,9 @@ namespace Game.Editor.Lighting
             if (isLevel)
             {
                 ConfigureTorchLights();
-                CreateWindowBeams(rig.transform);
+                // Vitray huzmeleri sabit yüksekliklerde zemine gömülüyor ve boss'u soluklaştırıyordu
+                // (w3 kapı çekimi); harita pencere işaretlerinden konumlanana kadar kapalı.
+                if (WindowBeamsEnabled) CreateWindowBeams(rig.transform);
                 ConvertGameplayUnlitSprites();
             }
             else
@@ -112,7 +117,7 @@ namespace Game.Editor.Lighting
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
-            Debug.Log("[LightingFactory] Kaydedildi: " + path + "; point lights=" + CountPointLights() + "; freeform beams=" + (isLevel ? 6 : 0));
+            Debug.Log("[LightingFactory] Kaydedildi: " + path + "; point lights=" + CountPointLights() + "; freeform beams=0");
         }
 
         static Light2D FindGlobalLight()

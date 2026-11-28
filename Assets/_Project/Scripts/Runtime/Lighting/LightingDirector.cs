@@ -33,6 +33,7 @@ namespace Game.Lighting
                 playerLight.intensity = profile != null ? profile.playerLightIntensity : 0.22f;
                 playerLight.pointLightOuterRadius = profile != null ? profile.playerLightRadius : 2.6f;
                 playerLight.shadowsEnabled = false;
+                playerLight.enabled = playerLight.intensity > 0f;
             }
             ApplyZone(true);
         }
