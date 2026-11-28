@@ -174,6 +174,8 @@ Her vuruşta kılıcın arkasında kısa bir savuruş izi (smear) görünür. Bu
 - Kenar, köşe, iç köşe ve dolgu kareleri ayrı ayrı çizilir ki zemin her şekilde döşenebilsin. Hangi parçaların gerektiğini ilk tileset'ten önce bir şablonla vereceğiz. *(geçici)*
 - Boyalı 128 px karolarla ilişkisi için bkz. 2.1.
 
+**Kilise karoları (mevcut teknik sanat uygulaması):** `church.theme.json`, `tileset-church-ground.png` ve `tileset-church-iron.png` ile 16×12 hücrelik, 16 px ölçülü atlas kullanır. Dolgu deseni ilk sekiz satırdaki dört taş makro bölgesini döşer. Zemin atlasında üst kenar yosun ve moloz, alt kenar gölgesi, belirgin köşe taşları ve dikey yüzlerde sütun/kemer kabartmaları bulunur. İç taş dolgusu birkaç farklı derz düzeni, hafif renk değeri farkı ve seyrek çatlak taş içerir. Kanca tutmayan demir/taş yüzeyi daha soğuk arduvaz tonundadır; zemin mor taşta hafif sıcak kalır. Maske varyantları dört seçenek kullanır; `[6, 2, 1, 1]` ağırlığı hasarlı ayrıntıların seyrek görünmesini sağlar. Atlas koordinatlarını değiştirirken tema JSON’undaki maskeleri ve desen ölçülerini birlikte koruyun.
+
 ---
 
 ## 4. Düşmanlar ve boss

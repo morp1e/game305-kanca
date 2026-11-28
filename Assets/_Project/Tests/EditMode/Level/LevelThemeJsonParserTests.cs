@@ -67,7 +67,16 @@ namespace Game.Tests.EditMode.Level
             for (int mask = 0; mask < 15; mask++)
             {
                 Assert.That(ground.Rules[mask], Has.Count.EqualTo(4));
-                Assert.That(ground.RuleWeights[mask], Is.EqualTo(new[] { 4, 3, 2, 1 }));
+                Assert.That(ground.RuleWeights[mask], Is.EqualTo(new[] { 6, 2, 1, 1 }));
+            }
+
+            LevelThemeSurface iron = theme.Surfaces["nonHookable"];
+            Assert.That(iron.FillPatternWidth, Is.EqualTo(16));
+            Assert.That(iron.FillPatternHeight, Is.EqualTo(8));
+            for (int mask = 0; mask < 15; mask++)
+            {
+                Assert.That(iron.Rules[mask], Has.Count.EqualTo(4));
+                Assert.That(iron.RuleWeights[mask], Is.EqualTo(new[] { 6, 2, 1, 1 }));
             }
         }
     }
