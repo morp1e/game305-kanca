@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 578d3df35e7a549289578ba98176d9a1, type: 3}
+  m_Name: ChurchLightingProfile
+  m_EditorClassIdentifier: Game.Runtime::Game.Lighting.ChurchLightingProfile
+  zones:
+  - id: narteks
+    minimumX: 0
+    maximumX: 46
+    color: {r: 0.72, g: 0.76, b: 1, a: 1}
+    intensity: 0.68
+  - id: nef
+    minimumX: 46
+    maximumX: 106
+    color: {r: 0.65, g: 0.69, b: 0.95, a: 1}
+    intensity: 0.62
+  - id: yan_sapel
+    minimumX: 106
+    maximumX: 142
+    color: {r: 0.76, g: 0.66, b: 0.92, a: 1}
+    intensity: 0.61
+  - id: kripta
+    minimumX: 142
+    maximumX: 198
+    color: {r: 0.48, g: 0.47, b: 0.76, a: 1}
+    intensity: 0.3
+  - id: kule
+    minimumX: 198
+    maximumX: 220
+    color: {r: 0.72, g: 0.78, b: 1, a: 1}
+    intensity: 0.72
+  - id: ust_galeri
+    minimumX: 220
+    maximumX: 256
+    color: {r: 0.65, g: 0.66, b: 0.9, a: 1}
+    intensity: 0.58
+  - id: apsis
+    minimumX: 256
+    maximumX: 300
+    color: {r: 0.68, g: 0.61, b: 0.8, a: 1}
+    intensity: 0.52
+  transitionSpeed: 1.6
+  playerLightIntensity: 0.2
+  playerLightRadius: 2.6
