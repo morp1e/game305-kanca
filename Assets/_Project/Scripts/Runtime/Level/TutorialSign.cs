@@ -28,14 +28,30 @@ namespace Game.Level
             if (label != null)
             {
                 label.text = message;
+                label.fontSize = FitMessageFontSize(label);
                 labelColor = label.color;
             }
             if (labelShadow != null)
             {
                 labelShadow.text = message;
+                if (label != null) labelShadow.fontSize = label.fontSize;
                 shadowColor = labelShadow.color;
             }
             ApplyAlpha();
+        }
+
+        static float FitMessageFontSize(TextMeshPro text)
+        {
+            float size = text.fontSize;
+            for (int scale = 0; scale < 3; scale++)
+            {
+                text.fontSize = size;
+                text.ForceMeshUpdate();
+                if (text.textInfo.lineCount <= 2) return size;
+                size *= 0.5f;
+            }
+            text.fontSize = size;
+            return size;
         }
 
         void Update()

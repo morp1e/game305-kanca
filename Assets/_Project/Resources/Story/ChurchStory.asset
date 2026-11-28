@@ -33,7 +33,7 @@ MonoBehaviour:
       yeniden sessiz."
   - heading: Sonraki iz
     body: "Lazzaro h\xE2l\xE2 d\u0131\u015Far\u0131da. Kan m\xFCritleri de onun pe\u015Finde."
-  pixelFont: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  pixelFont: {fileID: 11400000, guid: 30d12891cb39d4753a705f40eeeabb37, type: 2}
   charactersPerSecond: 28
   bossFightStarted: {fileID: 11400000, guid: bb7af12e64f1ae943835af85f0b18239, type: 2}
   bossHealth: {fileID: 11400000, guid: 4cfd5ae583792ce45ae37b6145424d49, type: 2}
