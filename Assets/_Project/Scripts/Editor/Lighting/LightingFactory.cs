@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using Game.Atmosphere;
+using Game.Editor.Level;
 using Game.Lighting;
 using Game.Player;
 using UnityEditor;
@@ -16,11 +18,14 @@ namespace Game.Editor.Lighting
         const string DataDirectory = "Assets/_Project/Data/Lighting";
         const string ProfilePath = DataDirectory + "/ChurchLightingProfile.asset";
         const string LitMaterialPath = DataDirectory + "/ChurchSpriteLit.mat";
+        const string CathedralBackgroundPath = "Assets/ThirdParty/GothicVania/church/environment/derived/backgrounds-cathedral-base-tall.png";
         const string LevelPath = "Assets/_Project/Scenes/Levels/Level_01.unity";
         const string SandboxPath = "Assets/_Project/Scenes/Sandbox/Sandbox_QA.unity";
         const int MaxLevelTorchLights = 7;
+        const int WindowCountPerBackgroundTile = 4;
 
-        static readonly bool WindowBeamsEnabled = false;
+        const float PlayerRimIntensity = 0.035f;
+        const float PlayerRimRadius = 1.35f;
 
         [MenuItem("Tools/Kanca/Kilise Isiklarini Kur")]
         public static void BuildAll()
@@ -44,9 +49,8 @@ namespace Game.Editor.Lighting
                 AssetDatabase.CreateAsset(profile, ProfilePath);
             }
             profile.transitionSpeed = 1.6f;
-            // Oyuncu takip ışığı bloom ile John'u soluklaştırıyordu (w3 kapı çekimi); kapalı.
-            profile.playerLightIntensity = 0f;
-            profile.playerLightRadius = 2.6f;
+            profile.playerLightIntensity = PlayerRimIntensity;
+            profile.playerLightRadius = PlayerRimRadius;
             profile.zones = new[]
             {
                 Zone("narteks", 0f, 46f, new Color(0.72f, 0.76f, 1f), 0.68f),
@@ -104,9 +108,7 @@ namespace Game.Editor.Lighting
             if (isLevel)
             {
                 ConfigureTorchLights();
-                // Vitray huzmeleri sabit yüksekliklerde zemine gömülüyor ve boss'u soluklaştırıyordu
-                // (w3 kapı çekimi); harita pencere işaretlerinden konumlanana kadar kapalı.
-                if (WindowBeamsEnabled) CreateWindowBeams(rig.transform);
+                CreateWindowBeams(rig.transform);
                 ConvertGameplayUnlitSprites();
             }
             else
@@ -117,7 +119,8 @@ namespace Game.Editor.Lighting
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
-            Debug.Log("[LightingFactory] Kaydedildi: " + path + "; point lights=" + CountPointLights() + "; freeform beams=0");
+            int beams = CountFreeformBeams();
+            Debug.Log("[LightingFactory] Kaydedildi: " + path + "; point lights=" + CountPointLights() + "; freeform beams=" + beams);
         }
 
         static Light2D FindGlobalLight()
@@ -179,16 +182,33 @@ namespace Game.Editor.Lighting
 
         static void CreateWindowBeams(Transform root)
         {
-            float[] positions = { 58f, 121f, 163f, 207f, 241f, 274f };
+            Sprite cathedralBackground = AssetDatabase.LoadAssetAtPath<Sprite>(CathedralBackgroundPath);
+            if (cathedralBackground == null) throw new InvalidOperationException("Katedral arka planı bulunamadı: " + CathedralBackgroundPath);
+            float repeatWidth = cathedralBackground.bounds.size.x;
+            float windowSpacing = repeatWidth / WindowCountPerBackgroundTile;
+            float firstWindowCenter = windowSpacing * 0.5f;
+            // Align each beam to the repeated background window grid, then validate its
+            // full footprint against the actual Level_01 map cells.
+            float[] sectionCenters = { 84f, 124f, 164f, 204f, 188f, 276f };
+            float[] positions = new float[sectionCenters.Length];
+            for (int i = 0; i < sectionCenters.Length; i++)
+                positions[i] = LightingMath.NearestRepeatedAnchor(sectionCenters[i], repeatWidth, firstWindowCenter, windowSpacing);
             Color[] colors =
             {
                 new Color(0.32f, 0.55f, 1f), new Color(0.64f, 0.35f, 0.92f),
                 new Color(0.36f, 0.52f, 1f), new Color(0.54f, 0.66f, 1f),
                 new Color(0.52f, 0.4f, 0.94f), new Color(0.62f, 0.48f, 0.9f)
             };
-            float[] heights = { 29f, 21f, 8f, 34f, 32f, 43f };
+            float[] heights = { 29f, 20f, 30f, 34f, 42f, 42f };
+            LevelMapData map = LevelMapParser.Parse(File.ReadAllText("Assets/_Project/Data/Levels/Level_01.txt"));
+            int created = 0;
             for (int i = 0; i < positions.Length; i++)
             {
+                if (!HasOpenBeamPath(map, Mathf.RoundToInt(positions[i]), Mathf.RoundToInt(heights[i])))
+                {
+                    Debug.LogWarning("[LightingFactory] Vitray huzmesi haritada açık bir koridor bulamadı: " + positions[i]);
+                    continue;
+                }
                 GameObject beam = new GameObject("VitrailLight_" + (i + 1));
                 beam.transform.SetParent(root, false);
                 beam.transform.position = new Vector3(positions[i], heights[i], 0f);
@@ -196,15 +216,30 @@ namespace Game.Editor.Lighting
                 light.lightType = Light2D.LightType.Freeform;
                 light.blendStyleIndex = 1;
                 light.color = colors[i];
-                light.intensity = 0.18f;
-                light.shapeLightFalloffSize = 0.7f;
+                light.intensity = 0.07f;
+                light.shapeLightFalloffSize = 0.35f;
                 light.shadowsEnabled = false;
                 light.SetShapePath(new[]
                 {
-                    new Vector3(-0.65f, 0f), new Vector3(0.65f, 0f),
-                    new Vector3(3.4f, -13f), new Vector3(-3.4f, -13f)
+                    new Vector3(-0.35f, 0f), new Vector3(0.35f, 0f),
+                    new Vector3(1.2f, -7f), new Vector3(-1.2f, -7f)
                 });
+                created++;
             }
+            Debug.Log("[LightingFactory] Vitray huzmeleri: açık koridor=" + created + "/" + positions.Length);
+        }
+
+        static bool HasOpenBeamPath(LevelMapData map, int x, int topY)
+        {
+            // Beam polygon expands to about 2.4 cells at its foot. Keep a one-cell
+            // margin on both sides and require the full vertical path to be empty.
+            for (int y = topY; y >= topY - 7; y--)
+            for (int cellX = x - 2; cellX <= x + 2; cellX++)
+            {
+                char cell = LevelMapParser.GetCell(map, cellX, y);
+                if (cell != ' ' && cell != '.') return false;
+            }
+            return true;
         }
 
         static void CreateSandboxLights(Transform root)
@@ -250,6 +285,14 @@ namespace Game.Editor.Lighting
             int count = 0;
             foreach (Light2D light in UnityEngine.Object.FindObjectsByType<Light2D>(FindObjectsSortMode.None))
                 if (light.enabled && light.lightType == Light2D.LightType.Point) count++;
+            return count;
+        }
+
+        static int CountFreeformBeams()
+        {
+            int count = 0;
+            foreach (Light2D light in UnityEngine.Object.FindObjectsByType<Light2D>(FindObjectsSortMode.None))
+                if (light.enabled && light.lightType == Light2D.LightType.Freeform) count++;
             return count;
         }
     }

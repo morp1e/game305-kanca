@@ -20,5 +20,13 @@ namespace Game.Lighting
         {
             return Color.Lerp(current, target, Mathf.Clamp01(maxDelta));
         }
+
+        public static float NearestRepeatedAnchor(float worldX, float repeatWidth, float anchorOffset, float spacing)
+        {
+            if (repeatWidth <= 0f || spacing <= 0f) return worldX;
+            float repeatOffset = Mathf.Floor(worldX / repeatWidth) * repeatWidth;
+            float candidate = repeatOffset + anchorOffset + Mathf.Round((worldX - repeatOffset - anchorOffset) / spacing) * spacing;
+            return candidate;
+        }
     }
 }

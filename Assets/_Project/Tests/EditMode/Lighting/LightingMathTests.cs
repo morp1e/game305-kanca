@@ -37,5 +37,14 @@ namespace Game.Tests.Lighting
             Assert.That(LightingMath.Blend(from, to, -1f), Is.EqualTo(from));
             Assert.That(LightingMath.Blend(from, to, 2f), Is.EqualTo(to));
         }
+
+        [Test]
+        public void NearestRepeatedAnchor_AlignsToBackgroundWindowGridAcrossTiles()
+        {
+            Assert.That(LightingMath.NearestRepeatedAnchor(68f, 32f, 4f, 8f), Is.EqualTo(68f));
+            Assert.That(LightingMath.NearestRepeatedAnchor(123f, 32f, 4f, 8f), Is.EqualTo(124f));
+            Assert.That(LightingMath.NearestRepeatedAnchor(2f, 32f, 4f, 8f), Is.EqualTo(4f));
+            Assert.That(LightingMath.NearestRepeatedAnchor(34f, 32f, 4f, 8f), Is.EqualTo(36f));
+        }
     }
 }

@@ -14,7 +14,7 @@ URP 2D Renderer'ın `Light2D` bileşeni sahne aydınlatmasının temelidir. Ayar
 | Üst galeri | 220-256 | Soğuk menekşe |
 | Apsis | 256-300 | Koyu mor |
 
-Oyuncunun x konumuna göre global ışık profildeki komşu bölgeye yumuşak geçiş yapar. Oyuncuya düşük şiddetli mavi takip ışığı bağlanır. Level_01'de yedi meşale noktası etkin kalır, diğer meşale görselleri yanar fakat yerel ışık üretmez. Altı vitray ışığı Freeform Light2D olarak düşük şiddette ve gölgesizdir. Yerel ışıklar Renderer2D'nin additive blend stilini kullanır. Sandbox_QA'da dört sıcak nokta ışığı vardır.
+Oyuncunun x konumuna göre global ışık profildeki komşu bölgeye yumuşak geçiş yapar. Oyuncuya bloom eşiğinin altında kalan, dar yarıçaplı ve çok düşük şiddetli mavi rim ışığı bağlanır; amacı siluete hafif kontrast vermektir. Level_01'de yedi meşale noktası etkin kalır, diğer meşale görselleri yanar fakat yerel ışık üretmez. Altı vitray ışığı Freeform Light2D olarak düşük şiddette ve gölgesizdir. X konumları tekrar eden ana katedral arka planı sprite'ının genişliğinden ve dört pencere merkezinden türetilir; 32 dünya birimlik dokuda merkezler 4, 12, 20 ve 28 birimdedir. Fabrika her huzmenin harita hücrelerinde boş olan en az beş birim genişliğinde ve yedi birim yüksekliğinde bir koridoru olduğunu doğrular. Huzmeler kısa ve dardır; ışık şiddetleri karakterleri soluklaştırmayacak seviyede tutulur. Yerel ışıklar Renderer2D'nin additive blend stilini kullanır. Sandbox_QA'da dört sıcak nokta ışığı vardır.
 
 ## Malzemeler
 
