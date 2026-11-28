@@ -527,6 +527,7 @@ GameObject:
   - component: {fileID: 4631603362899206320}
   - component: {fileID: 5593091056246554148}
   - component: {fileID: 6149731131186350298}
+  - component: {fileID: 4828277334623340367}
   m_Layer: 0
   m_Name: BossArena_KalkanliAgir
   m_TagString: Untagged
@@ -611,6 +612,31 @@ MonoBehaviour:
   - {fileID: 3439741406392047084}
   - {fileID: 4125427432822310872}
   arenaCamera: {fileID: 9162775475476687388}
+--- !u!114 &4828277334623340367
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5230085658523624693}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a2d74787ce094347a9057a9252b5279b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Runtime::Game.Boss.Presentation.BossPresentation
+  boss: {fileID: 359579600968872081}
+  definition: {fileID: 11400000, guid: 1ade36a7dee7c4d18b948883b23d3ba5, type: 2}
+  player: {fileID: 0}
+  arenaCamera: {fileID: 9162775475476687388}
+  fightStarted: {fileID: 11400000, guid: bb7af12e64f1ae943835af85f0b18239, type: 2}
+  bossHealth: {fileID: 11400000, guid: 4cfd5ae583792ce45ae37b6145424d49, type: 2}
+  bossDefeated: {fileID: 11400000, guid: ea646301286d8774e8ef80af3cef9bf0, type: 2}
+  playerRespawn: {fileID: 11400000, guid: 6c55fccb035be334e818c3ea0267d3d0, type: 2}
+  phaseRoar: {fileID: 11400000, guid: c1c5847c0caeb4abd9396eabcfe637fd, type: 2}
+  trauma: {fileID: 11400000, guid: b283f24b739cd2b42906d550998eb5d8, type: 2}
+  introDuration: 1.7
+  phaseFlashDuration: 0.22
+  outroDuration: 1.5
 --- !u!1 &6653342282346003138
 GameObject:
   m_ObjectHideFlags: 0

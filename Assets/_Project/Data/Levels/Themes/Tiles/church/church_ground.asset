@@ -284,7 +284,7 @@ MonoBehaviour:
       Row: 9
     - Column: 1
       Row: 9
-    weights: 04000000030000000200000001000000
+    weights: 06000000020000000100000001000000
     pattern: []
     patternWidth: 0
     patternHeight: 0
@@ -298,7 +298,7 @@ MonoBehaviour:
       Row: 9
     - Column: 3
       Row: 9
-    weights: 04000000030000000200000001000000
+    weights: 06000000020000000100000001000000
     pattern: []
     patternWidth: 0
     patternHeight: 0
@@ -312,7 +312,7 @@ MonoBehaviour:
       Row: 9
     - Column: 5
       Row: 9
-    weights: 04000000030000000200000001000000
+    weights: 06000000020000000100000001000000
     pattern: []
     patternWidth: 0
     patternHeight: 0
@@ -326,7 +326,7 @@ MonoBehaviour:
       Row: 9
     - Column: 7
       Row: 9
-    weights: 04000000030000000200000001000000
+    weights: 06000000020000000100000001000000
     pattern: []
     patternWidth: 0
     patternHeight: 0
@@ -340,7 +340,7 @@ MonoBehaviour:
       Row: 9
     - Column: 9
       Row: 9
-    weights: 04000000030000000200000001000000
+    weights: 06000000020000000100000001000000
     pattern: []
     patternWidth: 0
     patternHeight: 0
@@ -354,7 +354,7 @@ MonoBehaviour:
       Row: 9
     - Column: 11
       Row: 9
-    weights: 04000000030000000200000001000000
+    weights: 06000000020000000100000001000000
     pattern: []
     patternWidth: 0
     patternHeight: 0
@@ -368,7 +368,7 @@ MonoBehaviour:
       Row: 9
     - Column: 13
       Row: 9
-    weights: 04000000030000000200000001000000
+    weights: 06000000020000000100000001000000
     pattern: []
     patternWidth: 0
     patternHeight: 0
@@ -382,7 +382,7 @@ MonoBehaviour:
       Row: 9
     - Column: 15
       Row: 9
-    weights: 04000000030000000200000001000000
+    weights: 06000000020000000100000001000000
     pattern: []
     patternWidth: 0
     patternHeight: 0
@@ -396,7 +396,7 @@ MonoBehaviour:
       Row: 11
     - Column: 1
       Row: 11
-    weights: 04000000030000000200000001000000
+    weights: 06000000020000000100000001000000
     pattern: []
     patternWidth: 0
     patternHeight: 0
@@ -410,7 +410,7 @@ MonoBehaviour:
       Row: 11
     - Column: 3
       Row: 11
-    weights: 04000000030000000200000001000000
+    weights: 06000000020000000100000001000000
     pattern: []
     patternWidth: 0
     patternHeight: 0
@@ -424,7 +424,7 @@ MonoBehaviour:
       Row: 11
     - Column: 5
       Row: 11
-    weights: 04000000030000000200000001000000
+    weights: 06000000020000000100000001000000
     pattern: []
     patternWidth: 0
     patternHeight: 0
@@ -438,7 +438,7 @@ MonoBehaviour:
       Row: 11
     - Column: 7
       Row: 11
-    weights: 04000000030000000200000001000000
+    weights: 06000000020000000100000001000000
     pattern: []
     patternWidth: 0
     patternHeight: 0
@@ -452,7 +452,7 @@ MonoBehaviour:
       Row: 11
     - Column: 9
       Row: 11
-    weights: 04000000030000000200000001000000
+    weights: 06000000020000000100000001000000
     pattern: []
     patternWidth: 0
     patternHeight: 0
@@ -466,7 +466,7 @@ MonoBehaviour:
       Row: 11
     - Column: 11
       Row: 11
-    weights: 04000000030000000200000001000000
+    weights: 06000000020000000100000001000000
     pattern: []
     patternWidth: 0
     patternHeight: 0
@@ -480,7 +480,7 @@ MonoBehaviour:
       Row: 11
     - Column: 13
       Row: 11
-    weights: 04000000030000000200000001000000
+    weights: 06000000020000000100000001000000
     pattern: []
     patternWidth: 0
     patternHeight: 0

@@ -18,6 +18,7 @@ GameObject:
   - component: {fileID: 3080857741378368387}
   - component: {fileID: 778476136352108872}
   - component: {fileID: 5700557731683902256}
+  - component: {fileID: 4204107646853534268}
   m_Layer: 10
   m_Name: Walker
   m_TagString: Untagged
@@ -220,6 +221,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game.Runtime::Game.VFX.EnemyDeathVfx
   tuning: {fileID: 11400000, guid: ef8745d1969854741878bac90a53fcd0, type: 2}
   particleSprite: {fileID: 0}
+--- !u!114 &4204107646853534268
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2645002643656162777}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f9344df48e774ada9bc89e0930d54d0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Runtime::Game.Enemies.EnemyVisualFeedback
+  tuning: {fileID: 11400000, guid: 8a863afe948b849bca4733a3a9b87d8f, type: 2}
 --- !u!1 &3068413071102663248
 GameObject:
   m_ObjectHideFlags: 0

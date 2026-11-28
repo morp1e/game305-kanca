@@ -18,6 +18,7 @@ GameObject:
   - component: {fileID: 806280846474352578}
   - component: {fileID: 380649822138997352}
   - component: {fileID: 3988053408582144618}
+  - component: {fileID: 26281976965160314}
   m_Layer: 10
   m_Name: Brute
   m_TagString: Untagged
@@ -221,6 +222,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game.Runtime::Game.VFX.EnemyDeathVfx
   tuning: {fileID: 11400000, guid: ef8745d1969854741878bac90a53fcd0, type: 2}
   particleSprite: {fileID: 0}
+--- !u!114 &26281976965160314
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3048644055913702398}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f9344df48e774ada9bc89e0930d54d0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Runtime::Game.Enemies.EnemyVisualFeedback
+  tuning: {fileID: 11400000, guid: 8a863afe948b849bca4733a3a9b87d8f, type: 2}
 --- !u!1 &4208184216722719604
 GameObject:
   m_ObjectHideFlags: 0
