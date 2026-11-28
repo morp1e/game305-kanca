@@ -15,6 +15,12 @@ namespace Game.Player
         [Tooltip("Ö: Bu açı içinde kılıç kolunun dinlenme açısı, derece.")] public float swordRestAngle = 0f;
         [Tooltip("Ö: Animasyonlu oyuncu gövdesine göre kanca el ucunun konum farkı, unit.")] public Vector2 hookHandOffset = new Vector2(0f, -0.5f);
 
+        [Header("Kılıç dinlenme pozu (animasyonlu gövde)")]
+        [Tooltip("Ö: Saldırı yokken kılıç imleci izlemez, John'un ön elinde aşağı-ileri tutulur.")] public bool swordRestPose = true;
+        [Tooltip("Ö: Dinlenmede kılıç kabzasının gövde merkezine göre yeri, sağa bakarken, unit. John'un çizili ön eli.")] public Vector2 swordRestHand = new Vector2(0.36f, 0.66f);
+        [Tooltip("Ö: Dinlenmede bıçağın dünya açısı, sağa bakarken, derece. Eksi aşağı-ileri.")] [Range(-90f, 90f)] public float swordRestBladeAngle = -55f;
+        [Tooltip("Ö: Savuruşta bıçak bakış yönüne göre bu açıdan yukarıdaysa gövdenin arkasında çizilir (baş üstü hazırlık), derece.")] [Range(0f, 180f)] public float swordBehindBodyAboveDegrees = 40f;
+
         [Header("Kanca çekişi görsel pozu")]
         [Tooltip("John'un çekiş sprite'larının sağa doğru çizilmiş iç açısı, derece.")] [Range(0f, 60f)] public float pullSpriteLeanDegrees = 40f;
         [Tooltip("Çizilmiş pozun üstüne eklenecek en yüksek yatış, derece.")] [Range(0f, 20f)] public float maxPullLeanDegrees = 12f;

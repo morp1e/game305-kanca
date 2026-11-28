@@ -45,6 +45,7 @@ namespace Game.Player
             hookArmPivot.localScale = new Vector3(1f, Facing, 1f);
             swordArmPivot.localScale = new Vector3(1f, Facing, 1f);
 
+            bool swordResting = useHookHandOffset && tuning.swordRestPose && !swordOverride.HasValue;
             float hookWorld = ArmAimMath.SnapAngle(ArmAimMath.Angle(hookArmPivot.position, cursor), tuning.angleSnapDegrees);
             float swordWorld = swordOverride ?? ArmAimMath.Angle(swordArmPivot.position, cursor);
             if (!swordOverride.HasValue && Mathf.Abs(cursor.x - center.x) <= tuning.facingDeadZone)
@@ -59,12 +60,66 @@ namespace Game.Player
                 if (!swordOverride.HasValue) swordAngle = Mathf.LerpAngle(swordArmPivot.eulerAngles.z, swordAngle, alpha);
             }
             hookArmPivot.rotation = Quaternion.Euler(0f, 0f, hookAngle);
-            swordArmPivot.rotation = Quaternion.Euler(0f, 0f, swordAngle);
+            Transform swordHand = SwordHandTip;
+            if (swordResting)
+            {
+                // Dinlenme: kabza John'un çizili ön elinde, bıçak aşağı-ileri; imleç kılıcı başın üstüne kaldırmaz,
+                // bıçak ucu zemine gömülmez.
+                Vector2 shoulder = swordArmPivot.position;
+                Vector2 hand = center + new Vector2(tuning.swordRestHand.x * Facing, tuning.swordRestHand.y);
+                float armWorld = ArmAimMath.Angle(shoulder, hand);
+                swordArmPivot.rotation = Quaternion.Euler(0f, 0f, armWorld);
+                if (swordHand != null)
+                {
+                    swordHand.localPosition = Vector3.right * Vector2.Distance(shoulder, hand);
+                    float bladeWorld = Facing > 0 ? tuning.swordRestBladeAngle : ArmAimMath.MirrorAngle(tuning.swordRestBladeAngle);
+                    swordHand.localRotation = Quaternion.Euler(0f, 0f, RestBladeLocalAngle(armWorld, bladeWorld, Facing));
+                }
+            }
+            else
+            {
+                swordArmPivot.rotation = Quaternion.Euler(0f, 0f, swordAngle);
+                ResetSwordHand();
+            }
             initialized = true;
             SetSorting();
+            SortBlade(swordResting ? (float?)null : swordWorld);
         }
 
-        public void SetSwordArmOverride(float? angle) => swordOverride = angle;
+        public void SetSwordArmOverride(float? angle)
+        {
+            swordOverride = angle;
+            // Savuruş başlarken el ucu hemen kol boyuna döner: vuruş izi ve yay aynı yarıçapı kullanır.
+            if (angle.HasValue) ResetSwordHand();
+        }
+
+        void ResetSwordHand()
+        {
+            Transform swordHand = SwordHandTip;
+            if (swordHand == null || tuning == null) return;
+            swordHand.localPosition = Vector3.right * tuning.armLength;
+            swordHand.localRotation = Quaternion.identity;
+        }
+
+        /// <summary>Kol pivotu Y'de Facing ile aynalanır; çocuğun yerel dönüşü bu aynada ters işler.</summary>
+        public static float RestBladeLocalAngle(float armWorld, float bladeWorld, int facing) =>
+            Mathf.DeltaAngle(armWorld, bladeWorld) * (facing < 0 ? -1f : 1f);
+
+        /// <summary>Bıçak çizim sırası: dinlenmede elde (gövde önü, 2); savuruşta baş üstündeyse gövde arkası (0).</summary>
+        public static int BladeSortingOrder(float? swingWorldAngle, int facing, float behindAboveDegrees)
+        {
+            if (!swingWorldAngle.HasValue) return 2;
+            float relative = facing < 0 ? ArmAimMath.MirrorAngle(swingWorldAngle.Value) : swingWorldAngle.Value;
+            return Mathf.DeltaAngle(0f, relative) > behindAboveDegrees ? 0 : 2;
+        }
+
+        void SortBlade(float? swingWorld)
+        {
+            Transform swordHand = SwordHandTip;
+            if (swordHand == null) return;
+            var blade = swordHand.GetComponent<SpriteRenderer>();
+            if (blade != null) blade.sortingOrder = BladeSortingOrder(swingWorld, Facing, tuning.swordBehindBodyAboveDegrees);
+        }
 
         Vector2 Shoulder(Vector2 center, Vector2 offset) => center + new Vector2(offset.x * Facing, offset.y);
         static float LocalAngle(float worldAngle) => worldAngle;
