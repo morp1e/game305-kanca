@@ -42,6 +42,11 @@ namespace Game.Combat
         Color slashBaseColor = Color.white;
         Color activeSlashColor = Color.white;
         public int CurrentSpriteFrame { get; private set; } = -1;
+        /// <summary>Yay gövdenin (1) ve kılıcın (0/2) önünde çizilir.</summary>
+        public const int SlashSortingOrder = 5;
+        /// <summary>Kombo adımına göre yay rengi ve ek ölçeği: 1. düz, 2. ters ve soğuk, 3. bitiriş geniş ve parlak.</summary>
+        public static Color StepTint(int step) => step == 1 ? new Color(1f, 0.82f, 0.78f, 0.95f) : step == 2 ? new Color(1f, 1f, 0.92f, 1f) : new Color(1f, 0.92f, 0.86f, 0.95f);
+        public static float StepScaleBoost(int step) => step == 2 ? 1.18f : 1f;
 
         public void SetBladeSuppressed(bool suppressed)
         {
@@ -78,7 +83,12 @@ namespace Game.Combat
                 if (shader != null) { generatedMaterial = new Material(shader); meshRenderer.sharedMaterial = generatedMaterial; }
                 meshRenderer.sortingOrder = 3;
             }
-            if (spriteRenderer != null) spriteRenderer.sortingOrder = 3;
+            if (spriteRenderer != null)
+            {
+                // Savuruş yayı ışık kaynağıdır: 2D ışıkla karartılırsa koyu kırmızı kareler sahnede kaybolur.
+                if (generatedMaterial != null) spriteRenderer.sharedMaterial = generatedMaterial;
+                spriteRenderer.sortingOrder = SlashSortingOrder;
+            }
             if (UsesAnyClip())
             {
                 if (animator == null) animator = GetComponentInChildren<Animator>();
@@ -258,11 +268,11 @@ namespace Game.Combat
             float referenceArc = tuning != null && tuning.comboSteps != null && tuning.comboSteps.Length > 0
                 ? Mathf.Max(Mathf.Epsilon, tuning.comboSteps[0].arcDegrees)
                 : Mathf.Max(Mathf.Epsilon, arc);
-            transform.localScale = slashBaseScale * (Mathf.Max(0f, arc) / referenceArc);
+            transform.localScale = slashBaseScale * (Mathf.Max(0f, arc) / referenceArc) * StepScaleBoost(step);
             // Yay, vuruş kutusuyla aynı yönde çizilir: ters savuruşta (ikinci vuruş ya da
             // sola nişanda aynalanan yay) çizim dikey çevrilir; 180° dönüşle birlikte bu yatay aynadır.
             spriteRenderer.flipY = SwordAttack.SwingDirectionFor(step, aimAngle) < 0;
-            spriteRenderer.color = activeSlashColor;
+            spriteRenderer.color = activeSlashColor * StepTint(step);
             spriteRenderer.enabled = true;
             if (meshRenderer != null) meshRenderer.enabled = false;
             CurrentSpriteFrame = -1;

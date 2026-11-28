@@ -297,6 +297,7 @@ namespace Game.Editor.QA
                     Debug.Log("[QaCaptureRunner] Saldırı kanıtı: " + shot.id + " | step=" +
                         (sword != null ? (sword.CurrentStep + 1).ToString(CultureInfo.InvariantCulture) : "missing") +
                         " | swinging=" + (sword != null && sword.IsSwinging) +
+                        " | slashFrame=" + (sword != null && sword.GetComponentInChildren<SwordVisual>(true) != null ? sword.GetComponentInChildren<SwordVisual>(true).CurrentSpriteFrame.ToString(CultureInfo.InvariantCulture) : "missing") +
                         " | clip=" + (driver != null ? driver.ActiveClipName : "missing") + ".");
                 }
                 RenderPngPair(camera, Path.Combine(outputDirectory, shot.id));
@@ -622,6 +623,8 @@ namespace Game.Editor.QA
             actionComboIndex = 1;
             actionExpectedStep = action.comboIndex - 1;
             actionNextPressTime = Time.time + 0.36f;
+            // Saldırı çekiminde kare süresi sabit 1/60 sn: framesAfter batchmode hızından bağımsız aynı yay karesini verir.
+            Time.captureFramerate = 60;
             input.TriggerAttackForTest();
         }
 
@@ -638,13 +641,17 @@ namespace Game.Editor.QA
             if (actionComboIndex == actionComboCount)
             {
                 SwordAttack sword = actionInput.GetComponent<SwordAttack>();
-                if (sword != null && sword.IsSwinging && sword.CurrentStep == actionExpectedStep && actionCaptureFrame == int.MaxValue)
-                    actionCaptureFrame = Time.frameCount + Mathf.Max(1, shot.action.framesAfter);
+                // Yay, hazırlık (windup) bitince başlar; çekim yayın ilk karesi ekrandayken alınır.
+                SwordVisual slash = sword != null ? sword.GetComponentInChildren<SwordVisual>(true) : null;
+                bool arcVisible = slash == null || slash.CurrentSpriteFrame >= 0 || !slash.UsesSpriteStep(actionExpectedStep);
+                if (sword != null && sword.IsSwinging && sword.CurrentStep == actionExpectedStep && arcVisible && actionCaptureFrame == int.MaxValue)
+                    actionCaptureFrame = Time.frameCount + Mathf.Max(0, shot.action.framesAfter);
             }
         }
 
         static void CaptureShot(QaShot shot, string outputDirectory)
         {
+            Time.captureFramerate = 0;
             string scenePath = ResolveScenePath(shot.scene);
             Debug.Log("[QaCaptureRunner] Başlıyor: " + shot.id + " | " + scenePath + " | not: " + shot.notes);
             EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
