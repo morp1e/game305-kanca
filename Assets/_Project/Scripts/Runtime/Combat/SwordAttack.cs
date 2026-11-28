@@ -120,7 +120,7 @@ namespace Game.Combat
             int blockers = tuning.aimAssistBlockingLayers.value | (hook != null ? hook.HookableLayers.value : 0);
             aim = ApplyAimAssist(pivot, aim, tuning.aimAssistDegrees, tuning.aimAssistRange, tuning.hitLayers.value, blockers);
             aimAngle = Mathf.Atan2(aim.y, aim.x) * Mathf.Rad2Deg;
-            swingDirection = step == 1 ? -1 : 1;
+            swingDirection = SwingDirectionFor(step, aimAngle);
             elapsed = previousElapsed = 0f; recoveryStartedAt = double.NegativeInfinity; hookCancelPending = false; hitIds.Clear(); swinging = true;
             ComboStep settings = CurrentTuning;
             armRig?.SetSwordArmOverride(AngleAtTime(aimAngle, settings.arcDegrees, 0f, settings.windup, settings.active, swingDirection, tuning.windupPullbackDegrees));
@@ -294,6 +294,13 @@ namespace Game.Combat
 
         public static int PhaseFromTime(float time, float windup, float active, float recovery) =>
             time < windup ? 0 : time < windup + active ? 1 : time < windup + active + recovery ? 2 : 3;
+        /// <summary>Savuruş yönü: ikinci vuruş ters yay; sola nişanda yay aynalanır, böylece ilk vuruş her iki yanda da yukarıdan aşağı iner.</summary>
+        public static int SwingDirectionFor(int step, float aimAngle)
+        {
+            int stroke = step == 1 ? -1 : 1;
+            return Mathf.Cos(aimAngle * Mathf.Deg2Rad) < -0.01f ? -stroke : stroke;
+        }
+
         public static float SwingAngle(float aimAngle, float arcDegrees, float progress, int direction)
         {
             float eased = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(progress)); float half = arcDegrees * 0.5f;

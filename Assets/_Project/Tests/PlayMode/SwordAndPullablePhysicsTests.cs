@@ -204,6 +204,34 @@ namespace Game.Tests
         }
 
         [UnityTest]
+        public IEnumerator SwordAimLeftHitsOnlyOnTheLeftAndReportsLeftwardDirection()
+        {
+            motor.ExternalControl = true;
+            motor.Velocity = Vector2.zero;
+            target = MakeDummy(new Vector2(-0.9f, 0f));
+            yield return new WaitForFixedUpdate();
+            target.transform.position = motor.Position + Vector2.left * 0.9f;
+            input.SetPointerWorldOverride(motor.Position + Vector2.left * 5f);
+            var dummy = target.GetComponent<TrainingDummy>();
+            bool hit = false;
+            Vector2 hitDirection = Vector2.zero;
+            float startedAim = float.NaN;
+            attack.SlashStarted += (step, origin, aimAngle, arc, windup, active, handTipDistance) => startedAim = aimAngle;
+            attack.HitOccurred += (point, direction, killed) =>
+            {
+                hit = true;
+                hitDirection = direction;
+            };
+
+            input.TriggerAttackForTest();
+            for (int i = 0; i < 40 && !hit; i++) yield return new WaitForFixedUpdate();
+
+            Assert.IsTrue(hit, $"sola nişanlanan saldırının hitbox'ı soldaki hedefe ulaşmalı (aim={startedAim}, health={dummy.Health})");
+            Assert.That(hitDirection.x, Is.LessThan(0f), "isabet yönü sola bakmalı");
+            Assert.That(dummy.Health, Is.EqualTo(2f).Within(0.01f));
+        }
+
+        [UnityTest]
         public IEnumerator SwordHitsTargetNearEndOfVisibleSweep()
         {
             float angle = -46f * Mathf.Deg2Rad;

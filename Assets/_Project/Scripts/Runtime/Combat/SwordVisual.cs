@@ -34,6 +34,7 @@ namespace Game.Combat
         float lastArc;
         float lastAlpha;
         float lastHandTipDistance;
+        Vector3 slashBaseScale = Vector3.one;
         bool hasSmearGeometry;
         bool bladeSuppressed;
         bool slashActive;
@@ -67,6 +68,7 @@ namespace Game.Combat
             if (spriteRenderer == null) spriteRenderer = GetComponent<SpriteRenderer>();
             if (hideBladeSprite && spriteRenderer != null) spriteRenderer.enabled = false;
             if (spriteRenderer != null) slashBaseColor = spriteRenderer.color;
+            slashBaseScale = transform.localScale;
             ConfigureBladeSprite();
             mesh = new Mesh { name = "SwordProceduralSmear" };
             if (meshFilter != null) meshFilter.sharedMesh = mesh;
@@ -168,7 +170,7 @@ namespace Game.Combat
             if (windup > 0f) yield return new WaitForSeconds(windup);
             if (UsesSpriteStep(step))
             {
-                StartSprites(step);
+                StartSprites(step, aim, arc);
                 yield return new WaitForSeconds(active);
                 StopSprites();
                 if (hideBladeSprite && spriteRenderer != null) spriteRenderer.enabled = false;
@@ -248,10 +250,18 @@ namespace Game.Combat
             mesh.Clear(); mesh.vertices = vertices; mesh.colors = colors; mesh.triangles = triangles; mesh.RecalculateBounds();
         }
 
-        void StartSprites(int step)
+        void StartSprites(int step, float aimAngle, float arc)
         {
             StopSprites();
             if (spriteRenderer == null) return;
+            transform.rotation = Quaternion.Euler(0f, 0f, aimAngle);
+            float referenceArc = tuning != null && tuning.comboSteps != null && tuning.comboSteps.Length > 0
+                ? Mathf.Max(Mathf.Epsilon, tuning.comboSteps[0].arcDegrees)
+                : Mathf.Max(Mathf.Epsilon, arc);
+            transform.localScale = slashBaseScale * (Mathf.Max(0f, arc) / referenceArc);
+            // Yay, vuruş kutusuyla aynı yönde çizilir: ters savuruşta (ikinci vuruş ya da
+            // sola nişanda aynalanan yay) çizim dikey çevrilir; 180° dönüşle birlikte bu yatay aynadır.
+            spriteRenderer.flipY = SwordAttack.SwingDirectionFor(step, aimAngle) < 0;
             spriteRenderer.color = activeSlashColor;
             spriteRenderer.enabled = true;
             if (meshRenderer != null) meshRenderer.enabled = false;
@@ -280,7 +290,11 @@ namespace Game.Combat
             {
                 spriteRenderer.sprite = null;
                 spriteRenderer.color = slashBaseColor;
+                spriteRenderer.flipX = false;
+                spriteRenderer.flipY = false;
             }
+            transform.rotation = Quaternion.identity;
+            transform.localScale = slashBaseScale;
         }
 
         void ConfigureBladeSprite()
