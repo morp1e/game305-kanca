@@ -95,6 +95,60 @@
       "cameraFollowsPlayer": false,
       "steps": 0,
       "notes": "Yakın plan; oyuncuyu gizle; kilise karolarında iç dolgu, kenar ve köşe."
+    },
+    {
+      "id": "sandbox_qa_sword_right",
+      "scene": "Assets/_Project/Scenes/Sandbox/Sandbox_QA.unity",
+      "playerPos": [0.0, -0.35],
+      "cameraFollowsPlayer": false,
+      "steps": 2,
+      "notes": "Yakın plan; sağa kılıç savuruşu.",
+      "action": { "type": "swordAttack", "direction": "right", "comboIndex": 1, "framesAfter": 4 }
+    },
+    {
+      "id": "sandbox_qa_sword_left",
+      "scene": "Assets/_Project/Scenes/Sandbox/Sandbox_QA.unity",
+      "playerPos": [0.0, -0.35],
+      "cameraFollowsPlayer": false,
+      "steps": 2,
+      "notes": "Yakın plan; sola kılıç savuruşu.",
+      "action": { "type": "swordAttack", "direction": "left", "comboIndex": 1, "framesAfter": 4 }
+    },
+    {
+      "id": "sandbox_qa_sword_combo_1",
+      "scene": "Assets/_Project/Scenes/Sandbox/Sandbox_QA.unity",
+      "playerPos": [0.0, -0.35],
+      "cameraFollowsPlayer": false,
+      "steps": 2,
+      "notes": "Yakın plan; kılıç kombosu ilk vuruş.",
+      "action": { "type": "swordAttack", "direction": "right", "comboIndex": 1, "framesAfter": 4 }
+    },
+    {
+      "id": "sandbox_qa_sword_combo_2",
+      "scene": "Assets/_Project/Scenes/Sandbox/Sandbox_QA.unity",
+      "playerPos": [0.0, -0.35],
+      "cameraFollowsPlayer": false,
+      "steps": 2,
+      "notes": "Yakın plan; kılıç kombosu ikinci vuruş.",
+      "action": { "type": "swordAttack", "direction": "right", "comboIndex": 2, "framesAfter": 4 }
+    },
+    {
+      "id": "sandbox_qa_sword_combo_3",
+      "scene": "Assets/_Project/Scenes/Sandbox/Sandbox_QA.unity",
+      "playerPos": [0.0, -0.35],
+      "cameraFollowsPlayer": false,
+      "steps": 2,
+      "notes": "Yakın plan; kılıç kombosu üçüncü vuruş.",
+      "action": { "type": "swordAttack", "direction": "right", "comboIndex": 3, "framesAfter": 4 }
+    },
+    {
+      "id": "sandbox_qa_john_sword_overlap",
+      "scene": "Assets/_Project/Scenes/Sandbox/Sandbox_QA.unity",
+      "playerPos": [0.0, -0.35],
+      "cameraFollowsPlayer": false,
+      "steps": 2,
+      "notes": "Yakın plan; John saldırı klibi ve kılıç sprite'ı üst üste binme kontrolü.",
+      "action": { "type": "swordAttack", "direction": "right", "comboIndex": 3, "framesAfter": 4 }
     }
   ]
 }

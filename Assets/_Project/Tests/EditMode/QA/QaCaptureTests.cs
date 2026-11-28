@@ -39,5 +39,24 @@ namespace Game.Tests.QA
 
             Assert.Throws<FormatException>(() => QaCaptureRunner.ParseShotsJson(json));
         }
+
+        [TestCase("{\"type\":\"swordAttack\",\"direction\":\"left\",\"comboIndex\":1,\"framesAfter\":4}")]
+        [TestCase("{\"type\":\"hookThrow\",\"target\":[2,3],\"framesAfter\":4}")]
+        public void ParseShotsJson_AcceptsSupportedActions(string action)
+        {
+            string json = "{\"shots\":[{\"id\":\"action\",\"scene\":\"A.unity\",\"playerPos\":[0,0],\"action\":" + action + "}]}";
+
+            Assert.That(QaCaptureRunner.ParseShotsJson(json)[0].action, Is.Not.Null);
+        }
+
+        [TestCase("{\"type\":\"swordAttack\",\"direction\":\"down\",\"comboIndex\":1}")]
+        [TestCase("{\"type\":\"swordAttack\",\"direction\":\"right\",\"comboIndex\":4}")]
+        [TestCase("{\"type\":\"hookThrow\",\"target\":[1]}")]
+        public void ParseShotsJson_RejectsInvalidActions(string action)
+        {
+            string json = "{\"shots\":[{\"id\":\"action\",\"scene\":\"A.unity\",\"playerPos\":[0,0],\"action\":" + action + "}]}";
+
+            Assert.Throws<FormatException>(() => QaCaptureRunner.ParseShotsJson(json));
+        }
     }
 }

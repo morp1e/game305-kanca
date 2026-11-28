@@ -6,6 +6,7 @@ using System.Reflection;
 using System.Text;
 using Game.Boss;
 using Game.CameraRig;
+using Game.Combat;
 using Game.Feedback;
 using Game.Hook;
 using Game.Input;
@@ -44,6 +45,12 @@ namespace Game.Editor.QA
         static GrappleHook hookProbeHook;
         static PlayerAnimDriver hookProbeDriver;
         static bool hookProbeComplete;
+        static int actionCaptureFrame;
+        static int actionComboIndex;
+        static int actionComboCount;
+        static int actionExpectedStep;
+        static float actionNextPressTime;
+        static PlayerInputReader actionInput;
 
         [Serializable]
         public sealed class QaShot
@@ -56,6 +63,17 @@ namespace Game.Editor.QA
             public string notes;
             public bool hookPullSequence;
             public float[] hookAimPoint;
+            public QaAction action;
+        }
+
+        [Serializable]
+        public sealed class QaAction
+        {
+            public string type;
+            public string direction;
+            public int comboIndex;
+            public float[] target;
+            public int framesAfter;
         }
 
         [Serializable]
@@ -198,13 +216,17 @@ namespace Game.Editor.QA
                     player.ExternalControl = true;
                     HidePlayerVisualsIfRequested(player, shot.notes);
 
+                    playStartFrame = Time.frameCount;
+                    playStartFixedTime = Time.fixedTime;
+                    actionCaptureFrame = playStartFrame + 2;
+                    requiredFixedSteps = Mathf.Max(2, shot.steps);
+
                     if (shot.hookPullSequence) StartHookPullProbe(shot, player);
+
+                    if (HasAction(shot.action)) StartAction(shot, player);
 
                     CinemachineBrain brain = Camera.main != null ? Camera.main.GetComponent<CinemachineBrain>() : null;
                     if (brain != null) brain.UpdateMethod = CinemachineBrain.UpdateMethods.SmartUpdate;
-                    playStartFrame = Time.frameCount;
-                    playStartFixedTime = Time.fixedTime;
-                    requiredFixedSteps = Mathf.Max(2, shot.steps);
                     EditorApplication.update -= CaptureAfterPlaySteps;
                     EditorApplication.update += CaptureAfterPlaySteps;
                 }
@@ -250,8 +272,10 @@ namespace Game.Editor.QA
                     return;
                 }
 
+                AdvanceAction(shot);
+
                 int elapsedSteps = Mathf.FloorToInt((Time.fixedTime - playStartFixedTime) / Mathf.Max(0.0001f, Time.fixedDeltaTime));
-                if (elapsedSteps < requiredFixedSteps || Time.frameCount < playStartFrame + 2) return;
+                if (elapsedSteps < requiredFixedSteps || Time.frameCount < Mathf.Max(playStartFrame + 2, actionCaptureFrame)) return;
 
                 Camera camera = Camera.main;
                 if (camera == null)
@@ -260,6 +284,15 @@ namespace Game.Editor.QA
                     throw new InvalidOperationException("Play Mode sahnesinde etkin kamera bulunamadı: " + shot.scene);
 
                 string outputDirectory = SessionState.GetString(SessionOutputKey, string.Empty);
+                if (HasAction(shot.action) && shot.action.type == "swordAttack")
+                {
+                    SwordAttack sword = UnityEngine.Object.FindFirstObjectByType<SwordAttack>(FindObjectsInactive.Include);
+                    PlayerAnimDriver driver = UnityEngine.Object.FindFirstObjectByType<PlayerAnimDriver>(FindObjectsInactive.Include);
+                    Debug.Log("[QaCaptureRunner] Saldırı kanıtı: " + shot.id + " | step=" +
+                        (sword != null ? (sword.CurrentStep + 1).ToString(CultureInfo.InvariantCulture) : "missing") +
+                        " | swinging=" + (sword != null && sword.IsSwinging) +
+                        " | clip=" + (driver != null ? driver.ActiveClipName : "missing") + ".");
+                }
                 RenderPngPair(camera, Path.Combine(outputDirectory, shot.id));
                 Debug.Log("[QaCaptureRunner] Play Mode çekimi tamamlandı: " + shot.id + ".");
                 EditorApplication.update -= CaptureAfterPlaySteps;
@@ -503,9 +536,78 @@ namespace Game.Editor.QA
                     throw new FormatException("steps negatif olamaz: " + shot.id + ".");
                 if (shot.hookPullSequence && (shot.hookAimPoint == null || shot.hookAimPoint.Length != 2))
                     throw new FormatException("hookAimPoint iki değer içermeli: " + shot.id + ".");
+                ValidateAction(shot);
             }
 
             return manifest.shots;
+        }
+
+        static void ValidateAction(QaShot shot)
+        {
+            QaAction action = shot.action;
+            if (!HasAction(action)) return;
+            if (action.framesAfter < 0) throw new FormatException("action.framesAfter negatif olamaz: " + shot.id + ".");
+            if (action.type == "swordAttack")
+            {
+                if (action.direction != "left" && action.direction != "right" && action.direction != "upLeft")
+                    throw new FormatException("swordAttack direction left, right veya upLeft olmalı: " + shot.id + ".");
+                if (action.comboIndex < 1 || action.comboIndex > 3)
+                    throw new FormatException("swordAttack comboIndex 1-3 aralığında olmalı: " + shot.id + ".");
+                return;
+            }
+            if (action.type == "hookThrow")
+            {
+                if (action.target == null || action.target.Length != 2)
+                    throw new FormatException("hookThrow target iki değer içermeli: " + shot.id + ".");
+                return;
+            }
+            throw new FormatException("Bilinmeyen action.type: " + action.type + ".");
+        }
+
+        static bool HasAction(QaAction action) => action != null && !string.IsNullOrWhiteSpace(action.type);
+
+        static void StartAction(QaShot shot, PlayerMotor motor)
+        {
+            QaAction action = shot.action;
+            PlayerInputReader input = motor.GetComponent<PlayerInputReader>();
+            if (input == null) throw new InvalidOperationException("Çekim eylemi için PlayerInputReader gerekli: " + shot.id + ".");
+            actionInput = input;
+            actionCaptureFrame = int.MaxValue;
+            if (action.type == "hookThrow")
+            {
+                input.SetPointerWorldOverride(new Vector2(action.target[0], action.target[1]));
+                input.TriggerThrowForTest();
+                actionCaptureFrame = Time.frameCount + Mathf.Max(1, action.framesAfter);
+                return;
+            }
+
+            Vector2 aim = action.direction == "left" ? Vector2.left
+                : action.direction == "upLeft" ? new Vector2(-1f, 1f).normalized
+                : Vector2.right;
+            input.SetPointerWorldOverride(motor.Position + aim * 3f);
+            actionComboCount = action.comboIndex;
+            actionComboIndex = 1;
+            actionExpectedStep = action.comboIndex - 1;
+            actionNextPressTime = Time.time + 0.36f;
+            input.TriggerAttackForTest();
+        }
+
+        static void AdvanceAction(QaShot shot)
+        {
+            if (!HasAction(shot.action) || shot.action.type != "swordAttack" || actionInput == null) return;
+            if (actionComboIndex < actionComboCount && Time.time >= actionNextPressTime)
+            {
+                actionInput.TriggerAttackForTest();
+                actionComboIndex++;
+                actionNextPressTime += 0.36f;
+            }
+
+            if (actionComboIndex == actionComboCount)
+            {
+                SwordAttack sword = actionInput.GetComponent<SwordAttack>();
+                if (sword != null && sword.IsSwinging && sword.CurrentStep == actionExpectedStep && actionCaptureFrame == int.MaxValue)
+                    actionCaptureFrame = Time.frameCount + Mathf.Max(1, shot.action.framesAfter);
+            }
         }
 
         static void CaptureShot(QaShot shot, string outputDirectory)
