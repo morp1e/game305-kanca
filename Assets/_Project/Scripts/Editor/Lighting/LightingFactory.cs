@@ -24,8 +24,11 @@ namespace Game.Editor.Lighting
         const int MaxLevelTorchLights = 7;
         const int WindowCountPerBackgroundTile = 4;
 
-        const float PlayerRimIntensity = 0.035f;
-        const float PlayerRimRadius = 1.35f;
+        // Rim: John'un baş-omuz kenarını ayıran soğuk, küçük, üstte bir ışık. Merkezde ve 0.035'te seçilmiyordu;
+        // bloom yok, yarıçap gövdeyi doldurmaz, bu yüzden John soluklaşmaz.
+        const float PlayerRimIntensity = 0.28f;
+        const float PlayerRimRadius = 1.6f;
+        static readonly Vector2 PlayerRimOffset = new Vector2(-0.35f, 1.7f);
 
         [MenuItem("Tools/Kanca/Kilise Isiklarini Kur")]
         public static void BuildAll()
@@ -51,6 +54,7 @@ namespace Game.Editor.Lighting
             profile.transitionSpeed = 1.6f;
             profile.playerLightIntensity = PlayerRimIntensity;
             profile.playerLightRadius = PlayerRimRadius;
+            profile.playerLightOffset = PlayerRimOffset;
             profile.zones = new[]
             {
                 Zone("narteks", 0f, 46f, new Color(0.72f, 0.76f, 1f), 0.68f),
