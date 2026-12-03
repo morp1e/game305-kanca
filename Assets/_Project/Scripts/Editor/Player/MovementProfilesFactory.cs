@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Game.Editor.Player
 {
-    /// <summary>Dört profil asset'ini üretir ve profilleri Player prefabına bağlar.</summary>
+    /// <summary>Hareket profillerini üretir ve profilleri Player prefablarına bağlar.</summary>
     public static class MovementProfilesFactory
     {
         const string ProfileFolder = "Assets/_Project/Data/Tuning/MovementProfiles";
@@ -14,6 +14,7 @@ namespace Game.Editor.Player
         const string PlayerPrefabPath = "Assets/_Project/Prefabs/Player.prefab";
         const string PlayerRigPrefabPath = "Assets/_Project/Prefabs/PlayerRig.prefab";
         const float CelesteScale = 5f / 3f;
+        const float SelectedScale = 11f / 9f;
 
         [MenuItem("Tools/Kanca/Hareket Profillerini Kur")]
         public static void Build()
@@ -23,30 +24,38 @@ namespace Game.Editor.Player
             PlayerMovementTuning source = AssetDatabase.LoadAssetAtPath<PlayerMovementTuning>(SourcePath);
             if (source == null) throw new FileNotFoundException("PlayerMovementTuning bulunamadı", SourcePath);
 
-            var profiles = new PlayerMovementTuning[4];
-            AssetDatabase.DeleteAsset(ProfileFolder + "/Ağır.asset");
-            string[] names = { "Mevcut", "Agir", "Orta", "CelesteOrani" };
+            var profiles = new PlayerMovementTuning[5];
+            var existed = new bool[profiles.Length];
+            string[] names = { "Secilen", "Agir", "Orta", "CelesteOrani", "Mevcut" };
             for (int i = 0; i < profiles.Length; i++)
             {
                 string path = ProfileFolder + "/" + names[i] + ".asset";
                 profiles[i] = AssetDatabase.LoadAssetAtPath<PlayerMovementTuning>(path);
+                existed[i] = profiles[i] != null;
                 if (profiles[i] == null)
                 {
                     profiles[i] = ScriptableObject.CreateInstance<PlayerMovementTuning>();
                     AssetDatabase.CreateAsset(profiles[i], path);
                 }
-                EditorUtility.CopySerialized(source, profiles[i]);
             }
 
+            // Mevcut ilk kez üretildiğinde eski taban ayarlarını tutar, sonraki çalıştırmalarda karşılaştırma için korunur.
+            if (!existed[4]) EditorUtility.CopySerialized(source, profiles[4]);
+
+            EditorUtility.CopySerialized(profiles[4], profiles[0]);
+            SetScaled(profiles[0], ScaledFields(SelectedScale));
             ConfigureHeavy(profiles[1]);
             ConfigureMedium(profiles[2]);
+            EditorUtility.CopySerialized(profiles[4], profiles[3]);
             ConfigureCeleste(profiles[3]);
+            EditorUtility.CopySerialized(profiles[0], source);
             foreach (PlayerMovementTuning profile in profiles) EditorUtility.SetDirty(profile);
+            EditorUtility.SetDirty(source);
             BindPlayerPrefab(PlayerPrefabPath, profiles);
             BindPlayerPrefab(PlayerRigPrefabPath, profiles);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log("[MovementProfilesFactory] Dört profil üretildi ve Player ile PlayerRig prefablarına bağlandı.");
+            Debug.Log("[MovementProfilesFactory] Beş profil üretildi, taban tuning Seçilen ile eşitlendi ve Player prefablarına bağlandı.");
         }
 
         static void ConfigureHeavy(PlayerMovementTuning tuning)
@@ -69,12 +78,17 @@ namespace Game.Editor.Player
 
         static void ConfigureCeleste(PlayerMovementTuning tuning)
         {
-            SetScaled(tuning, ("maxRunSpeed", 1f), ("runAccel", 1f), ("runReduce", 1f),
-                ("overSpeedDecel", 1f), ("jumpHBoost", 1f), ("gravity", 1f),
-                ("maxFallSpeed", 1f), ("halfGravThreshold", 1f), ("jumpSpeed", 1f),
-                ("launchJumpBonus", 1f), ("fastMaxFallSpeed", 1f), ("fastMaxAccel", 1f),
-                ("wallSlideStartMax", 1f), ("wallJumpHSpeed", 1f), ("wallJumpCheckDist", 1f));
+            SetScaled(tuning, ScaledFields(CelesteScale));
         }
+
+        static (string name, float scale)[] ScaledFields(float scale) => new[]
+        {
+            ("maxRunSpeed", scale), ("runAccel", scale), ("runReduce", scale),
+            ("overSpeedDecel", scale), ("jumpHBoost", scale), ("gravity", scale),
+            ("maxFallSpeed", scale), ("halfGravThreshold", scale), ("jumpSpeed", scale),
+            ("launchJumpBonus", scale), ("fastMaxFallSpeed", scale), ("fastMaxAccel", scale),
+            ("wallSlideStartMax", scale), ("wallJumpHSpeed", scale), ("wallJumpCheckDist", scale)
+        };
 
         static void SetScaled(PlayerMovementTuning tuning, params (string name, float scale)[] fields)
         {
@@ -82,7 +96,7 @@ namespace Game.Editor.Player
             foreach (var field in fields)
             {
                 SerializedProperty property = serialized.FindProperty(field.name);
-                property.floatValue *= CelesteScale * field.scale;
+                property.floatValue *= field.scale;
             }
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
@@ -110,8 +124,8 @@ namespace Game.Editor.Player
                 serialized.FindProperty("profiles").arraySize = profiles.Length;
                 for (int i = 0; i < profiles.Length; i++)
                     serialized.FindProperty("profiles").GetArrayElementAtIndex(i).objectReferenceValue = profiles[i];
-                serialized.FindProperty("profileNames").arraySize = 4;
-                string[] labels = { "Mevcut", "Ağır", "Orta", "Celeste oranı" };
+                serialized.FindProperty("profileNames").arraySize = 5;
+                string[] labels = { "Seçilen", "Ağır", "Orta", "Celeste oranı", "Mevcut" };
                 for (int i = 0; i < labels.Length; i++)
                     serialized.FindProperty("profileNames").GetArrayElementAtIndex(i).stringValue = labels[i];
                 serialized.ApplyModifiedPropertiesWithoutUndo();

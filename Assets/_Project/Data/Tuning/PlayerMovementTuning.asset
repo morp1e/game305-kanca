@@ -12,28 +12,29 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dbc1d6a2e57d4c22bc366c093a45dd13, type: 3}
   m_Name: PlayerMovementTuning
   m_EditorClassIdentifier: Game.Runtime::Game.Player.PlayerMovementTuning
-  maxRunSpeed: 11.25
-  runAccel: 125
-  runReduce: 50
+  maxRunSpeed: 13.75
+  runAccel: 152.77777
+  runReduce: 61.11111
   airMult: 0.65
-  overSpeedDecel: 20
-  jumpHBoost: 5
-  gravity: 112.5
-  maxFallSpeed: 20
-  halfGravThreshold: 5
-  jumpSpeed: 13.125
+  overSpeedDecel: 24.444445
+  jumpHBoost: 6.111111
+  gravity: 137.5
+  fallGravityMult: 1
+  maxFallSpeed: 24.444445
+  halfGravThreshold: 6.111111
+  jumpSpeed: 16.041666
   varJumpTime: 0.2
   coyoteTime: 0.1
   jumpBufferTime: 0.08
-  launchJumpBonus: 2
+  launchJumpBonus: 2.4444444
   wallJumpEnabled: 1
-  fastMaxFallSpeed: 30
-  fastMaxAccel: 37.5
-  wallSlideStartMax: 2.5
+  fastMaxFallSpeed: 36.666668
+  fastMaxAccel: 45.833332
+  wallSlideStartMax: 3.0555556
   wallSlideTime: 1.2
-  wallJumpHSpeed: 16.25
+  wallJumpHSpeed: 19.86111
   wallJumpForceTime: 0.16
-  wallJumpCheckDist: 0.375
+  wallJumpCheckDist: 0.4583333
   ceilingVarJumpGrace: 0.05
   wallSpeedRetentionTime: 0.06
   groundCheckDistance: 0.08

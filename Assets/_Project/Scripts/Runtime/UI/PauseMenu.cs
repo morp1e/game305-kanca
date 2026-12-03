@@ -118,7 +118,8 @@ namespace Game.UI
         {
             if (!IsPaused) return;
             IsPaused = false;
-            Time.timeScale = 1f;
+            Time.timeScale = HitstopService.Instance != null
+                ? HitstopService.Instance.ScaleForPauseResume : previousTimeScale;
         }
 
         void FadePanel(float target, bool hideOnComplete)

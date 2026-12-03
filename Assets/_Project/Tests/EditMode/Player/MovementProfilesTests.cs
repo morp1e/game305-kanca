@@ -14,12 +14,10 @@ namespace Game.Tests
             "Assets/_Project/Prefabs/Player.prefab",
             "Assets/_Project/Prefabs/PlayerRig.prefab"
         };
-        static readonly string[] Paths = { "Mevcut", "Agir", "Orta", "CelesteOrani" };
-        static readonly float[] Heights = { 0f, 2.5f, 3.5f, 0f };
-        static readonly float[] ApexTimes = { 0f, 0.42f, 0.38f, 0f };
+        static readonly string[] Paths = { "Secilen", "Agir", "Orta", "CelesteOrani", "Mevcut" };
 
         [Test]
-        public void AssetsSurviveSerializationAndP0MatchesBaseFieldByField()
+        public void AssetsSurviveSerializationAndSelectedMatchesBaseFieldByField()
         {
             AssetDatabase.SaveAssets();
             var baseline = AssetDatabase.LoadAssetAtPath<PlayerMovementTuning>(BasePath);
@@ -30,12 +28,12 @@ namespace Game.Tests
                 AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
                 var profile = AssetDatabase.LoadAssetAtPath<PlayerMovementTuning>(path);
                 Assert.That(profile, Is.Not.Null, path);
-                if (i == 0) AssertSerializedFieldsEqual(baseline, profile);
+                if (i == 0) AssertSerializedFieldsEqual(profile, baseline);
             }
         }
 
         [Test]
-        public void BothPlayerPrefabsBindTheFourMovementProfiles()
+        public void BothPlayerPrefabsBindTheFiveMovementProfiles()
         {
             for (int prefabIndex = 0; prefabIndex < PlayerPrefabPaths.Length; prefabIndex++)
             {
@@ -56,9 +54,11 @@ namespace Game.Tests
         }
 
         [Test]
-        public void HeldJumpTargetsMatchMovementMathPreview()
+        public void SelectedMovementMatchesChosenRunSpeedAndJumpTargets()
         {
             const float dt = 0.02f;
+            var selected = AssetDatabase.LoadAssetAtPath<PlayerMovementTuning>(Folder + Paths[0] + ".asset");
+            Assert.That(selected.MaxRunSpeed, Is.EqualTo(13.75f).Within(0.0001f));
             for (int i = 0; i < Paths.Length; i++)
             {
                 PlayerMovementTuning p = AssetDatabase.LoadAssetAtPath<PlayerMovementTuning>(Folder + Paths[i] + ".asset");
@@ -69,41 +69,58 @@ namespace Game.Tests
                 float airtime = JumpPreviewMath.SimulateAirTime(p.JumpSpeed, p.Gravity, p.HalfGravThreshold,
                     p.MaxFallSpeed, p.VarJumpTime, p.CoyoteTime, p.JumpBufferTime, dt, true, p.FallGravityMult);
                 float reach = JumpPreviewMath.SimulateHorizontalReach(p, dt, true);
-                if (i == 0) Assert.That(height, Is.EqualTo(3.603f).Within(0.15f));
-                if (i == 1 || i == 2)
+                if (i == 0)
                 {
-                    Assert.That(height, Is.EqualTo(Heights[i]).Within(Heights[i] * 0.05f), Paths[i] + " height");
-                    Assert.That(apex, Is.EqualTo(ApexTimes[i]).Within(ApexTimes[i] * 0.05f), Paths[i] + " apex time");
+                    Assert.That(height, Is.EqualTo(4.4f).Within(4.4f * 0.02f), Paths[i] + " height");
+                    Assert.That(apex, Is.EqualTo(0.38f).Within(0.02f), Paths[i] + " apex time");
+                    Assert.That(airtime, Is.EqualTo(0.64f).Within(0.03f), Paths[i] + " airtime");
                 }
                 TestContext.WriteLine($"{Paths[i]} run={p.MaxRunSpeed:F3}u/s ({p.MaxRunSpeed / 2.5f:F3}C/s) height={height:F3}u apex={apex:F3}s airtime={airtime:F3}s reach={reach:F3} tiles maxFall={p.MaxFallSpeed:F3}u/s fastFall={p.FastMaxFallSpeed:F3}u/s");
             }
         }
 
         [Test]
-        public void CelesteProfileScalesAllDistanceAndSpeedFieldsAndPreservesDurations()
+        public void SelectedProfileScalesCurrentFieldsAndPreservesUnscaledFields()
         {
-            var p0 = AssetDatabase.LoadAssetAtPath<PlayerMovementTuning>(Folder + Paths[0] + ".asset");
-            var p3 = AssetDatabase.LoadAssetAtPath<PlayerMovementTuning>(Folder + Paths[3] + ".asset");
-            const float ratio = 5f / 3f;
+            var current = AssetDatabase.LoadAssetAtPath<PlayerMovementTuning>(Folder + Paths[4] + ".asset");
+            var selected = AssetDatabase.LoadAssetAtPath<PlayerMovementTuning>(Folder + Paths[0] + ".asset");
+            const float ratio = 11f / 9f;
             string[] scaled = { "maxRunSpeed", "runAccel", "runReduce", "overSpeedDecel", "jumpHBoost", "gravity",
-                "maxFallSpeed", "halfGravThreshold", "jumpSpeed", "launchJumpBonus", "fastMaxFallSpeed", "fastMaxAccel",
-                "wallSlideStartMax", "wallJumpHSpeed", "wallJumpCheckDist" };
-            var baseSerialized = new SerializedObject(p0);
-            var scaledSerialized = new SerializedObject(p3);
+                "maxFallSpeed", "fastMaxFallSpeed", "fastMaxAccel", "halfGravThreshold", "jumpSpeed", "wallJumpHSpeed",
+                "wallSlideStartMax", "wallJumpCheckDist", "launchJumpBonus" };
+            var baseSerialized = new SerializedObject(current);
+            var scaledSerialized = new SerializedObject(selected);
             foreach (string field in scaled)
                 Assert.That(scaledSerialized.FindProperty(field).floatValue,
                     Is.EqualTo(baseSerialized.FindProperty(field).floatValue * ratio).Within(0.0001f), field);
             string[] times = { "varJumpTime", "coyoteTime", "jumpBufferTime", "wallSlideTime", "wallJumpForceTime",
-                "ceilingVarJumpGrace", "wallSpeedRetentionTime", "groundCheckDistance", "cornerCorrectionPx" };
+                "ceilingVarJumpGrace", "wallSpeedRetentionTime", "airMult", "groundCheckDistance", "cornerCorrectionPx",
+                "fallGravityMult" };
             foreach (string field in times)
                 Assert.That(scaledSerialized.FindProperty(field).floatValue,
                     Is.EqualTo(baseSerialized.FindProperty(field).floatValue).Within(0.0001f), field);
         }
 
         [Test]
+        public void CelesteProfileStillScalesCurrentProfileByFiveThirds()
+        {
+            var current = AssetDatabase.LoadAssetAtPath<PlayerMovementTuning>(Folder + Paths[4] + ".asset");
+            var celeste = AssetDatabase.LoadAssetAtPath<PlayerMovementTuning>(Folder + Paths[3] + ".asset");
+            const float ratio = 5f / 3f;
+            string[] scaled = { "maxRunSpeed", "runAccel", "runReduce", "overSpeedDecel", "jumpHBoost", "gravity",
+                "maxFallSpeed", "fastMaxFallSpeed", "fastMaxAccel", "halfGravThreshold", "jumpSpeed", "wallJumpHSpeed",
+                "wallSlideStartMax", "wallJumpCheckDist", "launchJumpBonus" };
+            var source = new SerializedObject(current);
+            var result = new SerializedObject(celeste);
+            foreach (string field in scaled)
+                Assert.That(result.FindProperty(field).floatValue,
+                    Is.EqualTo(source.FindProperty(field).floatValue * ratio).Within(0.0001f), field);
+        }
+
+        [Test]
         public void NeutralFallMultiplierPreservesExistingJumpSimulation()
         {
-            var p0 = AssetDatabase.LoadAssetAtPath<PlayerMovementTuning>(Folder + Paths[0] + ".asset");
+            var p0 = AssetDatabase.LoadAssetAtPath<PlayerMovementTuning>(Folder + Paths[4] + ".asset");
             float oldValue = JumpPreviewMath.SimulateHeight(p0.JumpSpeed, p0.Gravity, p0.HalfGravThreshold,
                 p0.MaxFallSpeed, p0.VarJumpTime, p0.CoyoteTime, p0.JumpBufferTime, 0.02f, true);
             float neutral = JumpPreviewMath.SimulateHeight(p0.JumpSpeed, p0.Gravity, p0.HalfGravThreshold,

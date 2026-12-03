@@ -3,16 +3,16 @@ using UnityEngine.InputSystem;
 
 namespace Game.Player
 {
-    /// <summary>F1-F4 profillerini FixedUpdate öncesinde uygular ve son seçimi saklar.</summary>
+    /// <summary>F1-F5 profillerini FixedUpdate öncesinde uygular ve son seçimi saklar.</summary>
     [DefaultExecutionOrder(-1)]
     [RequireComponent(typeof(PlayerMotor))]
     public sealed class MovementProfileSwitcher : MonoBehaviour
     {
-        public const string PlayerPrefsKey = "Kanca.MovementProfile";
-        public static readonly bool EnableInReleaseBuilds = true;
+        public const string PlayerPrefsKey = "Kanca.MovementProfile.v2";
+        public static readonly bool EnableInReleaseBuilds = false;
 
-        [SerializeField] PlayerMovementTuning[] profiles = new PlayerMovementTuning[4];
-        [SerializeField] string[] profileNames = { "Mevcut", "Ağır", "Orta", "Celeste oranı" };
+        [SerializeField] PlayerMovementTuning[] profiles = new PlayerMovementTuning[5];
+        [SerializeField] string[] profileNames = { "Seçilen", "Ağır", "Orta", "Celeste oranı", "Mevcut" };
 
         PlayerMotor motor;
         MovementProfileLabel label;
@@ -25,15 +25,20 @@ namespace Game.Player
 
         void Awake()
         {
+#if !UNITY_EDITOR && !DEVELOPMENT_BUILD
+            if (!EnableInReleaseBuilds)
+            {
+                enabled = false;
+                return;
+            }
+#endif
             motor = GetComponent<PlayerMotor>();
             label = gameObject.AddComponent<MovementProfileLabel>();
-            currentProfile = Mathf.Clamp(PlayerPrefs.GetInt(PlayerPrefsKey, 0), 0, profiles.Length - 1);
+            int profileCount = profiles == null ? 0 : profiles.Length;
+            currentProfile = profileCount == 0 ? 0 : Mathf.Clamp(PlayerPrefs.GetInt(PlayerPrefsKey, 0), 0, profileCount - 1);
             pendingProfile = currentProfile;
             applyPending = true;
             label.Show(NameAt(currentProfile));
-#if !UNITY_EDITOR && !DEVELOPMENT_BUILD
-            if (!EnableInReleaseBuilds) enabled = false;
-#endif
         }
 
         void Update()
@@ -44,6 +49,7 @@ namespace Game.Player
             else if (keyboard.f2Key.wasPressedThisFrame) SelectProfile(1);
             else if (keyboard.f3Key.wasPressedThisFrame) SelectProfile(2);
             else if (keyboard.f4Key.wasPressedThisFrame) SelectProfile(3);
+            else if (keyboard.f5Key.wasPressedThisFrame) SelectProfile(4);
         }
 
         void FixedUpdate()

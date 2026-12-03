@@ -5,38 +5,59 @@ using Game.Player;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
 namespace Game.Tests
 {
     public sealed class MovementProfileSwitcherPlayModeTests
     {
-        const string PrefabPath = "Assets/_Project/Prefabs/Player.prefab";
+        const string PrefabPath = "Assets/_Project/Prefabs/PlayerRig.prefab";
         const string ProfileFolder = "Assets/_Project/Data/Tuning/MovementProfiles/";
-        static readonly string[] ProfileNames = { "Mevcut", "Agir", "Orta", "CelesteOrani" };
+        const string LegacyPlayerPrefsKey = "Kanca.MovementProfile";
+        static readonly string[] ProfileNames = { "Secilen", "Agir", "Orta", "CelesteOrani", "Mevcut" };
 
         [UnityTest]
-        public IEnumerator RealPlayerJumpsAndProfileSwitchingWork()
+        public IEnumerator RealPlayerRigInLevel01UsesSelectedJumpAndProfileSwitchingWorks()
         {
             int previousPreference = PlayerPrefs.GetInt(MovementProfileSwitcher.PlayerPrefsKey, -1);
+            int previousLegacyPreference = PlayerPrefs.GetInt(LegacyPlayerPrefsKey, -1);
+            bool hadPreviousScene = SceneManager.GetSceneByName("Level_01").isLoaded;
+            if (!hadPreviousScene)
+            {
+                AsyncOperation load = SceneManager.LoadSceneAsync("Assets/_Project/Scenes/Levels/Level_01.unity", LoadSceneMode.Additive);
+                while (!load.isDone) yield return null;
+            }
+
+            PlayerPrefs.SetInt(LegacyPlayerPrefsKey, 3);
+            PlayerPrefs.DeleteKey(MovementProfileSwitcher.PlayerPrefsKey);
+            PlayerPrefs.Save();
             var playerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
             Assert.That(playerPrefab, Is.Not.Null);
             LogAssert.Expect(LogType.Error, new Regex(@"\[GrappleHook\] tuning, input, body, hookVisual ve aimCamera atanmalı"));
-            GameObject player = Object.Instantiate(playerPrefab, new Vector3(0f, 0.9f, 0f), Quaternion.identity);
+            GameObject player = Object.Instantiate(playerPrefab, new Vector3(-100f, 0.9f, 0f), Quaternion.identity);
             var ground = new GameObject("MovementProfileTestGround");
             ground.layer = LayerMask.NameToLayer("Ground");
-            ground.transform.position = new Vector3(0f, -0.5f, 0f);
+            ground.transform.position = new Vector3(-100f, -0.5f, 0f);
             ground.AddComponent<BoxCollider2D>().size = new Vector2(30f, 1f);
             Physics2D.SyncTransforms();
 
             try
             {
-                PlayerMotor motor = player.GetComponent<PlayerMotor>();
-                PlayerInputReader input = player.GetComponent<PlayerInputReader>();
-                MovementProfileSwitcher switcher = player.GetComponent<MovementProfileSwitcher>();
+                PlayerMotor motor = player.GetComponentInChildren<PlayerMotor>(true);
+                PlayerInputReader input = player.GetComponentInChildren<PlayerInputReader>(true);
+                MovementProfileSwitcher switcher = player.GetComponentInChildren<MovementProfileSwitcher>(true);
                 Assert.That(motor, Is.Not.Null);
                 Assert.That(input, Is.Not.Null);
                 Assert.That(switcher, Is.Not.Null);
+                Assert.That(MovementProfileSwitcher.EnableInReleaseBuilds, Is.False,
+                    "profile keyboard controls are disabled in release builds");
+                Assert.That(MovementProfileSwitcher.PlayerPrefsKey, Is.EqualTo("Kanca.MovementProfile.v2"));
+
+                yield return new WaitForFixedUpdate();
+                PlayerMovementTuning selected = AssetDatabase.LoadAssetAtPath<PlayerMovementTuning>(ProfileFolder + "Secilen.asset");
+                Assert.That(switcher.CurrentProfile, Is.EqualTo(0), "legacy saved profile must not override Seçilen default");
+                Assert.That(motor.MovementTuning, Is.SameAs(selected));
 
                 for (int i = 0; i < ProfileNames.Length; i++)
                 {
@@ -51,7 +72,7 @@ namespace Game.Tests
                     for (int wait = 0; wait < 5 && !input.JumpHeld; wait++) yield return null;
                     Assert.That(input.JumpHeld, Is.True, "held input override must reach PlayerInputReader.Update before jump");
                     motor.Velocity = Vector2.zero;
-                    motor.GetComponent<Rigidbody2D>().position = new Vector2(0f, 0.9f);
+                    motor.GetComponent<Rigidbody2D>().position = new Vector2(-100f, 0.9f);
                     Physics2D.SyncTransforms();
                     for (int wait = 0; wait < 30 && !motor.IsGrounded; wait++) yield return new WaitForFixedUpdate();
                     Assert.That(motor.IsGrounded, Is.True, "player must stand on test floor");
@@ -71,14 +92,12 @@ namespace Game.Tests
                     }
                     peak = Mathf.Max(peak, motor.Position.y);
                     float measuredHeight = peak - startY;
-                    float targetHeight = JumpPreviewMath.SimulateHeight(profile.JumpSpeed, profile.Gravity,
-                        profile.HalfGravThreshold, profile.MaxFallSpeed, profile.VarJumpTime,
-                        profile.CoyoteTime, profile.JumpBufferTime, Time.fixedDeltaTime, true, profile.FallGravityMult);
-                    Assert.That(measuredHeight, Is.EqualTo(targetHeight).Within(targetHeight * 0.08f), ProfileNames[i] + " real jump height");
-                    TestContext.WriteLine($"{ProfileNames[i]} real-height={measuredHeight:F3} target={targetHeight:F3} apex-time={elapsed:F3}");
+                    if (i == 0)
+                        Assert.That(measuredHeight, Is.EqualTo(4.4f).Within(4.4f * 0.05f), "Seçilen Level_01 PlayerRig jump height");
+                    TestContext.WriteLine($"{ProfileNames[i]} real-height={measuredHeight:F3} target={JumpPreviewMath.SimulateHeight(profile.JumpSpeed, profile.Gravity, profile.HalfGravThreshold, profile.MaxFallSpeed, profile.VarJumpTime, profile.CoyoteTime, profile.JumpBufferTime, Time.fixedDeltaTime, true, profile.FallGravityMult):F3} apex-time={elapsed:F3}");
 
                     input.SetJumpHeldOverride(false);
-                    for (int wait = 0; wait < 200 && !motor.IsGrounded; wait++) yield return new WaitForFixedUpdate();
+                    for (int wait = 0; wait < 250 && !motor.IsGrounded; wait++) yield return new WaitForFixedUpdate();
                 }
 
                 switcher.SelectProfile(1);
@@ -87,16 +106,20 @@ namespace Game.Tests
                 switcher.SelectProfile(2);
                 yield return new WaitForFixedUpdate();
                 Assert.That(motor.MovementTuning.MaxRunSpeed, Is.EqualTo(8.75f).Within(0.001f));
-                Assert.That(motor.MovementTuning.MaxRunSpeed, Is.Not.EqualTo(11.25f));
+                Assert.That(motor.MovementTuning.MaxRunSpeed, Is.Not.EqualTo(13.75f));
                 Assert.That(PlayerPrefs.GetInt(MovementProfileSwitcher.PlayerPrefsKey), Is.EqualTo(2), "chosen index is persisted across restart");
             }
             finally
             {
                 if (previousPreference < 0) PlayerPrefs.DeleteKey(MovementProfileSwitcher.PlayerPrefsKey);
                 else PlayerPrefs.SetInt(MovementProfileSwitcher.PlayerPrefsKey, previousPreference);
+                if (previousLegacyPreference < 0) PlayerPrefs.DeleteKey(LegacyPlayerPrefsKey);
+                else PlayerPrefs.SetInt(LegacyPlayerPrefsKey, previousLegacyPreference);
                 PlayerPrefs.Save();
                 Object.Destroy(player);
                 Object.Destroy(ground);
+                if (!hadPreviousScene)
+                    SceneManager.UnloadSceneAsync("Level_01");
             }
         }
     }

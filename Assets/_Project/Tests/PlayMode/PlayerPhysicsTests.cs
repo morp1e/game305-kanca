@@ -85,6 +85,18 @@ namespace Game.Tests
         }
 
         [UnityTest]
+        public IEnumerator CeilingContactWithMissingTuningDoesNotThrow()
+        {
+            wall = new GameObject("Ceiling") { layer = LayerMask.NameToLayer("Ground") };
+            wall.transform.position = new Vector2(0f, 4.35f);
+            wall.AddComponent<BoxCollider2D>().size = new Vector2(4f, 0.5f);
+            SetField(motor, "tuning", null);
+            motor.Velocity = new Vector2(0f, 10f);
+            for (int i = 0; i < 10; i++) yield return new WaitForFixedUpdate();
+            Assert.That(motor.Position.y, Is.LessThan(3.3f), "oyuncu tavana çarpışmalı");
+        }
+
+        [UnityTest]
         public IEnumerator ExternalVelocityMovesBodyHorizontally()
         {
             for (int i = 0; i < 60; i++) yield return new WaitForFixedUpdate();

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using Game.Core;
 using Game.Flow;
+using Game.Combat;
 using Game.UI;
 using NUnit.Framework;
 using UnityEngine;
@@ -134,6 +135,32 @@ namespace Game.Tests
             Object.Destroy(root);
             yield return null;
             Assert.That(Time.timeScale, Is.EqualTo(1f), "menü açıkken yok edilirse zaman geri gelmeli");
+        }
+
+        [UnityTest]
+        public IEnumerator PauseMenu_DisabledDuringHitstop_RestoresHitstopScale()
+        {
+            if (HitstopService.Instance != null) Object.DestroyImmediate(HitstopService.Instance);
+            var serviceHost = new GameObject("HitstopPauseTest");
+            var service = serviceHost.AddComponent<HitstopService>();
+            var root = new GameObject("PauseDuringHitstop");
+            try
+            {
+                HitstopService.SetBaseTimeScale(0.5f);
+                Assert.IsTrue(service.Request(0.5f));
+                var menu = root.AddComponent<PauseMenu>();
+                yield return null;
+                menu.Pause();
+                root.SetActive(false);
+                Assert.That(Time.timeScale, Is.EqualTo(service.ScaleForPauseResume).Within(0.001f));
+                Assert.That(Time.timeScale, Is.LessThan(0.5f));
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+                Object.DestroyImmediate(serviceHost);
+                Time.timeScale = 1f;
+            }
         }
 
         [UnityTest]

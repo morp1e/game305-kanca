@@ -25,13 +25,8 @@ namespace Game.Combat
             if (targetBody == null || targetBody.gameObject == gameObject || targetBody.transform.IsChildOf(transform)) return;
             Vector2 source = transform.position;
             Vector2 destination = targetBody.position;
-            var components = targetBody.GetComponentsInParent<MonoBehaviour>();
-            for (int i = 0; i < components.Length; i++)
-                if (components[i] is IDamageable damageable)
-                {
-                    damageable.TakeHit(new HitInfo(damage, (destination - source).normalized, 0f, this));
-                    return;
-                }
+            IDamageable damageable = targetBody.GetComponentInParent<IDamageable>();
+            damageable?.TakeHit(new HitInfo(damage, (destination - source).normalized, 0f, this));
         }
     }
 }

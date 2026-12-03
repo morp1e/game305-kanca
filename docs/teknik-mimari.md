@@ -75,6 +75,7 @@ Preset Manager'da klasöre göre iki varsayılan preset:
 - Yerçekimi, zemin teması, coyote time, 0,08 sn jump buffer, değişken zıplama, hızlı düşüş, duvar kayması ve duvar zıplaması ile köşe düzeltme Celeste `Player.cs` mantığına göre uyarlanmıştır. Değerler `PlayerMovementTuning` SO'sundadır; duvar zıplaması tasarımcı tarafından kapatılabilir.
 - Yatay hız Celeste kuralıyla yönetilir: aynı yönde maksimum koşu hızını aşınca `runReduce`, diğer durumlarda `runAccel` kullanılır. Bilinçli sapma: kanca fırlatma penceresindeki aşırı yatay momentum girdisizken aniden kesilmez, `runReduce` ile yavaşça azalır; kanca fırlamasının mevcut akış hissi korunur.
 - **Girdi `Update`'te okunur, tampona yazılır, `FixedUpdate`'te tüketilir.** Input System, `FixedUpdate` içinde sorgulanınca editörde hata basıyor.
+- Oyuncunun çarpışma geri çağrısında bütün temas normalleri taranır; aynı çarpışmada hem duvar hızı tutma hem tavan zıplama kesme çalışabilir. Tuning yoksa çarpışma işleyicisi hareket ayarlarına erişmez.
 - Kontrolcünün bir "hız devralma" modu olur: kanca çekişi sırasında yerçekimi ve oyuncu girdisi devre dışı kalır, hızı kanca sistemi belirler.
 
 ### Gövde ve kol rig'i
@@ -175,7 +176,11 @@ Vuruş yönü, nişan yönüne eklenen `knockbackUpBias` ile belirlenir. `IDamag
 
 `HitstopService` sahne çapında tek servistir. `Time.timeScale` değerini tuning'deki düşük ölçeğe alır, süreyi gerçek zamanla ölçer ve önceki ölçeği geri yükler. İç içe vuruşlarda en uzun kalan süre kazanır. Pause menüsü hitstop sırasında açılırsa duraklatmanın ardından hitstop kaldığı yerden sürer. Öldüren vuruşta hitstop sonrasında ayarlanabilir kısa yavaşlama uygulanır. Pause sırasında yeni hitstop başlatılmaz. Servis veya pause menüsü sahneyle birlikte kapanınca zaman ölçeği 1'e döner. Geliştirici sandbox'ı `SetBaseTimeScale` ile taban ölçeğini değiştirir; servis hitstop ve öldürme yavaşlamasını bu tabanın üstüne uygular.
 
+Pause menüsü açıkken bileşen devre dışı kalırsa servis varsa o anki hitstop veya taban ölçeğine, servis yoksa menü açılmadan önceki ölçeğe döner. `LaunchStrikeWindow` yalnız etkin olduğu sürece kanca ve ölüm olaylarını dinler; devre dışı bırakılması fırsatı kapatır, yeniden etkinleşmesi eski fırsatı geri getirmez.
+
 `CombatHitReaction` düşman, TrainingDummy ve boss üzerinde ortaktır. Reaksiyon yalnız hasar alıcısında bir kez başlatılır. Beyaz flaş ayarlanan süre sürer; TrainingDummy kendi flaş süresini ve rengini kullanır. Hitstop sırasında kök veya Rigidbody2D taşıyan SpriteRenderer konum olarak sarsılmaz. Ayrı görsel çocuk varsa yalnız mevcut konumuna göre küçük bir ofset uygulanır ve bitince yalnız bu ofset geri alınır. Kamera yönlü darbeyi ve travmayı yalnız isabette alır. Boşa savuruşta darbe ve travma üretilmez. Düşman Telegraph sırasında hasar alabilir, ancak itilmez veya sersemlemez.
+
+`ContactDamage`, hedef gövdenin üstündeki `IDamageable` bileşenini doğrudan bulur; sürekli çarpışma geri çağrısında bileşen dizisi oluşturmaz.
 
 Kılıç sorgusu `hitLayers` maskesindeki katmanlarda `IDamageable` arar. Varsayılan maske Enemy ve Default katmanlarını kapsar; böylece düşmanların yanında kukla, sandık ve kancalanabilir hedefler de vurulabilir. Spitter mermisi sektirmesi ayrı hit yolunda korunur. Nişan yardımı savuruş başında aynı maskede bulunan, `aimAssistDegrees` konisinin ve `aimAssistRange` menzilinin içindeki en yakın `IDamageable` hedefe yönelir. `aimAssistBlockingLayers` ve kancalanabilir katman maskeleri arasındaki collider'lar hedefe görüşü keser. Açı sıfır olduğunda yardım kapanır.
 

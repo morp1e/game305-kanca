@@ -22,6 +22,10 @@ namespace Game.Combat
         {
             hook = GetComponent<GrappleHook>();
             health = GetComponent<PlayerHealth>();
+        }
+
+        void OnEnable()
+        {
             if (hook != null)
             {
                 previousHookState = hook.State;
@@ -32,12 +36,11 @@ namespace Game.Combat
 
         void Update() => logic.Tick(Time.deltaTime);
 
-        void OnDisable() => logic.Close();
-
-        void OnDestroy()
+        void OnDisable()
         {
             if (hook != null) hook.StateChanged -= OnHookStateChanged;
             if (health != null) health.Died -= OnPlayerDied;
+            logic.Close();
         }
 
         void OnHookStateChanged(HookState next)

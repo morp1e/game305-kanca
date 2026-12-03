@@ -38,7 +38,7 @@ namespace Game.Player
             label.color = Color.white;
             label.outlineWidth = 0.18f;
             label.outlineColor = Color.black;
-            label.text = "Hareket: Mevcut (F1-F4)";
+            label.text = "Hareket: Seçilen (F1-F5)";
             canvasGroup.alpha = 1f;
             remaining = VisibleSeconds;
         }
@@ -55,7 +55,7 @@ namespace Game.Player
         public void Show(string profileName)
         {
             if (label == null) return;
-            label.text = "Hareket: " + profileName + " (F1-F4)";
+            label.text = "Hareket: " + profileName + " (F1-F5)";
             remaining = VisibleSeconds;
             canvasGroup.alpha = 1f;
         }

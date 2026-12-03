@@ -223,15 +223,18 @@ namespace Game.Player
 
         void OnCollisionEnter2D(Collision2D collision)
         {
-            if (collision.contactCount == 0) return;
-            ContactPoint2D contact = collision.GetContact(0);
-            if (Mathf.Abs(contact.normal.x) > 0.5f && wallSpeedRemaining <= 0f)
+            if (tuning == null) return;
+            for (int i = 0; i < collision.contactCount; i++)
             {
-                retainedWallSpeed = lastWrittenHorizontalSpeed;
-                wallSpeedRemaining = tuning != null ? tuning.WallSpeedRetentionTime : 0f;
+                ContactPoint2D contact = collision.GetContact(i);
+                if (Mathf.Abs(contact.normal.x) > 0.5f && wallSpeedRemaining <= 0f)
+                {
+                    retainedWallSpeed = lastWrittenHorizontalSpeed;
+                    wallSpeedRemaining = tuning.WallSpeedRetentionTime;
+                }
+                if (contact.normal.y < -0.5f && variableJumpRemaining < tuning.VarJumpTime - tuning.CeilingVarJumpGrace)
+                    variableJumpRemaining = 0f;
             }
-            if (contact.normal.y < -0.5f && variableJumpRemaining < tuning.VarJumpTime - tuning.CeilingVarJumpGrace)
-                variableJumpRemaining = 0f;
         }
 
         public void OpenLaunchJumpWindow(float seconds)

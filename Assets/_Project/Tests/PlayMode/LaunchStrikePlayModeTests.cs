@@ -171,6 +171,23 @@ namespace Game.Tests
         }
 
         [UnityTest]
+        public IEnumerator DisabledWindowDoesNotReopenWhenHookLaunches()
+        {
+            for (int i = 0; i < 30; i++) yield return new WaitForFixedUpdate();
+            input.SetPointerWorldOverride(new Vector2(12f, 1f));
+            motor.ExternalControl = false;
+            FireHook();
+            for (int i = 0; i < 100 && hook.State != HookState.Pulling; i++) yield return new WaitForFixedUpdate();
+            Assert.That(hook.State, Is.EqualTo(HookState.Pulling));
+            window.enabled = false;
+            for (int i = 0; i < 100 && hook.State != HookState.Launch; i++) yield return new WaitForFixedUpdate();
+            Assert.That(hook.State, Is.EqualTo(HookState.Launch));
+            Assert.IsFalse(window.IsActive);
+            window.enabled = true;
+            Assert.IsFalse(window.IsActive);
+        }
+
+        [UnityTest]
         public IEnumerator ExpiredWindowDealsNormalDamage()
         {
             OpenOpportunity();
