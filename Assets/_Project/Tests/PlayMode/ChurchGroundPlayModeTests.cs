@@ -2,6 +2,7 @@
 using System.Collections;
 using System.IO;
 using Game.Level;
+using Game.Player;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -14,6 +15,32 @@ namespace Game.Tests.Level
     public sealed class ChurchGroundPlayModeTests
     {
         const string ScenePath = "Assets/_Project/Scenes/Levels/Level_01.unity";
+
+        [UnityTest]
+        public IEnumerator Level01JohnFeetLineMatchesPlayerColliderBottomWhenGrounded()
+        {
+            Assert.That(File.Exists(ScenePath), Is.True);
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath,
+                new LoadSceneParameters(LoadSceneMode.Single));
+            PlayerMotor motor = null;
+            for (int i = 0; i < 120; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                motor = Object.FindFirstObjectByType<PlayerMotor>();
+                if (motor != null && motor.IsGrounded) break;
+            }
+            Assert.That(motor, Is.Not.Null, "Level_01 PlayerRig bulunamadı.");
+            Assert.That(motor.IsGrounded, Is.True, "Level_01 oyuncusu zeminde durmadı.");
+            CapsuleCollider2D collider = motor.GetComponent<CapsuleCollider2D>();
+            SpriteRenderer body = motor.transform.Find("Visual")?.GetComponent<SpriteRenderer>();
+            Assert.That(collider, Is.Not.Null);
+            Assert.That(body, Is.Not.Null);
+            Physics2D.SyncTransforms();
+            float deltaPixels = Mathf.Abs(body.bounds.min.y - collider.bounds.min.y) * 16f;
+            Debug.Log($"LEVEL01_JOHN_FEET grounded={motor.IsGrounded} player={motor.transform.position} " +
+                      $"spriteBottom={body.bounds.min.y:F4} colliderBottom={collider.bounds.min.y:F4} deltaPx={deltaPixels:F3}");
+            Assert.That(deltaPixels, Is.LessThanOrEqualTo(1f), "John'un piksel ayak satırı collider tabanından ayrıldı.");
+        }
 
         [UnityTest]
         public IEnumerator Level01GroundKeepsSpritesAndCompositeAfterEnteringPlay()

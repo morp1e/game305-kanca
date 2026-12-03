@@ -7,6 +7,7 @@ import math
 import os
 import struct
 import subprocess
+import sys
 import zlib
 
 
@@ -15,7 +16,7 @@ ART_SOURCE = os.path.join(PROJECT, "tools", "art-source")
 CHAR_DIR = os.path.join(PROJECT, "Assets", "_Project", "Art", "Characters", "John")
 SHEET_PATH = os.path.join(CHAR_DIR, "john-sheet.png")
 SIDECAR_PATH = SHEET_PATH + ".slice.json"
-BASE_PATH = os.path.join(ART_SOURCE, "john-sheet-base-25.png")
+BASE_PATH = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ART_SOURCE, "john-sheet-base-25.png")
 PALETTE_PATH = os.path.join(ART_SOURCE, "john-sheet.png")
 FRAME = 64
 BASE_FRAMES = 25
@@ -167,7 +168,15 @@ def render_strip(path, columns, rows, count, target_height, palette, palette_cac
             "Poz mevcut 64px tuvale aynı ölçekte sığmıyor: "
             + path + " (genişlik " + str(round(widest_pose * scale, 1)) + "px)"
         )
-    return [render_pose(pose, scale) for pose in poses], scale
+    rendered = []
+    scales = []
+    for pose in poses:
+        pose_height = pose[3][3] - pose[3][1]
+        pose_width = pose[3][2] - pose[3][0]
+        pose_scale = min(target_height / pose_height, (FRAME - 2) / pose_width)
+        rendered.append(render_pose(pose, pose_scale))
+        scales.append(pose_scale)
+    return rendered, min(scales)
 
 
 def scale_existing_frame(pixels, width, height, frame_index):

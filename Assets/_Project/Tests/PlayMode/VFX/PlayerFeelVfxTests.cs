@@ -1,8 +1,11 @@
 using System.Collections;
 using System.Reflection;
+using Game.Input;
 using Game.Player;
 using Game.VFX;
+using Game.Hook;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.TestTools;
 
@@ -10,6 +13,67 @@ namespace Game.Tests.VFX
 {
     public class PlayerFeelVfxTests
     {
+        [UnityTest]
+        public IEnumerator ActualPlayerPrefabKeepsPixelVisualAtUnitScaleDuringJumpFallLandingAndPull()
+        {
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Player.prefab");
+            Assert.IsNotNull(prefab);
+            GameObject floor = CreateFloor();
+            UnityEngine.TestTools.LogAssert.Expect(LogType.Error,
+                "[GrappleHook] tuning, input, body, hookVisual ve aimCamera atanmalı; kanca çalışmayacak.");
+            GameObject player = Object.Instantiate(prefab, new Vector3(0f, 4f, 0f), Quaternion.identity);
+            Transform visual = player.transform.Find("Visual");
+            PlayerMotor motor = player.GetComponent<PlayerMotor>();
+            PlayerInputReader input = player.GetComponent<PlayerInputReader>();
+            GrappleHook hook = player.GetComponent<GrappleHook>();
+            Assert.IsNotNull(visual);
+            Assert.IsNotNull(motor);
+            hook.enabled = false;
+
+            for (int step = 0; step < 8; step++)
+            {
+                yield return new WaitForFixedUpdate();
+                AssertUnitScale(visual, "serbest düşüş");
+            }
+
+            motor.Velocity = Vector2.down * 20f;
+            for (int step = 0; step < 120 && !motor.IsGrounded; step++)
+            {
+                yield return new WaitForFixedUpdate();
+                AssertUnitScale(visual, "sert iniş");
+            }
+
+            Assert.IsTrue(motor.IsGrounded);
+            input.SetJumpHeldOverride(true);
+            input.TriggerJumpForTest();
+            for (int step = 0; step < 12; step++)
+            {
+                yield return new WaitForFixedUpdate();
+                AssertUnitScale(visual, "zıplama");
+            }
+
+            typeof(GrappleHook).GetProperty("State").GetSetMethod(true)
+                .Invoke(hook, new object[] { HookState.Pulling });
+            typeof(GrappleHook).GetProperty("ActivePoint").GetSetMethod(true)
+                .Invoke(hook, new object[] { (Vector2)player.transform.position + Vector2.right * 5f });
+            motor.Velocity = Vector2.right * 20f;
+            for (int step = 0; step < 8; step++)
+            {
+                yield return new WaitForFixedUpdate();
+                AssertUnitScale(visual, "kanca çekişi");
+            }
+
+            Object.Destroy(player);
+            Object.Destroy(floor);
+            yield return null;
+        }
+
+        static void AssertUnitScale(Transform visual, string phase)
+        {
+            Assert.That(visual.localScale.y, Is.EqualTo(1f).Within(.0001f), phase);
+            Assert.That(Mathf.Abs(visual.localScale.x), Is.EqualTo(1f).Within(.0001f), phase);
+        }
+
         [UnityTest]
         public IEnumerator HeavyLanding_EmitsDustAndLeavesColliderUnchanged_ReducedEffectsSuppressesDust()
         {

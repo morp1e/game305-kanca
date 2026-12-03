@@ -127,8 +127,45 @@ namespace Game.Editor.UI
             Set(bar, ("fightStarted", bossStarted), ("health", bossHealth), ("defeated", bossDefeated), ("playerRespawned", playerRespawn),
                 ("group", bossGroup), ("bossName", nameLabel), ("fill", fill), ("trail", trail));
 
+            BuildNeroSubtitleBar(canvas.transform);
+
             BuildPauseMenu(canvas.transform);
             SavePrefab(canvas.gameObject, UiPrefabDir + "/GameHud.prefab");
+        }
+
+        static void BuildNeroSubtitleBar(Transform canvas)
+        {
+            const string lineSetPath = "Assets/_Project/Data/Dialogue/SwordLines.asset";
+            var lineSet = AssetDatabase.LoadAssetAtPath<Game.Dialogue.SwordLineSet>(lineSetPath);
+            var settings = lineSet != null ? lineSet.Subtitles : null;
+            var font = settings != null && settings.font != null ? settings.font :
+                AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/Pixelify Sans Bitmap.asset");
+            var root = CreateRect("NeroSubtitleBar", canvas);
+            int bottom = settings != null ? settings.bottomOffsetReferencePixels : 0;
+            int singleHeight = settings != null ? settings.singleLineHeightReferencePixels : 64;
+            int horizontalPadding = settings != null ? settings.horizontalPaddingReferencePixels : 0;
+            float initialWidth = settings != null ? Reference.x * settings.maximumWidthScreenFraction : 1f;
+            Anchor(root, new Vector2(0.5f, 0f), new Vector2(0f, bottom), new Vector2(initialWidth, singleHeight));
+            var background = root.gameObject.AddComponent<Image>();
+            background.color = new Color(0f, 0f, 0f, settings != null ? settings.backgroundAlpha : 0f);
+            background.raycastTarget = false;
+            var group = root.gameObject.AddComponent<CanvasGroup>();
+            group.alpha = 0f;
+            group.interactable = false;
+            group.blocksRaycasts = false;
+            var label = CreateText("Text", root, string.Empty, settings != null ? settings.fontSizeReferencePixels : 48, UiPalette.Text, TextAlignmentOptions.Center);
+            var outline = label.GetComponent<Outline>();
+            if (outline != null) UnityEngine.Object.DestroyImmediate(outline);
+            label.font = font;
+            label.richText = true;
+            label.textWrappingMode = TextWrappingModes.Normal;
+            label.overflowMode = TextOverflowModes.Truncate;
+            label.rectTransform.anchorMin = Vector2.zero;
+            label.rectTransform.anchorMax = Vector2.one;
+            label.rectTransform.offsetMin = new Vector2(horizontalPadding, 0f);
+            label.rectTransform.offsetMax = new Vector2(-horizontalPadding, 0f);
+            var bar = root.gameObject.AddComponent<NeroSubtitleBar>();
+            Set(bar, ("lineSet", lineSet), ("group", group), ("background", background), ("label", label));
         }
 
         static void BuildPauseMenu(Transform canvas)

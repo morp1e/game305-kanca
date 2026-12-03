@@ -7,6 +7,8 @@ using System.Text;
 using Game.Boss;
 using Game.CameraRig;
 using Game.Combat;
+using Game.Core;
+using Game.Dialogue;
 using Game.Feedback;
 using Game.Hook;
 using Game.Input;
@@ -47,7 +49,12 @@ namespace Game.Editor.QA
         static bool hookProbeComplete;
         static int hookSequenceCount;
         static int hookSequenceLastFrame;
+        static int actionSequenceCount;
+        static int actionSequenceLastFrame;
         static int actionCaptureFrame;
+        static int actionStartFrame;
+        static bool actionStarted;
+        static PlayerMotor actionMotor;
         static int actionComboIndex;
         static int actionComboCount;
         static int actionExpectedStep;
@@ -69,6 +76,8 @@ namespace Game.Editor.QA
             public int sequenceFrames;
             [Tooltip("Kare dizisi dosya önadı; boşsa shot id kullanılır.")]
             public string sequencePrefix;
+            [Tooltip("Çekim için Screen Space Overlay kanvaslarını geçici olarak çekim kamerasına bağlar.")]
+            public bool includeOverlayCanvases;
             public QaAction action;
         }
 
@@ -78,8 +87,12 @@ namespace Game.Editor.QA
             public string type;
             public string direction;
             public int comboIndex;
+            public int profileIndex;
             public float[] target;
             public int framesAfter;
+            public int delayFrames;
+            public string cue;
+            public string text;
         }
 
         [Serializable]
@@ -225,11 +238,21 @@ namespace Game.Editor.QA
                     playStartFrame = Time.frameCount;
                     playStartFixedTime = Time.fixedTime;
                     actionCaptureFrame = playStartFrame + 2;
+                    actionSequenceCount = 0;
+                    actionSequenceLastFrame = -1;
                     requiredFixedSteps = Mathf.Max(2, shot.steps);
 
                     if (shot.hookPullSequence) StartHookPullProbe(shot, player);
 
-                    if (HasAction(shot.action)) StartAction(shot, player);
+                    actionMotor = player;
+                    actionStarted = false;
+                    if (HasAction(shot.action) && shot.action.delayFrames > 0)
+                        actionStartFrame = Time.frameCount + shot.action.delayFrames;
+                    else if (HasAction(shot.action))
+                    {
+                        StartAction(shot, player);
+                        actionStarted = true;
+                    }
 
                     CinemachineBrain brain = Camera.main != null ? Camera.main.GetComponent<CinemachineBrain>() : null;
                     if (brain != null) brain.UpdateMethod = CinemachineBrain.UpdateMethods.SmartUpdate;
@@ -300,8 +323,24 @@ namespace Game.Editor.QA
                         " | slashFrame=" + (sword != null && sword.GetComponentInChildren<SwordVisual>(true) != null ? sword.GetComponentInChildren<SwordVisual>(true).CurrentSpriteFrame.ToString(CultureInfo.InvariantCulture) : "missing") +
                         " | clip=" + (driver != null ? driver.ActiveClipName : "missing") + ".");
                 }
-                RenderPngPair(camera, Path.Combine(outputDirectory, shot.id));
-                Debug.Log("[QaCaptureRunner] Play Mode çekimi tamamlandı: " + shot.id + ".");
+                if (!shot.hookPullSequence && shot.sequenceFrames > 0)
+                {
+                    if (Time.frameCount == actionSequenceLastFrame) return;
+                    actionSequenceLastFrame = Time.frameCount;
+                    string prefix = string.IsNullOrWhiteSpace(shot.sequencePrefix) ? shot.id : shot.sequencePrefix;
+                    RenderPngPair(camera, Path.Combine(outputDirectory,
+                        prefix + "_" + actionSequenceCount.ToString("00", CultureInfo.InvariantCulture)),
+                        shot.includeOverlayCanvases);
+                    actionSequenceCount++;
+                    Debug.Log("[QaCaptureRunner] Play Mode ardışık karesi: " + shot.id + " | " +
+                        actionSequenceCount.ToString(CultureInfo.InvariantCulture) + "/" + shot.sequenceFrames + ".");
+                    if (actionSequenceCount < shot.sequenceFrames) return;
+                }
+                else
+                {
+                    RenderPngPair(camera, Path.Combine(outputDirectory, shot.id), shot.includeOverlayCanvases);
+                    Debug.Log("[QaCaptureRunner] Play Mode çekimi tamamlandı: " + shot.id + ".");
+                }
                 EditorApplication.update -= CaptureAfterPlaySteps;
                 EditorApplication.ExitPlaymode();
             }
@@ -607,6 +646,25 @@ namespace Game.Editor.QA
                     throw new FormatException("move direction left veya right olmalı: " + shot.id + ".");
                 return;
             }
+            if (action.type == "deathEvent") return;
+            if (action.type == "dialogueCue")
+            {
+                if (!Enum.TryParse(action.cue, true, out SwordCue _))
+                    throw new FormatException("dialogueCue cue geçerli SwordCue adı olmalı: " + shot.id + ".");
+                return;
+            }
+            if (action.type == "subtitleText")
+            {
+                if (string.IsNullOrWhiteSpace(action.text))
+                    throw new FormatException("subtitleText metni boş olamaz: " + shot.id + ".");
+                return;
+            }
+            if (action.type == "movementProfile")
+            {
+                if (action.profileIndex < 0 || action.profileIndex > 3)
+                    throw new FormatException("movementProfile profileIndex 0-3 aralığında olmalı: " + shot.id + ".");
+                return;
+            }
             throw new FormatException("Bilinmeyen action.type: " + action.type + ".");
         }
 
@@ -641,6 +699,39 @@ namespace Game.Editor.QA
                 actionCaptureFrame = Time.frameCount + Mathf.Max(1, action.framesAfter);
                 return;
             }
+            if (action.type == "deathEvent")
+            {
+                var deathEvent = AssetDatabase.LoadAssetAtPath<GameEvent>("Assets/_Project/Data/Events/Event_PlayerDeath.asset");
+                if (deathEvent == null) throw new InvalidOperationException("Player death GameEvent bulunamadı.");
+                deathEvent.Raise();
+                if (!string.IsNullOrEmpty(action.text)) ShowCaptureSubtitle(action.text, shot.id);
+                actionCaptureFrame = Time.frameCount + Mathf.Max(1, action.framesAfter);
+                return;
+            }
+            if (action.type == "dialogueCue")
+            {
+                if (!Enum.TryParse(action.cue, true, out SwordCue cue))
+                    throw new FormatException("dialogueCue cue geçerli SwordCue adı olmalı: " + shot.id + ".");
+                SwordVoice voice = motor.GetComponent<SwordVoice>();
+                if (voice == null) throw new InvalidOperationException("Player prefabında SwordVoice bulunamadı.");
+                voice.TriggerCue(cue);
+                actionCaptureFrame = Time.frameCount + Mathf.Max(1, action.framesAfter);
+                return;
+            }
+            if (action.type == "subtitleText")
+            {
+                ShowCaptureSubtitle(action.text, shot.id);
+                actionCaptureFrame = Time.frameCount + Mathf.Max(1, action.framesAfter);
+                return;
+            }
+            if (action.type == "movementProfile")
+            {
+                MovementProfileSwitcher switcher = motor.GetComponent<MovementProfileSwitcher>();
+                if (switcher == null) throw new InvalidOperationException("Player prefabında MovementProfileSwitcher bulunamadı.");
+                switcher.SelectProfile(action.profileIndex);
+                actionCaptureFrame = Time.frameCount + Mathf.Max(1, action.framesAfter);
+                return;
+            }
 
             Vector2 aim = action.direction == "left" ? Vector2.left
                 : action.direction == "upLeft" ? new Vector2(-1f, 1f).normalized
@@ -655,8 +746,26 @@ namespace Game.Editor.QA
             input.TriggerAttackForTest();
         }
 
+        static void ShowCaptureSubtitle(string text, string shotId)
+        {
+            var presenters = UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None);
+            for (int i = 0; i < presenters.Length; i++)
+            {
+                if (!(presenters[i] is DialogueLinePresenter presenter)) continue;
+                if (!presenter.ShowLine(text, int.MaxValue))
+                    throw new InvalidOperationException("Altyazı sunucusu test metnini gösteremedi: " + shotId + ".");
+                return;
+            }
+            throw new InvalidOperationException("Sahnede DialogueLinePresenter bulunamadı: " + shotId + ".");
+        }
+
         static void AdvanceAction(QaShot shot)
         {
+            if (HasAction(shot.action) && !actionStarted && actionMotor != null && Time.frameCount >= actionStartFrame)
+            {
+                StartAction(shot, actionMotor);
+                actionStarted = true;
+            }
             if (!HasAction(shot.action) || shot.action.type != "swordAttack" || actionInput == null) return;
             if (actionComboIndex < actionComboCount && Time.time >= actionNextPressTime)
             {
@@ -736,7 +845,7 @@ namespace Game.Editor.QA
             }
 
             Physics2D.SyncTransforms();
-            RenderPngPair(camera, Path.Combine(outputDirectory, shot.id));
+            RenderPngPair(camera, Path.Combine(outputDirectory, shot.id), shot.includeOverlayCanvases);
             DisableParallaxCallbacks();
             if (staticAnchor != null) UnityEngine.Object.DestroyImmediate(staticAnchor);
             Debug.Log("[QaCaptureRunner] Tamamlandı: " + shot.id + ". Oyuncu davranışı editör önizlemesinde çalıştırılmadı.");
@@ -902,7 +1011,15 @@ namespace Game.Editor.QA
             for (int i = 0; i < renderers.Length; i++) renderers[i].enabled = false;
         }
 
-        static void RenderPngPair(Camera camera, string fileStem)
+        sealed class OverlayCanvasState
+        {
+            public Canvas canvas;
+            public RenderMode renderMode;
+            public Camera worldCamera;
+            public float planeDistance;
+        }
+
+        static void RenderPngPair(Camera camera, string fileStem, bool includeOverlayCanvases = false)
         {
             RenderTexture previousTarget = camera.targetTexture;
             RenderTexture previousActive = RenderTexture.active;
@@ -911,29 +1028,70 @@ namespace Game.Editor.QA
                 filterMode = FilterMode.Point,
                 name = "QA_Reference_480x270"
             };
-            RenderTexture enlarged = new RenderTexture(ReferenceWidth * ScaleFactor, ReferenceHeight * ScaleFactor, 0, RenderTextureFormat.ARGB32)
+            RenderTexture enlarged = new RenderTexture(ReferenceWidth * ScaleFactor, ReferenceHeight * ScaleFactor, 24, RenderTextureFormat.ARGB32)
             {
                 filterMode = FilterMode.Point,
                 name = "QA_Upscale_4x"
             };
             Texture2D referencePixels = null;
             Texture2D enlargedPixels = null;
+            var overlayStates = new List<OverlayCanvasState>();
             try
             {
                 reference.Create();
                 enlarged.Create();
-                camera.targetTexture = reference;
+                camera.targetTexture = includeOverlayCanvases ? enlarged : reference;
+                if (includeOverlayCanvases)
+                {
+                    var canvases = UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+                    float planeDistance = Mathf.Min(Mathf.Max(camera.nearClipPlane + 0.1f, 1f), camera.farClipPlane - 0.1f);
+                    for (int i = 0; i < canvases.Length; i++)
+                    {
+                        Canvas canvas = canvases[i];
+                        if (canvas.renderMode != RenderMode.ScreenSpaceOverlay) continue;
+                        overlayStates.Add(new OverlayCanvasState
+                        {
+                            canvas = canvas,
+                            renderMode = canvas.renderMode,
+                            worldCamera = canvas.worldCamera,
+                            planeDistance = canvas.planeDistance
+                        });
+                        canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                        canvas.worldCamera = camera;
+                        canvas.planeDistance = planeDistance;
+                    }
+                    Canvas.ForceUpdateCanvases();
+                }
                 camera.Render();
 
-                referencePixels = ReadTexture(reference, ReferenceWidth, ReferenceHeight);
-                File.WriteAllBytes(fileStem + ".png", referencePixels.EncodeToPNG());
-
-                Graphics.Blit(reference, enlarged);
-                enlargedPixels = ReadTexture(enlarged, ReferenceWidth * ScaleFactor, ReferenceHeight * ScaleFactor);
-                File.WriteAllBytes(fileStem + "_4x.png", enlargedPixels.EncodeToPNG());
+                if (includeOverlayCanvases)
+                {
+                    enlargedPixels = ReadTexture(enlarged, ReferenceWidth * ScaleFactor, ReferenceHeight * ScaleFactor);
+                    File.WriteAllBytes(fileStem + "_4x.png", enlargedPixels.EncodeToPNG());
+                    Graphics.Blit(enlarged, reference);
+                    referencePixels = ReadTexture(reference, ReferenceWidth, ReferenceHeight);
+                    File.WriteAllBytes(fileStem + ".png", referencePixels.EncodeToPNG());
+                }
+                else
+                {
+                    referencePixels = ReadTexture(reference, ReferenceWidth, ReferenceHeight);
+                    File.WriteAllBytes(fileStem + ".png", referencePixels.EncodeToPNG());
+                    Graphics.Blit(reference, enlarged);
+                    enlargedPixels = ReadTexture(enlarged, ReferenceWidth * ScaleFactor, ReferenceHeight * ScaleFactor);
+                    File.WriteAllBytes(fileStem + "_4x.png", enlargedPixels.EncodeToPNG());
+                }
             }
             finally
             {
+                for (int i = 0; i < overlayStates.Count; i++)
+                {
+                    var state = overlayStates[i];
+                    if (state.canvas == null) continue;
+                    state.canvas.renderMode = state.renderMode;
+                    state.canvas.worldCamera = state.worldCamera;
+                    state.canvas.planeDistance = state.planeDistance;
+                }
+                if (overlayStates.Count > 0) Canvas.ForceUpdateCanvases();
                 camera.targetTexture = previousTarget;
                 RenderTexture.active = previousActive;
                 if (referencePixels != null) UnityEngine.Object.DestroyImmediate(referencePixels);

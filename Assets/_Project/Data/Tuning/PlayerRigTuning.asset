@@ -12,22 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d78f531cb3d64dacab997ab31ecc8fef, type: 3}
   m_Name: PlayerRigTuning
   m_EditorClassIdentifier: Game.Runtime::Game.Player.PlayerRigTuning
-  frontShoulderOffset: {x: 0.12, y: 0.35}
-  backShoulderOffset: {x: -0.12, y: 0.2}
-  armLength: 0.75
+  frontShoulderOffset: {x: 0.093333334, y: 0.28}
+  backShoulderOffset: {x: -0.093333334, y: 0.16000001}
+  armLength: 0.5833334
   armRotationSmoothing: 0
   angleSnapDegrees: 0
   facingDeadZone: 0.15
   swordRestAngle: 0
-  hookHandOffset: {x: 0, y: -0.5}
+  hookHandOffset: {x: 0, y: -0.4}
   swordRestPose: 1
-  swordRestHand: {x: 0.36, y: 0.66}
+  swordRestHand: {x: 0.28, y: 0.52800006}
   swordRestBladeAngle: -55
   swordBehindBodyAboveDegrees: 40
   pullSpriteLeanDegrees: 40
   maxPullLeanDegrees: 12
-  maxPullStretch: 0.1
-  maxPullHorizontalSquash: 0.04
+  maxPullStretch: 0
+  maxPullHorizontalSquash: 0
   pullPoseSmoothTime: 0.08
   pullPoseMaxSpeed: 30
   pullReleaseDuration: 0.12

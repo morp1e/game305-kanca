@@ -10,10 +10,10 @@ namespace Game.VFX
         [Header("İniş")]
         [Min(0f)] public float lightLandingSpeed = 5f;
         [Min(0f)] public float heavyLandingSpeed = 12f;
-        [Min(0f)] public float maximumSquash = 0.18f;
+        [Min(0f)] public float maximumSquash = 0f;
         [Min(0f)] public float horizontalSquashExpansion = 0.35f;
         [Min(0.01f)] public float squashDuration = 0.12f;
-        [Min(0f)] public float takeoffStretch = 0.08f;
+        [Min(0f)] public float takeoffStretch = 0f;
         [Min(0f)] public float takeoffStretchDuration = 0.09f;
         public AnimationCurve squashCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
         [Header("Toz")]

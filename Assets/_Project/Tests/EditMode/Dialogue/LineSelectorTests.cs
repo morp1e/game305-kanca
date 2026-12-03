@@ -41,11 +41,12 @@ namespace Game.Tests
         [Test]
         public void CueCooldown_PreventsSelectionUntilElapsed()
         {
-            Configure(Entry(SwordCue.Stick, 1f, 2f, "Tuttum."));
+            set.globalCooldown = 0f;
+            Configure(Entry(SwordCue.Stick, 1f, 2f, "Tuttum.", "Yine tuttum."));
             var selector = new LineSelector(() => 0f);
             Assert.That(selector.Select(set, SwordCue.Stick, 1f), Is.EqualTo("Tuttum."));
             Assert.That(selector.Select(set, SwordCue.Stick, 2.9f), Is.Null);
-            Assert.That(selector.Select(set, SwordCue.Stick, 3f), Is.EqualTo("Tuttum."));
+            Assert.That(selector.Select(set, SwordCue.Stick, 3f), Is.Not.Null);
         }
 
         [Test]

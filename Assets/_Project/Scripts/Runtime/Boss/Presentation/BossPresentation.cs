@@ -9,6 +9,7 @@ using Game.Visual;
 using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
 
 namespace Game.Boss.Presentation
@@ -204,24 +205,42 @@ namespace Game.Boss.Presentation
         IEnumerator CameraMove(Vector3 target, float zoom, float duration)
         {
             if (arenaCamera == null || reducedEffects || duration <= 0f) yield break;
+            PixelPerfectCamera pixelPerfectCamera = mainCamera != null
+                ? mainCamera.GetComponent<PixelPerfectCamera>()
+                : null;
+            CinemachinePixelPerfect cinemachinePixelPerfect = arenaCamera.GetComponent<CinemachinePixelPerfect>();
+            bool restorePixelPerfectCamera = pixelPerfectCamera != null && pixelPerfectCamera.enabled;
+            bool restoreCinemachinePixelPerfect = cinemachinePixelPerfect != null && cinemachinePixelPerfect.enabled;
+            if (restorePixelPerfectCamera) pixelPerfectCamera.enabled = false;
+            if (restoreCinemachinePixelPerfect) cinemachinePixelPerfect.enabled = false;
             Vector3 start = arenaCamera.transform.position;
             float startZoom = arenaCamera.Lens.OrthographicSize;
             float elapsed = 0f;
-            while (elapsed < duration)
+            try
             {
-                if (WasSkipped()) break;
-                elapsed += Time.unscaledDeltaTime;
-                float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / duration));
-                arenaCamera.transform.position = Vector3.Lerp(start, target, t);
-                var lens = arenaCamera.Lens;
-                lens.OrthographicSize = Mathf.Lerp(startZoom, zoom, t);
-                arenaCamera.Lens = lens;
-                yield return null;
+                while (elapsed < duration)
+                {
+                    if (WasSkipped()) break;
+                    elapsed += Time.unscaledDeltaTime;
+                    float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / duration));
+                    arenaCamera.transform.position = Vector3.Lerp(start, target, t);
+                    var lens = arenaCamera.Lens;
+                    lens.OrthographicSize = Mathf.Lerp(startZoom, zoom, t);
+                    arenaCamera.Lens = lens;
+                    yield return null;
+                }
+                arenaCamera.transform.position = target;
+                var finalLens = arenaCamera.Lens;
+                finalLens.OrthographicSize = zoom;
+                arenaCamera.Lens = finalLens;
             }
-            arenaCamera.transform.position = target;
-            var finalLens = arenaCamera.Lens;
-            finalLens.OrthographicSize = zoom;
-            arenaCamera.Lens = finalLens;
+            finally
+            {
+                if (restoreCinemachinePixelPerfect && cinemachinePixelPerfect != null)
+                    cinemachinePixelPerfect.enabled = true;
+                if (restorePixelPerfectCamera && pixelPerfectCamera != null)
+                    pixelPerfectCamera.enabled = true;
+            }
         }
 
         IEnumerator WaitRealtime(float seconds)

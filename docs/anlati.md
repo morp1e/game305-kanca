@@ -10,7 +10,9 @@ Boss yenilgi kartları `End` sahnesi açılınca görünür. Bu kartlar mevcut `
 
 ## Replik seçimi
 
-`SwordVoice` mevcut kanca, kılıç, ölüm, dirilme ve kalkan blok olaylarını korur. Aynı Unity karesinde kuyruğa alınan replikler arasından en yüksek `CueLines.priority` seçilir. Eşitlikte kuyruğa önce giren kazanır. `globalCooldown` seçilen repliğin ardından uygulanır. `maxRepeats` sıfırsa sınırsızdır; fabrika hikâye ipuçlarını ve boss repliklerini bir kezle sınırlar. Kalkan ipucunun ayrıca bölüm içi sayım ve bekleme sınırı vardır.
+`SwordVoice` olayları `LineSelector` ile repliklere, `DialogueLinePresenter` ile HUD sunumuna bağlar. Dünya TMP/balon oluşturmaz. HUD'daki portresiz Nero altyazısı repliği ve önceliği alır; düşük öncelik aktif satırı kesmez, eşit veya yüksek öncelik değiştirir. Tek seferlik hikâye olayları global beklemeyi aşabilir, ama ekrandaki eşit veya yüksek öncelikli satır sürerken atılır. Oyun zamanı ilerlemediğinde barın gösterim ve fade süresi de durur.
+
+Global bekleme 6 saniyedir. HitLanded/SwingMissed ortak savaş grubu olarak 20 saniye, Stick/ChainLaunch/Miss ortak kanca grubu olarak 30 saniye bekler. Grup alanı eski asset'te yoksa `None` varsayılır; fabrika mevcut asset'i günceller. Ölüm 45 saniye, dirilme yüzde 35 şans ve 60 saniye, idle 45 saniye hareketsizlik ve 90 saniye cue beklemesi kullanır. Kalkan ipucu 20 saniye ve bölüm başına 3 replik sınırını korur.
 
 Story cue öncelikleri: boss yenilgisi 100, ikinci evre 90, boss girişi 80, Brute/Banshee/kan müridi 30, ilk başarılı kanca fırlaması 25, kırılabilir duvar 20. Kanca, duvar ve düşman ilk karşılaşmaları bir kez çalışır. Düşman türü şu an nesne veya animasyon seti adında `brute`, `banshee`, `acolyte`, `blood` ya da `kan-muridi` aranarak tanınır; içerik adları değişirse bu eşleşme de güncellenmelidir.
 
@@ -18,12 +20,12 @@ Story cue öncelikleri: boss yenilgisi 100, ikinci evre 90, boss girişi 80, Bru
 
 ## Fabrika ve bağlantı
 
-Unity menüsünden **Tools > Kanca > Anlati Verisini Kur** çalıştırılır. Fabrika `SwordLines.asset` ve `Resources/Story/ChurchStory.asset` dosyalarını Unity API ile oluşturur/günceller. İçerik hattına eklenmesi gereken çağrı:
+Unity menüsünden **Tools > Kanca > Anlati Verisini Kur** çalıştırılır. Fabrika `SwordLines.asset` ve `Resources/Story/ChurchStory.asset` dosyalarını Unity API ile oluşturur/günceller. Altyazı ve tabela Pixelify Sans Bitmap 16px RASTER atlasını kullanır; altyazı 48px ile 3 kat örneklenir. Ölçüler, süre ve grup beklemeleri `SwordLines.asset` içindeki ayarlardadır. İçerik hattında çağrı zaten kayıtlıdır:
 
 ```csharp
 Step("Anlatı verisi", StoryDataFactory.BuildStoryData);
 ```
 
-Bu çağrıyı ortak `ContentPipeline.cs` dosyasına bölüm lideri ekler. Projede ayrı piksel TMP font asset'i bulunmadığından fabrika mevcut TMP varsayılan fontunu atar. Tasarım piksel fontu sağladığında `StorySequence.pixelFont` üzerinden atanmalıdır.
+`ContentPipeline.cs` bu lane'de değiştirilmedi.
 
-Kart canvas'ı StoryDirector tarafından runtime'da oluşturulur; UI factory'si veya UI klasörü değiştirilmez. Intro `Level_01` yüklendikten hemen sonra gösterilir, bu nedenle kartı atlamak bölümde kalır ve oyuncu doğrudan oynayabilir. QA ve ekran çekimi için `-qa*` komut satırı bayrakları veya `-runTests` kartı atlar; oyuncu sürümü normal giriş kartlarını gösterir. `story.introSeen` PlayerPrefs anahtarı sıfırdan farklıysa kart atlanır.
+Kart canvas'ı StoryDirector tarafından runtime'da oluşturulur. Intro `Level_01` yüklendikten hemen sonra gösterilir, bu nedenle kartı atlamak bölümde kalır ve oyuncu doğrudan oynayabilir. QA ve ekran çekimi için `-qa*` komut satırı bayrakları veya `-runTests` kartı atlar; oyuncu sürümü normal giriş kartlarını gösterir. `story.introSeen` PlayerPrefs anahtarı sıfırdan farklıysa kart atlanır.

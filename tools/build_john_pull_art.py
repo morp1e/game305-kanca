@@ -7,6 +7,7 @@ import math
 import os
 import struct
 import subprocess
+import tempfile
 import zlib
 
 
@@ -14,7 +15,6 @@ PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHAR_DIR = os.path.join(PROJECT, "Assets/_Project/Art/Characters/John")
 SHEET_PATH = os.path.join(CHAR_DIR, "john-sheet.png")
 BASE_SHEET_PATH = os.path.join(PROJECT, "tools/art-source/john-sheet.png")
-BASE_COMBAT_SHEET_PATH = os.path.join(PROJECT, "tools/art-source/john-sheet-base-25.png")
 COMBAT_BUILDER_PATH = os.path.join(PROJECT, "tools/build_john_combat_art.py")
 SIDECAR_PATH = SHEET_PATH + ".slice.json"
 INBOX = "/Users/morp1e/Documents/Morp1eOS/📥 000-Inbox/Dump/kilise-duzeltme-2026-11-27/ekip-sprite/ham"
@@ -23,7 +23,7 @@ AIR_PATH = os.path.join(INBOX, "john_air.png")
 FRAME = 64
 OLD_FRAMES = 20
 GRID = 8
-TARGET_HEIGHT = 50  # 40 px original gameplay body height at the former 1.25 visual scale.
+TARGET_HEIGHT = 40
 
 
 def rgba_image(path):
@@ -122,19 +122,12 @@ def render_sampled_frame(source, scale, palette, palette_cache):
     return output
 
 
-def scale_existing_frame(pixels, width, frame_index):
+def extract_existing_frame(pixels, width, frame_index):
     output = bytearray(FRAME * FRAME * 4)
     for y in range(FRAME):
-        sy = math.floor(FRAME + (y + 0.5 - FRAME) / 1.25)
-        if sy < 0 or sy >= FRAME:
-            continue
-        for x in range(FRAME):
-            sx = math.floor(FRAME * 0.5 + (x + 0.5 - FRAME * 0.5) / 1.25)
-            if sx < 0 or sx >= FRAME:
-                continue
-            source_offset = (sy * width + frame_index * FRAME + sx) * 4
-            target_offset = (y * FRAME + x) * 4
-            output[target_offset:target_offset + 4] = pixels[source_offset:source_offset + 4]
+        source_offset = (y * width + frame_index * FRAME) * 4
+        target_offset = y * FRAME * 4
+        output[target_offset:target_offset + FRAME * 4] = pixels[source_offset:source_offset + FRAME * 4]
     return output
 
 
@@ -176,10 +169,12 @@ def main():
     pull_height = pull_bounds[0][3] - pull_bounds[0][1]
     scale = TARGET_HEIGHT / pull_height
 
-    frames = [scale_existing_frame(old_pixels, old_width, index) for index in range(OLD_FRAMES)]
-    frames.extend(render_sampled_frame(frame, scale, palette, palette_cache) for frame in pull_frames)
+    frames = [extract_existing_frame(old_pixels, old_width, index) for index in range(OLD_FRAMES)]
+    frames.extend(render_sampled_frame(frame, TARGET_HEIGHT / (frame[3][3] - frame[3][1]), palette, palette_cache)
+                  for frame in pull_frames)
     # The requested third air pose is the second fall frame.
-    frames.append(render_sampled_frame(air_frames[2], scale, palette, palette_cache))
+    frames.append(render_sampled_frame(air_frames[2], TARGET_HEIGHT / (air_frames[2][3][3] - air_frames[2][3][1]),
+                                       palette, palette_cache))
 
     sheet_width = len(frames) * FRAME
     sheet = bytearray(sheet_width * FRAME * 4)
@@ -207,10 +202,17 @@ def main():
     print(f"palette={len(palette)} pull_scale={scale:.4f} sampled_pull_bounds={pull_bounds}")
     print(f"air_third_bounds={air_bounds[2]} new_frame_indices=20-24 (fall second=24)")
 
-    # Keep the legacy pull sheet build as the reproducible base for combat additions.
-    with open(SHEET_PATH, "rb") as source, open(BASE_COMBAT_SHEET_PATH, "wb") as destination:
-        destination.write(source.read())
-    subprocess.check_call(["python3", "-I", COMBAT_BUILDER_PATH])
+    # Pass a temporary 25-frame baseline to the combat builder. Raw art-source PNGs are immutable.
+    with tempfile.TemporaryDirectory(prefix="john-art-") as temp_dir:
+        base_path = os.path.join(temp_dir, "john-sheet-base-25.png")
+        base_sheet = bytearray(25 * FRAME * FRAME * 4)
+        for index, frame in enumerate(frames[:25]):
+            for y in range(FRAME):
+                source_offset = y * FRAME * 4
+                target_offset = (y * 25 * FRAME + index * FRAME) * 4
+                base_sheet[target_offset:target_offset + FRAME * 4] = frame[source_offset:source_offset + FRAME * 4]
+        write_png(base_path, 25 * FRAME, FRAME, base_sheet)
+        subprocess.check_call(["python3", "-I", COMBAT_BUILDER_PATH, base_path])
 
 
 if __name__ == "__main__":

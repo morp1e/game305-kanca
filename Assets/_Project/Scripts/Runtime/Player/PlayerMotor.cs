@@ -53,6 +53,12 @@ namespace Game.Player
         public event Action Landed;
         public Collider2D BodyCollider => bodyCollider != null ? bodyCollider : GetComponent<Collider2D>();
         public bool ExternalControl { get; set; }
+        public PlayerMovementTuning MovementTuning => tuning;
+
+        public void SetMovementTuning(PlayerMovementTuning value)
+        {
+            if (value != null) tuning = value;
+        }
 
         /// <summary>-1 sol, +1 sağ. Görsel ve kılıç yönü için.</summary>
         public int Facing => armRig != null ? armRig.Facing : movementFacing;
@@ -100,7 +106,8 @@ namespace Game.Player
                 Vector2 knockbackVelocity = Velocity;
                 if (!IsGrounded)
                     knockbackVelocity.y = MovementMath.StepGravity(knockbackVelocity.y, dt, false,
-                        tuning.Gravity, tuning.HalfGravThreshold, tuning.MaxFallSpeed);
+                        tuning.Gravity, tuning.HalfGravThreshold, tuning.MaxFallSpeed,
+                        fallGravityMult: tuning.FallGravityMult);
                 else if (knockbackVelocity.y < 0f) knockbackVelocity.y = 0f;
                 Velocity = knockbackVelocity;
                 return;
@@ -180,7 +187,7 @@ namespace Game.Player
                 float cap = sliding ? MovementMath.WallSlideCap(tuning.MaxFallSpeed, tuning.WallSlideStartMax,
                     wallSlideRemaining, tuning.WallSlideTime) : fastFallCap;
                 velocity.y = MovementMath.StepGravity(velocity.y, dt, jumpHeld,
-                    tuning.Gravity, tuning.HalfGravThreshold, cap);
+                    tuning.Gravity, tuning.HalfGravThreshold, cap, fallGravityMult: tuning.FallGravityMult);
             }
             if (variableJumpRemaining > 0f)
             {

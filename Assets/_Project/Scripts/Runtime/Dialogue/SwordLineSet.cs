@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using TMPro;
 
 namespace Game.Dialogue
 {
@@ -22,20 +23,36 @@ namespace Game.Dialogue
             public int priority;
             [Tooltip("Bu repliğin bölüm boyunca en fazla kaç kez söyleneceği. Sıfır sınırsızdır.")]
             [Min(0)] public int maxRepeats;
+            [Tooltip("Aynı gruptaki olaylar için ortak bekleme süresi.")]
+            public SwordCueGroup group;
+        }
+
+        [Serializable]
+        public class SubtitleSettings
+        {
+            public TMP_FontAsset font;
+            [Min(1)] public int fontSizeReferencePixels = 48;
+            [Min(1)] public int singleLineHeightReferencePixels = 64;
+            [Min(1)] public int twoLineHeightReferencePixels = 112;
+            [Min(0)] public int bottomOffsetReferencePixels = 32;
+            [Range(0.1f, 1f)] public float maximumWidthScreenFraction = 0.62f;
+            [Min(0)] public int horizontalPaddingReferencePixels = 24;
+            [Range(0f, 1f)] public float backgroundAlpha = 0.55f;
+            [Min(0f)] public float fadeSeconds = 0.12f;
+            [Min(0f)] public float durationBaseSeconds = 1.2f;
+            [Min(0f)] public float durationPerCharacterSeconds = 0.055f;
+            [Min(0f)] public float durationMinimumSeconds = 2f;
+            [Min(0f)] public float durationMaximumSeconds = 4.5f;
+            [Min(0f)] public float combatGroupCooldown = 20f;
+            [Min(0f)] public float hookGroupCooldown = 30f;
         }
 
         [Tooltip("Olaylar ve replikleri.")]
         [SerializeField] CueLines[] cues = CreateDefaults();
         [Tooltip("İki replik arasındaki en kısa süre (s). Kaynak: Ö.")]
-        [Min(0f)] public float globalCooldown = 1.5f;
-        [Tooltip("Balonun sabit görünme süresi (s). Kaynak: Ö.")]
-        [Min(0f)] public float displayBaseSeconds = 0.8f;
-        [Tooltip("Her karakter için gösterim süresi (s). Kaynak: Ö.")]
-        [Min(0f)] public float displaySecondsPerCharacter = 0.035f;
-        [Tooltip("Daktilo efektinin hızı (karakter/s). Kaynak: Ö.")]
-        [Min(1f)] public float charactersPerSecond = 28f;
+        [Min(0f)] public float globalCooldown = 6f;
         [Tooltip("Oyuncu bu süre hareketsiz kalınca Idle bir kez söylenir (s). Kaynak: Ö.")]
-        [Min(0f)] public float idleSeconds = 8f;
+        [Min(0f)] public float idleSeconds = 45f;
         [Tooltip("Kalkan ipucu tekrarından önce beklenecek süre (s).")]
         [Min(0f)] public float shieldHintCooldown = 20f;
         [Tooltip("Bölüm boyunca söylenebilecek kalkan ipucu sayısı.")]
@@ -44,6 +61,8 @@ namespace Game.Dialogue
         [Min(0f)] public float chainWindow = 1.2f;
         [Tooltip("Oyuncu hareket sayılma eşiği (u). Kaynak: Ö.")]
         [Min(0f)] public float movementThreshold = 0.01f;
+        [SerializeField] SubtitleSettings subtitles = new SubtitleSettings();
+        public SubtitleSettings Subtitles => subtitles;
 
         public CueLines[] Cues => cues;
 
@@ -100,11 +119,45 @@ namespace Game.Dialogue
             EnsureStoryCue(expanded, SwordCue.BossSecondPhase, 90, "Öfkesi arttı. Ne kadar nazik.");
             EnsureStoryCue(expanded, SwordCue.BossDefeated, 100, "Düştü. Şimdi çıkışa, rahip.");
             EnsureStoryCue(expanded, SwordCue.BlockedHitHint, 60, "Kalkanın önüne vurma. Arkasına geç, sonra indir.");
+            EnsureStoryCue(expanded, SwordCue.FirstThrow, 0, "Hadi bakalım, kolunu savur.");
             cues = expanded.ToArray();
             GetCue(SwordCue.BlockedHitHint).maxRepeats = Mathf.Max(1, shieldHintLimit);
             var idle = GetCue(SwordCue.Idle);
+            globalCooldown = 6f;
+            idleSeconds = 45f;
+            ConfigureCue(SwordCue.Death, 1f, 45f, 0, SwordCueGroup.None);
+            ConfigureCue(SwordCue.Respawn, 0.35f, 60f, 0, SwordCueGroup.None);
+            ConfigureCue(SwordCue.Idle, 1f, 90f, 0, SwordCueGroup.None);
+            ConfigureCue(SwordCue.HitLanded, 0.12f, 0f, 0, SwordCueGroup.Combat);
+            ConfigureCue(SwordCue.SwingMissed, 0.12f, 0f, 0, SwordCueGroup.Combat);
+            ConfigureCue(SwordCue.Launch, 1f, 0f, 0, SwordCueGroup.None);
+            var launch = GetCue(SwordCue.Launch);
+            if (launch != null) launch.priority = 0;
+            ConfigureCue(SwordCue.Stick, 0.10f, 0f, 0, SwordCueGroup.Hook);
+            ConfigureCue(SwordCue.ChainLaunch, 0.10f, 0f, 0, SwordCueGroup.Hook);
+            ConfigureCue(SwordCue.Miss, 0.10f, 0f, 0, SwordCueGroup.Hook);
+            ConfigureCue(SwordCue.BlockedHitHint, 1f, shieldHintCooldown, shieldHintLimit, SwordCueGroup.None);
+            ConfigureCue(SwordCue.FirstThrow, 1f, 0f, 1, SwordCueGroup.None);
+            ConfigureCue(SwordCue.FirstBrute, 1f, 0f, 1, SwordCueGroup.None);
+            ConfigureCue(SwordCue.FirstBanshee, 1f, 0f, 1, SwordCueGroup.None);
+            ConfigureCue(SwordCue.FirstBloodAcolyte, 1f, 0f, 1, SwordCueGroup.None);
+            ConfigureCue(SwordCue.FirstBreakableWall, 1f, 0f, 1, SwordCueGroup.None);
+            ConfigureCue(SwordCue.FirstLaunchSuccess, 1f, 0f, 1, SwordCueGroup.None);
+            ConfigureCue(SwordCue.BossEntrance, 1f, 0f, 1, SwordCueGroup.None);
+            ConfigureCue(SwordCue.BossSecondPhase, 1f, 0f, 1, SwordCueGroup.None);
+            ConfigureCue(SwordCue.BossDefeated, 1f, 0f, 1, SwordCueGroup.None);
             if (idle != null && idle.lines != null && idle.lines.Length > 0)
                 idle.lines = new[] { "Mola mı? Benim de keskinliğim dinlensin.", "Hareketsizliğin etkileyici.", "Bir yere mi gidiyorduk?", "Biraz uzun mola oldu. Düşündüğün mü?", "Dinlendik. Şimdi şu kapıya." };
+        }
+
+        void ConfigureCue(SwordCue cue, float chance, float cooldown, int maxRepeats, SwordCueGroup group)
+        {
+            var entry = GetCue(cue);
+            if (entry == null) return;
+            entry.chance = chance;
+            entry.cooldown = cooldown;
+            entry.maxRepeats = maxRepeats;
+            entry.group = group;
         }
 
         void EnsureStoryCue(System.Collections.Generic.List<CueLines> entries, SwordCue cue, int priority, params string[] lines)

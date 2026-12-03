@@ -33,6 +33,7 @@ namespace Game.Editor.Sandbox
         internal static GrappleHookTuning GetHookTuning() => GetOrCreate<GrappleHookTuning>(TuningDir + "/GrappleHookTuning.asset");
         internal static PlayerRigTuning GetArmTuning() => GetOrCreate<PlayerRigTuning>(TuningDir + "/PlayerRigTuning.asset");
         internal static CameraTuning GetCameraTuning() => GetOrCreate<CameraTuning>(TuningDir + "/CameraTuning.asset");
+        internal static CameraDisplayTuning GetCameraDisplayTuning() => GetOrCreate<CameraDisplayTuning>(TuningDir + "/CameraDisplayTuning.asset");
         internal static FloatEvent GetTraumaEvent() => GetOrCreate<FloatEvent>(EventDir + "/Event_CameraTrauma.asset");
 
         internal static GameObject InstantiatePrefab(string name, Vector3 position, Vector3? scale = null)
@@ -49,9 +50,7 @@ namespace Game.Editor.Sandbox
             var cameraObject = new GameObject("Main Camera") { tag = "MainCamera" };
             var camera = cameraObject.AddComponent<Camera>(); camera.orthographic = true; camera.orthographicSize = 8.4375f; camera.backgroundColor = new Color(.035f, .04f, .08f); camera.clearFlags = CameraClearFlags.SolidColor;
             cameraObject.AddComponent<AudioListener>();
-            var pixelPerfect = cameraObject.AddComponent<PixelPerfectCamera>();
-            pixelPerfect.assetsPPU = 16; pixelPerfect.refResolutionX = 480; pixelPerfect.refResolutionY = 270;
-            pixelPerfect.gridSnapping = PixelPerfectCamera.GridSnapping.None; pixelPerfect.cropFrame = PixelPerfectCamera.CropFrame.None;
+            ConfigurePixelPerfectCamera(camera, tuning, GetCameraDisplayTuning());
             cameraObject.AddComponent<CinemachineBrain>();
             var cmObject = new GameObject("CM_Follow"); var cm = cmObject.AddComponent<CinemachineCamera>(); cm.Follow = player; cm.Lens.OrthographicSize = 8.4375f;
             var composer = cmObject.AddComponent<CinemachinePositionComposer>(); composer.Damping = new Vector3(.25f, .25f, 0);
@@ -60,6 +59,17 @@ namespace Game.Editor.Sandbox
             var shake = cmObject.AddComponent<CameraShake>();
             Set(shake, ("tuning", tuning), ("traumaEvent", trauma), ("kickEvent", AssetDatabase.LoadAssetAtPath<Vector2Event>(EventDir + "/Event_CameraKick.asset")));
             return camera;
+        }
+
+        internal static void ConfigurePixelPerfectCamera(Camera camera, CameraTuning tuning, CameraDisplayTuning displayTuning)
+        {
+            PixelPerfectCamera pixelPerfect = camera.GetComponent<PixelPerfectCamera>();
+            if (pixelPerfect == null) pixelPerfect = camera.gameObject.AddComponent<PixelPerfectCamera>();
+            pixelPerfect.assetsPPU = tuning.PixelsPerUnit;
+            pixelPerfect.refResolutionX = displayTuning.ReferenceResolutionX;
+            pixelPerfect.refResolutionY = displayTuning.ReferenceResolutionY;
+            pixelPerfect.gridSnapping = PixelPerfectCamera.GridSnapping.UpscaleRenderTexture;
+            pixelPerfect.cropFrame = PixelPerfectCamera.CropFrame.Windowbox;
         }
 
         internal static void CreateHud(PlayerMotor motor, GrappleHook hook, RespawnController respawn, SwordVoice voice)

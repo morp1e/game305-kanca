@@ -22,4 +22,11 @@ namespace Game.Dialogue
         BossDefeated,
         FirstLaunchSuccess
     }
+
+    public enum SwordCueGroup
+    {
+        None,
+        Combat,
+        Hook
+    }
 }

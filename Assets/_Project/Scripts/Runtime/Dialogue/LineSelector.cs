@@ -8,18 +8,26 @@ namespace Game.Dialogue
     {
         readonly Dictionary<SwordCue, float> cueReadyAt = new Dictionary<SwordCue, float>();
         readonly Dictionary<SwordCue, int> cueCounts = new Dictionary<SwordCue, int>();
+        readonly Dictionary<SwordCueGroup, float> groupReadyAt = new Dictionary<SwordCueGroup, float>();
         readonly Func<float> randomValue;
         float globalReadyAt;
         string previousLine;
+        public SwordCue LastSelectedCue { get; private set; }
 
         public LineSelector(Func<float> randomValue = null)
         {
             this.randomValue = randomValue ?? (() => (float)UnityEngine.Random.value);
         }
 
-        public string Select(SwordLineSet set, SwordCue cue, float time)
+        public string Select(SwordLineSet set, SwordCue cue, float time) => Select(set, cue, time, false);
+
+        public string Select(SwordLineSet set, SwordCue cue, float time, bool bypassGlobalCooldown)
         {
-            if (!CanSelect(set, cue, time, out var entry)) return null;
+            if (!CanSelect(set, cue, time, bypassGlobalCooldown, out var entry)) return null;
+            if (entry.group != SwordCueGroup.None)
+            {
+                groupReadyAt[entry.group] = time + GroupCooldown(set, entry.group);
+            }
             if (randomValue() >= UnityEngine.Mathf.Clamp01(entry.chance)) return null;
 
             var available = new List<string>(entry.lines.Length);
@@ -35,6 +43,7 @@ namespace Game.Dialogue
             if (index >= available.Count) index = available.Count - 1;
             var selected = available[index];
             previousLine = selected;
+            LastSelectedCue = cue;
             globalReadyAt = time + Math.Max(0f, set.globalCooldown);
             cueReadyAt[cue] = time + Math.Max(0f, entry.cooldown);
             cueCounts[cue] = cueCounts.TryGetValue(cue, out var count) ? count + 1 : 1;
@@ -48,22 +57,35 @@ namespace Game.Dialogue
             var bestPriority = int.MinValue;
             for (var i = 0; i < cues.Length; i++)
             {
-                if (!CanSelect(set, cues[i], time, out var entry)) continue;
+                if (!CanSelect(set, cues[i], time, IsCritical(cues[i]), out var entry)) continue;
                 if (entry.priority <= bestPriority) continue;
                 best = cues[i];
                 bestPriority = entry.priority;
             }
-            return bestPriority == int.MinValue ? null : Select(set, best, time);
+            return bestPriority == int.MinValue ? null : Select(set, best, time, IsCritical(best));
         }
 
-        bool CanSelect(SwordLineSet set, SwordCue cue, float time, out SwordLineSet.CueLines entry)
+        static bool IsCritical(SwordCue cue) => cue == SwordCue.FirstThrow || cue == SwordCue.FirstBrute ||
+            cue == SwordCue.FirstBanshee || cue == SwordCue.FirstBloodAcolyte || cue == SwordCue.FirstBreakableWall ||
+            cue == SwordCue.FirstLaunchSuccess || cue == SwordCue.BossEntrance || cue == SwordCue.BossSecondPhase ||
+            cue == SwordCue.BossDefeated;
+
+        bool CanSelect(SwordLineSet set, SwordCue cue, float time, bool bypassGlobalCooldown, out SwordLineSet.CueLines entry)
         {
             entry = null;
-            if (set == null || time < globalReadyAt) return false;
+            if (set == null || (!bypassGlobalCooldown && time < globalReadyAt)) return false;
             entry = set.GetCue(cue);
             if (entry == null || entry.lines == null || entry.lines.Length == 0) return false;
             if (entry.maxRepeats > 0 && cueCounts.TryGetValue(cue, out var count) && count >= entry.maxRepeats) return false;
-            return !cueReadyAt.TryGetValue(cue, out var readyAt) || time >= readyAt;
+            if (cueReadyAt.TryGetValue(cue, out var readyAt) && time < readyAt) return false;
+            return entry.group == SwordCueGroup.None || !groupReadyAt.TryGetValue(entry.group, out var groupReady) || time >= groupReady;
         }
+
+        static float GroupCooldown(SwordLineSet set, SwordCueGroup group) => group switch
+        {
+            SwordCueGroup.Combat => set.Subtitles != null ? set.Subtitles.combatGroupCooldown : 0f,
+            SwordCueGroup.Hook => set.Subtitles != null ? set.Subtitles.hookGroupCooldown : 0f,
+            _ => 0f
+        };
     }
 }

@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dbc1d6a2e57d4c22bc366c093a45dd13, type: 3}
+  m_Name: PlayerMovementTuning
+  m_EditorClassIdentifier: Game.Runtime::Game.Player.PlayerMovementTuning
+  maxRunSpeed: 8.75
+  runAccel: 97.22222
+  runReduce: 38.88889
+  airMult: 0.65
+  overSpeedDecel: 20
+  jumpHBoost: 5
+  gravity: 60
+  fallGravityMult: 1.3
+  maxFallSpeed: 25
+  halfGravThreshold: 0
+  jumpSpeed: 13
+  varJumpTime: 0.14
+  coyoteTime: 0.1
+  jumpBufferTime: 0.12
+  launchJumpBonus: 2
+  wallJumpEnabled: 1
+  fastMaxFallSpeed: 37.5
+  fastMaxAccel: 46.875
+  wallSlideStartMax: 2.5
+  wallSlideTime: 1.2
+  wallJumpHSpeed: 16.25
+  wallJumpForceTime: 0.16
+  wallJumpCheckDist: 0.375
+  ceilingVarJumpGrace: 0.05
+  wallSpeedRetentionTime: 0.06
+  groundCheckDistance: 0.08
+  cornerCorrectionPx: 4
+  pixelsPerUnit: 16
+  velocityGizmoSeconds: 0.1

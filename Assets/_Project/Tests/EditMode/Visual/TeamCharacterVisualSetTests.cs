@@ -13,6 +13,7 @@ namespace Game.Tests
     {
         const string AnimSetsPath = "Assets/ThirdParty/GothicVania/anim-sets.json";
         const string JohnSheet = "Assets/_Project/Art/Characters/John/john-sheet.png";
+        const string JohnSourceSheet = "tools/art-source/john-sheet.png";
         const string BansheeSheet = "Assets/_Project/Art/Enemies/Banshee/banshee-sheet.png";
         const string MuridSheet = "Assets/_Project/Art/Enemies/KanMuridi/kan-muridi-sheet.png";
         const string BulletSheet = "Assets/_Project/Art/Enemies/KanMuridi/kan-kuresi-sheet.png";
@@ -29,11 +30,79 @@ namespace Game.Tests
                 "attack_1", "attack_2", "attack_3", "air_attack");
             Assert.AreEqual(1f, row.visualScale, .001f);
             Assert.AreEqual(41, ReadSidecar(JohnSheet).frames);
-            AssertSheet(JohnSheet, new Vector2(.5f, 0f), 49, 52);
+            AssertSheet(JohnSheet, new Vector2(.5f, 0f), 39, 41);
+
+            var importer = AssetImporter.GetAtPath(JohnSheet) as TextureImporter;
+            Assert.IsNotNull(importer);
+            Assert.AreEqual(FilterMode.Point, importer.filterMode);
+            Assert.AreEqual(TextureImporterCompression.Uncompressed, importer.textureCompression);
+            Assert.IsFalse(importer.mipmapEnabled);
+            Assert.AreEqual(TextureImporterCompression.Uncompressed,
+                importer.GetPlatformTextureSettings("Standalone").textureCompression);
 
             SpriteAnimSet set = AssetDatabase.LoadAssetAtPath<SpriteAnimSet>("Assets/_Project/Data/Visual/Player.asset");
             Assert.AreEqual(2, set.Find("fall").frames.Length);
             Assert.AreNotEqual(set.Find("fall").frames[0], set.Find("fall").frames[1]);
+        }
+
+        [Test]
+        public void JohnLocomotionFramesStayWithinTwoPixelsAndShareTheIdleFootline()
+        {
+            SpriteAnimSet set = AssetDatabase.LoadAssetAtPath<SpriteAnimSet>("Assets/_Project/Data/Visual/Player.asset");
+            Assert.IsNotNull(set);
+            Sprite[] idle = set.Find("idle").frames;
+            var idleBounds = ReadAlphaBounds(JohnSheet, idle[0]);
+            int idleHeight = idleBounds.maxY - idleBounds.minY + 1;
+            string[] movement = { "idle", "run", "jump", "fall", "wall_slide", "pull_hold", "pull", "pull_release", "hurt" };
+            foreach (string clipName in movement)
+            foreach (Sprite frame in set.Find(clipName).frames)
+            {
+                var bounds = ReadAlphaBounds(JohnSheet, frame);
+                Assert.LessOrEqual(bounds.maxY - bounds.minY + 1, idleHeight + 2, clipName + " " + frame.name);
+                Assert.AreEqual(idleBounds.minY, bounds.minY, clipName + " " + frame.name + " ayak tabanı");
+            }
+        }
+
+        [Test]
+        public void JohnNaturalResolutionBaseFramesArePixelExactCopiesOfArtSource()
+        {
+            Texture2D generated = LoadPng(JohnSheet);
+            Texture2D source = LoadPng(JohnSourceSheet);
+            try
+            {
+                for (int frame = 0; frame < 20; frame++)
+                for (int y = 0; y < 64; y++)
+                for (int x = 0; x < 64; x++)
+                    Assert.AreEqual(source.GetPixel(frame * 64 + x, y), generated.GetPixel(frame * 64 + x, y),
+                        $"frame {frame}, ({x},{y})");
+            }
+            finally
+            {
+                Object.DestroyImmediate(generated);
+                Object.DestroyImmediate(source);
+            }
+        }
+
+        static Texture2D LoadPng(string path)
+        {
+            var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            Assert.IsTrue(ImageConversion.LoadImage(texture, File.ReadAllBytes(path), false), path);
+            return texture;
+        }
+
+        static (int minY, int maxY) ReadAlphaBounds(string path, Sprite frame)
+        {
+            Texture2D texture = LoadPng(path);
+            try
+            {
+                int x0 = Mathf.RoundToInt(frame.rect.x), y0 = Mathf.RoundToInt(frame.rect.y);
+                int minY = 64, maxY = -1;
+                for (int y = 0; y < 64; y++)
+                for (int x = 0; x < 64; x++)
+                    if (texture.GetPixel(x0 + x, y0 + y).a > 0f) { minY = Mathf.Min(minY, y); maxY = Mathf.Max(maxY, y); }
+                return (minY, maxY);
+            }
+            finally { Object.DestroyImmediate(texture); }
         }
 
         [Test]
@@ -196,6 +265,13 @@ namespace Game.Tests
                 Assert.AreEqual(16f, sprite.pixelsPerUnit, .001f);
                 Assert.AreEqual(expectedPivot.x, sprite.pivot.x / sprite.rect.width, .001f);
                 Assert.AreEqual(expectedPivot.y, sprite.pivot.y / sprite.rect.height, .001f);
+            }
+            if (path == JohnSheet)
+            for (int frame = 0; frame < sidecar.frames; frame++)
+            {
+                Sprite sprite = sprites.Single(candidate => candidate.name == $"john-sheet_{frame}");
+                Assert.AreEqual(frame * sidecar.frameWidth, sprite.rect.x, $"frame {frame} x");
+                Assert.AreEqual(0f, sprite.rect.y, $"frame {frame} y");
             }
         }
 

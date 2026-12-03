@@ -36,9 +36,9 @@ namespace Game.Player
 
         public static float StepGravity(float velocityY, float deltaTime, bool jumpHeld,
             float gravity, float halfGravityThreshold, float maxFallSpeed, float fastMaxFallSpeed = 0f,
-            float fastMaxAccel = 0f, float currentFallCap = 0f, bool fastFall = false)
+            float fastMaxAccel = 0f, float currentFallCap = 0f, bool fastFall = false, float fallGravityMult = 1f)
         {
-            float scale = jumpHeld && Mathf.Abs(velocityY) < halfGravityThreshold ? 0.5f : 1f;
+            float scale = velocityY <= 0f ? fallGravityMult : (jumpHeld && Mathf.Abs(velocityY) < halfGravityThreshold ? 0.5f : 1f);
             float cap = currentFallCap > 0f ? currentFallCap : maxFallSpeed;
             if (fastMaxFallSpeed > 0f && fastMaxAccel > 0f)
                 cap = Approach(cap, fastFall ? fastMaxFallSpeed : maxFallSpeed, fastMaxAccel * deltaTime);

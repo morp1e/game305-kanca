@@ -12,9 +12,11 @@ namespace Game.VFX
         [SerializeField] Transform visualRoot;
         [SerializeField] GrappleHook hook;
         PlayerMotor motor;
+        PlayerAnimDriver animDriver;
         ParticleBurst burst;
         Vector3 baseScale = Vector3.one;
         Vector3 targetScale = Vector3.one;
+        Vector3 currentScale = Vector3.one;
         float squashRemaining;
         float runRemaining;
         float wallRemaining;
@@ -24,6 +26,7 @@ namespace Game.VFX
         void Awake()
         {
             motor = GetComponentInParent<PlayerMotor>();
+            animDriver = GetComponentInChildren<PlayerAnimDriver>(true);
             if (hook == null) hook = GetComponentInParent<GrappleHook>();
             if (visualRoot == null)
             {
@@ -32,6 +35,7 @@ namespace Game.VFX
                 else if (GetComponent<Collider2D>() == null) visualRoot = transform;
             }
             baseScale = visualRoot != null ? visualRoot.localScale : Vector3.one;
+            currentScale = targetScale = baseScale;
             burst = GetComponent<ParticleBurst>() ?? gameObject.AddComponent<ParticleBurst>();
         }
 
@@ -54,7 +58,8 @@ namespace Game.VFX
             if (tuning.reducedEffects)
             {
                 targetScale = baseScale;
-                if (visualRoot != null) visualRoot.localScale = baseScale;
+                currentScale = baseScale;
+                ApplyVisualScale();
                 return;
             }
             if (!motor.IsGrounded) lastDownwardSpeed = Mathf.Max(lastDownwardSpeed, -motor.Velocity.y);
@@ -78,13 +83,14 @@ namespace Game.VFX
             {
                 squashRemaining -= Time.deltaTime;
                 float weight = Mathf.Clamp01(squashRemaining / Mathf.Max(0.01f, tuning.squashDuration));
-                visualRoot.localScale = Vector3.Lerp(baseScale, targetScale, weight);
+                currentScale = Vector3.Lerp(baseScale, targetScale, weight);
             }
             else if (visualRoot != null)
             {
                 targetScale = baseScale;
-                visualRoot.localScale = Vector3.Lerp(visualRoot.localScale, baseScale, Time.deltaTime * tuning.scaleRecoverySpeed);
+                currentScale = Vector3.Lerp(currentScale, baseScale, Time.deltaTime * tuning.scaleRecoverySpeed);
             }
+            ApplyVisualScale();
         }
 
         void OnLanded()
@@ -126,6 +132,13 @@ namespace Game.VFX
             if (bias.sqrMagnitude > 0f) position += bias.normalized * tuning.particleOriginNudge;
             burst.Emit(tuning.dustSprite, position, count, tuning.dustLifetime, tuning.dustSpeed, color,
                 tuning.particleSizeMin, tuning.particleSizeMax, tuning.particleSortingOrder);
+        }
+
+        void ApplyVisualScale()
+        {
+            if (visualRoot == null) return;
+            Vector3 pullScale = animDriver != null ? animDriver.PullScaleMultiplier : Vector3.one;
+            visualRoot.localScale = Vector3.Scale(currentScale, pullScale);
         }
     }
 }

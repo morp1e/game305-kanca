@@ -17,6 +17,7 @@ namespace Game.Player
 
         [Header("Dikey hareket")]
         [Tooltip("Yerçekimi, u/s². C: Celeste Gravity 900 px/s², 8 px/u.")] [SerializeField] float gravity = 112.5f;
+        [Tooltip("İnişte yerçekimi çarpanı. 1 değeri eski davranışı aynen korur.")] [SerializeField] float fallGravityMult = 1f;
         [Tooltip("Düşüş hızı üst sınırı, u/s. C: Celeste MaxFall 160 px/s, 8 px/u.")] [SerializeField] float maxFallSpeed = 20f;
         [Tooltip("Tepe noktasındaki yarım yerçekimi eşiği, u/s. C: Celeste HalfGravThreshold 40 px/s, 8 px/u.")] [SerializeField] float halfGravThreshold = 5f;
         [Tooltip("Zıplama hızı, u/s. C: Celeste JumpSpeed 105 px/s, 8 px/u.")] [SerializeField] float jumpSpeed = 13.125f;
@@ -50,6 +51,7 @@ namespace Game.Player
         public float OverSpeedDecel => overSpeedDecel;
         public float JumpHBoost => jumpHBoost;
         public float Gravity => gravity;
+        public float FallGravityMult => fallGravityMult;
         public float MaxFallSpeed => maxFallSpeed;
         public float HalfGravThreshold => halfGravThreshold;
         public float JumpSpeed => jumpSpeed;

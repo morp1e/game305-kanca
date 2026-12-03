@@ -21,25 +21,28 @@ MonoBehaviour:
     chance: 1
     cooldown: 0
     priority: 0
-    maxRepeats: 0
+    maxRepeats: 1
+    group: 0
   - cue: 1
     lines:
     - "Tam isabet. Benden beklendi\u011Fi gibi."
     - "Tuttum! \u015Eimdi s\u0131ra sende."
     - "Duvara de\u011Fil, tam yerine."
-    chance: 1
+    chance: 0.1
     cooldown: 0
     priority: 0
     maxRepeats: 0
+    group: 2
   - cue: 2
     lines:
     - "Iskalad\u0131k. Daha \xE7ok ben \u0131skalad\u0131m."
     - "Geri geliyorum, surat\u0131n\u0131 asma."
     - "Bir daha deneriz. Ben haz\u0131r\u0131m."
-    chance: 1
+    chance: 0.1
     cooldown: 0
     priority: 0
     maxRepeats: 0
+    group: 2
   - cue: 3
     lines:
     - "U\xE7 bakal\u0131m, ben tutar\u0131m."
@@ -49,33 +52,37 @@ MonoBehaviour:
     cooldown: 0
     priority: 0
     maxRepeats: 0
+    group: 0
   - cue: 4
     lines:
     - "Bir daha m\u0131? Kanat takal\u0131m bari."
     - "Seri gidiyorsun. Ben de buraday\u0131m."
     - Arka arkaya! Bunu sevdim.
-    chance: 1
+    chance: 0.1
     cooldown: 0
     priority: 0
     maxRepeats: 0
+    group: 2
   - cue: 5
     lines:
     - "Ben iyiyim. Sen biraz da\u011F\u0131lm\u0131\u015Fs\u0131n."
     - "D\xFC\u015Fmek de bir t\xFCr ilerleme."
     - "Bir dahakine daha az \xF6l\xFCm, olur mu?"
     chance: 1
-    cooldown: 0
+    cooldown: 45
     priority: 0
     maxRepeats: 0
+    group: 0
   - cue: 6
     lines:
     - "Yeniden buraday\u0131z. Bu kez dikkat."
     - "D\xF6nd\xFCn. \xD6zlemi\u015F gibi yapay\u0131m."
     - "Tamam, plan\u0131 bu kez uygula."
-    chance: 1
-    cooldown: 0
+    chance: 0.35
+    cooldown: 60
     priority: 0
     maxRepeats: 0
+    group: 0
   - cue: 7
     lines:
     - "Mola m\u0131? Benim de keskinli\u011Fim dinlensin."
@@ -84,27 +91,30 @@ MonoBehaviour:
     - "Biraz uzun mola oldu. D\xFC\u015F\xFCnd\xFC\u011F\xFCn m\xFC?"
     - "Dinlendik. \u015Eimdi \u015Fu kap\u0131ya."
     chance: 1
-    cooldown: 0
+    cooldown: 90
     priority: 0
     maxRepeats: 0
+    group: 0
   - cue: 8
     lines:
     - "\u0130\u015Fte b\xF6yle. Tam k\u0131vam\u0131nda."
     - "Bir \xE7izik de benden."
     - "G\xFCzel vuru\u015F. Devam et."
-    chance: 1
+    chance: 0.12
     cooldown: 0
     priority: 0
     maxRepeats: 0
+    group: 1
   - cue: 9
     lines:
     - "Havay\u0131 kestik. Hava te\u015Fekk\xFCr etti."
     - "Biraz daha sola m\u0131?"
     - "Iskalad\u0131k. Tekrar dene."
-    chance: 1
+    chance: 0.12
     cooldown: 0
     priority: 0
     maxRepeats: 0
+    group: 1
   - cue: 11
     lines:
     - "A\u011F\u0131r ad\u0131m. H\u0131zl\u0131 davran, John."
@@ -112,6 +122,7 @@ MonoBehaviour:
     cooldown: 0
     priority: 30
     maxRepeats: 1
+    group: 0
   - cue: 12
     lines:
     - "Bu ses ya\u015Fayan birine ait de\u011Fil."
@@ -119,6 +130,7 @@ MonoBehaviour:
     cooldown: 0
     priority: 30
     maxRepeats: 1
+    group: 0
   - cue: 13
     lines:
     - "Lazzaro'nun m\xFCritleri. Ne ho\u015F."
@@ -126,6 +138,7 @@ MonoBehaviour:
     cooldown: 0
     priority: 30
     maxRepeats: 1
+    group: 0
   - cue: 14
     lines:
     - "Ta\u015F bile senden \xE7ekiniyor."
@@ -133,6 +146,7 @@ MonoBehaviour:
     cooldown: 0
     priority: 20
     maxRepeats: 1
+    group: 0
   - cue: 18
     lines:
     - "U\xE7u\u015Fun fena de\u011Fil, John."
@@ -140,6 +154,7 @@ MonoBehaviour:
     cooldown: 0
     priority: 25
     maxRepeats: 1
+    group: 0
   - cue: 15
     lines:
     - "Kalkan\u0131 b\xFCy\xFCk. Egodan m\u0131 acaba?"
@@ -147,6 +162,7 @@ MonoBehaviour:
     cooldown: 0
     priority: 80
     maxRepeats: 1
+    group: 0
   - cue: 16
     lines:
     - "\xD6fkesi artt\u0131. Ne kadar nazik."
@@ -154,6 +170,7 @@ MonoBehaviour:
     cooldown: 0
     priority: 90
     maxRepeats: 1
+    group: 0
   - cue: 17
     lines:
     - "D\xFC\u015Ft\xFC. \u015Eimdi \xE7\u0131k\u0131\u015Fa, rahip."
@@ -161,19 +178,34 @@ MonoBehaviour:
     cooldown: 0
     priority: 100
     maxRepeats: 1
+    group: 0
   - cue: 10
     lines:
     - "Kalkan\u0131n \xF6n\xFCne vurma. Arkas\u0131na ge\xE7, sonra indir."
     chance: 1
-    cooldown: 0
+    cooldown: 20
     priority: 60
     maxRepeats: 3
-  globalCooldown: 1.5
-  displayBaseSeconds: 0.8
-  displaySecondsPerCharacter: 0.035
-  charactersPerSecond: 28
-  idleSeconds: 8
+    group: 0
+  globalCooldown: 6
+  idleSeconds: 45
   shieldHintCooldown: 20
   shieldHintLimit: 3
   chainWindow: 1.2
   movementThreshold: 0.01
+  subtitles:
+    font: {fileID: 11400000, guid: 30d12891cb39d4753a705f40eeeabb37, type: 2}
+    fontSizeReferencePixels: 48
+    singleLineHeightReferencePixels: 64
+    twoLineHeightReferencePixels: 112
+    bottomOffsetReferencePixels: 32
+    maximumWidthScreenFraction: 0.62
+    horizontalPaddingReferencePixels: 24
+    backgroundAlpha: 0.55
+    fadeSeconds: 0.12
+    durationBaseSeconds: 1.2
+    durationPerCharacterSeconds: 0.055
+    durationMinimumSeconds: 2
+    durationMaximumSeconds: 4.5
+    combatGroupCooldown: 20
+    hookGroupCooldown: 30

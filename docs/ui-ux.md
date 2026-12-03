@@ -4,7 +4,7 @@
 
 Menülerde gece laciverti, kemik beyazı ve amber vurgu kullanılır. Başlık sahnesi `GothicVania/church/environment/derived/backgrounds-cathedral-base.png` görselini arka plan olarak kullanır; karartma katmanı yazı kontrastını korur. Taş tablet paneller, mum alevi can ikonları ve kanca seçim imleci `Art/UI/Menu/` altındaki nokta filtreli PNG'lerdir. Can kaybında mum kısa bir kırılma parlaması ve sarsıntı oynatır. Boss çubuğunda taş çerçeve ve karşılaşma adı bulunur. Metinler ortak TMP fontuyla çizilir, koyu kenar gölgesi okunurluğu artırır.
 
-Duraklatma ekranı oyunu durdurur ve sahneyi bulanıklaştırmadan koyu bir katmanla örter. Menü ve sahne geçişleri kısa, zaman ölçeğinden bağımsız fade kullanır. Nero için `NeroDialogueView` taş tablet balonunu ve `Art/UI/Portraits/nero_eye_32.png` portresini kullanır; prefab `Tools/Kanca/Nero Diyalog Arayuzunu Kur` ile üretilir. Anlatı sistemine bağlamak için prefabın `StoryDirector` akışına eklenmesi gerekir.
+Duraklatma ekranı oyunu durdurur ve sahneyi bulanıklaştırmadan koyu bir katmanla örter. Menü ve sahne geçişleri kısa, zaman ölçeğinden bağımsız fade kullanır. Nero replikleri GameHud alt-orta konumundaki portresiz, yarı saydam altyazı şeridinde görünür. Pixelify Sans Bitmap 16pt atlası 48 referans pikselinde çizilir; bar tek satırdan başlayıp gerekirse iki satıra sarar. Ön ek amber, metin kemik beyazıdır. Gösterim ve 0,12 saniyelik fade oyun zamanına bağlıdır ve pause sırasında donar. Eski, kullanılmayan `NeroDialogue` portre prefabı anlatı akışına bağlı değildir.
 
 ## Akış ve kontroller
 
@@ -19,7 +19,7 @@ Ses kaydırıcıları sırasıyla `audio.master`, `audio.music`, `audio.sfx` Pla
 
 ## Kurulum
 
-`Tools/Kanca/Arayuzu Kur` menüsü Title/End sahnelerini, oyun HUD prefab'ını ve akış verisini yeniden üretir. Nero balon prefabı ayrıca `Tools/Kanca/Nero Diyalog Arayuzunu Kur` ile üretilir. İçerik hattına `Step("Nero diyalog görseli", UiArtFactory.BuildAll);` adımı eklenebilir.
+`Tools/Kanca/Arayuzu Kur` menüsü Title/End sahnelerini, oyun HUD prefab'ını (NeroSubtitleBar dahil) ve akış verisini yeniden üretir. `SwordLines.asset` subtitle ayarları fontu, ölçüleri, ekran genişliği sınırını ve zamanlamayı taşır.
 
 ## Test kapsamı
 

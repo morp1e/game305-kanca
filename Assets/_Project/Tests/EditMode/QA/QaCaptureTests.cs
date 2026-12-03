@@ -40,8 +40,20 @@ namespace Game.Tests.QA
             Assert.Throws<FormatException>(() => QaCaptureRunner.ParseShotsJson(json));
         }
 
+        [Test]
+        public void ParseShotsJson_OverlayCaptureOptionDefaultsOffForOlderManifests()
+        {
+            const string json = "{\"shots\":[{\"id\":\"legacy\",\"scene\":\"A.unity\",\"playerPos\":[0,0]}]}";
+
+            Assert.That(QaCaptureRunner.ParseShotsJson(json)[0].includeOverlayCanvases, Is.False);
+        }
+
         [TestCase("{\"type\":\"swordAttack\",\"direction\":\"left\",\"comboIndex\":1,\"framesAfter\":4}")]
         [TestCase("{\"type\":\"hookThrow\",\"target\":[2,3],\"framesAfter\":4}")]
+        [TestCase("{\"type\":\"deathEvent\",\"framesAfter\":8}")]
+        [TestCase("{\"type\":\"deathEvent\",\"text\":\"Ben iyiyim. Sen biraz dağılmışsın.\",\"framesAfter\":8}")]
+        [TestCase("{\"type\":\"dialogueCue\",\"cue\":\"BlockedHitHint\",\"framesAfter\":8}")]
+        [TestCase("{\"type\":\"subtitleText\",\"text\":\"Ağır çığlık, şüpheli öğün; İzmir ÇĞÖŞÜ.\",\"framesAfter\":8}")]
         public void ParseShotsJson_AcceptsSupportedActions(string action)
         {
             string json = "{\"shots\":[{\"id\":\"action\",\"scene\":\"A.unity\",\"playerPos\":[0,0],\"action\":" + action + "}]}";

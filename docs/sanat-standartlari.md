@@ -30,18 +30,33 @@ Oyuncu her an şunu ayırt edebilmeli: **neye basabilirim, neye kancalanabilirim
 
 ---
 
-## 2. Ölçü sistemi
+## 2. Ölçü sistemi (v0.5, 2026-12-03)
+
+Bu bölüm stüdyonun bağlayıcı ölçü standardıdır. Sayılar kaynaklı araştırmaya ve oyunun kendi ölçümüne dayanır; gerekçe tablonun altında.
 
 | Kavram | Değer |
 |---|---|
-| Oyun ekranı | 1920×1080 |
-| Piksel katmanının sanal çözünürlüğü | 480×270 (ekranda 4 kat büyütülür) |
-| 1 kare (tile) | 16×16 piksel (piksel katmanında) |
-| Ekranda görünen alan | yaklaşık 30 kare genişlik × 17 kare yükseklik |
-| Oyuncu boyu | yaklaşık 32 piksel (2 kare) |
-| Boss boyu (öneri) | 3-6 kare (48-96 piksel) |
+| Oyun ekranı | 1920×1080 referans; her pencerede görünen dünya sabit |
+| Sanal çözünürlük | 480×270 (1080p'de tam 4 kat) |
+| Görünen dünya | 30 × 16,875 karo, her en-boy oranında aynı (Pixel Perfect Camera, Upscale Render Texture, letterbox/pillarbox) |
+| 1 karo | 16×16 px = 1 birim, PPU 16 |
+| Piksel yoğunluğu | Bütün oynanış sprite'ları PPU 16; tek piksel boyu |
+| Oyuncu (John) görsel boyu | 40 px (2,5 karo; ekran yüksekliğinin %14,8'i) |
+| Oyuncu çarpışma kutusu | 1,8 birim yükseklik (görselin %72'si); vuruş kutusu savaş paketinde görsel gövdenin %85-90'ına çekilir |
+| İnsan boyutlu düşman | Oyuncu boyunun ±%15'i (34-46 px) |
+| İri düşman | 1,1-1,6 oyuncu boyu (44-64 px) |
+| Boss | 1,6-3 oyuncu boyu (64-120 px) |
 
-Oranları korumak için bu sayıların dışına çıkmayın. Daha büyük bir şey gerekirse önce sorun.
+**Kesirli ölçek yok.** Piksel sprite'ların transformu oynanışta ölçeklenmez (yalnız yön aynalaması ±1). Esneme/sıkışma hissi çizilmiş pozla, tozla, kamerayla verilir. Sanat hiçbir zaman büyütülerek teslim edilmez; küçültme yalnız yüksek çözünürlüklü çizimden, paletle ve alfa 0/255 ile yapılır.
+
+**Animasyon boyu sabit.** Hareket döngülerinde (idle, run, jump, fall, wall_slide, kanca pozları, hurt) bir karenin opak yüksekliği idle'ı 2 pikselden fazla geçmez; ayak tabanı aynı satırdadır. Bunu EditMode testi kilitler.
+
+**Gerekçe.**
+- John 40 px çizilmişti; sheet üretiminde 1,25 kat en yakın komşu büyütmesiyle 50 px'e çıkarılmıştı. Bu, her dört pikselden birini çift çizer ve karolarla piksel boyunu ayırır (amatör görünümün klasik işareti). 50 px'te John 3,1 karoydu ve bölümdeki tavan açıklıklarının %43'ü 5 karo veya altındaydı; 20 noktada görsel tavana taşıyordu.
+- Karo setinin kendi karakteri (GothicVania Church) 16 px karoda yaklaşık 36 px'tir (2,25 karo). Celeste'de oyuncu kutusu 8 px karoda 11 px'tir.
+- Karoyu büyütmek karakterin ekrandaki payını değiştirmez; kamerayı 640×360'a açmak arka planların yeniden üretilmesini gerektirir. Doğrudan çözüm karakteri doğal çözünürlüğüne döndürmektir.
+- Görüş sabit olmalı: Pixel Perfect Camera kırpmasız iken görünen alan pencereye göre değişiyordu; level design ancak sabit görüşe göre yapılabilir.
+
 
 ### 2.1 Bir kare kaç piksel? (karo ölçüleri neden farklı görünüyor)
 
@@ -57,7 +72,7 @@ Belgede üç farklı sayı geçiyor: 16, 64 ve 128 piksel. Çelişki değildir. 
 
 Yani 128 px boyalı bir karo ile 16 px piksel art bir karo oyunda aynı yeri kaplar; boyalı olan sadece daha sık çizilmiştir. Zeminin son hali boyalı karo mu, 16 px piksel tileset mi (3.9) olacak, henüz kesin değil. *(geçici)*
 
-**Yer tutucu evre istisnası:** şu an yerleştirdiğimiz GothicVania karakterleri bizim standardımızdan iridir (oyuncu yaklaşık 48 px, standart 32 px). Onları yeniden çizmeden oyuna oturtmak için **geçici olarak farklı bir PPU** kullanıyoruz: sprite boyu, karakterin çarpışma kutusuna oturacak şekilde seçiliyor (örnek: 48 px'lik oyuncu 1,8 birimlik çarpışma kutusuna). Bunun bedeli, bu karakterlerin piksellerinin ızgarayla tam hizalanmamasıdır. Boyama evresinde karakterlerin hangi boyda çizileceğine ve PPU 16 standardına dönüşe birlikte karar vereceğiz. *(geçici)*
+**Yer tutucu evre istisnası kalktı (v0.5):** bütün oynanış sprite'ları PPU 16'dır; karakteri çarpışma kutusuna farklı PPU ile oturtmak yasaktır.
 
 ---
 
@@ -102,7 +117,7 @@ Kilise sprint 2 ekip setlerinde ortak kare 64×64 px, PPU 16, pivot alt-ortadır
 
 | Oyun seti | Tasarım kaynağı | Hedef gövde boyu | Hizalama ve klipler |
 |---|---|---:|---|
-| Player, John | Ekip çizimi `char.png` ve kanca çekiş şeridi | yaklaşık 50 px | 64×64 kare, 16 PPU, alt-orta pivot. Önceki 1,25 oyun içi boyut ayarı karelere en yakın örneklemeyle işlenir; runtime visualScale 1 kalır. Ayaklar Player collider tabanında. `idle`, `run`, `jump`, `fall`, `land`, `wall_slide`, `hurt`, `death`, `pull_hold`, `pull`, `pull_release`. Görsel set varken kol rig'i gizlenir. |
+| Player, John | Ekip çizimi `char.png` ve kanca çekiş şeridi | 40 px (doğal) | 64×64 kare, 16 PPU, alt-orta pivot. 40 px kareler kaynaktan yeniden örneklenmeden kopyalanır; yüksek çözünürlüklü şeritler yalnız küçültülerek 40 px'e indirilir; büyütme yok, runtime visualScale 1 kalır. Ayaklar Player collider tabanında. `idle`, `run`, `jump`, `fall`, `land`, `wall_slide`, `hurt`, `death`, `pull_hold`, `pull`, `pull_release`. Görsel set varken kol rig'i gizlenir. |
 | Flyer, Banshee | Ekip çizimi `enemy2.png` | yaklaşık 48 px | Uçuşta gövde merkezi Flyer collider merkeziyle hizalanır. `idle`, `fly`, `windup`, `attack`, `recover`, `hurt`, `death`. |
 | Spitter, Kan Muridi | Ekip çizimi `enemy1.png` içindeki Lazzaro tasarımı | yaklaşık 44 px | Ayaklar Spitter collider tabanında. `idle`, `windup`, `attack`, `recover`, `hurt`, `death`; `walk` klibi idle döngüsünü kullanır. Kan küresi ayrı üç karelik sprite setidir. |
 

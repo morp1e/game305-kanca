@@ -40,7 +40,7 @@ namespace Game.Player
         float visualStretchVelocity;
         float visualStretch;
         float baseLean;
-        Vector3 baseVisualScale = Vector3.one;
+        public Vector3 PullScaleMultiplier { get; private set; } = Vector3.one;
         bool dead;
         bool basePoseCaptured;
         bool hasBeenAirborne;
@@ -385,7 +385,6 @@ namespace Game.Player
 
         void CaptureBaseVisualPose()
         {
-            baseVisualScale = transform.localScale;
             baseLean = transform.localEulerAngles.z;
             basePoseCaptured = true;
         }
@@ -419,10 +418,8 @@ namespace Game.Player
 
             float squash = tuning != null ? tuning.maxPullHorizontalSquash : 0f;
             float stretchScale = Mathf.Max(0f, 1f + visualStretch);
-            transform.localScale = new Vector3(
-                baseVisualScale.x * Mathf.Max(0f, 1f - visualStretch * squash),
-                baseVisualScale.y * stretchScale,
-                baseVisualScale.z);
+            PullScaleMultiplier = new Vector3(
+                Mathf.Max(0f, 1f - visualStretch * squash), stretchScale, 1f);
         }
 
         void UpdateBladeSuppression()

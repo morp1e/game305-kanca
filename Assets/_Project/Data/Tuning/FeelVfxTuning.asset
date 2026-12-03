@@ -15,10 +15,10 @@ MonoBehaviour:
   reducedEffects: 0
   lightLandingSpeed: 5
   heavyLandingSpeed: 12
-  maximumSquash: 0.18
+  maximumSquash: 0
   horizontalSquashExpansion: 0.35
   squashDuration: 0.12
-  takeoffStretch: 0.08
+  takeoffStretch: 0
   takeoffStretchDuration: 0.09
   squashCurve:
     serializedVersion: 2
