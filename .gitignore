@@ -112,3 +112,7 @@ InitTestScene*.unity*
 /tools/compile-check/obj/
 /tools/compile-check/bin/
 !/tools/compile-check/*.csproj
+
+# Python
+__pycache__/
+*.pyc
