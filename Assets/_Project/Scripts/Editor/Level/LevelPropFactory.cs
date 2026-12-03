@@ -142,15 +142,18 @@ namespace Game.Editor.Level
             const float sidePadding = 0.5f;
             GameObject root = new GameObject("TutorialSign");
             GameObject post = CreateSpriteChild(root.transform, "Post", postSprite,
-                Color.white, new Vector2(0.12f, 0.72f), 0);
-            post.transform.localPosition = new Vector3(0f, -0.2f, 0f);
-            GameObject board = CreateSpriteChild(root.transform, "Board", boardSprite,
+                Color.white, new Vector2(0.12f, 3.2f), 0);
+            post.transform.localPosition = new Vector3(0f, 1.5f, 0f);
+            GameObject boardMount = new GameObject("BoardMount");
+            boardMount.transform.SetParent(root.transform, false);
+            boardMount.transform.localPosition = new Vector3(0f, 3f, 0f);
+            GameObject board = CreateSpriteChild(boardMount.transform, "Board", boardSprite,
                 Color.white, new Vector2(minBoardWidth, 1.55f), 1);
             board.transform.localPosition = new Vector3(0f, 0.8f, 0f);
             SpriteRenderer boardRenderer = board.GetComponent<SpriteRenderer>();
             boardRenderer.sharedMaterial = AssetDatabase.GetBuiltinExtraResource<Material>("Sprites-Default.mat");
             GameObject shadowObject = new GameObject("MessageShadow");
-            shadowObject.transform.SetParent(root.transform, false);
+            shadowObject.transform.SetParent(boardMount.transform, false);
             shadowObject.transform.localPosition = new Vector3(0.035f, 0.765f, -0.025f);
             shadowObject.transform.localScale = Vector3.one * textTransformScale;
             TextMeshPro shadow = shadowObject.AddComponent<TextMeshPro>();
@@ -163,7 +166,7 @@ namespace Game.Editor.Level
             shadow.color = new Color(0.16f, 0.105f, 0.08f, 0.8f);
             shadow.sortingOrder = 2;
             GameObject labelObject = new GameObject("Message");
-            labelObject.transform.SetParent(root.transform, false);
+            labelObject.transform.SetParent(boardMount.transform, false);
             labelObject.transform.localPosition = new Vector3(0f, 0.8f, -0.02f);
             labelObject.transform.localScale = Vector3.one * textTransformScale;
             TextMeshPro label = labelObject.AddComponent<TextMeshPro>();

@@ -9,6 +9,10 @@ Secilen hareket değerlerinden bölüm tasarım ölçülerini Markdown tablosu o
 
 Çıktı x aralıklı bölgelere ayrılır. `--json` makinece okunur tanılamaları ve her zemin boşluğunun sınıfını (`zıplama`, `kanca gerekir`, `geçilemez`) verir.
 
+`MIN_CEILING` ölçümünde oyuncu gövdesinin W ile kesiştiği veya W üstünde sahte duruş oluştuğu noktalar atlanır. Oyuncunun başı üzerindeki W gerçek tavandır ve kırılana kadar açıklığı kapatır. Duvar tırmanışı kenarları da tavan ve gövde çarpışmasını denetler.
+
+Profilsiz mod eski haritada eski araçla aynıdır. Duvar tırmanışı tavan düzeltmesi profilsiz modu da etkiler; yeni Level_01'de en uzak erişim eski araçtaki 33 geçişten 35 geçişe çıkar. Bu, tavandan geçen geçersiz kenarın kapanmasından kaynaklanan bilinçli farktır.
+
 | Kural | Seviye ve eşik | Gerekçe |
 |---|---|---|
 | `MIN_CEILING` | 3 karodan az hata, 4 karodan az uyarı | 2,5 karo John görseli ve 0,5 karo baş payı; 4 karo rahat tasarım payı |

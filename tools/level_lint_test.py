@@ -169,6 +169,23 @@ class LevelLintTests(unittest.TestCase):
         clear = lint_design(design_map(left_end=7, right_start=9))
         self.assertNotIn("MIN_CEILING", issue_codes(clear))
 
+    def test_breakable_wall_above_head_counts_as_ceiling(self):
+        result = lint_design(
+            design_map(left_end=7, right_start=9, roof=[(3, 3, "W")]))
+        self.assertIn("MIN_CEILING", issue_codes(result, "error"))
+
+    def test_breakable_wall_column_overlapping_player_does_not_fake_ceiling(self):
+        width, height = 7, 10
+        cells = [["." for _ in range(width)] for _ in range(height)]
+        for x in range(width):
+            cells[0][x] = "#"
+        cells[0][3] = "W"
+        for y in range(1, 5):
+            cells[y][3] = "W"
+        cells[1][3] = "S"
+        result = lint_design("\n".join("".join(row) for row in reversed(cells)))
+        self.assertNotIn("MIN_CEILING", issue_codes(result))
+
     def test_gap_class_jump_hook_and_unlandable_gap(self):
         jumping = lint_design(design_map(right_start=8))
         self.assertTrue(any(gap["classification"] == "zıplama" for gap in jumping.gaps))
@@ -418,19 +435,43 @@ class LevelLintTests(unittest.TestCase):
         self.assertIn("exit-unreachable", issue_codes(result, "error"))
 
     def test_wall_jump_can_climb_only_with_opposing_wall_for_low_speed(self):
-        width, height = 9, 10
+        width, height = 9, 12
         cells = [[" " for _ in range(width)] for _ in range(height)]
         for x in range(width):
             cells[0][x] = "#"
-        for y in range(1, 9):
+        for y in range(1, 11):
             cells[y][3] = "#"
             cells[y][5] = "#"
-        cells[6][4] = "#"
         cells[1][4] = "S"
-        cells[7][4] = "E"
-        text = "\n".join("".join(row) for row in reversed(cells))
-        result = level_lint.lint_text(text, BASE_TUNING)
-        self.assertTrue(result.exit_reachable)
+        data = level_lint.parse_map(
+            "\n".join("".join(row) for row in reversed(cells)))
+        self.assertTrue(level_lint._can_wall_climb(data, (4, 1), 9, BASE_TUNING))
+        cells[5][5] = " "
+        single_wall = level_lint.parse_map(
+            "\n".join("".join(row) for row in reversed(cells)))
+        self.assertFalse(level_lint._can_wall_climb(
+            single_wall, (4, 1), 9, BASE_TUNING))
+
+    def test_single_wall_climb_edge_is_blocked_by_overhead_collision(self):
+        width, height = 10, 12
+        cells = [["." for _ in range(width)] for _ in range(height)]
+        for x in range(width):
+            cells[0][x] = "#"
+        for y in range(1, 8):
+            cells[y][5] = "#"
+        for x in range(2, 8):
+            cells[7][x] = "#"
+        cells[1][4] = "S"
+        cells[5][4] = "X"
+        data = level_lint.parse_map(
+            "\n".join("".join(row) for row in reversed(cells)))
+        tuning = replace(BASE_TUNING, wall_jump_h_speed=16.25)
+        graph, _ = level_lint._make_graph(data, tuning)
+        self.assertEqual(height, data.height)
+        self.assertTrue(level_lint.is_standable(data, 4, 8, tuning))
+        self.assertFalse(level_lint._clear_segment(
+            data, (4.5, 1.0), (4.5, 8.0), tuning)[0])
+        self.assertNotIn((4, 8), {edge.destination for edge in graph[(4, 1)]})
 
     def test_hook_cannot_attach_to_x_and_x_does_not_bridge_gap(self):
         width, height = 21, 9

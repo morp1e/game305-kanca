@@ -1224,9 +1224,15 @@ def _make_graph(data: MapData, tuning: Tuning, profile_mode: bool = False,
                         continue
                     if (_wall_run(data, x, y, target_y, -1) or
                             _wall_run(data, x, y, target_y, 1)):
-                        add_edge(source, target)
+                        clear, breaks = _clear_segment(
+                            data, start, (target_x + 0.5, float(target_y)), tuning)
+                        if clear:
+                            add_edge(source, target, breaks)
                 elif target_x == x and _can_wall_climb(data, source, target_y, tuning):
-                    add_edge(source, target)
+                    clear, breaks = _clear_segment(
+                        data, start, (target_x + 0.5, float(target_y)), tuning)
+                    if clear:
+                        add_edge(source, target, breaks)
 
     if air_hooks_enabled is None:
         air_hooks_enabled = profile_mode
@@ -1412,6 +1418,13 @@ def _check_design_rules(data: MapData, issues: list[Issue], gaps: list[dict], tu
     nodes = [(x, y) for y in range(data.height) for x in range(data.width)
              if is_standable(data, x, y, tuning)]
     for x, y in nodes:
+        # Gövdenin W içine girdiği veya W üstünde sahte duruş sayılan
+        # konumlarda tavan ölçülmez. Baş üstündeki W ise gerçek tavandır.
+        body_overlaps_breakable = any(
+            data.cell(cell_x, cell_y) == "W"
+            for cell_x, cell_y in _body_cells(x, y, tuning))
+        if body_overlaps_breakable or data.cell(x, y - 1) == "W":
+            continue
         clearance = 0
         while y + clearance < data.height and data.cell(x, y + clearance) not in SOLID:
             clearance += 1
