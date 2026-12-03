@@ -1,5 +1,24 @@
 # Metin haritadan bölüm kurma
 
+## Harita lint denetimi
+
+`python3 tools/level_lint.py Assets/_Project/Data/Levels/Level_01.txt --profile tools/level_metrics/Secilen.json`
+seçilen hareket profilinin zıplama ve kanca değerleriyle yapısal erişimi ve bölüm ölçülerini hızlı modda denetler. Hızlı mod uçuşta yön değiştirmeyi ve yerden kancayı hesaba katar, havada kanca atışını taramaz. Rapor başlığında mod görünür; geçilemez görünen bir yer havada kanca ile aşılabilecekse `--deep` ile yeniden çalıştırın. Profilsiz kullanımda tarihsel varsayılan `PlayerMovementTuning.asset` kullanılır. Profilleri tuning asset'leri ve `docs/sanat-standartlari.md` §2 ölçülerinden yeniden üretmek için `python3 tools/level_lint.py --emit-profiles` çalıştırın.
+
+Secilen hareket değerlerinden bölüm tasarım ölçülerini Markdown tablosu olarak üretmek için `python3 tools/level_lint.py --profile tools/level_metrics/Secilen.json --metrics-table` çalıştırın. Tablo tam ve kısa zıplama tepesini, düz ve yükseltili boşluk menzilini, duvar zıplaması itişini, kanca menzilini ve kanca sonrası yatay güvenli iniş menzilini gösterir. Bunlar hareket simülasyonu ve tuning değerlerinden türetilen yaklaşık tasarım ölçüleridir.
+
+Çıktı x aralıklı bölgelere ayrılır. `--json` makinece okunur tanılamaları ve her zemin boşluğunun sınıfını (`zıplama`, `kanca gerekir`, `geçilemez`) verir.
+
+| Kural | Seviye ve eşik | Gerekçe |
+|---|---|---|
+| `MIN_CEILING` | 3 karodan az hata, 4 karodan az uyarı | 2,5 karo John görseli ve 0,5 karo baş payı; 4 karo rahat tasarım payı |
+| `GAP_CLASS` | Geçilemez boşluk hata, iniş hedefi yoksa; aksi halde uyarı | Boşluk atlama menzili ve etkin kanca menziline göre sınıflanır |
+| `SPAWN_FRAMING` | Görüş alanında katı karo oranı %40'tan fazlaysa uyarı | Başlangıç kadrajının oynanabilir alanı göstermesi |
+| `SIGN_OVERLAP` | Tabela doğuşa 2 karodan yakınsa uyarı | Öğretim işaretinin başlangıçla üst üste binmesini önler |
+| `HOOK_TARGET_VISIBLE` | Kanca gerektiren geçişte görüşte erişilebilir kanca yüzeyi yoksa hata | Geçişin kalkıştan görülen bir kanca hedefi olmalı |
+
+Görüş alanı 30 × 16,875 karo ve oyuncu boyları [sanat ölçü standardından](sanat-standartlari.md#2-ölçü-sistemi-v05-2026-12-03) üretilir. JSON için `--json` ekleyin.
+
 Bölüm düzeni `Assets/_Project/Data/Levels/*.txt` dosyasındadır. Bir karakter bir karo hücresidir. İlk sütun x=0, en alttaki harita satırı y=0'dır. Satırları yukarıdan aşağı yazın; satır uzunlukları farklı olabilir, kısa satırların sağı boş kabul edilir. Boşluk ve `.` boş hücredir. `;` ile başlayan satırlar açıklamadır. Haritanın başındaki `@anahtar değer` satırları bölüm ayarıdır.
 
 ## Lejant

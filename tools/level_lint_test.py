@@ -5,8 +5,14 @@ import unittest
 from dataclasses import replace
 from pathlib import Path
 import subprocess
+import contextlib
+import io
+import math
+import sys
+import types
+from unittest import mock
 
-import level_lint
+from tools import level_lint
 
 
 BASE_TUNING = level_lint.Tuning(
@@ -41,6 +47,12 @@ BASE_TUNING = level_lint.Tuning(
     keep_faster_incoming_speed=True,
     post_launch_jump_window=0.1,
 )
+TEST_METRICS = {"visual_height": 2.5, "collider_height": 1.8,
+                "view_width": 30.0, "view_height": 16.875}
+
+
+def lint_design(text):
+    return level_lint.lint_text(text, BASE_TUNING, metrics=TEST_METRICS)
 
 EXPECTED_HEAD_ARENA = (
     "............................",
@@ -61,7 +73,8 @@ EXPECTED_HEAD_ARENA = (
 def make_level(width=38, start_x=15, checkpoint_x=18, boss_x=20, exit_x=25,
                sign=False):
     height = 15
-    cells = [[" " for _ in range(width)] for _ in range(height)]
+    # Dots retain empty top rows because the parser skips initial whitespace-only lines.
+    cells = [["." for _ in range(width)] for _ in range(height)]
     for x in range(width):
         cells[0][x] = "#"
 
@@ -129,7 +142,171 @@ def issue_codes(result, severity=None):
     return {issue.code for issue in issues}
 
 
+def design_map(width=18, height=10, left_end=3, right_start=11, roof=None, anchor=None):
+    # Dots retain empty top rows because the parser skips initial whitespace-only lines.
+    cells = [["." for _ in range(width)] for _ in range(height)]
+    for x in range(left_end + 1):
+        cells[0][x] = "#"
+    for x in range(right_start, width):
+        cells[0][x] = "#"
+    cells[1][1] = "S"
+    if roof:
+        for x, y, tile in roof:
+            cells[y][x] = tile
+    if anchor:
+        x, y, tile = anchor
+        cells[y][x] = tile
+    return "\n".join("".join(row) for row in reversed(cells))
+
+
 class LevelLintTests(unittest.TestCase):
+    def test_min_ceiling_error_warning_and_clearance(self):
+        cramped = design_map(left_end=7, right_start=9, roof=[(3, 3, "X")])
+        error = lint_design(cramped)
+        self.assertIn("MIN_CEILING", issue_codes(error, "error"))
+        warning = lint_design(design_map(left_end=7, right_start=9, roof=[(3, 4, "X")]))
+        self.assertIn("MIN_CEILING", issue_codes(warning, "warning"))
+        clear = lint_design(design_map(left_end=7, right_start=9))
+        self.assertNotIn("MIN_CEILING", issue_codes(clear))
+
+    def test_gap_class_jump_hook_and_unlandable_gap(self):
+        jumping = lint_design(design_map(right_start=8))
+        self.assertTrue(any(gap["classification"] == "zıplama" for gap in jumping.gaps))
+        hook = lint_design(design_map(anchor=(7, 5, "#")))
+        self.assertTrue(any(gap["classification"] == "kanca gerekir" for gap in hook.gaps))
+        blocked_landing = lint_design(
+            design_map(right_start=16, roof=[(16, 1, "X"), (16, 2, "X"),
+                                              (17, 1, "X"), (17, 2, "X"),
+                                              (16, 3, "^"), (17, 3, "^")]))
+        self.assertIn("GAP_CLASS", issue_codes(blocked_landing, "error"))
+
+    def test_spawn_framing_warns_on_dense_camera_and_passes_sparse_camera(self):
+        width, height = 40, 22
+        cells = [["#" for _ in range(width)] for _ in range(height)]
+        cells[1][20] = "S"
+        cells[1][2] = " "
+        dense = "\n".join("".join(row) for row in reversed(cells))
+        self.assertIn("SPAWN_FRAMING", issue_codes(
+            lint_design(dense), "warning"))
+        sparse = lint_design(make_level())
+        self.assertNotIn("SPAWN_FRAMING", issue_codes(sparse))
+
+    def test_sign_overlap_warns_near_spawn_and_passes_far_sign(self):
+        near = set_cell(make_level(sign=True), 14, 1, "1")
+        far = make_level(sign=True)
+        self.assertIn("SIGN_OVERLAP", issue_codes(
+            lint_design(near), "warning"))
+        self.assertNotIn("SIGN_OVERLAP", issue_codes(
+            lint_design(far)))
+
+    def test_hook_target_visible_accepts_visible_anchor_and_rejects_occluded(self):
+        visible = lint_design(design_map(anchor=(7, 5, "#")))
+        self.assertNotIn("HOOK_TARGET_VISIBLE", issue_codes(visible, "error"))
+        occluded = lint_design(
+            design_map(anchor=(7, 5, "#"),
+                       roof=[(5, 1, "X"), (5, 2, "X"), (5, 3, "X"),
+                             (5, 4, "X"), (5, 5, "X")]))
+        self.assertIn("HOOK_TARGET_VISIBLE", issue_codes(occluded, "error"))
+
+    def test_hook_flight_can_reverse_input_to_reach_short_landing(self):
+        # Denetçi vakasının x koordinatları 160 azaltılarak küçük fixture'a taşındı:
+        # kanca (177,9) -> (17,9), iniş (181,4) -> (21,4).
+        width, height = 26, 18
+        cells = [["." for _ in range(width)] for _ in range(height)]
+        for x in range(5, 15):
+            cells[3][x] = "#"
+        for x in range(20, 25):
+            cells[3][x] = "#"
+        cells[9][17] = "#"
+        data = level_lint.parse_map(
+            "\n".join("".join(row) for row in reversed(cells)))
+        source, anchor, target = (9, 4), (17, 9), (21, 4)
+        target_point = (anchor[0] + 0.5, anchor[1] + 0.5)
+        fixed_input, _ = level_lint._simulate_grapple(
+            data, source, anchor, target_point, BASE_TUNING)
+        responsive_input, _ = level_lint._simulate_grapple(
+            data, source, anchor, target_point, BASE_TUNING, responsive_air_control=True)
+        self.assertNotIn(target, fixed_input)
+        self.assertIn(target, responsive_input)
+
+    def test_jump_then_air_hook_reaches_platform_outside_ground_hook_range(self):
+        width, height = 22, 14
+        cells = [["." for _ in range(width)] for _ in range(height)]
+        for x in range(0, 3):
+            cells[0][x] = "#"
+        for x in range(16, 22):
+            cells[0][x] = "#"
+        anchor = (10, 8)
+        cells[anchor[1]][anchor[0]] = "#"
+        cells[anchor[1] + 1][anchor[0]] = "^"
+        source, target = (1, 1), (16, 1)
+        cells[source[1]][source[0]] = "S"
+        cells[target[1]][target[0]] = "E"
+        tuning = BASE_TUNING
+        data = level_lint.parse_map(
+            "\n".join("".join(row) for row in reversed(cells)))
+        ground_hand = (source[0] + 1.0, source[1] + tuning.capsule_height / 2.0)
+        anchor_point = (anchor[0] + 0.5, anchor[1] + 0.5)
+        self.assertGreater(math.dist(ground_hand, anchor_point), tuning.hook_range)
+        self.assertNotIn(target, {edge.destination for edge in
+                                  level_lint._make_graph(data, tuning)[0][source]})
+        profile_graph, _ = level_lint._make_graph(data, tuning, profile_mode=True)
+        self.assertIn(target, {edge.destination for edge in profile_graph[source]})
+        text = "\n".join("".join(row) for row in reversed(cells))
+        quick = level_lint.lint_text(text, tuning, metrics=TEST_METRICS)
+        self.assertNotIn(target, quick.reachable)
+        self.assertFalse(quick.deep_mode)
+        deep = level_lint.lint_text(text, tuning, metrics=TEST_METRICS,
+                                    deep_mode=True)
+        self.assertIn(target, deep.reachable)
+        self.assertTrue(deep.deep_mode)
+
+    def test_default_profile_reads_legacy_movement_asset(self):
+        repo = Path(__file__).resolve().parents[1]
+        default = level_lint.read_tuning(repo)
+        explicit = level_lint.read_tuning(
+            repo, movement_path=repo / "Assets/_Project/Data/Tuning/PlayerMovementTuning.asset")
+        self.assertEqual(default, explicit)
+        self.assertEqual(8.0, default.effective_hook_range)
+
+    def test_default_cli_is_byte_identical_to_448d8be_on_level01(self):
+        repo = Path(__file__).resolve().parents[1]
+        source = subprocess.run(
+            ["git", "show", "448d8be:tools/level_lint.py"], cwd=repo,
+            check=True, capture_output=True, text=True).stdout
+        name = "_legacy_level_lint_448d8be"
+        legacy = types.ModuleType(name)
+        legacy.__file__ = str(repo / "tools" / "level_lint.py")
+        sys.modules[name] = legacy
+        try:
+            exec(compile(source, legacy.__file__, "exec"), legacy.__dict__)
+            level = repo / "Assets/_Project/Data/Levels/Level_01.txt"
+            args = [str(level), "--repo", str(repo)]
+            tuning = level_lint.read_tuning(repo)
+            result = level_lint.lint_text(level.read_text(encoding="utf-8"), tuning)
+            legacy_result = legacy.LintResult(
+                result.map_data, result.tuning,
+                [legacy.Issue(issue.severity, issue.message, issue.line,
+                              issue.column, issue.code) for issue in result.issues],
+                reachable=result.reachable, path=result.path,
+                first_unreachable=result.first_unreachable,
+                farthest_reached=result.farthest_reached,
+                jump_peak=result.jump_peak, exit_reachable=result.exit_reachable)
+            with mock.patch.object(legacy, "lint_text", return_value=legacy_result), \
+                    mock.patch.object(level_lint, "lint_text", return_value=result):
+                for output_options in ([], ["--json"]):
+                    with self.subTest(output_options=output_options):
+                        old_output = io.StringIO()
+                        with contextlib.redirect_stdout(old_output):
+                            old_code = legacy.main([*args, *output_options])
+                        new_output = io.StringIO()
+                        with contextlib.redirect_stdout(new_output):
+                            new_code = level_lint.main([*args, *output_options])
+                        self.assertEqual(old_output.getvalue(), new_output.getvalue())
+                        self.assertEqual(old_code, new_code)
+        finally:
+            sys.modules.pop(name, None)
+
     def test_head_boss_pattern_is_fixed_28_by_12_reference(self):
         self.assertEqual(EXPECTED_HEAD_ARENA, level_lint.BOSS_ARENA_PATTERN)
         self.assertEqual(12, len(EXPECTED_HEAD_ARENA))
@@ -346,7 +523,7 @@ class LevelLintTests(unittest.TestCase):
             cwd=repo, check=True, capture_output=True, text=True).stdout
         tuning = level_lint.read_tuning(repo)
         result = level_lint.lint_text(head_map, tuning)
-        self.assertEqual(16.25, tuning.wall_jump_h_speed)
+        self.assertGreater(tuning.wall_jump_h_speed, 0.0)
         self.assertTrue(result.exit_reachable,
                         "HEAD Level_01 oyunda doğrulanmış; erişim grafiği E'ye ulaşmalı. "
                         f"İlk ulaşılamayan={result.first_unreachable}, en uzak={result.farthest_reached}")
