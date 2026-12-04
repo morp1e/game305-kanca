@@ -10,6 +10,7 @@ namespace Game.Enemies
     [RequireComponent(typeof(ContactDamage))]
     public abstract class EnemyBrain : MonoBehaviour
     {
+        protected const float StationaryPatrolRangeThreshold = .05f;
         [SerializeField] EnemyDefinition definition;
         [SerializeField] PlayerHealth player;
         [SerializeField] LayerMask groundLayers;
@@ -64,6 +65,10 @@ namespace Game.Enemies
         float searchLookTime;
         int searchStartingFacing = 1;
         float waitNextTokenAttempt;
+        float patrolTurnPauseRemaining;
+        bool hasPatrolTurn;
+        float lastPatrolTurnX;
+        bool patrolMovementLocked;
         protected bool HasTarget => player != null && (player.GetComponent<Game.Level.RespawnController>() == null || !player.GetComponent<Game.Level.RespawnController>().IsDead);
         protected Vector2 TargetPosition => player != null ? player.transform.position : transform.position;
         protected virtual void Awake()
@@ -107,6 +112,7 @@ namespace Game.Enemies
         }
         protected virtual void FixedUpdate()
         {
+            patrolTurnPauseRemaining = Mathf.Max(0f, patrolTurnPauseRemaining - Time.fixedDeltaTime);
             if (State == EnemyState.Dead) return;
             if (Pullable.IsHooked && Pullable.WeightClass == HookWeightClass.Light)  {
                 ChangeState(EnemyState.Pulled);
@@ -290,6 +296,10 @@ namespace Game.Enemies
             enabled = true;
             Home = transform.position;
             Facing = 1;
+            patrolTurnPauseRemaining = 0f;
+            hasPatrolTurn = false;
+            lastPatrolTurnX = transform.position.x;
+            patrolMovementLocked = false;
             hurtRemaining = 0f;
             hasSeenPlayer = false;
             searchReachedPosition = false;
@@ -316,21 +326,61 @@ namespace Game.Enemies
         }
         protected bool GroundOrWallAhead(bool enforcePatrolRange)
         {
-            Collider2D collider = GetComponent<Collider2D>();
-            Bounds bounds = collider != null ? collider.bounds : new Bounds(transform.position, Vector3.one);
-            Vector2 wallOrigin = new Vector2(bounds.center.x + Facing * (bounds.extents.x + .03f), bounds.center.y);
-            bool wall = Physics2D.Raycast(wallOrigin, Vector2.right * Facing, .2f, groundLayers).collider != null;
-            bool ground = HasGroundAhead(bounds);
-            bool atPatrolLimit = enforcePatrolRange && Mathf.Abs(transform.position.x - Home.x) >= Tuning.patrolRange;
-            if (EnemyMath.ShouldTurnAtWall(wall) || EnemyMath.ShouldTurnAtEdge(ground) || atPatrolLimit)  {
-                Facing *= -1;
+            bool patrolTurn = enforcePatrolRange && State == EnemyState.Patrol;
+            if (patrolTurn) patrolMovementLocked = false;
+            if (patrolTurn && Tuning.patrolRange <= StationaryPatrolRangeThreshold)
+            {
+                patrolMovementLocked = true;
                 return false;
             }
-            return true;
+
+            Collider2D collider = GetComponent<Collider2D>();
+            Bounds bounds = collider != null ? collider.bounds : new Bounds(transform.position, Vector3.one);
+            bool wall = HasWallAhead(bounds, Facing);
+            bool ground = HasGroundAhead(bounds, Facing);
+            float homeOffset = transform.position.x - Home.x;
+            bool atPatrolLimit = enforcePatrolRange &&
+                (Facing > 0 ? homeOffset >= Tuning.patrolRange : homeOffset <= -Tuning.patrolRange);
+            bool obstacleAhead = EnemyMath.ShouldTurnAtWall(wall) || EnemyMath.ShouldTurnAtEdge(ground);
+            bool needsTurn = obstacleAhead || atPatrolLimit;
+            if (!needsTurn) return true;
+            if (patrolTurn) return TryTurnAtPatrol();
+            Facing *= -1;
+            return false;
+        }
+        bool TryTurnAtPatrol()
+        {
+            patrolMovementLocked = true;
+            float currentX = transform.position.x;
+            if (!CanTurnDuringPatrol(Tuning.patrolRange, patrolTurnPauseRemaining, hasPatrolTurn,
+                    currentX, lastPatrolTurnX, Tuning.minTravelBetweenTurns))
+                return false;
+
+            Facing *= -1;
+            lastPatrolTurnX = currentX;
+            hasPatrolTurn = true;
+            patrolTurnPauseRemaining = Mathf.Max(0f, Tuning.turnPause);
+            return false;
+        }
+        public static bool CanTurnDuringPatrol(float patrolRange, float turnPauseRemaining, bool hasTurned,
+            float currentX, float lastTurnX, float minTravelBetweenTurns)
+        {
+            if (patrolRange <= StationaryPatrolRangeThreshold || turnPauseRemaining > 0f)
+                return false;
+            return !hasTurned || Mathf.Abs(currentX - lastTurnX) >= Mathf.Max(0f, minTravelBetweenTurns);
+        }
+        bool HasWallAhead(Bounds bounds, int direction)
+        {
+            Vector2 origin = new Vector2(bounds.center.x + direction * (bounds.extents.x + .03f), bounds.center.y);
+            return Physics2D.Raycast(origin, Vector2.right * direction, .2f, groundLayers).collider != null;
         }
         bool HasGroundAhead(Bounds bounds)
         {
-            Vector2 origin = new Vector2(bounds.center.x + Facing * (bounds.extents.x + .05f),
+            return HasGroundAhead(bounds, Facing);
+        }
+        bool HasGroundAhead(Bounds bounds, int direction)
+        {
+            Vector2 origin = new Vector2(bounds.center.x + direction * (bounds.extents.x + .05f),
                 bounds.min.y + .05f);
             float probeWidth = Mathf.Max(.08f, bounds.size.x * .1f);
             Vector2 probeSize = new Vector2(probeWidth, .02f);
@@ -427,6 +477,9 @@ namespace Game.Enemies
             if (EnemyAttackCoordinator.TryAcquire(this)) ChangeState(EnemyState.Notice);
         }
         protected void SetHorizontal(float speed)  {
+            if (State == EnemyState.Patrol && Tuning != null &&
+                (Tuning.patrolRange <= StationaryPatrolRangeThreshold || patrolTurnPauseRemaining > 0f || patrolMovementLocked))
+                speed = 0f;
             Body.linearVelocity = new Vector2(Facing * speed, Body.linearVelocity.y);
         }
         protected void FaceTarget()  {
