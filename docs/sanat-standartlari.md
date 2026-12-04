@@ -273,7 +273,7 @@ Mekanikleri düzgün hale getirene kadar karakterler ve düşmanlar için hazır
 
 ### 6.1 Hangi rol hangi paketten
 
-Hepsi ansimuz'un **GothicVania** serisinden, OpenGameArt'tan, **CC0** lisanslı (serbest kullanım, atıf zorunlu değil). Kullandığımız dört paket: Church, Patreon Collection, Swamp, Cemetery.
+Hepsi ansimuz'un **GothicVania** serisinden, OpenGameArt'tan, **CC0** lisanslı (serbest kullanım, atıf zorunlu değil). Kullandığımız dört paket: Church, Patreon Collection, Swamp, Cemetery. Swamp ve Cemetery referansları `art-reference/third-party/GothicVania/` altında arşivlidir.
 
 | Rol | Yer tutucu | Durum |
 |---|---|---|

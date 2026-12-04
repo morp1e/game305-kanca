@@ -67,7 +67,7 @@ namespace Game.Editor.Rendering
                 if (cameraData == null) cameraData = camera.gameObject.AddComponent(cameraDataType);
                 SetProperty(cameraData, "renderPostProcessing", true);
 
-                Type controllerType = ResolveType("Game.Rendering.PostFxPreferenceController, Assembly-CSharp");
+                Type controllerType = ResolveType("Game.Rendering.PostFxPreferenceController, Game.Runtime");
                 Component controller = camera.GetComponent(controllerType);
                 if (controller == null) controller = camera.gameObject.AddComponent(controllerType);
                 SerializedObject serializedController = new SerializedObject(controller);
