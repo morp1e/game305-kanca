@@ -17,6 +17,11 @@ namespace Game.Enemies
             switch (State)
             {
                 case EnemyState.Patrol:
+                    if (Tuning.patrolRange <= StationaryPatrolRangeThreshold)
+                    {
+                        Body.linearVelocity = Vector2.zero;
+                        break;
+                    }
                     Vector2 hover = Home + Vector2.up * FlyerMath.HoverOffset(
                         Time.time, Tuning.hoverAmplitude, Tuning.hoverFrequency);
                     MoveSafelyToward(hover, Tuning.moveSpeed);

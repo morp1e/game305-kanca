@@ -19,6 +19,8 @@ MonoBehaviour:
   moveSpeed: 3
   chaseSpeed: 6
   patrolRange: 2
+  turnPause: 0.35
+  minTravelBetweenTurns: 0.25
   detectionRadius: 7
   loseTargetRadius: 9
   targetLostGraceDuration: 0.5

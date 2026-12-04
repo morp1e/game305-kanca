@@ -1,11 +1,32 @@
 using UnityEngine;
+using Game.Visual;
 namespace Game.Enemies
 {
     /// <summary>Ağır düşman. Kalkanı yalnız ön taraftan gelen vuruşları durdurur.</summary>
     public class BruteBrain : EnemyBrain
     {
-        float attackHitboxRemaining;
+        float attackHitEventRemaining;
         float cooldownRemaining;
+        bool attackHitConsumed;
+        bool attackUsesFrameEvent;
+        EnemyAnimator enemyAnimator;
+
+        protected override void Awake()
+        {
+            base.Awake();
+            enemyAnimator = GetComponent<EnemyAnimator>();
+        }
+
+        void OnEnable()
+        {
+            if (enemyAnimator != null) enemyAnimator.FrameEvent += HandleFrameEvent;
+        }
+
+        protected override void OnDisable()
+        {
+            if (enemyAnimator != null) enemyAnimator.FrameEvent -= HandleFrameEvent;
+            base.OnDisable();
+        }
         protected override void TickState()
         {
             cooldownRemaining = Mathf.Max(0f, cooldownRemaining - Time.fixedDeltaTime);
@@ -26,6 +47,7 @@ namespace Game.Enemies
                     if (decision == BruteLogic.ChaseDecision.Attack)
                     {
                         SetHorizontal(0f);
+                        FaceTarget();
                         ChangeState(EnemyState.Telegraph);
                         break;
                     }
@@ -38,22 +60,29 @@ namespace Game.Enemies
                     else SetHorizontal(Tuning.chaseSpeed);
                     break;
                 case EnemyState.Telegraph:
-                    FaceTarget();
                     SetHorizontal(0f);
                     if (StateTime >= Tuning.telegraphDuration)
                     {
-                        attackHitboxRemaining = Tuning.attackDuration;
+                        attackHitConsumed = false;
+                        bool hasFrameTime = EnemyAnimator.TryGetFrameEventTime(Tuning.visualSet, "attack",
+                            Tuning.attackDuration, out attackHitEventRemaining);
+                        attackUsesFrameEvent = hasFrameTime && enemyAnimator != null && enemyAnimator.CanReceiveFrameEvents("attack");
+                        if (!hasFrameTime) attackHitEventRemaining = Tuning.attackDuration;
                         ChangeState(EnemyState.Attack);
                     }
                     break;
                 case EnemyState.Attack:
                     SetHorizontal(0f);
-                    attackHitboxRemaining -= Time.fixedDeltaTime;
-                    HitPlayerInFront();
-                    if (attackHitboxRemaining <= 0f) ChangeState(EnemyState.Recover);
+                    if (!attackUsesFrameEvent && !attackHitConsumed)
+                    {
+                        attackHitEventRemaining -= Time.fixedDeltaTime;
+                        if (attackHitEventRemaining <= 0f) ResolveAttackFrame();
+                    }
+                    if (StateTime >= Tuning.attackDuration) ChangeState(EnemyState.Recover);
                     break;
                 case EnemyState.Recover:
                     SetHorizontal(0f);
+                    FaceTarget();
                     if (StateTime >= Tuning.recoverDuration)
                     {
                         cooldownRemaining = Tuning.attackCooldown;
@@ -92,11 +121,21 @@ namespace Game.Enemies
 
         protected override void OnBrainReset()
         {
-            attackHitboxRemaining = 0f;
+            attackHitEventRemaining = 0f;
+            attackHitConsumed = false;
+            attackUsesFrameEvent = false;
             cooldownRemaining = 0f;
         }
-        void HitPlayerInFront()
+        void HandleFrameEvent(string clipName)
         {
+            if (clipName == "attack" && State == EnemyState.Attack) ResolveAttackFrame();
+        }
+
+        void ResolveAttackFrame()
+        {
+            SetHorizontal(0f);
+            if (attackHitConsumed) return;
+            attackHitConsumed = true;
             if (!HasTarget) return;
             Vector2 center = (Vector2)transform.position + Vector2.right * Facing * Tuning.attackBoxForward;
             if (Physics2D.OverlapBox(center, Tuning.attackBoxSize, 0f, LayerMask.GetMask("Player")) == null) return;

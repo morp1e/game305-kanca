@@ -61,6 +61,8 @@ namespace Game.Editor.Enemies
                 definition.searchDuration = 2f;
                 definition.searchArrivalTolerance = .1f;
                 definition.lookInterval = .5f;
+                definition.turnPause = .35f;
+                definition.minTravelBetweenTurns = .25f;
                 definition.preferredSpacing = 3.5f;
                 definition.spacingTolerance = .25f;
                 definition.waitMoveSpeed = .75f;
@@ -82,9 +84,16 @@ namespace Game.Editor.Enemies
             }
             if (name == "Brute")
             {
+                definition.turnPause = .35f;
+                definition.minTravelBetweenTurns = .25f;
                 definition.attackRange = 2f;
                 definition.attackBoxForward = 1f;
                 definition.noticeWaitDuration = .15f;
+            }
+            else if (name == "Walker")
+            {
+                definition.turnPause = .35f;
+                definition.minTravelBetweenTurns = .25f;
             }
             definition.projectile = name == "Spitter" ? projectile : null;
             // Alanlar CreateAsset'ten sonra C# ile yazıldı; işaretlenmezse Unity diske varsayılanları kaydeder
@@ -126,7 +135,7 @@ namespace Game.Editor.Enemies
                 var spitter = (SpitterBrain)brain;
                 Set(spitter, "projectilePrefab", projectilePrefab);
             }
-            if (name == "Brute") EnsureShield(root, renderer, size);
+            if (name == "Brute") EnsureShield(root, size);
             SaveRoot(root, prefab, loadedContents);
         }
         static SpriteRenderer EnsureVisual(GameObject root, Vector2 size, Color color, SpriteAnimSet set, bool newPrefab)
@@ -240,7 +249,7 @@ namespace Game.Editor.Enemies
             EditorUtility.SetDirty(controller);
             return controller;
         }
-        static void EnsureShield(GameObject root, SpriteRenderer parent, Vector2 bodySize)
+        static void EnsureShield(GameObject root, Vector2 bodySize)
         {
             Transform child = root.transform.Find("Shield");
             GameObject shield = child != null ? child.gameObject : new GameObject("Shield");
@@ -248,10 +257,8 @@ namespace Game.Editor.Enemies
             shield.layer = LayerMask.NameToLayer("Enemy");
             shield.transform.localPosition = new Vector3(bodySize.x * .42f, bodySize.y * .1f, 0f);
             shield.transform.localScale = new Vector3(bodySize.x * .2f, bodySize.y * .42f, 1f);
-            SpriteRenderer renderer = Ensure<SpriteRenderer>(shield);
-            renderer.sprite = parent.sprite;
-            renderer.color = new Color(.8f, .8f, .78f);
-            renderer.sortingOrder = parent.sortingOrder + 1;
+            SpriteRenderer renderer = shield.GetComponent<SpriteRenderer>();
+            if (renderer != null) Object.DestroyImmediate(renderer, true);
         }
         static GameObject LoadOrCreateRoot(string name, string path, out bool loadedContents)
         {

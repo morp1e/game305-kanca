@@ -13,6 +13,8 @@ namespace Game.Enemies
         [Tooltip("Devriye hızı, u/s. Ö: oynayarak ayarlanacak.")] public float moveSpeed = 2f;
         [Tooltip("Takip veya saldırı hızı, u/s. Ö: oynayarak ayarlanacak.")] public float chaseSpeed = 5f;
         [Tooltip("Devriye merkezinden uzaklık, u. Ö: oynayarak ayarlanacak.")] public float patrolRange = 2f;
+        [Tooltip("Devriye yönü değiştikten sonra beklenecek süre, s.")] [Min(0f)] public float turnPause = .35f;
+        [Tooltip("Devriye yönü yeniden değişmeden önce kat edilmesi gereken yatay uzaklık, u.")] [Min(0f)] public float minTravelBetweenTurns = .25f;
         [Tooltip("Oyuncuyu fark etme uzaklığı, u. Ö: oynayarak ayarlanacak.")] public float detectionRadius = 6f;
         [Tooltip("Hedefi bırakma uzaklığı, u. Ö: oynayarak ayarlanacak.")] public float loseTargetRadius = 9f;
         [Tooltip("Görüş kesilince aramaya başlamadan önce beklenecek süre, s. Ö: oynayarak ayarlanacak.")] [Min(0f)] public float targetLostGraceDuration = .5f;

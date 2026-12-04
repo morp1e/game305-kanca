@@ -341,6 +341,11 @@ namespace Game.Tests
             BuildWalker();
             enemy.transform.position = new Vector2(.7f, .9f);
             yield return new WaitForFixedUpdate();
+            Assert.That(enemy.GetComponent<Rigidbody2D>().linearVelocity.x, Is.EqualTo(0f).Within(.001f),
+                "kenar dönüşü sonrası Walker turnPause boyunca durmalı");
+            int turnPauseSteps = Mathf.CeilToInt(definition.turnPause / Time.fixedDeltaTime) + 2;
+            for (int i = 0; i < turnPauseSteps && enemy.GetComponent<Rigidbody2D>().linearVelocity.x >= 0f; i++)
+                yield return new WaitForFixedUpdate();
             Assert.That(enemy.GetComponent<Rigidbody2D>().linearVelocity.x, Is.LessThan(0f));
             Assert.That(enemy.transform.position.y, Is.GreaterThanOrEqualTo(.85f));
             Assert.That(composite.pathCount, Is.LessThan(2), "Walker'ın altındaki karo dikişi ayrı şekil üretmemeli");

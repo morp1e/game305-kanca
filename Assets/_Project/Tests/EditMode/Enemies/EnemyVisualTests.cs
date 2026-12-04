@@ -50,18 +50,18 @@ namespace Game.Tests
         public void BruteShieldUsesChestSizedPlacementForColliderBody()
         {
             var root = new GameObject("Brute");
-            var bodyRenderer = root.AddComponent<SpriteRenderer>();
             var ensureShield = typeof(EnemyFactory).GetMethod("EnsureShield", PrivateStatic);
 
             try
             {
-                ensureShield.Invoke(null, new object[] { root, bodyRenderer, new Vector2(1.3f, 2.4f) });
+                ensureShield.Invoke(null, new object[] { root, new Vector2(1.3f, 2.4f) });
                 Transform shield = root.transform.Find("Shield");
 
                 Assert.That(shield.localPosition.x, Is.EqualTo(0.546f).Within(0.0001f));
                 Assert.That(shield.localPosition.y, Is.EqualTo(0.24f).Within(0.0001f));
                 Assert.That(shield.localScale.x, Is.EqualTo(0.26f).Within(0.0001f));
                 Assert.That(shield.localScale.y, Is.EqualTo(1.008f).Within(0.0001f));
+                Assert.That(shield.GetComponent<SpriteRenderer>(), Is.Null, "kalkan çıpası görünmez olmalı");
             }
             finally
             {
@@ -110,9 +110,9 @@ namespace Game.Tests
             }
         }
 
-        [TestCase(EnemyState.Patrol, false, "walk")]
-        [TestCase(EnemyState.Chase, false, "walk")]
-        [TestCase(EnemyState.Patrol, true, "fly")]
+        [TestCase(EnemyState.Patrol, false, "idle")]
+        [TestCase(EnemyState.Chase, false, "idle")]
+        [TestCase(EnemyState.Patrol, true, "idle")]
         [TestCase(EnemyState.Search, false, "idle")]
         [TestCase(EnemyState.Wait, false, "idle")]
         [TestCase(EnemyState.Notice, false, "idle")]
@@ -128,13 +128,33 @@ namespace Game.Tests
         }
 
         [Test]
-        public void MovingWaitAndSearchChooseMovementClips()
+        public void MovingStatesChooseMovementClips()
         {
+            Assert.That(EnemyAnimator.ClipName(EnemyState.Patrol, false, true), Is.EqualTo("walk"));
+            Assert.That(EnemyAnimator.ClipName(EnemyState.Patrol, true, true), Is.EqualTo("fly"));
+            Assert.That(EnemyAnimator.ClipName(EnemyState.Chase, false, true), Is.EqualTo("walk"));
+            Assert.That(EnemyAnimator.ClipName(EnemyState.Chase, true, true), Is.EqualTo("fly"));
             Assert.That(EnemyAnimator.ClipName(EnemyState.Wait, false, true), Is.EqualTo("walk"));
             Assert.That(EnemyAnimator.ClipName(EnemyState.Wait, true, true), Is.EqualTo("fly"));
             Assert.That(EnemyAnimator.ClipName(EnemyState.Search, false, true), Is.EqualTo("walk"));
             Assert.That(EnemyAnimator.ClipName(EnemyState.Search, true, true), Is.EqualTo("fly"));
             Assert.That(EnemyAnimator.ClipName(EnemyState.Search, false, false), Is.EqualTo("idle"));
+        }
+
+        [Test]
+        public void AttackFrameTimingUsesEventFrameWithinDurationOverride()
+        {
+            SpriteAnimSet set = ScriptableObject.CreateInstance<SpriteAnimSet>();
+            set.clips = new[]
+            {
+                new SpriteAnimClip { name = "attack", frames = new Sprite[4], fps = 12f, eventFrame = 1 }
+            };
+
+            Assert.That(EnemyAnimator.TryGetFrameEventTime(set, "attack", .4f, out float overridden), Is.True);
+            Assert.That(overridden, Is.EqualTo(.1f).Within(.0001f));
+            Assert.That(EnemyAnimator.TryGetFrameEventTime(set, "attack", 0f, out float authored), Is.True);
+            Assert.That(authored, Is.EqualTo(1f / 12f).Within(.0001f));
+            UnityEngine.Object.DestroyImmediate(set);
         }
 
         [Test]
