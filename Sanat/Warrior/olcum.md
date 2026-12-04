@@ -1,68 +1,95 @@
 ---
-title: Warrior idle karesi — ölçüm (v3)
+title: Warrior animasyon seti — ölçüm
 created: 2026-12-04
 modified: 2026-12-04
 type: measurement
 status: waiting
-tags: [game305, aseprite, sanat, warrior]
+tags: [game305, aseprite, sanat, warrior, animasyon]
 ---
 
-# Warrior idle karesi: ölçüm v3 (onay kapısı, tek kare)
+# Warrior animasyon seti: ölçüm (taban v2)
 
-Bütün sayılar `olc.py` çıktısıdır (`olcum.json`). Koşum: `~/.local/share/aseprite-mcp/.venv/bin/python olc.py`. Önceki sürümler: `warrior-v1/v2.aseprite`, `warrior-idle-v1/v2-1x.png`, `olcum-v1/v2.md`.
+Taban: Özenç'in seçtiği **v2 anahtar pozu, olduğu gibi**. `idle` 1. kare v2 ile piksel piksel aynı (`idle1_v2_ile_esit: true`, `olc.py` `warrior-idle-v2-1x.png` ile karşılaştırır). v3 ve v3 üstüne başlanan taslak: `warrior-v3-keypose.aseprite`, `warrior-v3-anim-taslak.aseprite`. `olcum-v2.md`'ye dokunulmadı.
+
+Koşum: `~/.local/share/aseprite-mcp/.venv/bin/python olc.py`. Kare üretici kaynakları: `anim-uretec/` (`rig.py`, `poses.py`).
+
+## Özet
 
 | Ölçü | Değer |
 |---|---|
-| Tuval | **96×96** |
-| Pivot | alt-orta (0.5, 0): piksel sınırı x=48, ayak satırı y=95 |
-| Ayak satırı (ölçülen) | y=95 |
-| Opak gövde boyu (kukuleta dahil, kalkan/silah hariç) | **49 px** (y 47-95), bant 46-50 |
-| Genişlik, kalkanla (silah hariç) | **38 px** (x 27-64). **Bant (~28-34) 4 px aşıldı**; neden aşağıda |
-| Genişlik, silah dahil | 41 px (x 24-64) |
-| Kafatası (kemik pikselleri) | **10×10 px** (x 40-49, y 54-63) |
-| Kafa ile kalkan arası (aynı satırda en dar) | **1 px** |
-| Flail bbox | x 24-40, y 70-94 (dış çizgi dahil); alt satır 94 < ayak satırı 95, tuval içinde |
-| Flail pivottan en uzak yatay erişim (idle) | 24 px |
-| Kalkan bbox | x 52-64, y 55-86 (v2 ile aynı) |
-| Renk sayısı | **15** (≤ 24) |
-| Alfa | yalnız {0, 255} |
-| Yetim piksel, bileşik | **1**: (47,56) `#df530f` göz parıltısı, bilinçli |
-| Yetim piksel, zincir/flail katmanı | **0** |
+| Tuval / pivot | 96×96, alt-orta (0.5, 0), ayak satırı y=95 |
+| Kare sayısı | 38 |
+| Vuruş karesi | **15** (attack 2. kare) |
+| Gürz ucu erişimi, vuruş karesi | **35 px** pivottan yatay (gürz katmanı sınır kutusu, dış çizgi dahil) |
+| Döngü boy sınırı (idle, walk) | idle 48 px, sınır 50, ölçülen en büyük 48 → geçti |
+| Ayak satırı her karede 95 | evet |
+| Alfa yalnız 0/255 | evet |
+| Set geneli renk | **15** (≤ 24) |
 
-## Kalkan merkez pikseli (v2'den değişmedi)
+Set paleti: `#1a0c20` `#2d2c56` `#4f2743` `#6c4a77` `#6e1c2a` `#6e7088` `#78342c` `#8a5236` `#8f6a9b` `#b0303a` `#b4b6c4` `#c4434a` `#cdb995` `#df530f` `#f0e4c8`
 
-| Sistem | Değer |
-|---|---|
-| Tuval (sol-üst 0,0) | **(58, 70)** |
-| Pivot'a göre px (piksel merkezi; +x sağ, +y yukarı) | **(+10.5, +25.5)** |
-| Pivot'a göre birim (16 PPU) | **(+0.6562, +1.5938)** |
+## Tag'ler
 
-## Genişlik aşımı
+| Tag | Kareler | Kare | ms/kare | Toplam ms | Not |
+|---|---|---|---|---|---|
+| idle | 1-6 | 6 | 125 | 750 | 8 fps seçildi (125 ms, brief'in izin verdiği seçenek): 6 karelik nefes 0,75 sn sürer, 12 fps'te 0,5 sn olurdu ve ağır bir düşman için aceleci kalırdı (seçim gerekçesi, test edilmedi) |
+| windup | 7-13 | 7 | 83 | 581 | 12 fps, 0,58 sn telegraph (0,5-0,7 bandı) |
+| attack | 14-16 | 3 | 83 | 249 | smear + vuruş + takip |
+| recover | 17-21 | 5 | 83 | 415 | son kare v2 duruşuna döner |
+| walk | 22-27 | 6 | 83 | 498 | 12 fps, ağır adım, kalkan önde |
+| hurt | 28-30 | 3 | 83 | 249 | 12 fps |
+| death | 31-38 | 8 | 83/500 | 1081 | son kare 500 ms tutulur; 34 ara kare (kalkan ve kafatası düşüşün yarısında) |
 
-Kalkanla genişlik 38 px. Fazlanın kaynağı kukuletanın arka ucu: sivri uç x=28-30'a uzanıyor (dış çizgi x=27). Ucun gövdenin arka çizgisinden 2 px taşması ve pelerin arkasının x=31'e oturması da genişliği en az 35-36 px'te tutuyor. Gövdenin kemik ve kol kısmı x 31-64 aralığında kalıyor. Bant oyunda collider genişliğini bağlamıyorsa (collider 21 px, değişmez) bu kabul edilebilir. Bağlıyorsa ucu kısaltmak ucun okunurluğunu düşürür. Karar liderin.
+## Kare tablosu
 
-## Ölçüm yöntemi
+Gövde boyu ve sınır kutusu `kalkan` ve `gurz` katmanları hariç (v2 ölçüsüyle aynı yöntem). Kalkan merkezi `kalkan` katmanının opak sınır kutusunun orta pikseli; pivota göre px piksel merkezidir (+x sağ, +y yukarı), birim = px/16.
 
-- **Katmanlar** (alttan üste): `gurz, arka_bacak, govde, arka_kol, on_bacak, on_kol, kafa, kalkan`.
-- **Gövde boyu:** Aseprite CLI ile `kalkan` ve `gurz` dışarıda bırakılarak bileşimin opak sınır kutusundan alındı.
-- **Kafatası:** `kafa` katmanındaki kemik ve göz tonlarının sınır kutusu.
-- **Kafa-kalkan boşluğu:** iki katmanın aynı satırdaki en yakın opak pikselleri arasındaki saydam piksel sayısı.
-- **Yetim piksel:** `lint_sprite` ile aynı kural (8 komşudan hiçbiriyle aynı renkte değil), `olc.py` içinde yeniden uygulandı.
+| # | Tag | Tag içi | ms | Gövde boyu | Gövde bbox (x0,y0,x1,y1) | Ayak | Kalkan merkezi tuval | Pivota göre px | Birim | Olay | Gürz erişimi | Gürz yetim |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | idle | 1 | 125 | 48 | 32,48,59,96 | 95 | (58,70) | (+10.5, +25.5) | (+0.6562, +1.5938) |  |  | 9 |
+| 2 | idle | 2 | 125 | 48 | 32,48,59,96 | 95 | (58,70) | (+10.5, +25.5) | (+0.6562, +1.5938) |  |  | 9 |
+| 3 | idle | 3 | 125 | 48 | 32,48,59,96 | 95 | (58,71) | (+10.5, +24.5) | (+0.6562, +1.5312) |  |  | 9 |
+| 4 | idle | 4 | 125 | 47 | 32,49,59,96 | 95 | (58,71) | (+10.5, +24.5) | (+0.6562, +1.5312) |  |  | 9 |
+| 5 | idle | 5 | 125 | 47 | 32,49,59,96 | 95 | (58,71) | (+10.5, +24.5) | (+0.6562, +1.5312) |  |  | 9 |
+| 6 | idle | 6 | 125 | 47 | 32,49,59,96 | 95 | (58,70) | (+10.5, +25.5) | (+0.6562, +1.5938) |  |  | 9 |
+| 7 | windup | 1 | 83 | 47 | 30,49,59,96 | 95 | (58,70) | (+10.5, +25.5) | (+0.6562, +1.5938) | windup baslangici |  | 0 |
+| 8 | windup | 2 | 83 | 47 | 28,49,59,96 | 95 | (58,70) | (+10.5, +25.5) | (+0.6562, +1.5938) |  |  | 0 |
+| 9 | windup | 3 | 83 | 46 | 28,50,59,96 | 95 | (58,71) | (+10.5, +24.5) | (+0.6562, +1.5312) |  |  | 0 |
+| 10 | windup | 4 | 83 | 46 | 30,50,59,96 | 95 | (58,72) | (+10.5, +23.5) | (+0.6562, +1.4688) |  |  | 0 |
+| 11 | windup | 5 | 83 | 44 | 32,52,59,96 | 95 | (58,73) | (+10.5, +22.5) | (+0.6562, +1.4062) |  |  | 0 |
+| 12 | windup | 6 | 83 | 44 | 32,52,59,96 | 95 | (58,74) | (+10.5, +21.5) | (+0.6562, +1.3438) |  |  | 0 |
+| 13 | windup | 7 | 83 | 44 | 31,52,59,96 | 95 | (58,74) | (+10.5, +21.5) | (+0.6562, +1.3438) |  |  | 0 |
+| 14 | attack | 1 | 83 | 45 | 34,51,60,96 | 95 | (58,73) | (+10.5, +22.5) | (+0.6562, +1.4062) |  | 22 px | 0 |
+| 15 | attack | 2 | 83 | 43 | 34,53,63,96 | 95 | (59,72) | (+11.5, +23.5) | (+0.7188, +1.4688) | VURUS KARESI | 35 px | 0 |
+| 16 | attack | 3 | 83 | 43 | 34,53,62,96 | 95 | (59,72) | (+11.5, +23.5) | (+0.7188, +1.4688) |  | 33 px | 0 |
+| 17 | recover | 1 | 83 | 44 | 34,52,62,96 | 95 | (59,72) | (+11.5, +23.5) | (+0.7188, +1.4688) |  |  | 0 |
+| 18 | recover | 2 | 83 | 45 | 34,51,61,96 | 95 | (58,72) | (+10.5, +23.5) | (+0.6562, +1.4688) |  |  | 0 |
+| 19 | recover | 3 | 83 | 46 | 33,50,60,96 | 95 | (58,71) | (+10.5, +24.5) | (+0.6562, +1.5312) |  |  | 0 |
+| 20 | recover | 4 | 83 | 47 | 32,49,59,96 | 95 | (58,71) | (+10.5, +24.5) | (+0.6562, +1.5312) |  |  | 0 |
+| 21 | recover | 5 | 83 | 48 | 32,48,59,96 | 95 | (58,70) | (+10.5, +25.5) | (+0.6562, +1.5938) | recover sonu |  | 9 |
+| 22 | walk | 1 | 83 | 48 | 31,48,62,96 | 95 | (58,70) | (+10.5, +25.5) | (+0.6562, +1.5938) |  |  | 0 |
+| 23 | walk | 2 | 83 | 47 | 32,49,60,96 | 95 | (58,71) | (+10.5, +24.5) | (+0.6562, +1.5312) |  |  | 0 |
+| 24 | walk | 3 | 83 | 48 | 31,48,58,96 | 95 | (58,70) | (+10.5, +25.5) | (+0.6562, +1.5938) |  |  | 0 |
+| 25 | walk | 4 | 83 | 48 | 31,48,57,96 | 95 | (58,70) | (+10.5, +25.5) | (+0.6562, +1.5938) |  |  | 0 |
+| 26 | walk | 5 | 83 | 47 | 32,49,58,96 | 95 | (58,71) | (+10.5, +24.5) | (+0.6562, +1.5312) |  |  | 0 |
+| 27 | walk | 6 | 83 | 48 | 33,48,60,96 | 95 | (58,70) | (+10.5, +25.5) | (+0.6562, +1.5938) |  |  | 0 |
+| 28 | hurt | 1 | 83 | 49 | 28,47,59,96 | 95 | (57,70) | (+9.5, +25.5) | (+0.5938, +1.5938) |  |  | 0 |
+| 29 | hurt | 2 | 83 | 47 | 29,49,59,96 | 95 | (58,71) | (+10.5, +24.5) | (+0.6562, +1.5312) |  |  | 0 |
+| 30 | hurt | 3 | 83 | 47 | 31,49,59,96 | 95 | (58,71) | (+10.5, +24.5) | (+0.6562, +1.5312) |  |  | 0 |
+| 31 | death | 1 | 83 | 51 | 28,45,59,96 | 95 | (59,71) | (+11.5, +24.5) | (+0.7188, +1.5312) |  |  | 0 |
+| 32 | death | 2 | 83 | 42 | 31,54,59,96 | 95 | (60,74) | (+12.5, +21.5) | (+0.7812, +1.3438) |  |  | 0 |
+| 33 | death | 3 | 83 | 34 | 30,62,61,96 | 95 | (63,78) | (+15.5, +17.5) | (+0.9688, +1.0938) |  |  | 0 |
+| 34 | death | 4 | 83 | 32 | 29,64,59,96 | 95 | (69,84) eğik | (+21.5, +11.5) | (+1.3438, +0.7188) | ara kare |  | 0 |
+| 35 | death | 5 | 83 | 34 | 28,62,65,96 | 95 | (71,91) yatık | (+23.5, +4.5) | (+1.4688, +0.2812) |  |  | 0 |
+| 36 | death | 6 | 83 | 24 | 26,72,69,96 | 95 | (71,91) yatık | (+23.5, +4.5) | (+1.4688, +0.2812) |  |  | 0 |
+| 37 | death | 7 | 83 | 13 | 29,83,70,96 | 95 | (71,91) yatık | (+23.5, +4.5) | (+1.4688, +0.2812) |  |  | 0 |
+| 38 | death | 8 | 500 | 13 | 29,83,70,96 | 95 | (71,91) yatık | (+23.5, +4.5) | (+1.4688, +0.2812) |  |  | 0 |
 
-## Palet (15, v2 ile aynı)
+## Notlar
 
-`#1a0c20` dış çizgi · `#f0e4c8 #cdb995 #8f6a9b #6c4a77` kemik · `#b4b6c4 #6e7088 #2d2c56` demir · `#8a5236 #78342c #4f2743` ahşap · `#c4434a #b0303a #6e1c2a` kukuleta, bel bezi, haç · `#df530f` göz. Kaynaklar `olcum-v2.md` tablosunda; bu turda renk eklenmedi.
+- **Zincir:** savuruş karelerinde (windup, attack, recover 1-4, walk, hurt, death) zincir 2 px'lik açık/orta halkalarla eğri bir yay üzerinde yeniden çizildi; bu karelerde gürz katmanında yetim piksel **0**. idle 1-6 ve recover 5 v2'nin kendi zincirini kullanır (v2 çizim dili korunur, brief gereği); oradaki 9 yetim v2'nin tek piksellik halkalarıdır. idle'da zincir ve top 1 px sallanır.
+- **Bileşik yetim pikseller** kare başına 6-17; v2 anahtar pozunda da 13'tü. Katmanların (kol-gövde, kukuleta-gövde) üst üste geldiği sınırlardan ve göz parıltısından gelir.
+- **Yöntem:** baş, kukuleta, gövde, kalkan, sabaton ve gürz topu v2'nin kendi pikselleridir, pozlara göre yer değiştirir; bacaklar, kollar, sap ve zincir her anahtar pozda eklem noktalarından hedef çözünürlükte yeniden çizildi (ölçekleme yok, ana hareket ara-kare/tween ile değil). Dış çizgi her katmana `outline_cel` kuralıyla (4 komşu, #1a0c20) eklendi. Kareler Aseprite'a Lua ile toplu yazıldı; kontrol MCP araçlarıyla (view_sprite, audit_animation) ve `olc.py` ile yapıldı.
+- **Dosyalar:** `warrior.aseprite` (7 tag), `warrior-sheet.png`, `warrior-<tag>.png`, `warrior-<tag>-4x.gif`, `warrior-sheet-8x-onizleme.png` (kareler 1, 13, 15, 28, 38: idle 1, windup sonu, vuruş, hurt 1, death sonu). `warrior-idle-karsilastirma-8x.png` v3 turundan kalmadır, bu turda güncellenmedi.
 
-## v2 → v3 değişiklikleri
-
-1. **Kukuleta yeniden çizildi.**
-   - Kafatasının tepesini ve alnını örtüyor. Alın kenarı göz çukuruna gölge düşürüyor: alın satırı y=54 tümüyle `#8f6a9b`.
-   - Arkada sivri bir uç var. Uç omuz hizasında (y≈57) geriye uzanıyor ve sırta yatıyor; aşağı sarkmıyor.
-   - Yüzün arkasını koyu iç kenar (`#6e1c2a`) çerçeveliyor.
-   - İki kumaş kıvrımı var. Biri tepeden uca giden 2-2-2 adımlı çizgi (y 51-56). Diğeri pelerin altında 1-1 çizgi (y 60-63).
-2. **Zincir:** 2 px'lik dikey halkalar, açık `#b4b6c4` ve orta `#6e7088` dönüşümlü, 4 halka. Sap ucu 2 px koyu başlık. Zincirde ve flail katmanında yetim piksel 0 (lint ve `olc.py`).
-3. **Kafatası:** yükseklik 8 → 10 px, genişlik 10 px. Göz çukuru 2×2: 3 koyu piksel ve 1 turuncu parıltı. Burun 1×2, dişler alt-üst iki satır.
-4. **Duruş:** üst kaburgalar 1 px öne (sağa), pelvis, kemer ve bel bezi 1 px geriye (sola) alındı. Gövde ekseni v2'ye göre 2 px öne eğik. Kukuletanın arka ucu ve pelerin sırtta kambur kütlesi veriyor.
-   - Kafa ileri gitmedi: kalkanla 1 px boşluk kuralı ve sabit kalkan kenarı buna izin vermiyor. Eğim gövdeden ve sırttan okunuyor.
-   - Kafatası 2 px uzayınca bacaklar 20 → 18 satıra kısaldı. Gövde boyu 48 → 49 px.
-5. **Değişmeyenler:** kalkan (konum ve merkez), sabatonlar, 96×96 tuval, ayak satırı y=95, palet.
+- **Death ara karesi (2026-12-04, lider düzeltmesi):** 33 ile eski 34 arasına kare 34 eklendi: iskelet çökerken kalkan yaklaşık 45° eğik (merkez (69,84)), kafatası düşüşün yarısında. Eski death 4-7 artık 35-38; 1-30 arası kareler piksel olarak değişmedi (`olc.py` öncesi/sonrası şerit karşılaştırması), vuruş karesi 15.
