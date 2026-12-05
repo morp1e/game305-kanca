@@ -1,6 +1,7 @@
 using System;
 using System.Reflection;
 using Game.Combat;
+using Game.Editor.Brute;
 using Game.Editor.Enemies;
 using Game.Enemies;
 using Game.Hook;
@@ -108,6 +109,53 @@ namespace Game.Tests
             {
                 UnityEngine.Object.DestroyImmediate(root);
             }
+        }
+
+        [Test]
+        public void BruteWarriorVisualSetSurvivesAssetSerializationWithMeasuredSpriteSettings()
+        {
+            const string setPath = "Assets/_Project/Data/Visual/Brute.asset";
+            string[] names = { "idle", "walk", "windup", "attack", "recover", "hurt", "death" };
+            int[] frameCounts = { 6, 6, 7, 3, 5, 3, 8 };
+            float[] frameRates = { 8f, 12f, 12f, 12f, 12f, 12f, 12f };
+
+            AssetDatabase.SaveAssets();
+            AssetDatabase.ImportAsset(setPath, ImportAssetOptions.ForceUpdate);
+            SpriteAnimSet set = AssetDatabase.LoadAssetAtPath<SpriteAnimSet>(setPath);
+
+            Assert.That(set, Is.Not.Null);
+            Assert.That(set.visualScale, Is.EqualTo(1f));
+            Assert.That(set.spritesFaceLeft, Is.False, "Warrior sanatı sağa bakar, oyun sola bakarken flipX uygular.");
+            Assert.That(set.clips, Has.Length.EqualTo(names.Length));
+            for (int i = 0; i < names.Length; i++)
+            {
+                SpriteAnimClip clip = set.Find(names[i]);
+                Assert.That(clip, Is.Not.Null, names[i]);
+                Assert.That(clip.frames, Has.Length.EqualTo(frameCounts[i]), names[i]);
+                Assert.That(clip.fps, Is.EqualTo(frameRates[i]), names[i]);
+                Assert.That(clip.loop, Is.EqualTo(i < 2), names[i]);
+                Assert.That(clip.eventFrame, Is.EqualTo(names[i] == "attack" ? 1 : -1), names[i]);
+                for (int frame = 0; frame < clip.frames.Length; frame++)
+                {
+                    Sprite sprite = clip.frames[frame];
+                    Assert.That(sprite, Is.Not.Null, names[i] + " frame " + frame);
+                    Assert.That(sprite.rect.size, Is.EqualTo(new Vector2(96f, 96f)));
+                    Assert.That(sprite.pivot, Is.EqualTo(new Vector2(48f, 0f)), "alt-orta pivot");
+                    Assert.That(sprite.pixelsPerUnit, Is.EqualTo(16f));
+                    string spritePath = AssetDatabase.GetAssetPath(sprite);
+                    TextureImporter importer = AssetImporter.GetAtPath(spritePath) as TextureImporter;
+                    Assert.That(importer, Is.Not.Null, spritePath);
+                    Assert.That(importer.filterMode, Is.EqualTo(FilterMode.Point));
+                    Assert.That(importer.textureCompression, Is.EqualTo(TextureImporterCompression.Uncompressed));
+                    Assert.That(importer.mipmapEnabled, Is.False);
+                }
+            }
+
+            GameObject brutePrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Enemies/Brute.prefab");
+            BoxCollider2D collider = brutePrefab != null ? brutePrefab.GetComponent<BoxCollider2D>() : null;
+            Assert.That(collider, Is.Not.Null);
+            Assert.That(collider.size, Is.EqualTo(new Vector2(1.3f, 2.4f)));
+            Assert.That(collider.offset, Is.EqualTo(Vector2.zero));
         }
 
         [TestCase(EnemyState.Patrol, false, "idle")]

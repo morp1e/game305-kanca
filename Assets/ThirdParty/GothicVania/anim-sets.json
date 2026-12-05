@@ -454,79 +454,79 @@
     "clips": [
       {
         "name": "idle",
-        "source": "Assets/_Project/Art/Enemies/Brute/brute-sheet.png",
+        "source": "Assets/_Project/Art/Enemies/Brute/Warrior/warrior-idle.png",
         "fps": 8,
         "loop": true,
         "eventFrame": -1,
         "frames": [
           0,
-          3
+          5
         ]
       },
       {
         "name": "walk",
-        "source": "Assets/_Project/Art/Enemies/Brute/brute-sheet.png",
+        "source": "Assets/_Project/Art/Enemies/Brute/Warrior/warrior-walk.png",
         "fps": 12,
         "loop": true,
         "eventFrame": -1,
         "frames": [
-          4,
-          9
+          0,
+          5
         ]
       },
       {
         "name": "windup",
-        "source": "Assets/_Project/Art/Enemies/Brute/brute-sheet.png",
+        "source": "Assets/_Project/Art/Enemies/Brute/Warrior/warrior-windup.png",
         "fps": 12,
         "loop": false,
         "eventFrame": -1,
         "frames": [
-          10,
-          11
+          0,
+          6
         ]
       },
       {
         "name": "attack",
-        "source": "Assets/_Project/Art/Enemies/Brute/brute-sheet.png",
+        "source": "Assets/_Project/Art/Enemies/Brute/Warrior/warrior-attack.png",
         "fps": 12,
         "loop": false,
         "eventFrame": 1,
         "frames": [
-          12,
-          14
+          0,
+          2
         ]
       },
       {
         "name": "recover",
-        "source": "Assets/_Project/Art/Enemies/Brute/brute-sheet.png",
+        "source": "Assets/_Project/Art/Enemies/Brute/Warrior/warrior-recover.png",
         "fps": 12,
         "loop": false,
         "eventFrame": -1,
         "frames": [
-          15,
-          16
+          0,
+          4
         ]
       },
       {
         "name": "hurt",
-        "source": "Assets/_Project/Art/Enemies/Brute/brute-sheet.png",
+        "source": "Assets/_Project/Art/Enemies/Brute/Warrior/warrior-hurt.png",
         "fps": 12,
         "loop": false,
         "eventFrame": -1,
         "frames": [
-          17,
-          18
+          0,
+          2
         ]
       },
       {
         "name": "death",
-        "source": "Assets/_Project/Art/Enemies/Brute/brute-sheet.png",
+        "source": "Assets/_Project/Art/Enemies/Brute/Warrior/warrior-death.png",
         "fps": 12,
         "loop": false,
         "eventFrame": -1,
         "frames": [
-          19,
-          22
+          0,
+          7
         ]
       }
     ]
