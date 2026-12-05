@@ -86,6 +86,9 @@ namespace Game.Enemies
         float patrolTurnPauseRemaining;
         float reprobeRemaining;
         float returnTargetX;
+        float returnReengageUntil;
+        float chaseProgressElapsed;
+        float chaseProgressAnchorX;
         readonly PatrolController patrol = new PatrolController();
         readonly EnemyPerception perception = new EnemyPerception();
         readonly EnemyTransitionRecord[] transitionHistory = new EnemyTransitionRecord[16];
@@ -166,6 +169,41 @@ namespace Game.Enemies
             if ((State == EnemyState.Chase || State == EnemyState.Notice) &&
                 Vector2.Distance(transform.position, Home) > Tuning.leashDistance)
                 ChangeState(EnemyState.Return, "Leash exceeded");
+            if (State == EnemyState.Return)
+            {
+                if (seesPlayer)
+                {
+                    if (Time.time >= returnReengageUntil) ChangeState(EnemyState.Chase, "Return reengage cooldown elapsed");
+                    else
+                    {
+                        Body.linearVelocity = new Vector2(0f, Body.linearVelocity.y);
+                        UpdateVisual();
+                        return;
+                    }
+                }
+                else
+                {
+                    TickReturn();
+                    UpdateVisual();
+                    return;
+                }
+            }
+            if (State == EnemyState.Chase && Tuning.stuckTime > 0f && Tuning.stuckMinProgress > 0f)
+            {
+                if (Mathf.Abs(transform.position.x - chaseProgressAnchorX) >= Tuning.stuckMinProgress)
+                {
+                    chaseProgressAnchorX = transform.position.x;
+                    chaseProgressElapsed = 0f;
+                }
+                else chaseProgressElapsed += Time.fixedDeltaTime;
+                if (chaseProgressElapsed >= Tuning.stuckTime)
+                {
+                    ChangeState(EnemyState.Search, "Chase made no horizontal progress");
+                    TickSearch();
+                    UpdateVisual();
+                    return;
+                }
+            }
             if (State == EnemyState.Search)
             {
                 if (seesPlayer) ChangeState(EnemyState.Notice, "Player reacquired");
@@ -176,7 +214,7 @@ namespace Game.Enemies
                     return;
                 }
             }
-            if (State == EnemyState.Patrol && seesPlayer) ChangeState(EnemyState.Notice, "Player detected");
+            if (State == EnemyState.Patrol && seesPlayer && Time.time >= returnReengageUntil) ChangeState(EnemyState.Notice, "Player detected");
             else if (ShouldSearchForLostPlayer())
             {
                 ChangeState(EnemyState.Search, "Target lost");
@@ -195,12 +233,6 @@ namespace Game.Enemies
                 SetHorizontal(0f);
                 if (Vector2.Distance(transform.position, Home) > Tuning.leashDistance)
                     ChangeState(EnemyState.Return, "Leash exceeded");
-                UpdateVisual();
-                return;
-            }
-            if (State == EnemyState.Return)
-            {
-                TickReturn();
                 UpdateVisual();
                 return;
             }
@@ -230,7 +262,7 @@ namespace Game.Enemies
                 return;
             }
             // Telegraph isteğini alt sınıf verir; token yoksa taban tek noktadan Wait'e indirir.
-            if (state == EnemyState.Telegraph && !EnemyAttackCoordinator.TryAcquire(this))
+            if (state == EnemyState.Telegraph && !EnemyAttackCoordinator.TryAcquire(this, Tuning != null ? Tuning.attackTokenCost : 1))
                 state = EnemyState.Wait;
             if (EnemyMath.ShouldReleaseAttackToken(previous, state))
                 EnemyAttackCoordinator.Release(this);
@@ -243,6 +275,12 @@ namespace Game.Enemies
                 else Facing = -1;
             }
             if (state == EnemyState.Return) returnTargetX = patrol.Nearest(transform.position.x);
+            if (state == EnemyState.Return) returnReengageUntil = Time.time + (Tuning != null ? Tuning.reengageCooldown : 0f);
+            if (state == EnemyState.Chase)
+            {
+                chaseProgressElapsed = 0f;
+                chaseProgressAnchorX = transform.position.x;
+            }
             if (state == EnemyState.Wait)
                 waitNextTokenAttempt = Mathf.Max(.01f, Tuning != null ? Tuning.attackTokenRetryInterval : .25f);
             State = state;
@@ -299,7 +337,7 @@ namespace Game.Enemies
             // Geri itmeyi kılıç dürtüyle verir; direnç kütleyle uygulanır (1 = neredeyse kıpırdamaz, oyuncu da itemez).
             Body.mass = Mathf.Lerp(1f, 50f, Mathf.Clamp01(Tuning.knockbackResistance));
         }
-        public bool BlocksHit(HitInfo hit)
+        public virtual bool BlocksHit(HitInfo hit)
         {
             if (Tuning == null || hit.Damage <= 0f || Tuning.shieldArcDegrees <= 0f || State == EnemyState.Recover) return false;
             Vector2 attacker = hit.Source is Component component ? component.transform.position : (Vector2)transform.position - hit.Direction;
@@ -563,7 +601,7 @@ namespace Game.Enemies
 
             if (StateTime < waitNextTokenAttempt) return;
             waitNextTokenAttempt = StateTime + Mathf.Max(.01f, Tuning.attackTokenRetryInterval);
-            if (EnemyAttackCoordinator.TryAcquire(this)) ChangeState(EnemyState.Notice, "Attack token granted");
+            if (EnemyAttackCoordinator.TryAcquire(this, Tuning != null ? Tuning.attackTokenCost : 1)) ChangeState(EnemyState.Notice, "Attack token granted");
         }
         protected void SetHorizontal(float speed)  {
             if (State == EnemyState.Patrol && Tuning != null &&

@@ -29,7 +29,7 @@ namespace Game.Enemies
             (EnemyState.Attack, EnemyState.Recover), (EnemyState.Attack, EnemyState.Wait),
             (EnemyState.Recover, EnemyState.Chase), (EnemyState.Recover, EnemyState.Patrol), (EnemyState.Recover, EnemyState.Return),
             (EnemyState.Search, EnemyState.Notice), (EnemyState.Search, EnemyState.Return),
-            (EnemyState.Return, EnemyState.Patrol), (EnemyState.Return, EnemyState.Notice),
+            (EnemyState.Return, EnemyState.Patrol), (EnemyState.Return, EnemyState.Notice), (EnemyState.Return, EnemyState.Chase),
             (EnemyState.Wait, EnemyState.Notice), (EnemyState.Wait, EnemyState.Search), (EnemyState.Wait, EnemyState.Return));
 
         static bool AllowsBrute(EnemyState from, EnemyState to) => AllowsWalker(from, to) || Pair(from, to,

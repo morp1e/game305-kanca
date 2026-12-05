@@ -31,6 +31,11 @@ namespace Game.Enemies
         [Tooltip("Görüş kaybı toleransı, s.")] [Min(0f)] public float loseGrace = .5f;
         [Tooltip("Son görülen konum hafızası, s.")] [Min(0f)] public float memoryDuration = 3f;
         [Tooltip("Devriye evinden izin verilen takip uzaklığı, u.")] [Min(0f)] public float leashDistance = 10f;
+        [Tooltip("Return sırasında tekrar kovalama öncesi bekleme, s.")] [Min(0f)] public float reengageCooldown = .75f;
+        [Tooltip("Chase ilerleme gözcüsünün bakış süresi, s.")] [Min(0f)] public float stuckTime = 1f;
+        [Tooltip("StuckTime içinde gereken en küçük yatay ilerleme, u.")] [Min(0f)] public float stuckMinProgress = .1f;
+        [Tooltip("Saldırı havuzundan kullanılacak jeton ağırlığı.")] [Min(1)] public int attackTokenCost = 1;
+        [Tooltip("Brute oyuncu arkasına geçtiğinde dönüş gecikmesi, s.")] [Min(0f)] public float turnAroundDelay = .35f;
         [Tooltip("Algı ve zemin sorgularında kullanılacak katmanlar.")] public LayerMask groundLayers;
         [Tooltip("Hedefi bırakma uzaklığı, u. Ö: oynayarak ayarlanacak.")] public float loseTargetRadius = 9f;
         [Tooltip("Son görülen konuma varınca etrafa bakınma süresi, s. Ö: oynayarak ayarlanacak.")] [Min(0f)] public float searchDuration = 2f;
@@ -98,6 +103,11 @@ namespace Game.Enemies
             loseGrace = Mathf.Max(0f, loseGrace);
             memoryDuration = Mathf.Max(0f, memoryDuration);
             leashDistance = Mathf.Max(0f, leashDistance);
+            reengageCooldown = Mathf.Max(0f, reengageCooldown);
+            stuckTime = Mathf.Max(0f, stuckTime);
+            stuckMinProgress = Mathf.Max(0f, stuckMinProgress);
+            attackTokenCost = Mathf.Max(1, attackTokenCost);
+            turnAroundDelay = Mathf.Max(0f, turnAroundDelay);
         }
     }
 }

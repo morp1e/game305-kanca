@@ -56,6 +56,16 @@ namespace Game.Tests
             throw new System.MissingFieldException(target.GetType().Name, name);
         }
 
+        static T GetField<T>(object target, string name)
+        {
+            for (var type = target.GetType(); type != null; type = type.BaseType)
+            {
+                FieldInfo field = type.GetField(name, Private);
+                if (field != null) return (T)field.GetValue(target);
+            }
+            throw new System.MissingFieldException(target.GetType().Name, name);
+        }
+
         void BuildBrute(float telegraph = .05f, float active = .1f, float recover = .1f, float cooldown = .2f)
         {
             definition = ScriptableObject.CreateInstance<EnemyDefinition>();
@@ -78,6 +88,8 @@ namespace Game.Tests
             definition.attackDamage = 1f;
             definition.shieldArcDegrees = 120f;
             definition.knockbackResistance = 1f;
+            definition.attackTokenCost = 2;
+            definition.turnAroundDelay = .35f;
 
             respawnEvent = ScriptableObject.CreateInstance<GameEvent>();
             bruteObject = new GameObject("Brute") { layer = LayerMask.NameToLayer("Enemy") };
@@ -438,6 +450,96 @@ namespace Game.Tests
         }
 
         [UnityTest]
+        public IEnumerator RealWalkerAndBrutePatrolBothEdgesWhenStartingFacingTheReverseEdge()
+        {
+            foreach (string enemyName in new[] { "Walker", "Brute" })
+            {
+                BuildBoxFloor(0f, 6f);
+                EnemyBrain patrolBrain = BuildFactoryPatrolEnemy(enemyName, true);
+                SetField(patrolBrain, "player", null);
+                patrolBrain.Definition.patrolRange = 1.25f;
+                patrolBrain.ResetBrain();
+                typeof(EnemyBrain).GetProperty("Facing", Private).SetValue(patrolBrain, -1);
+                Physics2D.SyncTransforms();
+                Vector2 segment = patrolBrain.PatrolSegment;
+                Assert.That(segment.y - segment.x, Is.GreaterThanOrEqualTo(patrolBrain.Definition.minPatrolSegment));
+
+                var visited = new System.Collections.Generic.List<Vector2>();
+                for (int step = 0; step < Mathf.CeilToInt(4f / Time.fixedDeltaTime); step++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    visited.Add(patrolObject.transform.position);
+                }
+                Assert.That(visited.Exists(point => Mathf.Abs(point.x - segment.x) < .3f), Is.True, $"{enemyName} left edge");
+                Assert.That(visited.Exists(point => Mathf.Abs(point.x - segment.y) < .3f), Is.True, $"{enemyName} right edge");
+                Assert.That(visited.TrueForAll(point => point.y > .7f), Is.True, $"{enemyName} stays on the two-edge platform");
+                Object.DestroyImmediate(patrolObject); patrolObject = null;
+                Object.DestroyImmediate(runtimePatrolDefinition); runtimePatrolDefinition = null;
+                Object.DestroyImmediate(floorObject); floorObject = null;
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator RealWalkerAndBruteCrossIndividualGroundColliderSeams()
+        {
+            foreach (string enemyName in new[] { "Walker", "Brute" })
+            {
+                floorGridObject = new GameObject("PerTileGround");
+                for (int x = -8; x < 8; x++)
+                {
+                    GameObject tile = new GameObject("GroundTile") { layer = LayerMask.NameToLayer("Ground") };
+                    tile.transform.SetParent(floorGridObject.transform);
+                    tile.transform.position = new Vector2(x + .5f, -.5f);
+                    tile.AddComponent<BoxCollider2D>().size = Vector2.one;
+                }
+                EnemyBrain patrolBrain = BuildFactoryPatrolEnemy(enemyName, true);
+                SetField(patrolBrain, "player", null);
+                patrolBrain.Definition.patrolRange = 1.5f;
+                patrolBrain.ResetBrain();
+                Physics2D.SyncTransforms();
+                Vector2 segment = patrolBrain.PatrolSegment;
+                Assert.That(segment.y - segment.x, Is.GreaterThanOrEqualTo(patrolBrain.Definition.minPatrolSegment));
+                var visited = new System.Collections.Generic.List<Vector2>();
+                for (int step = 0; step < Mathf.CeilToInt(4f / Time.fixedDeltaTime); step++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    visited.Add(patrolObject.transform.position);
+                }
+                Assert.That(visited.Exists(point => Mathf.Abs(point.x - segment.x) < .3f), Is.True, $"{enemyName} left end across seams");
+                Assert.That(visited.Exists(point => Mathf.Abs(point.x - segment.y) < .3f), Is.True, $"{enemyName} right end across seams");
+                Assert.That(visited.TrueForAll(point => point.y > .7f), Is.True, $"{enemyName} stays grounded across seams");
+                Object.DestroyImmediate(patrolObject); patrolObject = null;
+                Object.DestroyImmediate(runtimePatrolDefinition); runtimePatrolDefinition = null;
+                Object.DestroyImmediate(floorGridObject); floorGridObject = null;
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator ReturnFromAnotherPlatformCreatesANewHomeAndPatrolSegment()
+        {
+            BuildBoxFloor(0f, 4f);
+            EnemyBrain patrolBrain = BuildFactoryPatrolEnemy("Walker", true);
+            SetField(patrolBrain, "player", null);
+            Vector2 oldSegment = patrolBrain.PatrolSegment;
+            floorObject.SetActive(false);
+            farFloorObject = new GameObject("RemotePlatform") { layer = LayerMask.NameToLayer("Ground") };
+            farFloorObject.transform.position = new Vector2(6f, -.5f);
+            farFloorObject.AddComponent<BoxCollider2D>().size = new Vector2(4f, 1f);
+            Rigidbody2D body = patrolObject.GetComponent<Rigidbody2D>();
+            body.position = new Vector2(6f, 1.2f);
+            patrolObject.transform.position = body.position;
+            Physics2D.SyncTransforms();
+            var change = typeof(EnemyBrain).GetMethod("ChangeState", Private, null,
+                new[] { typeof(EnemyState), typeof(string) }, null);
+            change.Invoke(patrolBrain, new object[] { EnemyState.Return, "test unreachable home" });
+            for (int i = 0; i < 80 && patrolBrain.CurrentState == EnemyState.Return; i++)
+                yield return new WaitForFixedUpdate();
+            Assert.That(patrolBrain.CurrentState, Is.EqualTo(EnemyState.Patrol));
+            Assert.That(patrolBrain.PatrolSegment.x, Is.GreaterThan(oldSegment.y));
+            Assert.That(patrolBrain.PatrolSegment.y, Is.GreaterThan(patrolBrain.PatrolSegment.x));
+        }
+
+        [UnityTest]
         public IEnumerator RealWalkerAndBruteRecoverTowardTheSegmentAfterAnOutsideSpawnOrPush()
         {
             foreach (string enemyName in new[] { "Walker", "Brute" })
@@ -644,6 +746,7 @@ namespace Game.Tests
             Assert.That(patrolBrain.CurrentState, Is.EqualTo(EnemyState.Return), "Search bitince Return başlamalı");
             Assert.That(patrolBrain.ReturnTargetX, Is.EqualTo(patrolBrain.PatrolSegment.y).Within(.2f),
                 "home dışındaysa Return segmentin en yakın ucunu hedeflemeli");
+            SetField(patrolBrain, "player", null);
             float expectedReturn = patrolBrain.ReturnTargetX;
             while (patrolBrain.CurrentState != EnemyState.Patrol && Time.time < deadline)
                 yield return new WaitForFixedUpdate();
@@ -1112,6 +1215,153 @@ namespace Game.Tests
 
             Assert.That(secondTelegraph, Is.GreaterThanOrEqualTo(recoverStarted + definition.recoverDuration + definition.attackCooldown - .03f),
                 "ikinci telegraph Recover ve cooldown tamamlanmadan başlamamalı");
+        }
+
+        [Test]
+        public void HurtStunnedPulledAndDeadReleaseBruteTokenAndHitLockFromTelegraphAndAttack()
+        {
+            EnemyAttackCoordinator.Reset();
+            BuildBrute();
+            SetField(brain, "player", null);
+            var change = typeof(EnemyBrain).GetMethod("ChangeState", Private, null,
+                new[] { typeof(EnemyState), typeof(string) }, null);
+            EnemyState[] interruptions = { EnemyState.Hurt, EnemyState.Stunned, EnemyState.Pulled, EnemyState.Dead };
+            foreach (EnemyState phase in new[] { EnemyState.Telegraph, EnemyState.Attack })
+            {
+                foreach (EnemyState interruption in interruptions)
+                {
+                    change.Invoke(brain, new object[] { EnemyState.Patrol, "test reset" });
+                    change.Invoke(brain, new object[] { EnemyState.Notice, "test acquire" });
+                    change.Invoke(brain, new object[] { EnemyState.Telegraph, "test acquire" });
+                    if (phase == EnemyState.Attack)
+                        change.Invoke(brain, new object[] { EnemyState.Attack, "test attack" });
+                    SetField(brain, "attackHitConsumed", true);
+                    Assert.That(EnemyAttackCoordinator.ActiveCount, Is.EqualTo(2), $"{phase} token cost before {interruption}");
+
+                    change.Invoke(brain, new object[] { interruption, "test interruption" });
+
+                    Assert.That(EnemyAttackCoordinator.ActiveCount, Is.Zero, $"{phase}->{interruption} token release");
+                    Assert.That(GetField<bool>(brain, "attackHitConsumed"), Is.False, $"{phase}->{interruption} hit lock release");
+                }
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator ReturnReengagesOnlyAfterCooldownWithoutRestoringHealth()
+        {
+            BuildBrute();
+            BuildPlayerWithHook(false);
+            PlayerHealth target = playerObject.AddComponent<PlayerHealth>();
+            playerHealthTuning = ScriptableObject.CreateInstance<PlayerHealthTuning>();
+            SetField(target, "tuning", playerHealthTuning);
+            SetField(brain, "player", target);
+            definition.gravityScale = 0f;
+            definition.reactionDelay = 0f;
+            definition.reengageCooldown = .75f;
+            bruteObject.GetComponent<Rigidbody2D>().gravityScale = 0f;
+            playerObject.transform.position = new Vector2(3f, 1f);
+            playerObject.GetComponent<Rigidbody2D>().position = playerObject.transform.position;
+            EnemyHealth health = bruteObject.GetComponent<EnemyHealth>();
+            SetField(health, "health", 4f);
+            var change = typeof(EnemyBrain).GetMethod("ChangeState", Private, null,
+                new[] { typeof(EnemyState), typeof(string) }, null);
+            float enteredAt = Time.time;
+            float chaseAt = -1f;
+            brain.StateChanged += (_, next) => { if (next == EnemyState.Chase && chaseAt < 0f) chaseAt = Time.time; };
+            change.Invoke(brain, new object[] { EnemyState.Return, "test return" });
+
+            for (int i = 0; i < 50 && chaseAt < 0f; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                if (Time.time - enteredAt < .7f) Assert.That(brain.CurrentState, Is.EqualTo(EnemyState.Return));
+                Assert.That(health.Health, Is.EqualTo(4f));
+            }
+
+            Assert.That(chaseAt, Is.GreaterThanOrEqualTo(enteredAt + .75f - Time.fixedDeltaTime));
+            Assert.That(health.Health, Is.EqualTo(4f));
+        }
+
+        [UnityTest]
+        public IEnumerator ChaseWithoutHorizontalProgressEntersSearch()
+        {
+            BuildBrute();
+            BuildPlayerWithHook(false);
+            PlayerHealth target = playerObject.AddComponent<PlayerHealth>();
+            playerHealthTuning = ScriptableObject.CreateInstance<PlayerHealthTuning>();
+            SetField(target, "tuning", playerHealthTuning);
+            SetField(brain, "player", target);
+            definition.gravityScale = 0f;
+            definition.reactionDelay = 0f;
+            definition.stuckTime = .2f;
+            definition.stuckMinProgress = .05f;
+            definition.chaseSpeed = 0f;
+            bruteObject.GetComponent<Rigidbody2D>().gravityScale = 0f;
+            playerObject.transform.position = new Vector2(5f, 1f);
+            playerObject.GetComponent<Rigidbody2D>().position = playerObject.transform.position;
+            var change = typeof(EnemyBrain).GetMethod("ChangeState", Private, null,
+                new[] { typeof(EnemyState), typeof(string) }, null);
+            change.Invoke(brain, new object[] { EnemyState.Notice, "test chase" });
+            change.Invoke(brain, new object[] { EnemyState.Chase, "test chase" });
+
+            for (int i = 0; i < 30 && brain.CurrentState == EnemyState.Chase; i++)
+                yield return new WaitForFixedUpdate();
+
+            Assert.That(brain.CurrentState, Is.EqualTo(EnemyState.Search));
+        }
+
+        [UnityTest]
+        public IEnumerator BruteWaitsAtPreferredDistanceWhileAttackTokensAreOccupied()
+        {
+            BuildBoxFloor(0f, 20f);
+            BuildBrute();
+            BuildStationaryTarget(new Vector2(1.5f, .9f));
+            SetField(brain, "player", playerObject.GetComponent<PlayerHealth>());
+            bruteObject.transform.position = new Vector2(0f, 1.2f);
+            bruteObject.GetComponent<Rigidbody2D>().position = bruteObject.transform.position;
+            definition.preferredSpacing = 3.5f;
+            definition.spacingTolerance = .2f;
+            definition.waitMoveSpeed = .75f;
+            EnemyAttackCoordinator.Reset();
+            object occupyingBruteToken = new object();
+            Assert.That(EnemyAttackCoordinator.TryAcquire(occupyingBruteToken, 2), Is.True);
+            var change = typeof(EnemyBrain).GetMethod("ChangeState", Private, null,
+                new[] { typeof(EnemyState), typeof(string) }, null);
+            change.Invoke(brain, new object[] { EnemyState.Wait, "test occupied pool" });
+            float startX = bruteObject.transform.position.x;
+
+            for (int i = 0; i < 10; i++) yield return new WaitForFixedUpdate();
+
+            Assert.That(brain.CurrentState, Is.EqualTo(EnemyState.Wait));
+            Assert.That(EnemyAttackCoordinator.ActiveCost, Is.EqualTo(2));
+            Assert.That(bruteObject.transform.position.x, Is.LessThan(startX - .05f),
+                "jeton bekleyen Brute hedefe çok yakınken mesafe açmalı");
+        }
+
+        [UnityTest]
+        public IEnumerator BruteDelaysTurningTowardRearPlayerAndDoesNotBlockDuringTurn()
+        {
+            BuildBoxFloor(0f, 20f);
+            BuildFactoryBruteFromPrefab();
+            BuildStationaryTarget(new Vector2(4f, 1.2f));
+            SetField(brain, "player", playerObject.GetComponent<PlayerHealth>());
+            definition.turnAroundDelay = .35f;
+            typeof(EnemyBrain).GetProperty("Facing", Private).SetValue(brain, 1);
+            var change = typeof(EnemyBrain).GetMethod("ChangeState", Private, null,
+                new[] { typeof(EnemyState), typeof(string) }, null);
+            change.Invoke(brain, new object[] { EnemyState.Notice, "test chase" });
+            change.Invoke(brain, new object[] { EnemyState.Chase, "test chase" });
+            yield return new WaitForFixedUpdate();
+
+            playerObject.transform.position = new Vector2(-1.5f, 1.2f);
+            playerObject.GetComponent<Rigidbody2D>().position = playerObject.transform.position;
+            yield return new WaitForFixedUpdate();
+            Assert.That(brain.DebugFacing, Is.EqualTo(1), "Brute turn-around delay keeps the old direction");
+            bool rearWasBlocked = brain.BlocksHit(
+                new HitInfo(1f, Vector2.right, 0f, playerObject.GetComponent<PlayerHealth>()));
+            Assert.That(rearWasBlocked, Is.False, "pending rear-facing direction must not block its hit");
+
+            for (int i = 0; i < 30 && brain.DebugFacing == 1; i++) yield return new WaitForFixedUpdate();
+            Assert.That(brain.DebugFacing, Is.EqualTo(-1), $"state={brain.CurrentState}, pending={GetField<int>(brain, "pendingFacing")}, timer={GetField<float>(brain, "turnAroundRemaining")}");
         }
 
         [Test]

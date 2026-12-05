@@ -12,6 +12,11 @@ namespace Game.Enemies
             if (activeCount >= Mathf.Max(1, maximum)) return false;
             return waitingIndex >= 0 ? waitingIndex == 0 : waitingCount == 0;
         }
+        public static bool CanGrantAttackToken(int activeCost, int requestedCost, int capacity, int waitingIndex, int waitingCount)
+        {
+            if (Mathf.Max(0, activeCost) + Mathf.Max(1, requestedCost) > Mathf.Max(1, capacity)) return false;
+            return waitingIndex >= 0 ? waitingIndex == 0 : waitingCount == 0;
+        }
         public static bool ShouldReleaseAttackToken(EnemyState previous, EnemyState next)
         {
             bool previousAttackPhase = IsAttackPhase(previous);

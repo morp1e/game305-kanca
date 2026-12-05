@@ -37,6 +37,11 @@ MonoBehaviour:
   loseGrace: 0.5
   memoryDuration: 3
   leashDistance: 10
+  reengageCooldown: 0.75
+  stuckTime: 1
+  stuckMinProgress: 0.1
+  attackTokenCost: 2
+  turnAroundDelay: 0.35
   groundLayers:
     serializedVersion: 2
     m_Bits: 64

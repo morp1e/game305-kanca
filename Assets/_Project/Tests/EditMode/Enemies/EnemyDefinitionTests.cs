@@ -47,6 +47,11 @@ namespace Game.Tests
                 definition.loseTargetRadius = 12f;
                 definition.minPatrolSegment = 1.4f;
                 definition.groundLayers = LayerMask.GetMask("Ground");
+                definition.reengageCooldown = .9f;
+                definition.stuckTime = 1.2f;
+                definition.stuckMinProgress = .15f;
+                definition.attackTokenCost = 2;
+                definition.turnAroundDelay = .35f;
                 AssetDatabase.CreateAsset(definition, path);
                 AssetDatabase.SaveAssets();
                 Resources.UnloadAsset(definition);
@@ -56,6 +61,11 @@ namespace Game.Tests
                 Assert.That(loaded.minPatrolSegment, Is.EqualTo(1.4f));
                 Assert.That(loaded.groundLayers.value, Is.EqualTo(LayerMask.GetMask("Ground")));
                 Assert.That(loaded.loseTargetRadius, Is.EqualTo(12f));
+                Assert.That(loaded.reengageCooldown, Is.EqualTo(.9f));
+                Assert.That(loaded.stuckTime, Is.EqualTo(1.2f));
+                Assert.That(loaded.stuckMinProgress, Is.EqualTo(.15f));
+                Assert.That(loaded.attackTokenCost, Is.EqualTo(2));
+                Assert.That(loaded.turnAroundDelay, Is.EqualTo(.35f));
             }
             finally
             {

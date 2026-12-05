@@ -12,6 +12,8 @@ Walker ve Brute ortak devriye, algı, arama ve eve dönüş akışını kullanı
 
 Kovalama sonrasında hedef hafızası `memoryDuration` boyunca korunur. Search son görülen konuma yürür; arama bittiğinde Return segment üzerindeki en yakın noktaya gider. Leash aşıldığında da Return başlar. Home platformuna dönüş yolu kapalıysa bulunduğu yerde yeni home ve devriye segmenti kurulur.
 
+Return sırasında algı sürer. Return başladıktan sonra `reengageCooldown` dolmadan Chase'e geçilmez. Chase, `stuckTime` boyunca `stuckMinProgress` kadar yatay ilerleme göremezse Search'e geçer. Bu sayaç yalnız yatay konum ilerlemesini ölçer.
+
 Yer değiştirme tabanlı dönüş kilidi tamamen kaldırıldı. `minTravelBetweenTurns`, `lastPatrolTurnX` ve benzeri sayaçlar kullanılmaz.
 
 ## Algı ve veri
@@ -23,6 +25,9 @@ Yer değiştirme tabanlı dönüş kilidi tamamen kaldırıldı. `minTravelBetwe
 ## Korunan savaş sözleşmeleri
 
 - Saldırı jetonu sahne başına iki ve FIFO sıradadır.
+- Jeton havuzu iki ağırlık birimidir. Walker, Flyer ve Spitter birer; Brute iki jeton kullanır. Wait sırasındaki düşman hedefle tercih edilen mesafeyi korur.
+- Hurt, Stunned, Pulled ve Dead saldırı jetonunu bırakır. Brute kesilince kare olayı isabet kilidi temizlenir.
+- Brute oyuncu arkasına geçince `turnAroundDelay` kadar bekler. Bu gecikmede yeni taraftan gelen isabet kalkanla bloklanmaz.
 - Telegraph süreleri Walker 0,4 s, Flyer 0,35 s, Spitter 0,5 s ve Brute 0,6 s değerlerinde kalır.
 - Brute saldırı yönü Telegraph başında kilitlenir. Kare olayı ve yedek zamanlama tek isabet kilidini korur.
 - ShieldMath, Shield görsel çıpası, kanca Pull/Pulled ve yalnız aktif penceredeki temas hasarı korunur.

@@ -280,6 +280,7 @@ namespace Game.Tests
             enemyDefinition.maxHealth = 5f;
             enemyDefinition.gravityScale = 0f;
             enemyDefinition.shieldArcDegrees = 120f;
+            enemyDefinition.groundLayers = LayerMask.GetMask("Ground");
             enemyDefinition.knockbackResistance = 1f;
             target = new GameObject("Brute") { layer = LayerMask.NameToLayer("Enemy") };
             target.SetActive(false);
@@ -293,6 +294,8 @@ namespace Game.Tests
             SetField(health, "definition", enemyDefinition);
             SetField(health, "brain", brain);
             target.SetActive(true);
+            // Oyuncu Brute'un solunda; bu testte kalkan açıkça saldırgana dönük başlar.
+            typeof(EnemyBrain).GetProperty("Facing", Private).SetValue(brain, -1);
         }
     }
 }

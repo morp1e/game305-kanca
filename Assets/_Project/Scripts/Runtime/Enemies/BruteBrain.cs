@@ -9,6 +9,8 @@ namespace Game.Enemies
         float cooldownRemaining;
         bool attackHitConsumed;
         bool attackUsesFrameEvent;
+        int pendingFacing;
+        float turnAroundRemaining;
         EnemyAnimator enemyAnimator;
 
         protected override void Awake()
@@ -37,17 +39,17 @@ namespace Game.Enemies
                     else SetHorizontal(Tuning.moveSpeed);
                     break;
                 case EnemyState.Notice:
-                    FaceTarget();
+                    FaceTargetWithDelay();
                     SetHorizontal(0f);
                     if (StateTime >= Tuning.noticeWaitDuration) ChangeState(EnemyState.Chase, "Subclass state action");
                     break;
                 case EnemyState.Chase:
-                    FaceTarget();
+                    FaceTargetWithDelay();
                     BruteLogic.ChaseDecision decision = GetChaseDecision();
                     if (decision == BruteLogic.ChaseDecision.Attack)
                     {
                         SetHorizontal(0f);
-                        FaceTarget();
+                        FaceTargetWithDelay();
                         ChangeState(EnemyState.Telegraph, "Subclass state action");
                         break;
                     }
@@ -82,7 +84,7 @@ namespace Game.Enemies
                     break;
                 case EnemyState.Recover:
                     SetHorizontal(0f);
-                    FaceTarget();
+                    FaceTargetWithDelay();
                     if (StateTime >= Tuning.recoverDuration)
                     {
                         cooldownRemaining = Tuning.attackCooldown;
@@ -90,6 +92,53 @@ namespace Game.Enemies
                     }
                     break;
             }
+        }
+
+        protected override void OnStateChanged(EnemyState state)
+        {
+            if (state == EnemyState.Hurt || state == EnemyState.Stunned || state == EnemyState.Pulled || state == EnemyState.Dead)
+            {
+                attackHitConsumed = false;
+                attackUsesFrameEvent = false;
+                attackHitEventRemaining = 0f;
+                pendingFacing = 0;
+                turnAroundRemaining = 0f;
+            }
+        }
+
+        void FaceTargetWithDelay()
+        {
+            if (!HasTarget) return;
+            int desired = TargetPosition.x >= transform.position.x ? 1 : -1;
+            if (desired == Facing)
+            {
+                pendingFacing = 0;
+                turnAroundRemaining = 0f;
+                return;
+            }
+            if (pendingFacing != desired)
+            {
+                pendingFacing = desired;
+                turnAroundRemaining = Tuning != null ? Tuning.turnAroundDelay : .35f;
+            }
+            turnAroundRemaining = Mathf.Max(0f, turnAroundRemaining - Time.fixedDeltaTime);
+            if (turnAroundRemaining <= 0f)
+            {
+                Facing = desired;
+                pendingFacing = 0;
+            }
+        }
+
+        public override bool BlocksHit(Game.Combat.HitInfo hit)
+        {
+            if (pendingFacing != 0 && turnAroundRemaining > 0f)
+            {
+                Vector2 attacker = hit.Source is Component component
+                    ? component.transform.position
+                    : (Vector2)transform.position - hit.Direction;
+                if (Mathf.Sign(attacker.x - transform.position.x) == pendingFacing) return false;
+            }
+            return base.BlocksHit(hit);
         }
 
         BruteLogic.ChaseDecision GetChaseDecision()
@@ -125,6 +174,8 @@ namespace Game.Enemies
             attackHitConsumed = false;
             attackUsesFrameEvent = false;
             cooldownRemaining = 0f;
+            pendingFacing = 0;
+            turnAroundRemaining = 0f;
         }
         void HandleFrameEvent(string clipName)
         {

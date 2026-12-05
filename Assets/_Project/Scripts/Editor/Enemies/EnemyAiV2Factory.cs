@@ -31,6 +31,11 @@ namespace Game.Editor.Enemies
                 definition.loseGrace = .5f;
                 definition.memoryDuration = 3f;
                 definition.leashDistance = 10f;
+                definition.reengageCooldown = .75f;
+                definition.stuckTime = 1f;
+                definition.stuckMinProgress = .1f;
+                definition.attackTokenCost = name == "Brute" ? 2 : 1;
+                definition.turnAroundDelay = name == "Brute" ? .35f : 0f;
                 definition.groundLayers = LayerMask.GetMask("Ground");
                 EditorUtility.SetDirty(definition);
             }
