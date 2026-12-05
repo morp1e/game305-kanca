@@ -41,6 +41,7 @@ namespace Game.Tests
             EnemyAttackCoordinator.Reset();
             BuildPlayer();
             definition = ScriptableObject.CreateInstance<EnemyDefinition>();
+            definition.reactionDelay = 0f;
             definition.gravityScale = 0f;
             definition.detectionRadius = 20f;
             definition.loseTargetRadius = 25f;
@@ -70,6 +71,7 @@ namespace Game.Tests
             EnemyAttackCoordinator.Reset();
             BuildPlayer();
             definition = ScriptableObject.CreateInstance<EnemyDefinition>();
+            definition.reactionDelay = 0f;
             definition.gravityScale = 0f;
             definition.detectionRadius = 20f;
             definition.loseTargetRadius = 25f;
@@ -96,6 +98,7 @@ namespace Game.Tests
             EnemyAttackCoordinator.MaxAttackers = 1;
             BuildPlayer();
             definition = ScriptableObject.CreateInstance<EnemyDefinition>();
+            definition.reactionDelay = 0f;
             definition.gravityScale = 0f;
             definition.detectionRadius = 20f;
             definition.loseTargetRadius = 25f;
@@ -127,6 +130,7 @@ namespace Game.Tests
             EnemyAttackCoordinator.MaxAttackers = 3;
             BuildPlayer();
             definition = ScriptableObject.CreateInstance<EnemyDefinition>();
+            definition.reactionDelay = 0f;
             definition.gravityScale = 0f;
             definition.detectionRadius = 20f;
             definition.loseTargetRadius = 25f;
@@ -166,6 +170,7 @@ namespace Game.Tests
             groundObject.transform.position = new Vector2(0f, -.5f);
             groundObject.AddComponent<BoxCollider2D>().size = new Vector2(20f, 1f);
             definition = ScriptableObject.CreateInstance<EnemyDefinition>();
+            definition.reactionDelay = 0f;
             definition.gravityScale = 0f;
             definition.detectionRadius = 20f;
             definition.loseTargetRadius = 25f;
@@ -191,6 +196,7 @@ namespace Game.Tests
             BuildPlayer();
             playerObject.transform.position = new Vector2(10f, 3f);
             definition = ScriptableObject.CreateInstance<EnemyDefinition>();
+            definition.reactionDelay = 0f;
             definition.gravityScale = 0f;
             definition.detectionRadius = 20f;
             definition.loseTargetRadius = 25f;

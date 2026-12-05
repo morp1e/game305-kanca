@@ -39,7 +39,7 @@ namespace Game.Enemies
                 case EnemyState.Notice:
                     FaceTarget();
                     SetHorizontal(0f);
-                    if (StateTime >= Tuning.noticeWaitDuration) ChangeState(EnemyState.Chase);
+                    if (StateTime >= Tuning.noticeWaitDuration) ChangeState(EnemyState.Chase, "Subclass state action");
                     break;
                 case EnemyState.Chase:
                     FaceTarget();
@@ -48,7 +48,7 @@ namespace Game.Enemies
                     {
                         SetHorizontal(0f);
                         FaceTarget();
-                        ChangeState(EnemyState.Telegraph);
+                        ChangeState(EnemyState.Telegraph, "Subclass state action");
                         break;
                     }
                     if (decision == BruteLogic.ChaseDecision.HoldForCooldown)
@@ -68,7 +68,7 @@ namespace Game.Enemies
                             Tuning.attackDuration, out attackHitEventRemaining);
                         attackUsesFrameEvent = hasFrameTime && enemyAnimator != null && enemyAnimator.CanReceiveFrameEvents("attack");
                         if (!hasFrameTime) attackHitEventRemaining = Tuning.attackDuration;
-                        ChangeState(EnemyState.Attack);
+                        ChangeState(EnemyState.Attack, "Subclass state action");
                     }
                     break;
                 case EnemyState.Attack:
@@ -78,7 +78,7 @@ namespace Game.Enemies
                         attackHitEventRemaining -= Time.fixedDeltaTime;
                         if (attackHitEventRemaining <= 0f) ResolveAttackFrame();
                     }
-                    if (StateTime >= Tuning.attackDuration) ChangeState(EnemyState.Recover);
+                    if (StateTime >= Tuning.attackDuration) ChangeState(EnemyState.Recover, "Subclass state action");
                     break;
                 case EnemyState.Recover:
                     SetHorizontal(0f);
@@ -86,7 +86,7 @@ namespace Game.Enemies
                     if (StateTime >= Tuning.recoverDuration)
                     {
                         cooldownRemaining = Tuning.attackCooldown;
-                        ChangeState(CanSeePlayer() ? EnemyState.Chase : EnemyState.Patrol);
+                        ChangeState(CanSeePlayer() ? EnemyState.Chase : EnemyState.Patrol, "Recover complete");
                     }
                     break;
             }

@@ -175,9 +175,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game.Runtime::Game.Enemies.WalkerBrain
   definition: {fileID: 11400000, guid: 88368eebff027f84b8bf378a4e0d1771, type: 2}
   player: {fileID: 0}
-  groundLayers:
-    serializedVersion: 2
-    m_Bits: 0
   bodyRenderer: {fileID: 0}
   visualPlayer: {fileID: 0}
 --- !u!114 &3080857741378368387

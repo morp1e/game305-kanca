@@ -1,6 +1,9 @@
 using Game.Enemies;
 using NUnit.Framework;
 using UnityEngine;
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
 
 namespace Game.Tests
 {
@@ -30,6 +33,38 @@ namespace Game.Tests
             Assert.That(definition.blinkPreparationColor, Is.EqualTo(new Color(1f, .85f, .25f)));
 
             Object.DestroyImmediate(definition);
+        }
+
+        [Test]
+        public void V2DefinitionFieldsSurviveUnityAssetSerialization()
+        {
+#if UNITY_EDITOR
+            const string path = "Assets/_Project/Tests/EditMode/Enemies/EnemyDefinitionRoundTrip_Temp.asset";
+            try
+            {
+                EnemyDefinition definition = ScriptableObject.CreateInstance<EnemyDefinition>();
+                definition.detectionRadius = 7f;
+                definition.loseTargetRadius = 12f;
+                definition.minPatrolSegment = 1.4f;
+                definition.groundLayers = LayerMask.GetMask("Ground");
+                AssetDatabase.CreateAsset(definition, path);
+                AssetDatabase.SaveAssets();
+                Resources.UnloadAsset(definition);
+                AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
+                EnemyDefinition loaded = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(path);
+                Assert.That(loaded, Is.Not.Null);
+                Assert.That(loaded.minPatrolSegment, Is.EqualTo(1.4f));
+                Assert.That(loaded.groundLayers.value, Is.EqualTo(LayerMask.GetMask("Ground")));
+                Assert.That(loaded.loseTargetRadius, Is.EqualTo(12f));
+            }
+            finally
+            {
+                AssetDatabase.DeleteAsset(path);
+                AssetDatabase.Refresh();
+            }
+#else
+            Assert.Ignore("Asset round-trip testi Editor gerektirir.");
+#endif
         }
     }
 }

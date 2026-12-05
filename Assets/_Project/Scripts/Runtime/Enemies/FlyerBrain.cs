@@ -25,12 +25,12 @@ namespace Game.Enemies
                     Vector2 hover = Home + Vector2.up * FlyerMath.HoverOffset(
                         Time.time, Tuning.hoverAmplitude, Tuning.hoverFrequency);
                     MoveSafelyToward(hover, Tuning.moveSpeed);
-                    if (CanSeePlayer()) ChangeState(EnemyState.Notice);
+                    if (CanSeePlayer()) ChangeState(EnemyState.Notice, "Subclass state action");
                     break;
                 case EnemyState.Notice:
                     FaceTarget();
                     Body.linearVelocity = Vector2.zero;
-                    ChangeState(EnemyState.Telegraph);
+                    ChangeState(EnemyState.Telegraph, "Subclass state action");
                     break;
                 case EnemyState.Telegraph:
                     FaceTarget();
@@ -38,7 +38,7 @@ namespace Game.Enemies
                     if (StateTime >= Tuning.telegraphDuration)
                     {
                         diveTarget = TargetPosition;
-                        ChangeState(EnemyState.Attack);
+                        ChangeState(EnemyState.Attack, "Subclass state action");
                     }
                     break;
                 case EnemyState.Attack:
@@ -46,7 +46,7 @@ namespace Game.Enemies
                             StateTime, Tuning.attackDuration))
                     {
                         Body.linearVelocity = Vector2.zero;
-                        ChangeState(EnemyState.Recover);
+                        ChangeState(EnemyState.Recover, "Subclass state action");
                         break;
                     }
 
@@ -62,11 +62,11 @@ namespace Game.Enemies
                     if (Vector2.Distance(transform.position, Home) < .2f)
                     {
                         Body.linearVelocity = Vector2.zero;
-                        ChangeState(EnemyState.Patrol);
+                        ChangeState(EnemyState.Patrol, "Subclass state action");
                     }
                     break;
                 case EnemyState.Chase:
-                    ChangeState(EnemyState.Patrol);
+                    ChangeState(EnemyState.Patrol, "Subclass state action");
                     break;
             }
         }

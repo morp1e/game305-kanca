@@ -29,7 +29,7 @@ namespace Game.Enemies
         protected override void TickState()
         {
             if (State == EnemyState.Recover && StateTime >= Tuning.attackCooldown)
-                ChangeState(CanSeePlayer() ? EnemyState.Notice : EnemyState.Patrol);
+                ChangeState(CanSeePlayer() ? EnemyState.Notice : EnemyState.Patrol, "Recover complete");
 
             if (ShouldFlee())
             {
@@ -42,12 +42,12 @@ namespace Game.Enemies
             {
                 case EnemyState.Patrol:
                     StopHorizontal();
-                    if (CanSeePlayer()) ChangeState(EnemyState.Notice);
+                    if (CanSeePlayer()) ChangeState(EnemyState.Notice, "Subclass state action");
                     break;
                 case EnemyState.Notice:
                     FaceTarget();
                     StopHorizontal();
-                    ChangeState(EnemyState.Telegraph);
+                    ChangeState(EnemyState.Telegraph, "Subclass state action");
                     break;
                 case EnemyState.Telegraph:
                     FaceTarget();
@@ -55,17 +55,17 @@ namespace Game.Enemies
                     if (StateTime >= Tuning.telegraphDuration)
                     {
                         Fire();
-                        ChangeState(EnemyState.Recover);
+                        ChangeState(EnemyState.Recover, "Subclass state action");
                     }
                     break;
                 case EnemyState.Recover:
                     StopHorizontal();
                     if (StateTime >= Tuning.attackCooldown)
-                        ChangeState(CanSeePlayer() ? EnemyState.Notice : EnemyState.Patrol);
+                        ChangeState(CanSeePlayer() ? EnemyState.Notice : EnemyState.Patrol, "Recover complete");
                     break;
                 case EnemyState.Chase:
                     StopHorizontal();
-                    ChangeState(EnemyState.Notice);
+                    ChangeState(EnemyState.Notice, "Subclass state action");
                     break;
             }
         }
@@ -87,7 +87,7 @@ namespace Game.Enemies
                 if (waitRetryRemaining <= 0f)
                 {
                     waitRetryRemaining = Mathf.Max(.01f, Tuning.attackTokenRetryInterval);
-                    if (EnemyAttackCoordinator.TryAcquire(this)) ChangeState(EnemyState.Notice);
+                    if (EnemyAttackCoordinator.TryAcquire(this)) ChangeState(EnemyState.Notice, "Subclass state action");
                 }
                 return true;
             }

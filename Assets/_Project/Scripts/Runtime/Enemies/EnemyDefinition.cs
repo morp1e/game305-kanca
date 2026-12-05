@@ -14,10 +14,25 @@ namespace Game.Enemies
         [Tooltip("Takip veya saldırı hızı, u/s. Ö: oynayarak ayarlanacak.")] public float chaseSpeed = 5f;
         [Tooltip("Devriye merkezinden uzaklık, u. Ö: oynayarak ayarlanacak.")] public float patrolRange = 2f;
         [Tooltip("Devriye yönü değiştikten sonra beklenecek süre, s.")] [Min(0f)] public float turnPause = .35f;
-        [Tooltip("Devriye yönü yeniden değişmeden önce kat edilmesi gereken yatay uzaklık, u.")] [Min(0f)] public float minTravelBetweenTurns = .25f;
-        [Tooltip("Oyuncuyu fark etme uzaklığı, u. Ö: oynayarak ayarlanacak.")] public float detectionRadius = 6f;
+        [Tooltip("En kısa hareketli devriye segmenti, u.")] [Min(0.01f)] public float minPatrolSegment = 1f;
+        [Tooltip("Zemin ve duvar ölçüm adımı, u.")] [Min(0.01f)] public float patrolProbeStep = .2f;
+        [Tooltip("Devriye uç noktasına varış payı, u.")] [Min(0.001f)] public float patrolArrivalEpsilon = .06f;
+        [Tooltip("Sonda zeminin düşey mesafesi, u.")] [Min(0.01f)] public float patrolGroundProbeDistance = .5f;
+        [Tooltip("Sonda duvar mesafesi, u.")] [Min(0.01f)] public float patrolWallProbeDistance = .2f;
+        [Tooltip("Yatay sonda başlangıç payı, u.")] [Min(0f)] public float patrolWallInset = .03f;
+        [Tooltip("Zemin sondası kenar payı, u.")] [Min(0f)] public float patrolGroundInset = .05f;
+        [Tooltip("Zemin sonda kutusunun en düşük genişliği, u.")] [Min(0f)] public float probeMinWidth = .08f;
+        [Tooltip("Gövde genişliğine oranlı sonda genişliği.")] [Min(0f)] public float probeWidthRatio = .1f;
+        [Tooltip("Sonda kutusunun yüksekliği, u.")] [Min(0.001f)] public float probeHeight = .02f;
+        [Tooltip("Nöbetçi uçlarını yeniden ölçme aralığı, s.")] [Min(0.01f)] public float reprobeInterval = .4f;
+        [Tooltip("Algılama yönü için ön yarıçap, u.")] [Min(0f)] public float detectionRadius = 6f;
+        [Tooltip("Arkadan algılama yarıçapı, u.")] [Min(0f)] public float rearDetectionRadius = 2f;
+        [Tooltip("Algılamadan önceki tepki gecikmesi, s.")] [Min(0f)] public float reactionDelay = .08f;
+        [Tooltip("Görüş kaybı toleransı, s.")] [Min(0f)] public float loseGrace = .5f;
+        [Tooltip("Son görülen konum hafızası, s.")] [Min(0f)] public float memoryDuration = 3f;
+        [Tooltip("Devriye evinden izin verilen takip uzaklığı, u.")] [Min(0f)] public float leashDistance = 10f;
+        [Tooltip("Algı ve zemin sorgularında kullanılacak katmanlar.")] public LayerMask groundLayers;
         [Tooltip("Hedefi bırakma uzaklığı, u. Ö: oynayarak ayarlanacak.")] public float loseTargetRadius = 9f;
-        [Tooltip("Görüş kesilince aramaya başlamadan önce beklenecek süre, s. Ö: oynayarak ayarlanacak.")] [Min(0f)] public float targetLostGraceDuration = .5f;
         [Tooltip("Son görülen konuma varınca etrafa bakınma süresi, s. Ö: oynayarak ayarlanacak.")] [Min(0f)] public float searchDuration = 2f;
         [Tooltip("Arama hedefinde varılmış sayılacak uzaklık, u. Ö: oynayarak ayarlanacak.")] [Min(0f)] public float searchArrivalTolerance = .1f;
         [Tooltip("Arama sırasında bakış yönünü değiştirme aralığı, s. Ö: oynayarak ayarlanacak.")] [Min(0.01f)] public float lookInterval = .5f;
@@ -62,5 +77,27 @@ namespace Game.Enemies
         [Tooltip("Uçan düşmanın süzülme frekansı, Hz. Ö: oynayarak ayarlanacak.")] public float hoverFrequency = 1.5f;
         [Tooltip("Saldırı kutusu boyutu, u. Ö: oynayarak ayarlanacak.")] public Vector2 attackBoxSize = new Vector2(2f, 1.5f);
         [Tooltip("Saldırı kutusunun düşman merkezinden ileri uzaklığı, u. Ö: oynayarak ayarlanacak.")] public float attackBoxForward = 1f;
+
+        void OnValidate()
+        {
+            detectionRadius = Mathf.Max(0f, detectionRadius);
+            rearDetectionRadius = Mathf.Clamp(rearDetectionRadius, 0f, detectionRadius);
+            loseTargetRadius = Mathf.Max(detectionRadius, loseTargetRadius);
+            minPatrolSegment = Mathf.Max(.01f, minPatrolSegment);
+            patrolProbeStep = Mathf.Max(.01f, patrolProbeStep);
+            patrolArrivalEpsilon = Mathf.Max(.001f, patrolArrivalEpsilon);
+            patrolGroundProbeDistance = Mathf.Max(.01f, patrolGroundProbeDistance);
+            patrolWallProbeDistance = Mathf.Max(.01f, patrolWallProbeDistance);
+            patrolWallInset = Mathf.Max(0f, patrolWallInset);
+            patrolGroundInset = Mathf.Max(0f, patrolGroundInset);
+            probeMinWidth = Mathf.Max(0f, probeMinWidth);
+            probeWidthRatio = Mathf.Max(0f, probeWidthRatio);
+            probeHeight = Mathf.Max(.001f, probeHeight);
+            reprobeInterval = Mathf.Max(.01f, reprobeInterval);
+            reactionDelay = Mathf.Max(0f, reactionDelay);
+            loseGrace = Mathf.Max(0f, loseGrace);
+            memoryDuration = Mathf.Max(0f, memoryDuration);
+            leashDistance = Mathf.Max(0f, leashDistance);
+        }
     }
 }

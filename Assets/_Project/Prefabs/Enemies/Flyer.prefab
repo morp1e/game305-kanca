@@ -281,9 +281,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game.Runtime::Game.Enemies.FlyerBrain
   definition: {fileID: 11400000, guid: b34a21dab9ef7a840b9dfe28b1bba7d1, type: 2}
   player: {fileID: 0}
-  groundLayers:
-    serializedVersion: 2
-    m_Bits: 0
   bodyRenderer: {fileID: 0}
   visualPlayer: {fileID: 0}
 --- !u!114 &3841500015329562025

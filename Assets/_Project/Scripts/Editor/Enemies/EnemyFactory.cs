@@ -31,6 +31,7 @@ namespace Game.Editor.Enemies
             EnsureFolder(DataPath);
             EnsureFolder("Assets/_Project/Prefabs");
             EnsureFolder(PrefabPath);
+            EnsureDebugSettings();
             ProjectileDefinition projectileDefinition = GetAsset<ProjectileDefinition>(DataPath + "/ProjectileDef_Spit.asset");
             Projectile projectilePrefab = BuildProjectile(projectileDefinition);
             GameEvent respawn = AssetDatabase.LoadAssetAtPath<GameEvent>(EventPath);
@@ -42,6 +43,14 @@ namespace Game.Editor.Enemies
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             Debug.Log("Düşman tanımları ve prefabları kuruldu.");
+        }
+        static void EnsureDebugSettings()
+        {
+            const string path = DataPath + "/EnemyDebugSettings.asset";
+            if (AssetDatabase.LoadAssetAtPath<EnemyDebugSettings>(path) != null) return;
+            EnemyDebugSettings settings = ScriptableObject.CreateInstance<EnemyDebugSettings>();
+            AssetDatabase.CreateAsset(settings, path);
+            EditorUtility.SetDirty(settings);
         }
         static void BuildEnemy(string name, System.Type brainType, Color color, Vector2 size, float health, float speed, float chase, float radius, float telegraph, float attack, float recover, float gravity, HookWeightClass weight, ProjectileDefinition projectile, Projectile projectilePrefab, GameEvent respawn, SwordTuning swordTuning)
         {
@@ -57,12 +66,10 @@ namespace Game.Editor.Enemies
                 definition.chaseSpeed = chase;
                 definition.detectionRadius = radius;
                 definition.loseTargetRadius = radius + 2f;
-                definition.targetLostGraceDuration = .5f;
                 definition.searchDuration = 2f;
                 definition.searchArrivalTolerance = .1f;
                 definition.lookInterval = .5f;
                 definition.turnPause = .35f;
-                definition.minTravelBetweenTurns = .25f;
                 definition.preferredSpacing = 3.5f;
                 definition.spacingTolerance = .25f;
                 definition.waitMoveSpeed = .75f;
@@ -85,7 +92,6 @@ namespace Game.Editor.Enemies
             if (name == "Brute")
             {
                 definition.turnPause = .35f;
-                definition.minTravelBetweenTurns = .25f;
                 definition.attackRange = 2f;
                 definition.attackBoxForward = 1f;
                 definition.noticeWaitDuration = .15f;
@@ -93,8 +99,19 @@ namespace Game.Editor.Enemies
             else if (name == "Walker")
             {
                 definition.turnPause = .35f;
-                definition.minTravelBetweenTurns = .25f;
             }
+            definition.minPatrolSegment = 1f;
+            definition.patrolProbeStep = .2f;
+            definition.patrolArrivalEpsilon = .06f;
+                definition.patrolGroundProbeDistance = .5f;
+            definition.patrolWallProbeDistance = .2f;
+            definition.reprobeInterval = .4f;
+            definition.rearDetectionRadius = Mathf.Min(2f, definition.detectionRadius);
+            definition.reactionDelay = .08f;
+            definition.loseGrace = .5f;
+            definition.memoryDuration = 3f;
+            definition.leashDistance = 10f;
+            definition.groundLayers = LayerMask.GetMask("Ground");
             definition.projectile = name == "Spitter" ? projectile : null;
             // Alanlar CreateAsset'ten sonra C# ile yazıldı; işaretlenmezse Unity diske varsayılanları kaydeder
             // (2026-10-30: dört tanımın hepsi Walker değerleriyle kalmıştı).

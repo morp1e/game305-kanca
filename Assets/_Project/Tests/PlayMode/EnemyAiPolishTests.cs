@@ -219,6 +219,7 @@ namespace Game.Tests
             result.chaseSpeed = 5f;
             result.detectionRadius = 10f;
             result.loseTargetRadius = 14f;
+            result.groundLayers = LayerMask.GetMask("Ground");
             result.telegraphDuration = .4f;
             result.attackDuration = .8f;
             result.attackCooldown = 1f;

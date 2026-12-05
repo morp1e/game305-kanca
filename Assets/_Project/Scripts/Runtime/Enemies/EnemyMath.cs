@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 namespace Game.Enemies
 {
@@ -62,7 +63,10 @@ namespace Game.Enemies
         }
         public static Vector2 DeflectDirection(Vector2 hitDirection) => hitDirection.sqrMagnitude > 0f ? hitDirection.normalized : Vector2.right;
         public static float DeflectSpeed(float speed, float multiplier) => Mathf.Max(0f, speed) * Mathf.Max(0f, multiplier);
-        public static bool CanTransition(EnemyState state, EnemyState next) => !(state == EnemyState.Telegraph && next == EnemyState.Hurt);
+        public static bool CanTransition(Type archetype, EnemyState state, EnemyState next) =>
+            EnemyTransitionTable.Allows(archetype, state, next);
+        public static bool CanTransition(EnemyState state, EnemyState next) =>
+            CanTransition(typeof(WalkerBrain), state, next);
         static bool IsAttackPhase(EnemyState state) => state == EnemyState.Telegraph || state == EnemyState.Attack || state == EnemyState.Recover;
     }
 }

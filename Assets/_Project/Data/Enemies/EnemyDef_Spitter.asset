@@ -20,10 +20,27 @@ MonoBehaviour:
   chaseSpeed: 0
   patrolRange: 2
   turnPause: 0.35
-  minTravelBetweenTurns: 0.25
+  minPatrolSegment: 1
+  patrolProbeStep: 0.2
+  patrolArrivalEpsilon: 0.06
+  patrolGroundProbeDistance: 0.5
+  patrolWallProbeDistance: 0.2
+  patrolWallInset: 0.03
+  patrolGroundInset: 0.05
+  probeMinWidth: 0.08
+  probeWidthRatio: 0.1
+  probeHeight: 0.02
+  reprobeInterval: 0.4
   detectionRadius: 9
+  rearDetectionRadius: 2
+  reactionDelay: 0.08
+  loseGrace: 0.5
+  memoryDuration: 3
+  leashDistance: 10
+  groundLayers:
+    serializedVersion: 2
+    m_Bits: 64
   loseTargetRadius: 11
-  targetLostGraceDuration: 0.5
   searchDuration: 2
   searchArrivalTolerance: 0.1
   lookInterval: 0.5

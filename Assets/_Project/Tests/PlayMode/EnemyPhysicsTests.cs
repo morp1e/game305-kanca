@@ -51,6 +51,7 @@ namespace Game.Tests
         void BuildWalker(float gravityScale = 0f)
         {
             definition = ScriptableObject.CreateInstance<EnemyDefinition>();
+            definition.groundLayers = LayerMask.GetMask("Ground");
             definition.gravityScale = gravityScale;
             respawnEvent = ScriptableObject.CreateInstance<GameEvent>();
             enemy = new GameObject("Walker")  {
@@ -79,13 +80,14 @@ namespace Game.Tests
         BruteBrain BuildBrute(float gravityScale = 0f)
         {
             definition = ScriptableObject.CreateInstance<EnemyDefinition>();
+            definition.groundLayers = LayerMask.GetMask("Ground");
             definition.gravityScale = gravityScale;
             definition.maxHealth = 5f;
             definition.moveSpeed = 1.5f;
             definition.chaseSpeed = 2f;
             definition.detectionRadius = 8f;
             definition.loseTargetRadius = 10f;
-            definition.targetLostGraceDuration = 1f;
+            definition.loseGrace = 1f;
             definition.noticeWaitDuration = .05f;
             definition.attackRange = 2f;
             definition.attackBoxForward = 1f;
@@ -340,13 +342,10 @@ namespace Game.Tests
             Physics2D.SyncTransforms();
             BuildWalker();
             enemy.transform.position = new Vector2(.7f, .9f);
+            brain.ResetBrain();
             yield return new WaitForFixedUpdate();
-            Assert.That(enemy.GetComponent<Rigidbody2D>().linearVelocity.x, Is.EqualTo(0f).Within(.001f),
-                "kenar dönüşü sonrası Walker turnPause boyunca durmalı");
-            int turnPauseSteps = Mathf.CeilToInt(definition.turnPause / Time.fixedDeltaTime) + 2;
-            for (int i = 0; i < turnPauseSteps && enemy.GetComponent<Rigidbody2D>().linearVelocity.x >= 0f; i++)
-                yield return new WaitForFixedUpdate();
-            Assert.That(enemy.GetComponent<Rigidbody2D>().linearVelocity.x, Is.LessThan(0f));
+            Assert.That(brain.IsPatrolSentinel, Is.True, "minPatrolSegment altındaki karo adası nöbetçi olmalı");
+            Assert.That(enemy.GetComponent<Rigidbody2D>().linearVelocity.x, Is.EqualTo(0f).Within(.001f));
             Assert.That(enemy.transform.position.y, Is.GreaterThanOrEqualTo(.85f));
             Assert.That(composite.pathCount, Is.LessThan(2), "Walker'ın altındaki karo dikişi ayrı şekil üretmemeli");
             Object.Destroy(grid);
@@ -408,6 +407,7 @@ namespace Game.Tests
         public IEnumerator BruteBlocksFrontDamageAndAcceptsRearDamage()
         {
             definition = ScriptableObject.CreateInstance<EnemyDefinition>();
+            definition.groundLayers = LayerMask.GetMask("Ground");
             definition.gravityScale = 0f;
             definition.shieldArcDegrees = 120f;
             respawnEvent = ScriptableObject.CreateInstance<GameEvent>();
@@ -475,12 +475,13 @@ namespace Game.Tests
             floor = floorObject;
             BruteBrain brute = BuildBrute(3f);
             enemy.transform.position = new Vector2(0f, 1.2f);
+            brute.ResetBrain();
             GameObject wall = new GameObject("Wall") { layer = LayerMask.NameToLayer("Ground") };
             wall.transform.position = new Vector2(.9f, 1.2f);
             wall.AddComponent<BoxCollider2D>().size = new Vector2(.2f, 3f);
             Physics2D.SyncTransforms();
 
-            for (int i = 0; i < 20 && enemy.transform.position.x < .05f; i++)
+            for (int i = 0; i < 120 && (int)typeof(EnemyBrain).GetProperty("Facing", Private).GetValue(brute) > 0; i++)
                 yield return new WaitForFixedUpdate();
             Assert.That((int)typeof(EnemyBrain).GetProperty("Facing", Private).GetValue(brute), Is.EqualTo(-1));
             Object.Destroy(wall);
@@ -499,7 +500,12 @@ namespace Game.Tests
             SetField(brute, "shieldBaseRotation", shield.transform.localRotation);
             typeof(EnemyBrain).GetMethod("UpdateVisual", Private).Invoke(brute, null);
             float raisedY = shield.transform.localPosition.y;
-            typeof(EnemyBrain).GetMethod("ChangeState", Private).Invoke(brute, new object[] { EnemyState.Recover });
+            var change = typeof(EnemyBrain).GetMethod("ChangeState", Private, null,
+                new[] { typeof(EnemyState), typeof(string) }, null);
+            change.Invoke(brute, new object[] { EnemyState.Notice, "test setup" });
+            change.Invoke(brute, new object[] { EnemyState.Telegraph, "test setup" });
+            change.Invoke(brute, new object[] { EnemyState.Attack, "test setup" });
+            change.Invoke(brute, new object[] { EnemyState.Recover, "test setup" });
             typeof(EnemyBrain).GetMethod("UpdateVisual", Private).Invoke(brute, null);
             Assert.That(shield.transform.localPosition.y, Is.LessThan(raisedY));
         }
@@ -565,9 +571,14 @@ namespace Game.Tests
         {
             BuildPlayer();
             HoldPlayerInPlace();
+            playerObject.transform.position = new Vector2(7f, 0f);
+            playerObject.GetComponent<Rigidbody2D>().position = playerObject.transform.position;
             definition = ScriptableObject.CreateInstance<EnemyDefinition>();
+            definition.groundLayers = LayerMask.GetMask("Ground");
             definition.gravityScale = 0f;
             definition.detectionRadius = 10f;
+            definition.rearDetectionRadius = 2f;
+            definition.reactionDelay = 0f;
             definition.telegraphDuration = 1f;
             respawnEvent = ScriptableObject.CreateInstance<GameEvent>();
             enemy = new GameObject("Flyer") { layer = LayerMask.NameToLayer("Enemy") };
@@ -640,6 +651,7 @@ namespace Game.Tests
             HoldPlayerInPlace();
             playerObject.transform.position = new Vector2(4f, 0f);
             definition = ScriptableObject.CreateInstance<EnemyDefinition>();
+            definition.reactionDelay = 0f;
             definition.gravityScale = 0f;
             definition.detectionRadius = 9f;
             definition.telegraphDuration = .04f;

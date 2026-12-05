@@ -176,9 +176,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game.Runtime::Game.Enemies.BruteBrain
   definition: {fileID: 11400000, guid: 62244247f6ee3244e87f7c3aa39e975e, type: 2}
   player: {fileID: 0}
-  groundLayers:
-    serializedVersion: 2
-    m_Bits: 0
   bodyRenderer: {fileID: 0}
   visualPlayer: {fileID: 0}
 --- !u!114 &806280846474352578

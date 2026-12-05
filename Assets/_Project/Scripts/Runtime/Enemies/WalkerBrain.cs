@@ -49,24 +49,24 @@ namespace Game.Enemies
                         Tuning.attackRange, Tuning.tooCloseDistance);
                     if (noticeBehavior == WalkerBehavior.Chase)
                     {
-                        ChangeState(EnemyState.Chase);
+                        ChangeState(EnemyState.Chase, "Subclass state action");
                         break;
                     }
                     if (noticeBehavior == WalkerBehavior.Backstep)
                     {
                         backstepRemaining = Tuning.backstepDuration;
                         backstepConsumed = true;
-                        ChangeState(EnemyState.Chase);
+                        ChangeState(EnemyState.Chase, "Subclass state action");
                         break;
                     }
                     if (StateTime >= noticeWait)
-                        ChangeState(EnemyState.Telegraph);
+                        ChangeState(EnemyState.Telegraph, "Subclass state action");
                     break;
                 case EnemyState.Telegraph:
                     FaceTarget();
                     SetHorizontal(0f);
                     if (StateTime >= Tuning.telegraphDuration)
-                        ChangeState(EnemyState.Attack);
+                        ChangeState(EnemyState.Attack, "Subclass state action");
                     break;
                 case EnemyState.Attack:
                     TickAttack();
@@ -80,7 +80,7 @@ namespace Game.Enemies
                             backstepRemaining = Tuning.backstepDuration;
                             backstepConsumed = true;
                         }
-                        ChangeState(EnemyState.Chase);
+                        ChangeState(EnemyState.Chase, "Subclass state action");
                     }
                     break;
                 case EnemyState.Chase:
@@ -116,7 +116,7 @@ namespace Game.Enemies
                     Tuning.tooCloseDistance))
             {
                 SetHorizontal(0f);
-                ChangeState(EnemyState.Notice);
+                ChangeState(EnemyState.Notice, "Subclass state action");
                 return;
             }
 
@@ -146,7 +146,7 @@ namespace Game.Enemies
                     Tuning.attackOvershoot, StateTime, Tuning.attackDuration, HasTarget))
             {
                 SetHorizontal(0f);
-                ChangeState(EnemyState.Recover);
+                ChangeState(EnemyState.Recover, "Subclass state action");
                 return;
             }
 
@@ -167,15 +167,14 @@ namespace Game.Enemies
                 : new Bounds(transform.position, Vector3.one);
             Vector2 wallOrigin = bounds.center;
             Vector2 edgeOrigin = new Vector2(
-                bounds.center.x + direction * (bounds.extents.x + .05f),
-                bounds.min.y + .05f);
-            int groundMask = LayerMask.GetMask("Ground");
-            float probeWidth = Mathf.Max(.08f, bounds.size.x * .2f);
-            Vector2 probeSize = new Vector2(probeWidth, .02f);
+                bounds.center.x + direction * (bounds.extents.x + Tuning.patrolGroundInset),
+                bounds.min.y + Tuning.patrolGroundInset);
+            float probeWidth = Mathf.Max(Tuning.probeMinWidth, bounds.size.x * Tuning.probeWidthRatio);
+            Vector2 probeSize = new Vector2(probeWidth, Tuning.probeHeight);
             bool wallAhead = Physics2D.BoxCast(wallOrigin, probeSize, 0f,
-                Vector2.right * direction, .15f, groundMask).collider != null;
+                Vector2.right * direction, Tuning.patrolWallProbeDistance, Tuning.groundLayers).collider != null;
             bool groundAhead = Physics2D.BoxCast(edgeOrigin, probeSize, 0f,
-                Vector2.down, .15f, groundMask).collider != null;
+                Vector2.down, Tuning.patrolGroundProbeDistance, Tuning.groundLayers).collider != null;
             return !wallAhead && groundAhead;
         }
 
