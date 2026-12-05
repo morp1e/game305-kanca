@@ -4,7 +4,13 @@
 
 `EnemyBrain` tek durum sahibidir. Alt sınıflar yalnız `ChangeState(next, reason)` yolunu kullanır. `EnemyMath.CanTransition` arketip tablosunu uygular, reddedilen geçiş Editor'da hata verir. Hurt, Stunned, Pulled ve Dead her durumdan girilebilir. Geçiş tamponu son 16 kaydı durum, neden ve zamanla tutar. Durum giriş ve çıkış bildirimleri ortak geçiş kapısında çalışır.
 
-Walker ve Brute ortak devriye, algı, arama ve eve dönüş akışını kullanır. Flyer ve Spitter mevcut hareket akışlarını korur; sonraki paketlerde ortak algıya ve FSM'ye tamamen bağlanacaklardır.
+Walker, Brute ve Flyer ortak durum makinesi ile algıyı kullanır. Walker ve Brute ortak devriye, arama ve eve dönüş akışını kullanır; Flyer uçan hareket yolunu koruyarak ortak Search ve Return kancalarını collider Cast üzerinden uygular. Spitter ortak algıya ve FSM'ye sonraki pakette bağlanacaktır.
+
+### Flyer
+
+Flyer ortak `EnemyPerception` görüş hattı ve durum makinesini kullanır. Telegraph başladığında görülen oyuncu konumunu kilitler, 0,35 saniye hazırlıkta kalır ve dalış sırasında hedefi güncellemez. Temas hasarı yalnız Attack durumunda açıktır; bu hafif düşman bir saldırı jetonu kullanır.
+
+Süzülme, dalış, Recover, Search ve Return hareketi Flyer collider'ının `groundLayers` üzerindeki Cast sonucu ile sınırlandırılır. Flyer Return hedefi patrol segmenti değil, Home noktasının X ve Y koordinatlarıdır. Nöbetçi Flyer yerinde kalır, varsayılan yöne bakar ve animasyon setindeki idle klibini, yoksa fly klibini kullanır. Home yolu kapalıysa Recover takılma gözcüsü Return'a geçirir; Return gözcüsü süre dolunca Return durumunda hızı sıfırlar ve Flyer engelin önünde yerinde süzülür.
 
 ## Devriye ve eve dönüş
 
@@ -43,4 +49,4 @@ EnemyAiPolishFactory.BuildAll();
 
 ## Doğrulama
 
-EditMode geçiş tablosunu ve saf kararları sınar. PlayMode gerçek Walker ve Brute prefablarını, klonlanmış tanımları ve Unity fizik motorunu kullanarak segment, nöbetçi, algı, Search, Return, engel ve savaş sözleşmelerini doğrular. Test sırasında paylaşılan EnemyDefinition asset'i değiştirilmez.
+EditMode geçiş tablosunu ve saf kararları sınar. PlayMode gerçek Walker, Brute ve Flyer prefablarını, klonlanmış tanımları ve Unity fizik motorunu kullanarak segment, nöbetçi, algı, Search, Return, engel ve savaş sözleşmelerini doğrular. Test sırasında paylaşılan EnemyDefinition asset'i değiştirilmez.

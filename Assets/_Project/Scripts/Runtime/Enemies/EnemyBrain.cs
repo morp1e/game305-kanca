@@ -242,6 +242,14 @@ namespace Game.Enemies
         float hurtRemaining;
         protected abstract void TickState();
         protected virtual bool TryTickWaitOrSearch() => false;
+        protected virtual void ApplyLocomotion(Vector2 desiredVelocity)
+        {
+            Body.linearVelocity = desiredVelocity;
+        }
+        protected virtual Vector2 ReturnTarget() => new Vector2(returnTargetX, Home.y);
+        protected virtual bool HasReachedReturnTarget() => Tuning.gravityScale <= 0f
+            ? Vector2.Distance(transform.position, ReturnTarget()) <= Tuning.searchArrivalTolerance
+            : Mathf.Abs(returnTargetX - transform.position.x) <= Tuning.patrolArrivalEpsilon;
 
         internal void HandleAttackTokenRevoked()
         {
@@ -513,7 +521,7 @@ namespace Game.Enemies
                 {
                     Vector2 delta = LastSeenPosition - (Vector2)transform.position;
                     Vector2 direction = delta.normalized;
-                    Body.linearVelocity = direction * Tuning.moveSpeed;
+                    ApplyLocomotion(direction * Tuning.moveSpeed);
                     if (Mathf.Abs(direction.x) > .001f) Facing = direction.x > 0f ? 1 : -1;
                 }
                 return;
@@ -539,15 +547,15 @@ namespace Game.Enemies
         {
             if (Tuning.gravityScale <= 0f)
             {
-                Vector2 destination = new Vector2(returnTargetX, Home.y);
+                Vector2 destination = ReturnTarget();
                 Vector2 delta = destination - (Vector2)transform.position;
-                if (delta.magnitude <= Tuning.searchArrivalTolerance) { CompleteReturn(); return; }
-                Body.linearVelocity = delta.normalized * Tuning.moveSpeed;
+                if (HasReachedReturnTarget()) { CompleteReturn(); return; }
+                ApplyLocomotion(delta.normalized * Tuning.moveSpeed);
                 if (Mathf.Abs(delta.x) > .001f) Facing = delta.x > 0f ? 1 : -1;
                 return;
             }
             float deltaX = returnTargetX - transform.position.x;
-            if (Mathf.Abs(deltaX) <= Tuning.patrolArrivalEpsilon) { CompleteReturn(); return; }
+            if (HasReachedReturnTarget()) { CompleteReturn(); return; }
             Facing = deltaX > 0f ? 1 : -1;
             if (!GroundOrWallAhead(false))
             {
