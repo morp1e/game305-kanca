@@ -7,14 +7,12 @@ on:
       - 'docs/**'
       - 'Sanat/**'
       - 'art-reference/**'
-      - 'vault/**'
   pull_request:
     branches: [main, kilise-sprint3-int, kanca-gelistirme]
     paths-ignore:
       - 'docs/**'
       - 'Sanat/**'
       - 'art-reference/**'
-      - 'vault/**'
 
 concurrency:
   group: unity-ci-${{ github.ref }}
@@ -22,84 +20,141 @@ concurrency:
 
 permissions:
   contents: read
-  checks: write
 
 jobs:
   unity:
-    name: Unity tests and Linux build
-    runs-on: ubuntu-latest
+    name: Unity tests and macOS build
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, macOS, unity]
     timeout-minutes: 120
     steps:
-      - name: Checkout metadata without LFS files
-        uses: actions/checkout@v4
-        with:
-          lfs: false
-
-      - name: Create LFS object list
-        run: git lfs ls-files -l | cut -d' ' -f1 | sort > .lfs-assets-id
-
-      - name: Restore LFS object cache
-        uses: actions/cache@v4
-        with:
-          path: .git/lfs
-          key: ${{ runner.os }}-lfs-${{ hashFiles('.lfs-assets-id') }}
-
-      - name: Checkout repository with LFS files
+      - name: Checkout with LFS
         uses: actions/checkout@v4
         with:
           lfs: true
+          clean: false
 
-      - name: Restore Unity Library cache
-        uses: actions/cache@v4
-        with:
-          path: Library
-          key: Library-${{ runner.os }}-6000.3.28f1-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
-          restore-keys: |
-            Library-${{ runner.os }}-6000.3.28f1-
+      - name: Pull LFS objects
+        run: git lfs pull
 
-      - name: Run EditMode and PlayMode tests
-        id: tests
-        uses: game-ci/unity-test-runner@v4.4.0
+      - name: Prepare result directories
+        run: mkdir -p test-results qa-smoke-results ci-artifacts
+
+      - name: Build generated content
+        run: |
+          bash tools/with-unity-slot.sh \
+            /Applications/Unity/Hub/Editor/6000.3.28f1/Unity.app/Contents/MacOS/Unity \
+            -batchmode -nographics -quit -projectPath "$GITHUB_WORKSPACE" \
+            -executeMethod Game.Editor.Build.ContentPipeline.BuildAllContent \
+            -logFile "$GITHUB_WORKSPACE/test-results/content-pipeline.log"
+
+      - name: Run EditMode tests
+        run: bash tools/with-unity-slot.sh bash tools/test-headless-mac.sh EditMode "$GITHUB_WORKSPACE/test-results"
+
+      - name: Run PlayMode tests
+        run: bash tools/with-unity-slot.sh bash tools/test-headless-mac.sh PlayMode "$GITHUB_WORKSPACE/test-results"
+
+      - name: Run QA smoke tests
         env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
-          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
-          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
-        with:
-          projectPath: .
-          unityVersion: auto
-          cliVersion: v0.1.77
-          testMode: all
-          coverageEnabled: false
-          artifactsPath: test-results
-          githubToken: ${{ secrets.GITHUB_TOKEN }}
-          checkName: Unity test results
+          QA_SMOKE_RESULTS: ${{ github.workspace }}/qa-smoke-results
+        run: bash tools/with-unity-slot.sh bash tools/qa-smoke.sh
 
-      - name: Upload Unity test results
+      - name: Validate ignored test policy
+        run: |
+          python3 -I - <<'PY'
+          import glob
+          import os
+          import sys
+          import xml.etree.ElementTree as ET
+
+          allowed = "EnemyPhysicsTests.SwordBlockEmitsBlockedFeedbackWithoutNormalHitEvent"
+          folders = ("test-results", "qa-smoke-results")
+          violations = []
+          for folder in folders:
+              for path in glob.glob(os.path.join(os.environ["GITHUB_WORKSPACE"], folder, "*.xml")):
+                  root = ET.parse(path).getroot()
+                  for case in root.iter("test-case"):
+                      if case.attrib.get("result") == "Skipped":
+                          name = case.attrib.get("fullname", "")
+                          if case.attrib.get("label") != "Ignored" or not name.endswith(allowed):
+                              violations.append(f"{os.path.basename(path)}: {name or '<unknown>'}")
+          if violations:
+              print("Unexpected ignored/skipped tests:\n" + "\n".join(violations), file=sys.stderr)
+              raise SystemExit(1)
+          print(f"Only the permitted Ignore is present: {allowed}")
+          PY
+
+      - name: Build macOS app and zip
+        if: github.event_name == 'push'
+        run: |
+          set -euo pipefail
+          build_log="$GITHUB_WORKSPACE/ci-artifacts/mac-build.log"
+          bash tools/with-unity-slot.sh bash tools/build-mac.sh mac | tee "$build_log"
+          app_path="$(sed -n 's/^BUILD_SUMMARY .* output=//p' "$build_log" | tail -n 1)"
+          test -d "$app_path"
+          ditto -c -k --sequesterRsrc --keepParent "$app_path" "$GITHUB_WORKSPACE/ci-artifacts/game305-mac.zip"
+
+      - name: Write test summary
+        if: always()
+        run: |
+          python3 -I - <<'PY'
+          import glob
+          import os
+          import xml.etree.ElementTree as ET
+
+          paths = glob.glob(os.path.join(os.environ["GITHUB_WORKSPACE"], "test-results", "*.xml"))
+          paths += glob.glob(os.path.join(os.environ["GITHUB_WORKSPACE"], "qa-smoke-results", "*.xml"))
+          counts = {"passed": 0, "failed": 0, "skipped": 0}
+          problems = []
+          for path in paths:
+              try:
+                  root = ET.parse(path).getroot()
+                  cases = list(root.iter("test-case"))
+                  for case in cases:
+                      result = case.attrib.get("result", "").lower()
+                      if result == "passed":
+                          counts["passed"] += 1
+                      elif result == "skipped":
+                          counts["skipped"] += 1
+                      elif result in ("failed", "inconclusive"):
+                          counts["failed"] += 1
+              except (ET.ParseError, OSError) as exc:
+                  problems.append(f"{os.path.basename(path)}: {exc}")
+          summary = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary:
+              with open(summary, "a", encoding="utf-8") as out:
+                  out.write("## Unity CI test summary\n\n")
+                  out.write(f"- Passed: {counts['passed']}\n- Failed: {counts['failed']}\n- Skipped: {counts['skipped']}\n")
+                  out.write(f"- XML reports: {len(paths)}\n")
+                  if problems:
+                      out.write("\nXML parse errors:\n" + "\n".join(f"- {item}" for item in problems) + "\n")
+          print(f"passed={counts['passed']} failed={counts['failed']} skipped={counts['skipped']} xml={len(paths)}")
+          if problems:
+              raise SystemExit("Could not parse one or more result XML files")
+          PY
+
+      - name: Upload test and build artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: unity-test-results
-          path: ${{ steps.tests.outputs.artifactsPath }}
+          name: unity-ci-results
+          path: |
+            test-results/
+            qa-smoke-results/
+            ci-artifacts/
           if-no-files-found: warn
           retention-days: 7
 
-      - name: Build StandaloneLinux64
-        uses: game-ci/unity-builder@v6.0.0
-        env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
-          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
-          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
-        with:
-          targetPlatform: StandaloneLinux64
-          unityVersion: auto
-          cliVersion: v0.1.77
-          buildsPath: build
-
-      - name: Upload Linux build
-        if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: standalone-linux64
-          path: build
-          if-no-files-found: error
-          retention-days: 7
+      - name: Clean generated checkout changes
+        if: always()
+        run: |
+          set -euo pipefail
+          workspace="$(cd "$GITHUB_WORKSPACE" && pwd -P)"
+          work_root="$(cd "$(dirname "$(dirname "$workspace")")" && pwd -P)"
+          test "$(basename "$work_root")" = "_work"
+          case "$workspace/" in
+            "$work_root"/*/*/) ;;
+            *) echo "Refusing cleanup outside runner _work: $workspace" >&2; exit 1 ;;
+          esac
+          git -C "$workspace" reset --hard
+          git -C "$workspace" clean -fd

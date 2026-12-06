@@ -1,51 +1,42 @@
 # GitHub Actions CI
 
-## Lisans secret'larini hazirlama
+## Self-hosted macOS runner
 
-Bu repo Unity Personal lisansi kullanacaksa, once yerel Unity Hub hesabinda lisansi olustur:
+Unity Personal lisansı GitHub-hosted runner'da çalışmadığı için Unity CI, lisanslı Unity Hub kurulumu bulunan bu Mac'teki `game305-mac` runner'ında çalışır. Runner etiketleri `self-hosted`, `macOS`, `ARM64` ve `unity` şeklindedir. Unity sürümü sabit `6000.3.28f1`'dir. Unity Hub lisansı makinede etkin olduğundan GitHub Actions lisans secret'ı gerekmez; `UNITY_LICENSE`, `UNITY_EMAIL` ve `UNITY_PASSWORD` secret'ları kullanılmaz.
 
-1. Unity Hub'da CI'da kullanilacak Unity hesabiyla oturum ac.
-2. `Preferences > Licenses > Add > Get a free personal license` adimlariyla Personal lisansini etkinlestir.
-3. Hub'in olusturdugu `.ulf` dosyasini bul. macOS'ta yol genellikle `/Library/Application Support/Unity/Unity_lic.ulf` olur.
-4. Dosyanin icerigini, Unity hesabinin e-posta adresini ve parolasini asagidaki komutlarla repo Actions secret'larina ekle. Her komut gizli degeri sorunca yalnizca terminal istemine kendin yapistir. Degerleri kaynak dosyaya, shell argumanina veya bu belgeye yazma.
+Runner kurulumu `~/actions-runner-game305` dizinindedir ve launchd servisi olarak çalışır. Servis durumu ve yönetimi için runner dizininde:
 
 ```sh
-gh secret set UNITY_LICENSE --repo morp1e/game305-kanca
-gh secret set UNITY_EMAIL --repo morp1e/game305-kanca
-gh secret set UNITY_PASSWORD --repo morp1e/game305-kanca
+./svc.sh status
+./svc.sh stop
+./svc.sh start
 ```
 
-Gerekli Personal secret'lari: `UNITY_LICENSE`, `UNITY_EMAIL`, `UNITY_PASSWORD`. `.ulf` dosyasinin ham icerigi `UNITY_LICENSE` degeridir. Unity Hub'dan lisansi aldiktan sonra Personal lisansinin yerelde kullanilan koltugunu iade etmek icin Hub'dan cikis yap. GameCI lisans veya hesap sirlarini saklamaz; her Unity test/build adiminda etkinlestirme icin kullanir.
+Runner'ı kaldırmak için önce servisi kaldırın, ardından GitHub'daki kayıtlı runner'ı silin:
 
-## Is akisi
+```sh
+./svc.sh uninstall
+./config.sh remove
+```
 
-`.github/workflows/unity-ci.yml`, `main`, `kilise-sprint3-int` ve `kanca-gelistirme` dallarina push'ta ve bu dallara acilan pull request'lerde calisir. Yalniz `docs/`, `Sanat/`, `art-reference/` veya `vault/` altindaki degisiklikler Unity CI'yi tetiklemez. Repo dallari icinde gelistirme dali `kanca-gelistirme` oldugu icin bu ad filtrede kullanilir.
+Mac uyuyor veya kapalıysa işler kuyrukta bekler; runner çevrimiçi olunca çalışırlar. Self-hosted runner dakikaları ücretsizdir. Makine ve GitHub LFS depolama/bant genişliği kotaları bu maliyet hesabından ayrıdır.
 
-Is akisi metadata checkout'undan sonra LFS nesne kimliklerini listeler ve `.git/lfs` cache'ini geri yukler; ikinci checkout LFS'i etkinlestirerek eksik nesneleri indirir. Bu duzen tekrar kosularda LFS indirme bant genisligini azaltir. Unity `Library` cache'i asset, package ve proje ayarlari hash'i ile Unity surumune gore anahtarlanir.
+## İş akışı
 
-GameCI Test Runner `testMode: all` ile hem EditMode hem PlayMode testlerini calistirir; test raporu her durumda 7 gun saklanan `unity-test-results` artefaktina yuklenir. Testler basariliysa GameCI Builder Ubuntu runner'da `StandaloneLinux64` player build'i alir ve 7 gun saklanan `standalone-linux64` artefaktini olusturur. Build, Build Settings'te etkin sahneleri kullanir. `BuildPlayerCommand` yalniz macOS/WebGL hedeflerini destekliyor; GameCI'nin yerlesik build'i Linux hedefi icin uygundur, bu nedenle koda CI girisi eklenmedi.
+`.github/workflows/unity-ci.yml`, `main`, `kilise-sprint3-int` ve `kanca-gelistirme` dallarına push'ta ve bu dallara açılan pull request'lerde çalışır. Yalnız `docs/`, `Sanat/` veya `art-reference/` altındaki değişiklikler Unity CI'yi tetiklemez. Aynı ref için yeni koşu eskisini iptal eder. Her iş en fazla 120 dakika çalışır.
 
-`ContentPipeline.BuildAllContent` CI'da cagrilmaz. `README.md` kod veya bolum haritasi degisince icerigin Unity'de uretilmesini soyluyor; `docs/build.md` icerik uretimini player build'inden ayri tutuyor. CI, commit'e eklenmis guncel sahne/prefab/asset'leri test eder. Pipeline'i otomatik calistirmak bircok Unity asset'ini CI checkout'inda degistirip test edilen icerigi farkli hale getirebilir.
+İş sırasıyla LFS checkout ve `git lfs pull`, `ContentPipeline.BuildAllContent`, EditMode testleri, PlayMode testleri ve QA smoke testlerini çalıştırır. Push koşularında ayrıca `tools/build-mac.sh mac` ile macOS uygulaması oluşturulur ve ZIP'lenir. Unity çalıştıran her komut `tools/with-unity-slot.sh` üzerinden geçer; böylece bu makinedeki üç Unity slotu sınırı korunur. Test XML'leri, QA çıktıları ve push build ZIP'i `unity-ci-results` artefaktında yedi gün saklanır. Adım özeti XML raporlarındaki passed, failed ve skipped sayılarını gösterir. Test betikleri XML sonuçlarını doğrular; tek izinli Ignore `EnemyPhysicsTests.SwordBlockEmitsBlockedFeedbackWithoutNormalHitEvent` testidir.
 
-Ayni ref icin yeni kosu eskisini iptal eder. Her is Ubuntu'da en fazla 120 dakika calisir. Workflow sadece `main`, `kilise-sprint3-int` ve `kanca-gelistirme` dallarina push alir; pull request hedefleri de bu dallardir.
+BuildAllContent çalışma ağacında üretilen farklar artefakt yüklemesinden sonra temizlenir. Temizlik yalnızca `GITHUB_WORKSPACE` yolu runner'ın `_work` dizininin altındaysa çalışır; burada `git reset --hard` ve `git clean -fd` kullanılır.
 
-## Maliyet
+## Güvenlik
 
-GitHub Free private repo icin dahil compute tutari ayda 12 USD'dir. Standart Ubuntu x64 runner dakikasi 0,006 USD oldugundan yalniz Actions kullaniminda bu yaklasik 2.000 Linux runner dakikasina denk gelir. Dakikalar artik sabit bir kota degil, plana dahil dolar tutarindan dusulur; hesabin diger Actions kullanimi da bu tutari paylasir. Her Unity workflow kosusu test ve build'i tek Ubuntu job'inda sirayla yapar. Iki is paralel calistirilmaz; macOS runner kullanilmaz. Unity import/test/build sureleri gercek kullanimdir, bu nedenle aylik kosu sayisini Actions billing ekranindan izleyin.
-
-GitHub Free Git LFS kotasi ayda 10 GiB depolama ve 10 GiB indirme bant genisligidir. Her LFS indirmesi repo sahibinin bant genisliginden sayilir. Warm LFS cache tekrar indirmeyi azaltir, ancak cache miss veya degisen LFS nesneleri indirme yapar. 10 GiB bant genisligi asilir ve odeme yontemi yoksa LFS o fatura doneminin kalani icin kapanir. Actions artefaktlari Free planda 500 MB, Actions cache'i repo basina 10 GB dahil depolama alanindan yararlanir. Build ve test artefaktlari 7 gun sonra silinir.
+Self-hosted runner özel repoya erişir ve makinede lisanslı Unity kurulumu vardır. Güvenilmeyen kod bu makinede çalıştırılmamalıdır. Fork kaynaklı pull request'ler job koşuluyla çalıştırılmaz; yalnız aynı repodaki pull request'ler runner'a alınır. Pull request workflow'unu değiştiren güvenilmeyen bir değişiklik de incelenmeden birleştirilmemelidir.
 
 ## Sorun giderme
 
-- `No license found`, aktivasyon veya lisans hatalarinda uc secret adini ve degerlerinin dogru Unity hesabina ait oldugunu kontrol et. `UNITY_LICENSE`, `.ulf` dosyasinin dosya adi degil icerigidir.
-- Unity surum hatasinda `ProjectSettings/ProjectVersion.txt` dosyasinin `6000.3.28f1` oldugunu ve o surumun GameCI Docker image listesinde oldugunu kontrol et.
-- Test raporu `unity-test-results` artefaktinda saklanir. Test hatalarinda Actions logunda Unity derleme, test discovery ve NUnit ciktilarini incele.
-- LFS pointer dosyalari Unity'ye geliyorsa cache miss olabilir veya LFS bant genisligi dolmus olabilir. Actions cache durumunu ve GitHub LFS usage ekranini kontrol et.
-- Build artifact'i olusmazsa `StandaloneLinux64` modulu ve Unity build logundaki ilk hata satirini kontrol et. Isle ilgili eski run concurrency nedeniyle iptal edilmis olabilir.
-
-## Resmi kaynaklar
-
-- GameCI [Test Runner](https://game.ci/docs/github/test-runner/) ve [Builder](https://game.ci/docs/github/builder/): Personal lisans env adlari, tum test kipleri, builder Linux hedefi ve Library onbellegi.
-- GameCI [Activation](https://game.ci/docs/github/activation/): Personal lisans dosyasini Unity Hub'da olusturma ve secret'lara kopyalama.
-- GameCI [LFS workflow ornegi](https://game.ci/docs/3/github/getting-started/): LFS nesne listesini cache anahtari olarak kullanma ve `.git/lfs` nesnelerini saklama onerisi.
-- GitHub Docs [Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions), [runner fiyatlari](https://docs.github.com/en/billing/reference/actions-runner-pricing) ve [Git LFS billing](https://docs.github.com/en/billing/concepts/product-billing/git-lfs): dahil compute, runner dakikasi ve LFS kotalari.
+- İş bekliyorsa Mac'in açık ve uyanık olduğunu, ardından runner dizininde `./svc.sh status` çıktısını kontrol edin.
+- Unity bulunamıyorsa `ProjectSettings/ProjectVersion.txt` sürümünün `6000.3.28f1` olduğunu ve Unity Hub kurulumunun `/Applications/Unity/Hub/Editor/6000.3.28f1` altında bulunduğunu doğrulayın.
+- Test XML'leri ve Unity logları `unity-ci-results` artefaktındadır. EditMode, PlayMode ve smoke betikleri başarısız, kararsız veya izin verilmeyen skipped testlerde sıfır dışı çıkar.
+- LFS pointer dosyaları Unity'ye geliyorsa runner'da `git lfs pull` ve Git LFS bant genişliği durumunu kontrol edin.
+- Build ZIP'i yalnız push koşusunda üretilir; `unity-ci-results` artefaktındaki `ci-artifacts/` dizinini inceleyin.
