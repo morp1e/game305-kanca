@@ -35,5 +35,28 @@ namespace Game.Tests.UI
             Object.Destroy(root);
             yield return null;
         }
+
+        [UnityTest]
+        public IEnumerator ReduceFlashingToggleWritesAccessibilityPreference()
+        {
+            PlayerPrefs.DeleteKey(SettingsLogic.ReduceFlashingKey);
+            var root = new GameObject("Settings", typeof(RectTransform));
+            root.SetActive(false);
+            var panel = new GameObject("Panel", typeof(RectTransform));
+            panel.transform.SetParent(root.transform, false);
+            var flashingObject = new GameObject("ReduceFlashing", typeof(RectTransform), typeof(Toggle));
+            flashingObject.transform.SetParent(panel.transform, false);
+            var toggle = flashingObject.GetComponent<Toggle>();
+            var settings = root.AddComponent<SettingsMenu>();
+            typeof(SettingsMenu).GetField("panel", Private).SetValue(settings, panel);
+            typeof(SettingsMenu).GetField("reduceFlashing", Private).SetValue(settings, toggle);
+            root.SetActive(true);
+            yield return null;
+
+            toggle.isOn = true;
+            Assert.That(PlayerPrefs.GetInt("a11y.reduceFlashing", 0), Is.EqualTo(1));
+            Object.Destroy(root);
+            yield return null;
+        }
     }
 }

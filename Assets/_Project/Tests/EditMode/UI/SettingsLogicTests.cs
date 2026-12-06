@@ -1,4 +1,5 @@
 using Game.Settings;
+using Game.UI;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -21,6 +22,19 @@ namespace Game.Tests.UI
             Assert.That(SettingsLogic.LoadFloat(SettingsLogic.MasterKey, 0f), Is.EqualTo(1f));
             SettingsLogic.SaveFloat(SettingsLogic.MusicKey, -0.2f);
             Assert.That(SettingsLogic.LoadFloat(SettingsLogic.MusicKey, 1f), Is.EqualTo(0f));
+        }
+
+        [Test]
+        public void IntegerScaleOptionsAreWholeNumbersThatFitScreen()
+        {
+            var options = IntegerScaleSettings.GetOptions(1920, 1080);
+            CollectionAssert.AreEqual(new[] { 1, 2, 3, 4 }, options);
+            foreach (int scale in options)
+            {
+                Assert.That(IntegerScaleSettings.BaseWidth * scale, Is.LessThanOrEqualTo(1920));
+                Assert.That(IntegerScaleSettings.BaseHeight * scale, Is.LessThanOrEqualTo(1080));
+            }
+            CollectionAssert.AreEqual(new[] { 1, 2 }, IntegerScaleSettings.GetOptions(1280, 720));
         }
 
         [TestCase(0, -1, 4, 3)]

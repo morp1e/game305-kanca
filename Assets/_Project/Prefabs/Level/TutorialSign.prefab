@@ -106,7 +106,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Sa\u011F t\u0131k: kanca"
+  m_text: 'Kanca: {ThrowHook}'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 30d12891cb39d4753a705f40eeeabb37, type: 2}
   m_sharedMaterial: {fileID: -8365544519563543228, guid: 30d12891cb39d4753a705f40eeeabb37, type: 2}
@@ -499,7 +499,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4b4f3d595c73241c38ae75e39487f823, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game.Runtime::Game.Level.TutorialSign
-  message: 'Sag tik: kanca'
+  message: 'Kanca: {ThrowHook}'
   radius: 3.6
   fadeSpeed: 2.6
   label: {fileID: 5382035084966404742}

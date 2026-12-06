@@ -11,6 +11,7 @@ namespace Game.Settings
         public const string ShakeKey = "fx.shake";
         public const string ReducedKey = "fx.reduced";
         public const string FullscreenKey = "display.fullscreen";
+        public const string ReduceFlashingKey = "a11y.reduceFlashing";
 
         public static float ClampVolume(float value) => Mathf.Clamp01(value);
         public static float LoadFloat(string key, float fallback) => PlayerPrefs.GetFloat(key, fallback);

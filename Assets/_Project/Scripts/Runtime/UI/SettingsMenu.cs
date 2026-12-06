@@ -13,6 +13,9 @@ namespace Game.UI
         [SerializeField] Slider master, music, sfx, shake;
         [SerializeField] Toggle reduced, fullscreen;
         [SerializeField] Toggle shakeEnabled;
+        [SerializeField] Toggle reduceFlashing;
+        [SerializeField] IntegerScaleDropdown integerScale;
+        [SerializeField] ControlBindingSettings controlBindings;
         [SerializeField] TMP_Text masterValue, musicValue, sfxValue, shakeValue;
         [SerializeField] Button closeButton;
 
@@ -31,6 +34,7 @@ namespace Game.UI
                 shakeEnabled.onValueChanged.AddListener(SetShakeEnabled);
             }
             if (reduced != null) { reduced.isOn = SettingsLogic.LoadBool(SettingsLogic.ReducedKey, false); reduced.onValueChanged.AddListener(v => { SettingsLogic.SaveBool(SettingsLogic.ReducedKey, v); PlayerPrefs.Save(); }); }
+            if (reduceFlashing != null) { reduceFlashing.isOn = SettingsLogic.LoadBool(SettingsLogic.ReduceFlashingKey, false); reduceFlashing.onValueChanged.AddListener(v => { SettingsLogic.SaveBool(SettingsLogic.ReduceFlashingKey, v); PlayerPrefs.Save(); }); }
             if (fullscreen != null) { fullscreen.isOn = SettingsLogic.LoadBool(SettingsLogic.FullscreenKey, Screen.fullScreen); fullscreen.onValueChanged.AddListener(SetFullscreen); }
             if (fullscreen != null) Screen.fullScreen = fullscreen.isOn;
             if (closeButton != null) closeButton.onClick.AddListener(Close);

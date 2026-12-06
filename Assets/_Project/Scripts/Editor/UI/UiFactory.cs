@@ -259,28 +259,69 @@ namespace Game.Editor.UI
             var root = CreateRect("SettingsMenu", parent);
             Stretch(root);
             var panel = CreateRect("Panel", root);
-            Anchor(panel, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1000f, 820f));
+            Anchor(panel, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1120f, 1020f));
             var settingsPanelImage = panel.gameObject.AddComponent<Image>();
             settingsPanelImage.sprite = LoadSprite(PanelSprite, 6);
             settingsPanelImage.type = Image.Type.Sliced;
             var heading = CreateText("Heading", panel, "AYARLAR", 54f, UiPalette.Text, TextAlignmentOptions.Center);
             Anchor(heading.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -44f), new Vector2(800f, 72f));
-            var masterSlider = CreateSettingSlider(panel, "Ana ses", 260f, out var masterValue);
-            var musicSlider = CreateSettingSlider(panel, "Müzik", 160f, out var musicValue);
-            var sfxSlider = CreateSettingSlider(panel, "Efekt", 60f, out var sfxValue);
-            var shakeSlider = CreateSettingSlider(panel, "Ekran sarsıntısı", -40f, out var shakeValue);
-            var shakeToggle = CreateSettingToggle(panel, "Sarsıntı açık", -100f);
-            var reducedToggle = CreateSettingToggle(panel, "Azaltılmış efekt", -155f);
-            var fullscreenToggle = CreateSettingToggle(panel, "Tam ekran", -210f);
-            var bindings = CreateText("Bindings", panel, "Tuşlar  A/D: yürü   Space: zıpla   Sağ tık: kanca   Sol tık: kılıç   Esc: duraklat\nTuş ataması bu sürümde gösterim amaçlıdır.", 21f, UiPalette.TextDim, TextAlignmentOptions.Center);
-            Anchor(bindings.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -285f), new Vector2(880f, 72f));
-            var close = CreateButton("Close", panel, "Geri", new Vector2(0f, -360f));
+            var masterSlider = CreateSettingSlider(panel, "Ana ses", 365f, out var masterValue);
+            var musicSlider = CreateSettingSlider(panel, "Müzik", 285f, out var musicValue);
+            var sfxSlider = CreateSettingSlider(panel, "Efekt", 205f, out var sfxValue);
+            var shakeSlider = CreateSettingSlider(panel, "Ekran sarsıntısı", 125f, out var shakeValue);
+            var shakeToggle = CreateSettingToggle(panel, "Sarsıntı açık", 70f);
+            var reducedToggle = CreateSettingToggle(panel, "Azaltılmış efekt", 20f);
+            var reduceFlashingToggle = CreateSettingToggle(panel, "Yanıp sönmeyi azalt", -30f);
+            var fullscreenToggle = CreateSettingToggle(panel, "Tam ekran", -80f);
+            var scaleSelector = CreateScaleSelector(panel, -135f);
+            var bindingStatus = CreateText("BindingStatus", panel, "Kontroller", 19f, UiPalette.TextDim, TextAlignmentOptions.Center);
+            Anchor(bindingStatus.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -185f), new Vector2(860f, 34f));
+            var bindingScroll = CreateBindingScroll(panel);
+            var bindings = bindingScroll.content.gameObject.AddComponent<ControlBindingSettings>();
+            Set(bindings, ("content", bindingScroll.content), ("status", bindingStatus));
+            var close = CreateButton("Close", panel, "Geri", new Vector2(0f, -465f));
             var settings = root.gameObject.AddComponent<SettingsMenu>();
             Set(settings, ("panel", panel.gameObject), ("master", masterSlider), ("music", musicSlider), ("sfx", sfxSlider), ("shake", shakeSlider),
-                ("shakeEnabled", shakeToggle), ("reduced", reducedToggle), ("fullscreen", fullscreenToggle), ("masterValue", masterValue), ("musicValue", musicValue),
+                ("shakeEnabled", shakeToggle), ("reduced", reducedToggle), ("reduceFlashing", reduceFlashingToggle), ("fullscreen", fullscreenToggle),
+                ("integerScale", scaleSelector), ("controlBindings", bindings), ("masterValue", masterValue), ("musicValue", musicValue),
                 ("sfxValue", sfxValue), ("shakeValue", shakeValue), ("closeButton", close.button));
             root.gameObject.SetActive(false);
             return settings;
+        }
+
+        static IntegerScaleDropdown CreateScaleSelector(Transform parent, float y)
+        {
+            var row = CreateRect("PixelScale", parent);
+            Anchor(row, new Vector2(0.5f, 0.5f), new Vector2(0f, y), new Vector2(600f, 46f));
+            var title = CreateText("Label", row, "Piksel ölçeği", 25f, UiPalette.Text, TextAlignmentOptions.Left);
+            Anchor(title.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0f), new Vector2(260f, 42f));
+            var previous = CreateButton("Previous", row, "◀", new Vector2(300f, 0f));
+            var scale = CreateText("Value", row, "1x", 23f, UiPalette.Accent, TextAlignmentOptions.Center);
+            Anchor(scale.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(390f, 0f), new Vector2(160f, 42f));
+            var next = CreateButton("Next", row, "▶", new Vector2(500f, 0f));
+            var selector = row.gameObject.AddComponent<IntegerScaleDropdown>();
+            Set(selector, ("previous", previous.button), ("next", next.button), ("label", scale));
+            return selector;
+        }
+
+        static ScrollRect CreateBindingScroll(Transform parent)
+        {
+            var viewport = CreateRect("BindingViewport", parent);
+            Anchor(viewport, new Vector2(0.5f, 0.5f), new Vector2(0f, -325f), new Vector2(900f, 250f));
+            viewport.gameObject.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0.18f);
+            viewport.gameObject.AddComponent<RectMask2D>();
+            var content = CreateRect("BindingRows", viewport);
+            content.anchorMin = new Vector2(0f, 1f); content.anchorMax = new Vector2(1f, 1f);
+            content.pivot = new Vector2(0.5f, 1f); content.anchoredPosition = Vector2.zero; content.sizeDelta = Vector2.zero;
+            var layout = content.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.spacing = 5f; layout.padding = new RectOffset(8, 8, 8, 8);
+            layout.childControlWidth = true; layout.childControlHeight = true; layout.childForceExpandWidth = true; layout.childForceExpandHeight = false;
+            content.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            var scroll = viewport.gameObject.AddComponent<ScrollRect>();
+            scroll.viewport = viewport; scroll.content = content; scroll.horizontal = false; scroll.vertical = true;
+            var follower = viewport.gameObject.AddComponent<ScrollRectSelectionFollower>();
+            Set(follower, ("scrollRect", scroll));
+            return scroll;
         }
 
         static Slider CreateSettingSlider(Transform parent, string label, float y, out TMP_Text value)
