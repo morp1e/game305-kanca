@@ -15,7 +15,7 @@ namespace Game.Editor.Level
         const string ProjectRoot = "Assets/_Project";
         const string PrefabDir = ProjectRoot + "/Prefabs/Environment";
         const string ArtDir = ProjectRoot + "/Art/Environment/Level";
-        const string FontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/Pixelify Sans Bitmap.asset";
+        const string FontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/Pixelify Sans Bitmap 8px.asset";
         const string CratePrefabPath = ProjectRoot + "/Prefabs/Crate.prefab";
         const string SpikePrefabPath = ProjectRoot + "/Prefabs/Hazard_Spikes.prefab";
 
@@ -135,8 +135,8 @@ namespace Game.Editor.Level
         static void BuildTutorialSign(Sprite boardSprite, Sprite postSprite, TMP_FontAsset font)
         {
             if (font == null) throw new System.InvalidOperationException("Tabela için 16 px Pixelify Sans atlası bulunamadı.");
-            const float fontSize = 64f; // 16 px atlası dört kat örnekler.
-            const float textTransformScale = 1f / 16f; // 8 atlas pikseli, 16 PPU'da 1x dünya ölçeği.
+            const float fontSize = 50f; // TMP world text'te 50 pt, 16 PPU'da 8 ekran pikseli üretir.
+            const float textTransformScale = 1f;
             const float minBoardWidth = 3.6f;
             const float maxBoardWidth = 5.5f;
             const float sidePadding = 0.5f;
@@ -152,9 +152,10 @@ namespace Game.Editor.Level
             board.transform.localPosition = new Vector3(0f, 0.8f, 0f);
             SpriteRenderer boardRenderer = board.GetComponent<SpriteRenderer>();
             boardRenderer.sharedMaterial = AssetDatabase.GetBuiltinExtraResource<Material>("Sprites-Default.mat");
+            boardRenderer.color = new Color(0.18f, 0.13f, 0.10f, 1f);
             GameObject shadowObject = new GameObject("MessageShadow");
             shadowObject.transform.SetParent(boardMount.transform, false);
-            shadowObject.transform.localPosition = new Vector3(0.035f, 0.765f, -0.025f);
+            shadowObject.transform.localPosition = new Vector3(1f / 16f, 0.8125f, -0.025f);
             shadowObject.transform.localScale = Vector3.one * textTransformScale;
             TextMeshPro shadow = shadowObject.AddComponent<TextMeshPro>();
             shadow.font = font;
@@ -163,11 +164,11 @@ namespace Game.Editor.Level
             shadow.alignment = TextAlignmentOptions.Center;
             shadow.textWrappingMode = TextWrappingModes.Normal;
             shadow.overflowMode = TextOverflowModes.Overflow;
-            shadow.color = new Color(0.16f, 0.105f, 0.08f, 0.8f);
+            shadow.color = new Color(0.08f, 0.045f, 0.025f, 1f);
             shadow.sortingOrder = 2;
             GameObject labelObject = new GameObject("Message");
             labelObject.transform.SetParent(boardMount.transform, false);
-            labelObject.transform.localPosition = new Vector3(0f, 0.8f, -0.02f);
+            labelObject.transform.localPosition = new Vector3(0f, 0.8125f, -0.02f);
             labelObject.transform.localScale = Vector3.one * textTransformScale;
             TextMeshPro label = labelObject.AddComponent<TextMeshPro>();
             label.font = font;
@@ -176,7 +177,7 @@ namespace Game.Editor.Level
             label.alignment = TextAlignmentOptions.Center;
             label.textWrappingMode = TextWrappingModes.Normal;
             label.overflowMode = TextOverflowModes.Overflow;
-            label.color = new Color(0.22f, 0.16f, 0.15f);
+            label.color = new Color(0.96f, 0.88f, 0.70f, 1f);
             label.text = "Kanca: {ThrowHook}";
             label.sortingOrder = 3;
 
@@ -184,7 +185,7 @@ namespace Game.Editor.Level
             // Size for the longest known message so runtime text still fits in at most two rows.
             float boardWidth = maxBoardWidth;
             board.transform.localScale = new Vector3(boardWidth, 1.55f, 1f);
-            Vector2 textBounds = new Vector2((boardWidth - sidePadding) / textTransformScale, 20f);
+            Vector2 textBounds = new Vector2((boardWidth - sidePadding) / textTransformScale, 1.25f / textTransformScale);
             label.rectTransform.sizeDelta = textBounds;
             shadow.rectTransform.sizeDelta = textBounds;
             TutorialSign sign = root.AddComponent<TutorialSign>();

@@ -20,7 +20,7 @@ Story cue öncelikleri: boss yenilgisi 100, ikinci evre 90, boss girişi 80, Bru
 
 ## Fabrika ve bağlantı
 
-Unity menüsünden **Tools > Kanca > Anlati Verisini Kur** çalıştırılır. Fabrika `SwordLines.asset` ve `Resources/Story/ChurchStory.asset` dosyalarını Unity API ile oluşturur/günceller. Altyazı ve tabela Pixelify Sans Bitmap 16px RASTER atlasını kullanır; altyazı 48px ile 3 kat örneklenir. Ölçüler, süre ve grup beklemeleri `SwordLines.asset` içindeki ayarlardadır. İçerik hattında çağrı zaten kayıtlıdır:
+Unity menüsünden **Tools > Kanca > Anlati Verisini Kur** çalıştırılır. Fabrika `SwordLines.asset` ve `Resources/Story/ChurchStory.asset` dosyalarını Unity API ile oluşturur/günceller. Altyazı ve tabelalar ayrı 8 px Pixelify Sans hinted raster atlasını kullanır; altyazı 1920x1080 canvas'taki 32 referans biriminde, tabela 16 PPU'da 8 ekran pikseli üreten TMP dünya boyutunda çizilir. Her iki atlas Point filtrelidir ve mipmapsizdir. Ölçüler, süre ve grup beklemeleri `SwordLines.asset` içindeki ayarlardadır. İçerik hattında çağrı zaten kayıtlıdır:
 
 ```csharp
 Step("Anlatı verisi", StoryDataFactory.BuildStoryData);
