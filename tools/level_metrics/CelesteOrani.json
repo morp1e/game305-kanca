@@ -20,7 +20,7 @@
     "wall_slide_time": 1.2,
     "wall_jump_check_dist": 0.625,
     "capsule_width": 0.8,
-    "capsule_height": 1.8,
+    "capsule_height": 1.9,
     "fixed_delta_time": 0.0199999929138322,
     "hook_range": 8.0,
     "pull_speed": 30.0,
@@ -35,8 +35,8 @@
     "over_speed_decel": 33.333332,
     "hook_cooldown": 0.2
   },
-  "visual_height": 2.5,
+  "visual_height": 3.0,
   "view_width": 30.0,
   "view_height": 16.875,
-  "collider_height": 1.8
+  "collider_height": 1.9
 }

@@ -26,15 +26,16 @@ namespace Game.Hook
             HookAimPattern.Dashed, HookAimPattern.Dotted, HookAimPattern.Dashed
         };
         public Sprite[] icons = new Sprite[6];
-        public Color lineColor = Color.yellow;
+        public Color lineColor = new Color(0.9f, 0.96f, 1f, 1f);
+        public Color lineOutlineColor = new Color(0.035f, 0.025f, 0.07f, 1f);
         [Min(0f)] public float pointerActivitySeconds = 0.6f;
         [Min(0f)] public float fadeSeconds = 0.16f;
         [Range(0f, 1f)] public float aimAlpha = 0.42f;
-        [Min(1)] public int textureWidth = 8;
+        [Min(1)] public int textureWidth = 4;
         [Min(1)] public int dashLength = 4;
-        [Min(1)] public int dotLength = 1;
-        [Min(0.001f)] public float lineWidth = 1f / 16f;
-        [Range(0f, 1f)] public float lineEndWidthMultiplier = 0.25f;
+        [Min(1)] public int dotLength = 2;
+        [Min(0.001f)] public float lineWidth = 2f / 16f;
+        [Range(0f, 1f)] public float lineEndWidthMultiplier = 0.5f;
         [Min(0f)] public float lockFlashSeconds = 0.12f;
         public Color lockFlashColor = Color.white;
         public string aimAlwaysPreferenceKey = "ui.aimAlways";

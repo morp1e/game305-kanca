@@ -6,6 +6,7 @@ using Game.Input;
 using Game.Player;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
+using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
@@ -39,12 +40,13 @@ namespace Game.Tests
             SceneManager.SetActiveScene(levelScene);
             yield return new WaitForFixedUpdate();
 
-            PlayerMotor motor = Object.FindAnyObjectByType<PlayerMotor>();
+            PlayerMotor motor = FindInLevelScene<PlayerMotor>();
             Assert.That(motor, Is.Not.Null);
             PlayerHealth health = motor.GetComponent<PlayerHealth>();
             RespawnController respawn = motor.GetComponent<RespawnController>();
             Rigidbody2D body = motor.GetComponent<Rigidbody2D>();
-            Camera camera = Camera.main != null ? Camera.main : Object.FindAnyObjectByType<Camera>();
+            Camera camera = FindInLevelScene<Camera>();
+            AssertCameraTracksPlayer(camera, motor);
             PlayerInputReader input = motor.GetComponent<PlayerInputReader>();
             Assert.That(input, Is.Not.Null);
             float initialHealth = health.CurrentHealth;
@@ -104,19 +106,20 @@ namespace Game.Tests
             SceneManager.SetActiveScene(levelScene);
             yield return new WaitForFixedUpdate();
 
-            PlayerMotor motor = Object.FindAnyObjectByType<PlayerMotor>();
+            PlayerMotor motor = FindInLevelScene<PlayerMotor>();
             Assert.That(motor, Is.Not.Null, "Level_01 gerçek PlayerMotor bulunamadı.");
             PlayerHealth health = motor.GetComponent<PlayerHealth>();
             RespawnController respawn = motor.GetComponent<RespawnController>();
             Rigidbody2D body = motor.GetComponent<Rigidbody2D>();
-            Camera camera = Camera.main != null ? Camera.main : Object.FindAnyObjectByType<Camera>();
+            Camera camera = FindInLevelScene<Camera>();
             Assert.That(health, Is.Not.Null);
             Assert.That(respawn, Is.Not.Null);
             Assert.That(body, Is.Not.Null);
             Assert.That(camera, Is.Not.Null);
+            AssertCameraTracksPlayer(camera, motor);
 
-            HazardRespawnZone zone = Object.FindAnyObjectByType<HazardRespawnZone>();
-            Hazard hazard = Object.FindAnyObjectByType<Hazard>();
+            HazardRespawnZone zone = FindInLevelScene<HazardRespawnZone>();
+            Hazard hazard = FindInLevelScene<Hazard>();
             Assert.That(zone, Is.Not.Null, "Level_01 HazardRespawnZone bulunamadı.");
             Assert.That(hazard, Is.Not.Null, "Level_01 spike Hazard bulunamadı.");
             LogContext("başlangıç", motor, respawn, camera);
@@ -174,6 +177,26 @@ namespace Game.Tests
             Assert.That(hazard.GetComponent<Collider2D>().bounds.Contains(motor.transform.position), Is.False,
                 "Oyuncu spike alanından gerçek dönüşten sonra çıkmış olmalı.");
             Assert.That(Time.time - returnStarted, Is.GreaterThanOrEqualTo(.5f));
+        }
+
+        T FindInLevelScene<T>() where T : Component
+        {
+            foreach (GameObject root in levelScene.GetRootGameObjects())
+            {
+                T component = root.GetComponentInChildren<T>();
+                if (component != null) return component;
+            }
+            return null;
+        }
+
+        void AssertCameraTracksPlayer(Camera camera, PlayerMotor motor)
+        {
+            Assert.That(camera, Is.Not.Null, "Level_01 ana kamera bulunamadı.");
+            Assert.That(camera.CompareTag("MainCamera"), Is.True, "Level_01 ana kamera seçilmedi.");
+            CinemachineCamera followCamera = FindInLevelScene<CinemachineCamera>();
+            Assert.That(followCamera, Is.Not.Null, "Level_01 takip kamerası bulunamadı.");
+            Assert.That(followCamera.Follow, Is.EqualTo(motor.transform),
+                "Level_01 takip kamerası seçilen sahne Player'ını izlemiyor.");
         }
 
         static void Place(Rigidbody2D body, Vector3 position)

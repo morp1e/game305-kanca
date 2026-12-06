@@ -17,6 +17,7 @@ namespace Game.Player
         [SerializeField] SpriteSocketSet socketSet;
         [SerializeField] Transform shoulderAimSocket;
         [SerializeField, Tooltip("Animasyonlu gövde seti atanmışsa kanca el ucuna tuning ofsetini uygula.")] bool useHookHandOffset;
+        PlayerMotor motor;
 
         float? swordOverride;
         float hookAngle;
@@ -33,12 +34,15 @@ namespace Game.Player
 
         void Update()
         {
+            if (motor == null) motor = GetComponentInParent<PlayerMotor>();
             ApplyCurrentSpriteSockets();
             if (tuning == null || input == null || aimCamera == null || hookArmPivot == null || swordArmPivot == null) return;
             Vector2 cursor = input.PointerWorld(aimCamera);
             Vector2 center = aimCenter != null ? (Vector2)aimCenter.position :
                 bodySprite != null ? (Vector2)bodySprite.position : (Vector2)transform.position;
-            Facing = ArmAimMath.Facing(center, cursor, tuning.facingDeadZone, Facing);
+            int aimFacing = ArmAimMath.Facing(center, cursor, tuning.facingDeadZone, Facing);
+            Facing = ResolveFacing(aimFacing, motor != null && motor.IsWallSliding,
+                motor != null ? motor.WallSlideDirection : 0);
             SpriteRenderer bodyRenderer = bodySprite != null ? bodySprite.GetComponent<SpriteRenderer>() : null;
             int sourceFrame = bodyRenderer != null && bodyRenderer.sprite != null &&
                 PlayerAnimDriver.TrySourceFrameIndex(bodyRenderer.sprite.name, out int parsedFrame) ? parsedFrame : -1;
@@ -102,6 +106,9 @@ namespace Game.Player
             SetSorting();
             SortBlade(swordResting ? (float?)null : swordWorld);
         }
+
+        public static int ResolveFacing(int aimFacing, bool isWallSliding, int wallDirection) =>
+            isWallSliding && wallDirection != 0 ? (wallDirection < 0 ? -1 : 1) : (aimFacing < 0 ? -1 : 1);
 
         void LateUpdate()
         {

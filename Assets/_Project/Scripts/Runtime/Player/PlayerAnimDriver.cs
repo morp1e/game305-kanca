@@ -35,6 +35,7 @@ namespace Game.Player
         float visualLeanVelocity;
         float visualStretchVelocity;
         float visualStretch;
+        float runStartRemaining;
         float baseLean;
         public Vector3 PullScaleMultiplier { get; private set; } = Vector3.one;
         bool dead;
@@ -86,6 +87,7 @@ namespace Game.Player
             {
                 case HookState.Stuck: return "pull_hold";
                 case HookState.Pulling: return "pull";
+                case HookState.Launch: return "air";
                 default: return null;
             }
         }
@@ -110,6 +112,7 @@ namespace Game.Player
             landRemaining = 0f;
             hasBeenAirborne = false;
             pullReleaseRemaining = 0f;
+            runStartRemaining = 0f;
             ClearAttack();
             ActiveClipName = null;
             Play("idle");
@@ -313,6 +316,17 @@ namespace Game.Player
                 VisualPoseUpdated?.Invoke();
                 return;
             }
+            if (clip == "run")
+            {
+                if (runStartRemaining <= 0f && ActiveClipName == "idle")
+                    runStartRemaining = animPlayer.GetClipDuration("run_start");
+                if (runStartRemaining > 0f)
+                {
+                    clip = "run_start";
+                    runStartRemaining = Mathf.Max(0f, runStartRemaining - Time.deltaTime);
+                }
+            }
+            else runStartRemaining = 0f;
             Play(clip);
             VisualPoseUpdated?.Invoke();
         }

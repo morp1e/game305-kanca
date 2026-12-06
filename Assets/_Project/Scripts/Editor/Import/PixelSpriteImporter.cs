@@ -15,6 +15,7 @@ namespace Game.Editor.Import
         const string ProjectPixelRoot = "Assets/_Project/Art/Pixel/";
         const string ProjectPropsRoot = "Assets/_Project/Art/Props/";
         const string ProjectWalkerArtRoot = "Assets/_Project/Art/Enemies/Walker/";
+        const string ProjectJohnArtRoot = "Assets/_Project/Art/Characters/John/";
         const string ChurchDerivedRoot = "Assets/ThirdParty/GothicVania/church/environment/derived/";
 
         [Serializable]
@@ -73,7 +74,8 @@ namespace Game.Editor.Import
         static bool IsPixelPath(string path) => path.StartsWith(ThirdPartyRoot, StringComparison.OrdinalIgnoreCase)
             || path.StartsWith(ProjectPixelRoot, StringComparison.OrdinalIgnoreCase)
             || path.StartsWith(ProjectPropsRoot, StringComparison.OrdinalIgnoreCase)
-            || path.StartsWith(ProjectWalkerArtRoot, StringComparison.OrdinalIgnoreCase);
+            || path.StartsWith(ProjectWalkerArtRoot, StringComparison.OrdinalIgnoreCase)
+            || path.StartsWith(ProjectJohnArtRoot, StringComparison.OrdinalIgnoreCase);
 
         public static bool ShouldProcessPixelTexture(string path)
         {
@@ -220,7 +222,8 @@ namespace Game.Editor.Import
                 if (importer == null || importer.GetType().FullName != "UnityEditor.U2D.Aseprite.AsepriteImporter") continue;
                 bool tiledProp = IsPropTiled(path);
                 TextureWrapMode wrap = tiledProp ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
-                bool pivotChanged = HasBottomCenterPivotChanges(importer);
+                bool preserveAuthoredPivots = HasAuthoredPivotSidecar(path);
+                bool pivotChanged = !preserveAuthoredPivots && HasBottomCenterPivotChanges(importer);
                 float defaultPpu = DefaultPixelsPerUnit(path);
                 bool changed = (float)GetProperty(importer, "spritePixelsPerUnit") != defaultPpu
                     || (FilterMode)GetProperty(importer, "filterMode") != FilterMode.Point
@@ -237,7 +240,7 @@ namespace Game.Editor.Import
                 SetProperty(importer, "mipmapEnabled", false);
                 SetProperty(importer, "wrapModeU", wrap);
                 SetProperty(importer, "wrapModeV", wrap);
-                ConfigureBottomCenterPivots(importer);
+                if (!preserveAuthoredPivots) ConfigureBottomCenterPivots(importer);
                 SetUncompressedPlatformSettings(importer);
                 importer.SaveAndReimport();
             }
@@ -248,6 +251,15 @@ namespace Game.Editor.Import
 
         static float DefaultPixelsPerUnit(string path) =>
             path.StartsWith(ThirdPartyRoot, StringComparison.OrdinalIgnoreCase) ? 24f : 16f;
+
+        static bool HasAuthoredPivotSidecar(string path)
+        {
+            if (!path.StartsWith(ProjectJohnArtRoot + "v2/", StringComparison.OrdinalIgnoreCase)) return false;
+            string sidecarPath = SpriteSheetSidecar.ResolvePath(path);
+            return File.Exists(sidecarPath)
+                && SpriteSheetSidecar.TryParse(File.ReadAllText(sidecarPath), out SpriteSheetSidecar sidecar)
+                && (sidecar.pivot[1] != 0f || sidecar.framePivots != null && sidecar.framePivots.Length > 0);
+        }
 
         static void SetPixelSettings(TextureImporter importer, SpriteMeshType meshType, SpriteAlignment alignment, Vector2 pivot)
         {

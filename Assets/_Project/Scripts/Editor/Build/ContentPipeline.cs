@@ -7,6 +7,7 @@ using Game.Editor.Sandbox;
 using Game.Editor.UI;
 using Game.Hook;
 using Game.Player;
+using Game.Visual;
 using Game.VFX;
 using UnityEditor;
 using UnityEngine;
@@ -36,6 +37,7 @@ namespace Game.Editor.Build
             Step("Oyuncu aurası", Game.Editor.VFX.PlayerAuraFactory.Build);
             Step("Kanca ve kılıç görselleri", Game.Editor.Visual.PropsVisualFactory.Build);
             Step("Oyuncu canı", PlayerHealthSetup.Apply);
+            Step("John sprite soketleri", BindPlayerSockets);
             Step("Arayüz ve sahne akışı", UiFactory.BuildAll);
             Step("Nero diyalog arayüzü", UiArtFactory.BuildAll);
             Step("Anlatı verisi", Game.Editor.Story.StoryDataFactory.BuildStoryData);
@@ -61,6 +63,52 @@ namespace Game.Editor.Build
             Step("Post FX profili", Game.Editor.Rendering.PostFxFactory.Build);
             AssetDatabase.SaveAssets();
             Debug.Log("[ContentPipeline] Tüm içerik kuruldu.");
+        }
+
+        public static void BindPlayerSockets()
+        {
+            SpriteSocketSet set = Game.Editor.Visual.SpriteSocketSetImporter.ImportJsonToAsset();
+            BindPlayerSockets("Assets/_Project/Prefabs/Player.prefab", set);
+            BindPlayerSockets("Assets/_Project/Prefabs/PlayerRig.prefab", set);
+        }
+
+        static void BindPlayerSockets(string path, SpriteSocketSet set)
+        {
+            GameObject prefab = PrefabUtility.LoadPrefabContents(path);
+            try
+            {
+                PlayerArmRig rig = prefab.GetComponentInChildren<PlayerArmRig>(true);
+                PlayerAnimDriver driver = rig != null ? rig.GetComponentInChildren<PlayerAnimDriver>(true) : null;
+                if (rig == null || driver == null)
+                    throw new System.InvalidOperationException(path + " içinde PlayerArmRig/PlayerAnimDriver bulunamadı.");
+
+                Transform shoulder = rig.transform.Find("AimShoulderSocket");
+                bool changed = false;
+                if (shoulder == null)
+                {
+                    shoulder = new GameObject("AimShoulderSocket").transform;
+                    shoulder.SetParent(rig.transform, false);
+                    changed = true;
+                }
+
+                changed |= SetReference(rig, "socketSet", set);
+                changed |= SetReference(rig, "shoulderAimSocket", shoulder);
+                changed |= SetReference(driver, "socketSet", set);
+                if (changed) PrefabUtility.SaveAsPrefabAsset(prefab, path);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(prefab); }
+        }
+
+        static bool SetReference(UnityEngine.Object target, string name, UnityEngine.Object value)
+        {
+            var serialized = new SerializedObject(target);
+            SerializedProperty property = serialized.FindProperty(name);
+            if (property == null)
+                throw new System.InvalidOperationException(target.name + " alanı bulunamadı: " + name);
+            if (property.objectReferenceValue == value) return false;
+            property.objectReferenceValue = value;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            return true;
         }
 
         static void ConfigurePullVisualTuning()

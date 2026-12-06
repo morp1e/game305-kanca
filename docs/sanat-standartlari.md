@@ -30,7 +30,7 @@ Oyuncu her an şunu ayırt edebilmeli: **neye basabilirim, neye kancalanabilirim
 
 ---
 
-## 2. Ölçü sistemi (v0.5, 2026-12-03)
+## 2. Ölçü sistemi (v0.7, 2026-12-06)
 
 Bu bölüm stüdyonun bağlayıcı ölçü standardıdır. Sayılar kaynaklı araştırmaya ve oyunun kendi ölçümüne dayanır; gerekçe tablonun altında.
 
@@ -41,17 +41,22 @@ Bu bölüm stüdyonun bağlayıcı ölçü standardıdır. Sayılar kaynaklı ar
 | Görünen dünya | 30 × 16,875 karo, her en-boy oranında aynı (Pixel Perfect Camera, Upscale Render Texture, letterbox/pillarbox) |
 | 1 karo | 16×16 px = 1 birim, PPU 16 |
 | Piksel yoğunluğu | Bütün oynanış sprite'ları PPU 16; tek piksel boyu |
-| Oyuncu (John) görsel boyu | 40 px (2,5 karo; ekran yüksekliğinin %14,8'i) |
-| Oyuncu çarpışma kutusu | 1,8 birim yükseklik (görselin %72'si); vuruş kutusu savaş paketinde görsel gövdenin %85-90'ına çekilir |
-| İnsan boyutlu düşman | Oyuncu boyunun ±%15'i (34-46 px) |
-| İri düşman | 1,1-1,6 oyuncu boyu (44-64 px) |
-| Boss | 1,6-3 oyuncu boyu (64-120 px) |
+| Oyuncu (John) görsel boyu | 48 px (3 karo, ±2 px; ekran yüksekliğinin %17,8'i) |
+| Oyuncu çarpışma kutusu | 0,8 × 1,9 karo, ayak hizası sabit (yükseklik görselin %63,3'ü) |
+| İnsan boyutlu düşman | 40-52 px |
+| İri düşman | 48-64 px |
+| Boss | Oyuncunun en az 1,6 katı (en az 77 px); hedef 80-96 px |
+| Kamera kadrajı | 480 × 270 sabit; 48 px John ekran yüksekliğinin %17,8'i |
 
 **Kesirli ölçek yok.** Piksel sprite'ların transformu oynanışta ölçeklenmez (yalnız yön aynalaması ±1). Esneme/sıkışma hissi çizilmiş pozla, tozla, kamerayla verilir. Sanat hiçbir zaman büyütülerek teslim edilmez; küçültme yalnız yüksek çözünürlüklü çizimden, paletle ve alfa 0/255 ile yapılır.
 
-**Animasyon boyu sabit.** Hareket döngülerinde (idle, run, jump, fall, wall_slide, kanca pozları, hurt) bir karenin opak yüksekliği idle'ı 2 pikselden fazla geçmez; ayak tabanı aynı satırdadır. Bunu EditMode testi kilitler.
+**Animasyon boyu sabit.** John'un idle opak yüksekliği 48 px (±2 px) hedefine uyar. Hareket döngülerinde (run, jump, fall, wall_slide, kanca pozları, hurt) opak yükseklik idle'dan en fazla 2 px fazla olabilir; ayak tabanı aynı satırda kalır. Bunu EditMode testi kilitler.
 
-**Gerekçe.**
+**Dış çizgi.** Her karakter kendi palet rampasının en koyu tonunu kullanır. Karakter setinin tamamında tek bir dış çizgi rengi bulunur; John için `#0e071b`. Dış çizgi hiçbir dolgu renginden açık olmaz ve arka plan moruna düşmez. Önceki `#1a0c20` zorunluluğu kaldırılmıştır.
+
+**v0.5 tarihçesi (2026-12-03).** Önceki standart John'u 40 px (2,5 karo), collider'ı 0,8 × 1,8 karo, insan düşmanlarını 34-46 px, iri düşmanları 44-64 px ve bossları 64-120 px tanımlıyordu. Bu değerler v0.7 için geçerli değildir; v0.5 karar kaydı olarak korunur.
+
+**v0.5 gerekçesi (tarihçe).**
 - John 40 px çizilmişti; sheet üretiminde 1,25 kat en yakın komşu büyütmesiyle 50 px'e çıkarılmıştı. Bu, her dört pikselden birini çift çizer ve karolarla piksel boyunu ayırır (amatör görünümün klasik işareti). 50 px'te John 3,1 karoydu ve bölümdeki tavan açıklıklarının %43'ü 5 karo veya altındaydı; 20 noktada görsel tavana taşıyordu.
 - Karo setinin kendi karakteri (GothicVania Church) 16 px karoda yaklaşık 36 px'tir (2,25 karo). Celeste'de oyuncu kutusu 8 px karoda 11 px'tir.
 - Karoyu büyütmek karakterin ekrandaki payını değiştirmez; kamerayı 640×360'a açmak arka planların yeniden üretilmesini gerektirir. Doğrudan çözüm karakteri doğal çözünürlüğüne döndürmektir.
@@ -117,7 +122,7 @@ Kilise sprint 2 ekip setlerinde ortak kare 64×64 px, PPU 16, pivot alt-ortadır
 
 | Oyun seti | Tasarım kaynağı | Hedef gövde boyu | Hizalama ve klipler |
 |---|---|---:|---|
-| Player, John | Ekip çizimi `char.png` ve kanca çekiş şeridi | 40 px (doğal) | 64×64 kare, 16 PPU, alt-orta pivot. 40 px kareler kaynaktan yeniden örneklenmeden kopyalanır; yüksek çözünürlüklü şeritler yalnız küçültülerek 40 px'e indirilir; büyütme yok, runtime visualScale 1 kalır. Ayaklar Player collider tabanında. `idle`, `run`, `jump`, `fall`, `land`, `wall_slide`, `hurt`, `death`, `pull_hold`, `pull`, `pull_release`. Görsel set varken kol rig'i gizlenir. |
+| Player, John | Ekip çizimi `char.png` ve kanca çekiş şeridi | 48 px (v0.7 hedefi, ±2 px) | 64×64 kare, 16 PPU, alt-orta pivot. Opak gövde 48±2 px; runtime visualScale 1 kalır. Ayaklar Player collider tabanında. `idle`, `run`, `jump`, `fall`, `land`, `wall_slide`, `hurt`, `death`, `pull_hold`, `pull`, `pull_release`. Görsel set varken kol rig'i gizlenir. Çizim ve soketler ayrı sanat oturumunda yenilenecek. |
 | Flyer, Banshee | Ekip çizimi `enemy2.png` | yaklaşık 48 px | Uçuşta gövde merkezi Flyer collider merkeziyle hizalanır. `idle`, `fly`, `windup`, `attack`, `recover`, `hurt`, `death`. |
 | Spitter, Kan Muridi | Ekip çizimi `enemy1.png` içindeki Lazzaro tasarımı | yaklaşık 44 px | Ayaklar Spitter collider tabanında. `idle`, `windup`, `attack`, `recover`, `hurt`, `death`; `walk` klibi idle döngüsünü kullanır. Kan küresi ayrı üç karelik sprite setidir. |
 | Brute, Warrior | Onaylı özgün `Sanat/Warrior/warrior.aseprite` ve ölçüm tabloları | 48 px gövde, 96×96 px kare | 16 PPU, Point, sıkıştırmasız, alt-orta pivot ve ayak satırı 95. `idle` 8 fps, diğer klipler 12 fps; `attack` olay karesi klibin 2. karesidir. Kalkan merkezi kareye göre değişir; konumlar `olcum.json` içindedir. |
@@ -236,7 +241,7 @@ Boss'un saldırıları ve süreleri `docs/boss-zincirli-bekci.md` belgesinde. G�
 - Boss'un her saldırısı kendi `windup` / `attack` / `recover` üçlüsünü ister. Tag adları saldırı listesi kesinleşince verilecek. *(geçici)*
 - `stagger` gerekir: kalkanı sökülen boss sendeler.
 - Kalkanın gevşek hali oyunda şu an renk değişimiyle (sarı) gösteriliyor.
-- **Boyut:** standart boss boyu 3-6 kare (48-96 px); boss belgesi 48×48 hedefliyor. Yer tutucu boss bundan çok büyük (yaklaşık 144 px). Son boyut boyama evresinde kesinleşecek. *(geçici)*
+- **Boyut:** boss oyuncunun en az 1,6 katı (John için en az 77 px); v0.7 hedefi 80-96 px. Yer tutucu boss bundan çok büyük (yaklaşık 144 px). Kalkanlı Ağır'ın mevcut 62-64 px seti yeniden çizim sanat oturumunda hedefe taşınacak.
 
 #### Kalkanlı Ağır görsel seti
 
@@ -417,6 +422,7 @@ Her sayfanın köşesine bölüm adını, sürümünü ve tarihi yazın. Fotoğr
 
 ### 9.1 Diken ve kule demiri
 
+- Tehlike rengi sabit bir ailedir: pas kırmızısı ve koyu kızıl vurgu (`#A63D35`, `#6D2730`). Bu aile diken ve ölümcül tehlike kenarlarında kullanılır; checkpoint yeşili ve kanca işaretleri bu renge dahil değildir.
 - Dikenler güvenli taş zeminden güçlü siluetle ayrılır: koyu metal taban şeridi, açık çelik uçlar ve uç dibinde ölçülü pas kırmızısı kullanılır. Sprite 16×16 px ve 16 PPU'dur; tehlike collider'ı görselden bağımsız kalır.
 - Diken dizisinin altındaki koyu taban çizgisi tehlike sınırını uzaktan belirtir. Uçların açık tonu arka plan ve güvenli zeminden gri tonlamada da ayrılmalıdır.
-- Kuledeki açık `X` blokları çöken veya tek yönlü platform değil, kancayı geri döndüren `NonHookable` demir yüzeyleridir. Görsel koyu ahşap kiriş ve demir kafes kullanır; açık üst kenar iniş yüzünü gösterir. Görsel overlay yalnız `NonHookable` Tilemap'ini örter, harita hücrelerini, kanca kuralını ve collider'ları değiştirmez.
+- Kuledeki `X` blokları çöken veya tek yönlü platform değil, kancayı geri döndüren `NonHookable` demir yüzeyleridir. Görsel koyu ahşap kiriş ve soğuk çelik çapraz kafes kullanır; açık üst kenar iniş yüzünü gösterir. Kancalanabilir taşta seyrek mavi-gri halka/perçin işareti kullanılır. Görsel overlay yalnız ilgili Tilemap'leri örter, harita hücrelerini, kanca kuralını ve collider'ları değiştirmez.

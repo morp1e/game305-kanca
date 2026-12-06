@@ -18,11 +18,11 @@ namespace Game.Feedback
         [SerializeField, Tooltip("Sprite'ın piksel başına birim ölçeği. Ö")]
         float pixelsPerUnit = 16f;
         [SerializeField, Tooltip("Zincirin bir bağlantı yüksekliğindeki kalınlığı, birim. Ö")]
-        float width = 6f / 16f;
+        float width = 8f / 16f;
         [SerializeField, Tooltip("Kanca başının çizim sırasına eklenecek değer. Ö")]
         int sortingOrderOffset;
         [SerializeField, Tooltip("Zincir sprite'ının rengi. Ö")]
-        Color tint = Color.white;
+        Color tint = new Color(0.92f, 0.96f, 1f, 1f);
         [SerializeField, Tooltip("Kullanılacak zincir SpriteRenderer. Boşsa çocuk nesne oluşturulur. Ö")]
         SpriteRenderer chainRenderer;
         [SerializeField, Tooltip("Halka periyodu, piksel. Halkalar bu aralıkla tek tek dizilir. Ö")]
@@ -49,6 +49,8 @@ namespace Game.Feedback
         readonly System.Collections.Generic.List<SpriteRenderer> links = new System.Collections.Generic.List<SpriteRenderer>();
         SpriteRenderer bodyRenderer;
         SpriteRenderer headRenderer;
+        Material highlightMaterial;
+        readonly System.Collections.Generic.List<SpriteRenderer> linkHighlights = new System.Collections.Generic.List<SpriteRenderer>();
 
         /// <summary>Son yenilemede görünen halka sayısı (test ve QA için).</summary>
         public int VisibleLinkCount { get; private set; }
@@ -75,6 +77,7 @@ namespace Game.Feedback
         {
             DestroyGenerated(generatedSprite);
             DestroyGenerated(generatedTexture);
+            DestroyGenerated(highlightMaterial);
         }
 
         // Edit modunda gecikmeli Destroy çalışmaz, testlerde sızıntı olmasın.
@@ -138,8 +141,14 @@ namespace Game.Feedback
                 float angle = tangent.sqrMagnitude > 1e-8f ? Mathf.Atan2(tangent.y, tangent.x) * Mathf.Rad2Deg : 0f;
                 SpriteRenderer link = links[i];
                 link.transform.SetPositionAndRotation(point, Quaternion.Euler(0f, 0f, angle));
+                float spriteHeight = link.sprite != null ? Mathf.Max(0.01f, link.sprite.bounds.size.y) : 0.3125f;
+                link.transform.localScale = new Vector3(1f, width / spriteHeight, 1f);
                 link.enabled = true;
                 link.color = tint;
+                SpriteRenderer highlight = linkHighlights[i];
+                highlight.transform.SetPositionAndRotation(point, Quaternion.Euler(0f, 0f, angle));
+                highlight.transform.localScale = link.transform.localScale * 1.35f;
+                highlight.enabled = true;
             }
             HideLinks(count);
             VisibleLinkCount = count;
@@ -192,13 +201,32 @@ namespace Game.Feedback
                 renderer.drawMode = SpriteDrawMode.Simple;
                 renderer.enabled = false;
                 links.Add(renderer);
+
+                var highlightObject = new GameObject("LinkHighlight" + linkHighlights.Count);
+                highlightObject.transform.SetParent(linkRoot, false);
+                var highlight = highlightObject.AddComponent<SpriteRenderer>();
+                highlight.sprite = renderer.sprite;
+                highlight.sortingLayerID = renderer.sortingLayerID;
+                highlight.sortingOrder = renderer.sortingOrder - 1;
+                Shader shader = Shader.Find("Game/VFX/WhiteSpriteFlash");
+                if (shader != null)
+                {
+                    if (highlightMaterial == null) highlightMaterial = new Material(shader) { name = "GrappleChainHighlightRuntime" };
+                    highlight.sharedMaterial = highlightMaterial;
+                }
+                highlight.color = new Color(0.72f, 0.82f, 0.96f, 1f);
+                highlight.enabled = false;
+                linkHighlights.Add(highlight);
             }
         }
 
         void HideLinks(int fromIndex)
         {
             for (int i = fromIndex; i < links.Count; i++)
+            {
                 if (links[i] != null) links[i].enabled = false;
+                if (linkHighlights[i] != null) linkHighlights[i].enabled = false;
+            }
             if (fromIndex == 0) VisibleLinkCount = 0;
         }
 
@@ -337,6 +365,11 @@ namespace Game.Feedback
                 links[i].sortingLayerID = chainRenderer.sortingLayerID;
                 links[i].sortingOrder = chainRenderer.sortingOrder;
                 links[i].sharedMaterial = chainRenderer.sharedMaterial;
+                if (i < linkHighlights.Count && linkHighlights[i] != null)
+                {
+                    linkHighlights[i].sortingLayerID = chainRenderer.sortingLayerID;
+                    linkHighlights[i].sortingOrder = links[i].sortingOrder - 1;
+                }
             }
         }
 

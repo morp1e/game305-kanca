@@ -67,5 +67,18 @@ MonoBehaviour:
   deathParticleLifetime: 0.45
   deathParticleSpeed: 2
   deathParticleColor: {r: 0.8, g: 0.72, b: 0.5, a: 1}
+  damageFlashColor: {r: 1, g: 1, b: 1, a: 1}
+  damageFlashSeconds: 0.04
+  damageParticleCount: 5
+  damageParticleColor: {r: 1, g: 0.78, b: 0.72, a: 1}
+  damageParticleLifetime: 0.22
+  damageParticleSpeed: 1.4
+  hitParticleCount: 5
+  metalHitColor: {r: 1, g: 0.9, b: 0.58, a: 1}
+  fleshHitColor: {r: 0.48, g: 0.12, b: 0.31, a: 1}
+  hitParticleLifetime: 0.18
+  hitParticleSpeed: 1.8
+  deathDimAlpha: 0.22
+  deathDimDuration: 0.55
   hookDustCount: 0
   hookDustColor: {r: 0.68, g: 0.62, b: 0.54, a: 1}

@@ -74,6 +74,8 @@ Preset Manager'da klasöre göre iki varsayılan preset:
 
 ## 4. Oyuncu kontrolcüsü
 
+2D fizik katman matrisi temas ve trigger çiftlerini açıkça tanımlar. Oyuncuya yönelik giriş, bölüm çıkışı ve tehlikeden dönüş trigger'ları Ignore Raycast katmanında olduğundan, bu katman ile Player çifti açık tutulur; Ignore Raycast adı yalnız fizik sorgularındaki ray davranışını etkiler. Katman matrisi değişikliği `Physics2D.IgnoreLayerCollision` ve `AssetDatabase.SaveAssets` kullanan `PhysicsLayerSetup` editör aracıyla yapılır. `PlayerTriggerLayerTests` sahne ve prefab dinleyicilerini bu kurala karşı tarar.
+
 - **Dynamic Rigidbody2D, hızı biz yazarız** (gravityScale 0, yerçekimi ve tüm ivme kodda). Çarpışma ve zeminden ayırma fizik motorunda kalır. Gerekçe: kontrol hissi yine tamamen bizim kodumuzda, kanca çekişi hızı doğrudan devralır, ama temas payı ve tünelleme gibi hatalara açık kendi çarpışma kodumuzu taşımayız. 2026-10-18: ilk sürüm Kinematic + kendi Cast döngüsüyle yazılmıştı; gerçek fizik testlerinde kırılgan bulunup değiştirildi.
 - Yerçekimi, zemin teması, coyote time, 0,08 sn jump buffer, değişken zıplama, hızlı düşüş, duvar kayması ve duvar zıplaması ile köşe düzeltme Celeste `Player.cs` mantığına göre uyarlanmıştır. Değerler `PlayerMovementTuning` SO'sundadır; duvar zıplaması tasarımcı tarafından kapatılabilir.
 - Yatay hız Celeste kuralıyla yönetilir: aynı yönde maksimum koşu hızını aşınca `runReduce`, diğer durumlarda `runAccel` kullanılır. Bilinçli sapma: kanca fırlatma penceresindeki aşırı yatay momentum girdisizken aniden kesilmez, `runReduce` ile yavaşça azalır; kanca fırlamasının mevcut akış hissi korunur.

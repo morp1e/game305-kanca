@@ -42,7 +42,7 @@ namespace Game.Tests
             kickEvent = ScriptableObject.CreateInstance<Vector2Event>(); kickEvent.Register(_ => kickCount++);
             player = new GameObject("Player") { layer = LayerMask.NameToLayer("Player") };
             player.SetActive(false); player.transform.position = new Vector3(0f, 1f, 0f);
-            player.AddComponent<Rigidbody2D>(); player.AddComponent<CapsuleCollider2D>().size = new Vector2(0.8f, 1.8f);
+            player.AddComponent<Rigidbody2D>(); player.AddComponent<CapsuleCollider2D>().size = new Vector2(0.8f, 1.9f);
             input = player.AddComponent<PlayerInputReader>();
             var motor = player.AddComponent<PlayerMotor>(); hook = player.AddComponent<GrappleHook>(); feedback = player.AddComponent<HookFeedback>();
             SetField(motor, "tuning", ScriptableObject.CreateInstance<PlayerMovementTuning>()); SetField(motor, "input", input);

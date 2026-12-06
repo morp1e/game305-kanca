@@ -32,7 +32,7 @@ namespace Game.Tests
             player.transform.position = new Vector3(0f, 3f, 0f);
             var rb = player.AddComponent<Rigidbody2D>();
             rb.bodyType = RigidbodyType2D.Dynamic;
-            player.AddComponent<CapsuleCollider2D>().size = new Vector2(0.8f, 1.8f);
+            player.AddComponent<CapsuleCollider2D>().size = new Vector2(0.8f, 1.9f);
             var input = player.AddComponent<PlayerInputReader>();
             motor = player.AddComponent<PlayerMotor>();
             SetField(motor, "tuning", ScriptableObject.CreateInstance<PlayerMovementTuning>());
@@ -70,8 +70,8 @@ namespace Game.Tests
                     Debug.Log($"[PhysicsTest] adim {i} y={player.transform.position.y:F3} vy={motor.Velocity.y:F2} grounded={motor.IsGrounded}");
             }
 
-            // Zeminin üstü y=0, kapsülün yarı boyu 0.9.
-            Assert.That(player.transform.position.y, Is.EqualTo(0.9f).Within(0.05f), "oyuncu zemine oturmadı");
+            // Zeminin üstü y=0, kapsülün yarı boyu 0.95.
+            Assert.That(player.transform.position.y, Is.EqualTo(0.95f).Within(0.05f), "oyuncu zemine oturmadı");
             Assert.That(motor.IsGrounded, Is.True, "zemindeyken IsGrounded false");
             Assert.That(landings, Is.EqualTo(1), "zemine ilk inişte Landed bir kez yayınlanmalı");
         }
@@ -146,7 +146,7 @@ namespace Game.Tests
                 yield return new WaitForFixedUpdate();
                 heldPeak = Mathf.Max(heldPeak, player.transform.position.y);
             }
-            player.transform.position = new Vector3(0f, 0.9f, 0f);
+            player.transform.position = new Vector3(0f, 0.95f, 0f);
             motor.Velocity = Vector2.zero;
             for (int i = 0; i < 3; i++) yield return new WaitForFixedUpdate();
             start = player.transform.position.y;

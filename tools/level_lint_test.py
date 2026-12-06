@@ -12,6 +12,7 @@ import sys
 import types
 from unittest import mock
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from tools import level_lint
 
 
@@ -35,7 +36,7 @@ BASE_TUNING = level_lint.Tuning(
     wall_slide_time=0.8,
     wall_jump_check_dist=0.375,
     capsule_width=0.8,
-    capsule_height=1.8,
+    capsule_height=1.9,
     fixed_delta_time=0.02,
     hook_range=8.0,
     pull_speed=30.0,
@@ -47,7 +48,7 @@ BASE_TUNING = level_lint.Tuning(
     keep_faster_incoming_speed=True,
     post_launch_jump_window=0.1,
 )
-TEST_METRICS = {"visual_height": 2.5, "collider_height": 1.8,
+TEST_METRICS = {"visual_height": 3.0, "collider_height": 1.9,
                 "view_width": 30.0, "view_height": 16.875}
 
 
@@ -160,6 +161,13 @@ def design_map(width=18, height=10, left_end=3, right_start=11, roof=None, ancho
 
 
 class LevelLintTests(unittest.TestCase):
+    def test_v07_metrics_use_three_tile_visual_and_1_9_tile_collider(self):
+        metrics = level_lint._read_studio_metrics(Path(__file__).resolve().parents[1])
+        self.assertEqual(metrics["visual_height"], 3.0)
+        self.assertEqual(TEST_METRICS["collider_height"], 1.9)
+        self.assertEqual(TEST_METRICS["collider_height"] + level_lint.PLAYER_CLEARANCE, 3.0)
+        self.assertEqual(level_lint.MIN_CEILING_WARNING_CLEARANCE, 1.0)
+
     def test_min_ceiling_error_warning_and_clearance(self):
         cramped = design_map(left_end=7, right_start=9, roof=[(3, 3, "X")])
         error = lint_design(cramped)

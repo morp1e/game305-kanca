@@ -194,14 +194,14 @@ MonoBehaviour:
   chainWindow: 1.2
   movementThreshold: 0.01
   subtitles:
-    font: {fileID: 11400000, guid: 30d12891cb39d4753a705f40eeeabb37, type: 2}
-    fontSizeReferencePixels: 48
-    singleLineHeightReferencePixels: 64
-    twoLineHeightReferencePixels: 112
+    font: {fileID: 11400000, guid: a31acf858000547b3a6c1b621e70aa97, type: 2}
+    fontSizeReferencePixels: 32
+    singleLineHeightReferencePixels: 48
+    twoLineHeightReferencePixels: 80
     bottomOffsetReferencePixels: 32
     maximumWidthScreenFraction: 0.62
-    horizontalPaddingReferencePixels: 24
-    backgroundAlpha: 0.55
+    horizontalPaddingReferencePixels: 16
+    backgroundAlpha: 0.68
     fadeSeconds: 0.12
     durationBaseSeconds: 1.2
     durationPerCharacterSeconds: 0.055

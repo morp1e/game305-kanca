@@ -51,7 +51,7 @@ namespace Game.Editor.UI
             }
 
             TMP_FontAsset asset = TMP_FontAsset.CreateFontAsset(source, pixelSize, 2,
-                GlyphRenderMode.RASTER, atlasSize, atlasSize, AtlasPopulationMode.Dynamic, false);
+                GlyphRenderMode.RASTER_HINTED, atlasSize, atlasSize, AtlasPopulationMode.Dynamic, false);
             if (asset == null)
                 throw new InvalidOperationException("Pixelify Sans atlası üretilemedi: " + path);
 
@@ -74,11 +74,13 @@ namespace Game.Editor.UI
 
         static bool IsCurrentRasterAsset(TMP_FontAsset asset, int pixelSize)
         {
-            if (asset.faceInfo.pointSize != pixelSize || asset.atlasRenderMode != GlyphRenderMode.RASTER ||
+            if (asset.faceInfo.pointSize != pixelSize || asset.atlasRenderMode != GlyphRenderMode.RASTER_HINTED ||
                 asset.atlasPopulationMode != AtlasPopulationMode.Static)
                 return false;
             foreach (char character in Characters)
                 if (!asset.characterLookupTable.ContainsKey(character)) return false;
+            foreach (Texture2D texture in asset.atlasTextures)
+                if (texture != null && (texture.filterMode != FilterMode.Point || texture.mipmapCount != 1)) return false;
             return true;
         }
 

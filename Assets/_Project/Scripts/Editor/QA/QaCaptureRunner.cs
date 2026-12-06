@@ -5,6 +5,7 @@ using System.IO;
 using System.Reflection;
 using System.Text;
 using Game.Boss;
+using Game.Atmosphere;
 using Game.CameraRig;
 using Game.Combat;
 using Game.Core;
@@ -14,12 +15,14 @@ using Game.Hook;
 using Game.Input;
 using Game.Player;
 using Game.Visual;
+using Game.VFX.Ambient;
 using Unity.Cinemachine;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.UI;
 
 namespace Game.Editor.QA
 {
@@ -78,6 +81,7 @@ namespace Game.Editor.QA
             public string sequencePrefix;
             [Tooltip("Çekim için Screen Space Overlay kanvaslarını geçici olarak çekim kamerasına bağlar.")]
             public bool includeOverlayCanvases;
+            public bool cameraSrgbComparison;
             public QaAction action;
         }
 
@@ -240,7 +244,8 @@ namespace Game.Editor.QA
                     actionCaptureFrame = playStartFrame + 2;
                     actionSequenceCount = 0;
                     actionSequenceLastFrame = -1;
-                    requiredFixedSteps = Mathf.Max(2, shot.steps);
+                    // Start() yayınları (can HUD'u gibi) ve Canvas layout ilk iki fizik adımında hazır olmayabilir.
+                    requiredFixedSteps = Mathf.Max(8, shot.steps);
 
                     if (shot.hookPullSequence) StartHookPullProbe(shot, player);
 
@@ -330,7 +335,7 @@ namespace Game.Editor.QA
                     string prefix = string.IsNullOrWhiteSpace(shot.sequencePrefix) ? shot.id : shot.sequencePrefix;
                     RenderPngPair(camera, Path.Combine(outputDirectory,
                         prefix + "_" + actionSequenceCount.ToString("00", CultureInfo.InvariantCulture)),
-                        shot.includeOverlayCanvases);
+                        shot.includeOverlayCanvases, shot.cameraSrgbComparison);
                     actionSequenceCount++;
                     Debug.Log("[QaCaptureRunner] Play Mode ardışık karesi: " + shot.id + " | " +
                         actionSequenceCount.ToString(CultureInfo.InvariantCulture) + "/" + shot.sequenceFrames + ".");
@@ -338,7 +343,7 @@ namespace Game.Editor.QA
                 }
                 else
                 {
-                    RenderPngPair(camera, Path.Combine(outputDirectory, shot.id), shot.includeOverlayCanvases);
+                    RenderPngPair(camera, Path.Combine(outputDirectory, shot.id), shot.includeOverlayCanvases, shot.cameraSrgbComparison);
                     Debug.Log("[QaCaptureRunner] Play Mode çekimi tamamlandı: " + shot.id + ".");
                 }
                 EditorApplication.update -= CaptureAfterPlaySteps;
@@ -398,7 +403,7 @@ namespace Game.Editor.QA
                 return;
             }
 
-            if (Time.realtimeSinceStartup - hookProbeStartedAt > 10f)
+            if (Time.realtimeSinceStartup - hookProbeStartedAt > 60f)
                 throw new TimeoutException("Kanca çekiş probe'u beklenen aşamaları tamamlamadı.");
 
             PlayerMotor motor = UnityEngine.Object.FindFirstObjectByType<PlayerMotor>(FindObjectsInactive.Include);
@@ -407,8 +412,10 @@ namespace Game.Editor.QA
             if (hook == null || driver == null) throw new InvalidOperationException("Kanca probe'u sırasında oyuncu veya animasyon sürücüsü kayboldu.");
             SpriteAnimPlayer animPlayer = motor.GetComponentInChildren<SpriteAnimPlayer>(true);
             CaptureHookSequenceFrame(shot, hook, motor);
-            if (hookProbeStage >= 4 && driver.ActiveClipName == "fall" &&
-                animPlayer != null && animPlayer.CurrentSpriteName == "john-sheet_24")
+            if (hookProbeStage == 2 && hook.State == HookState.Reeling && hookSequenceCount >= 3)
+                CaptureHookProbeFrame(2);
+            if (hookProbeStage >= 4 && hook.State == HookState.InHand &&
+                (shot.sequenceFrames <= 0 || hookSequenceCount >= Mathf.Min(8, shot.sequenceFrames)))
                 hookProbeComplete = true;
             RecordHookProbeSample(hook, motor, driver);
         }
@@ -416,8 +423,10 @@ namespace Game.Editor.QA
         static void OnHookProbeStateChanged(HookState state)
         {
             if (hookProbeStage == 0 && state == HookState.Thrown) CaptureHookProbeFrame(0);
-            else if (hookProbeStage == 1 && state == HookState.Stuck) CaptureHookProbeFrame(1);
+            else if (hookProbeStage == 1 && (state == HookState.Stuck || state == HookState.Reeling)) CaptureHookProbeFrame(1);
+            else if (hookProbeStage == 2 && (state == HookState.Pulling || state == HookState.Reeling)) CaptureHookProbeFrame(2);
             else if (hookProbeStage == 3 && state == HookState.Launch) CaptureHookProbeFrame(3);
+            else if (hookProbeStage == 3 && state == HookState.InHand) CaptureHookProbeFrame(3);
         }
 
         static void OnHookProbePullProgressChanged(float progress)
@@ -646,8 +655,17 @@ namespace Game.Editor.QA
                     throw new FormatException("move direction left veya right olmalı: " + shot.id + ".");
                 return;
             }
+            if (action.type == "jump") return;
+            if (action.type == "wallSlide")
+            {
+                if (action.direction != "left" && action.direction != "right")
+                    throw new FormatException("wallSlide direction left veya right olmalı: " + shot.id + ".");
+                return;
+            }
             if (action.type == "deathEvent") return;
             if (action.type == "lethalHit") return;
+            if (action.type == "damageHit") return;
+            if (action.type == "bossFightStart") return;
             if (action.type == "dialogueCue")
             {
                 if (!Enum.TryParse(action.cue, true, out SwordCue _))
@@ -688,8 +706,8 @@ namespace Game.Editor.QA
             if (action.type == "hookAim")
             {
                 input.SetPointerWorldOverride(new Vector2(action.target[0], action.target[1]));
-                HookFeedback feedback = motor.GetComponent<HookFeedback>();
-                if (feedback != null) feedback.MarkPointerActivity();
+                HookFeedback feedback = motor.GetComponentInChildren<HookFeedback>(true);
+                if (feedback != null) { feedback.SetAimAlways(true); feedback.MarkPointerActivity(); feedback.RefreshNow(); }
                 actionCaptureFrame = Time.frameCount + Mathf.Max(1, action.framesAfter);
                 return;
             }
@@ -697,6 +715,21 @@ namespace Game.Editor.QA
             {
                 motor.ExternalControl = false;
                 input.SetMoveXOverride(action.direction == "left" ? -1f : 1f);
+                actionCaptureFrame = Time.frameCount + Mathf.Max(1, action.framesAfter);
+                return;
+            }
+            if (action.type == "jump")
+            {
+                motor.ExternalControl = false;
+                input.TriggerJumpForTest();
+                actionCaptureFrame = Time.frameCount + Mathf.Max(1, action.framesAfter);
+                return;
+            }
+            if (action.type == "wallSlide")
+            {
+                motor.ExternalControl = false;
+                input.SetMoveXOverride(action.direction == "left" ? -1f : 1f);
+                input.TriggerJumpForTest();
                 actionCaptureFrame = Time.frameCount + Mathf.Max(1, action.framesAfter);
                 return;
             }
@@ -714,6 +747,22 @@ namespace Game.Editor.QA
                 PlayerHealth health = motor.GetComponent<PlayerHealth>();
                 if (health == null) throw new InvalidOperationException("Sahnede PlayerHealth bulunamadı: " + shot.id + ".");
                 health.TakeHit(new HitInfo(health.MaxHealth, Vector2.zero, 0f, motor.gameObject));
+                actionCaptureFrame = Time.frameCount + Mathf.Max(1, action.framesAfter);
+                return;
+            }
+            if (action.type == "damageHit")
+            {
+                PlayerHealth health = motor.GetComponent<PlayerHealth>();
+                if (health == null) throw new InvalidOperationException("Sahnede PlayerHealth bulunamadı: " + shot.id + ".");
+                health.TakeHit(new HitInfo(1f, Vector2.left, 0f, motor.gameObject));
+                actionCaptureFrame = Time.frameCount + Mathf.Max(1, action.framesAfter);
+                return;
+            }
+            if (action.type == "bossFightStart")
+            {
+                BossArena arena = UnityEngine.Object.FindFirstObjectByType<BossArena>(FindObjectsInactive.Include);
+                if (arena == null) throw new InvalidOperationException("Sahnede BossArena bulunamadı: " + shot.id + ".");
+                arena.StartFight();
                 actionCaptureFrame = Time.frameCount + Mathf.Max(1, action.framesAfter);
                 return;
             }
@@ -843,7 +892,6 @@ namespace Game.Editor.QA
 
                 EnableParallaxCallbacks();
                 brain.ManualUpdate(Time.frameCount + 1, -1f);
-                ApplyParallaxLateUpdate();
             }
             else
             {
@@ -852,6 +900,8 @@ namespace Game.Editor.QA
                 float cameraSize = GetCameraSize(shot.notes);
                 if (cameraSize > 0f) camera.orthographicSize = cameraSize;
             }
+
+            ApplyParallaxLateUpdate();
 
             Physics2D.SyncTransforms();
             RenderPngPair(camera, Path.Combine(outputDirectory, shot.id), shot.includeOverlayCanvases);
@@ -899,9 +949,7 @@ namespace Game.Editor.QA
                 throw new FileNotFoundException("Kalkanlı Ağır prefabı bulunamadı: " + HeavyBossPrefabPath);
 
             BossBrain[] bosses = UnityEngine.Object.FindObjectsByType<BossBrain>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-            for (int i = 0; i < bosses.Length; i++)
-                if (bosses[i].name.IndexOf("KalkanliAgir", StringComparison.OrdinalIgnoreCase) >= 0)
-                    return;
+            if (bosses.Length > 0) return;
 
             GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
             instance.name = "QA_Preview_KalkanliAgir";
@@ -935,6 +983,10 @@ namespace Game.Editor.QA
         {
             ParallaxLayer[] layers = UnityEngine.Object.FindObjectsByType<ParallaxLayer>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             for (int i = 0; i < layers.Length; i++) InvokeLifecycle(layers[i], "LateUpdate");
+            AtmosphereRegionBlend[] regions = UnityEngine.Object.FindObjectsByType<AtmosphereRegionBlend>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            for (int i = 0; i < regions.Length; i++) regions[i].RefreshForEditorCapture();
+            AmbientVfxField[] ambient = UnityEngine.Object.FindObjectsByType<AmbientVfxField>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            for (int i = 0; i < ambient.Length; i++) ambient[i].SimulateForEditorCapture(3f);
         }
 
         static void DisableParallaxCallbacks()
@@ -1026,22 +1078,18 @@ namespace Game.Editor.QA
             public RenderMode renderMode;
             public Camera worldCamera;
             public float planeDistance;
+            public CanvasScaler.ScaleMode scaleMode;
+            public float scaleFactor;
         }
 
-        static void RenderPngPair(Camera camera, string fileStem, bool includeOverlayCanvases = false)
+        static void RenderPngPair(Camera camera, string fileStem, bool includeOverlayCanvases = false, bool cameraSrgbComparison = false)
         {
             RenderTexture previousTarget = camera.targetTexture;
             RenderTexture previousActive = RenderTexture.active;
-            RenderTexture reference = new RenderTexture(ReferenceWidth, ReferenceHeight, 24, RenderTextureFormat.ARGB32)
-            {
-                filterMode = FilterMode.Point,
-                name = "QA_Reference_480x270"
-            };
-            RenderTexture enlarged = new RenderTexture(ReferenceWidth * ScaleFactor, ReferenceHeight * ScaleFactor, 24, RenderTextureFormat.ARGB32)
-            {
-                filterMode = FilterMode.Point,
-                name = "QA_Upscale_4x"
-            };
+            RenderTexture reference = CreateCaptureRenderTexture(ReferenceWidth, ReferenceHeight, "QA_Reference_480x270");
+            reference.filterMode = FilterMode.Point;
+            RenderTexture enlarged = CreateCaptureRenderTexture(ReferenceWidth * ScaleFactor, ReferenceHeight * ScaleFactor, "QA_Upscale_4x");
+            enlarged.filterMode = FilterMode.Point;
             Texture2D referencePixels = null;
             Texture2D enlargedPixels = null;
             var overlayStates = new List<OverlayCanvasState>();
@@ -1065,6 +1113,16 @@ namespace Game.Editor.QA
                             worldCamera = canvas.worldCamera,
                             planeDistance = canvas.planeDistance
                         });
+                        CanvasScaler scaler = canvas.GetComponent<CanvasScaler>();
+                        if (scaler != null)
+                        {
+                            overlayStates[overlayStates.Count - 1].scaleMode = scaler.uiScaleMode;
+                            overlayStates[overlayStates.Count - 1].scaleFactor = scaler.scaleFactor;
+                            // RT 1920x1080 çizilirken batchmode Screen boyutu farklı olabilir.
+                            // Ölçekleyiciyi mevcut pencereye göre hesaplatmak HUD'ı küçültüp kırpar.
+                            scaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
+                            scaler.scaleFactor = 1f;
+                        }
                         canvas.renderMode = RenderMode.ScreenSpaceCamera;
                         canvas.worldCamera = camera;
                         canvas.planeDistance = planeDistance;
@@ -1072,6 +1130,30 @@ namespace Game.Editor.QA
                     Canvas.ForceUpdateCanvases();
                 }
                 camera.Render();
+
+                if (cameraSrgbComparison)
+                {
+                    RenderTexture nativeSrgb = CreateCaptureRenderTexture(ReferenceWidth * ScaleFactor, ReferenceHeight * ScaleFactor,
+                        "QA_Camera_sRGB_1920x1080");
+                    nativeSrgb.filterMode = FilterMode.Point;
+                    Texture2D nativePixels = null;
+                    try
+                    {
+                        nativeSrgb.Create();
+                        camera.targetTexture = nativeSrgb;
+                        camera.Render();
+                        nativePixels = ReadSrgbTexture(nativeSrgb, ReferenceWidth * ScaleFactor, ReferenceHeight * ScaleFactor);
+                        File.WriteAllBytes(fileStem + "_camera-srgb.png", nativePixels.EncodeToPNG());
+                    }
+                    finally
+                    {
+                        camera.targetTexture = includeOverlayCanvases ? enlarged : reference;
+                        if (nativePixels != null) UnityEngine.Object.DestroyImmediate(nativePixels);
+                        nativeSrgb.Release();
+                        UnityEngine.Object.DestroyImmediate(nativeSrgb);
+                    }
+                    camera.Render();
+                }
 
                 if (includeOverlayCanvases)
                 {
@@ -1099,6 +1181,12 @@ namespace Game.Editor.QA
                     state.canvas.renderMode = state.renderMode;
                     state.canvas.worldCamera = state.worldCamera;
                     state.canvas.planeDistance = state.planeDistance;
+                    CanvasScaler scaler = state.canvas.GetComponent<CanvasScaler>();
+                    if (scaler != null)
+                    {
+                        scaler.uiScaleMode = state.scaleMode;
+                        scaler.scaleFactor = state.scaleFactor;
+                    }
                 }
                 if (overlayStates.Count > 0) Canvas.ForceUpdateCanvases();
                 camera.targetTexture = previousTarget;
@@ -1114,11 +1202,25 @@ namespace Game.Editor.QA
 
         static Texture2D ReadTexture(RenderTexture source, int width, int height)
         {
+            return ReadSrgbTexture(source, width, height);
+        }
+
+        static Texture2D ReadSrgbTexture(RenderTexture source, int width, int height)
+        {
             RenderTexture.active = source;
-            Texture2D texture = new Texture2D(width, height, TextureFormat.RGBA32, false, true);
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false, false);
             texture.ReadPixels(new Rect(0f, 0f, width, height), 0, 0, false);
             texture.Apply(false, false);
             return texture;
+        }
+
+
+        public static RenderTexture CreateCaptureRenderTexture(int width, int height, string textureName)
+        {
+            return new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB)
+            {
+                name = textureName
+            };
         }
     }
 }

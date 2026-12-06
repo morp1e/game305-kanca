@@ -15,9 +15,12 @@ namespace Game.Editor.Level
         const string ProjectRoot = "Assets/_Project";
         const string PrefabDir = ProjectRoot + "/Prefabs/Environment";
         const string ArtDir = ProjectRoot + "/Art/Environment/Level";
-        const string FontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/Pixelify Sans Bitmap.asset";
+        const string FontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/Pixelify Sans Bitmap 8px.asset";
         const string CratePrefabPath = ProjectRoot + "/Prefabs/Crate.prefab";
+        const string TrainingDummyPrefabPath = ProjectRoot + "/Prefabs/TrainingDummy.prefab";
         const string SpikePrefabPath = ProjectRoot + "/Prefabs/Hazard_Spikes.prefab";
+        static readonly Vector3Int ChasmLeftLipCell = new Vector3Int(79, 11, 0);
+        static readonly Vector3Int ChasmRightLipCell = new Vector3Int(88, 11, 0);
 
         [MenuItem("Tools/Kanca/Bolum Ogelerini Kur")]
         public static void BuildMenu()
@@ -36,9 +39,37 @@ namespace Game.Editor.Level
             BuildBreakableWall(breakableWall);
             BuildTutorialSign(signBoard, signPost, font);
             BuildCrate(crate);
+            ApplyTrainingDummyVisual(crate);
             ApplySpikeSprite(spikes);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
+        }
+
+        /// <summary>Applies this lane's existing church art to owned gameplay prefabs without changing their physics.</summary>
+        public static void BuildArtLane()
+        {
+            BuildMenu();
+            Game.Editor.Boss.BossFactory.ApplyChurchArenaPlatformVisuals();
+            Game.Editor.Lighting.LightingFactory.ApplyWindowBeamVisuals();
+            AssetDatabase.SaveAssets();
+        }
+
+        static void ApplyTrainingDummyVisual(Sprite sprite)
+        {
+            GameObject root = PrefabUtility.LoadPrefabContents(TrainingDummyPrefabPath);
+            try
+            {
+                SpriteRenderer renderer = root.GetComponent<SpriteRenderer>();
+                if (renderer == null) throw new MissingComponentException("TrainingDummy prefabında SpriteRenderer bulunamadı.");
+                renderer.sprite = sprite;
+                renderer.color = Color.white;
+                EditorUtility.SetDirty(renderer);
+                PrefabUtility.SaveAsPrefabAsset(root, TrainingDummyPrefabPath);
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
         }
 
         /// <summary>Temalı NonHookable hücrelerine koyu demir ve ahşap görünüm verir; Tilemap collider'larına dokunmaz.</summary>
@@ -52,6 +83,9 @@ namespace Game.Editor.Level
 
             Sprite top = LoadPixelSprite(ArtDir + "/church_tower_iron_top.png");
             Sprite body = LoadPixelSprite(ArtDir + "/church_tower_iron_body.png");
+            Sprite hookableMarker = LoadPixelSprite(ArtDir + "/church_hookable_marker.png");
+            Sprite chasmLip = LoadPixelSprite(ArtDir + "/church_chasm_lip.png");
+            Tilemap ground = grid.transform.Find("Ground")?.GetComponent<Tilemap>();
             Transform previous = grid.transform.Find("LevelArtVisuals");
             if (previous != null) Object.DestroyImmediate(previous.gameObject);
             var visuals = new GameObject("LevelArtVisuals");
@@ -68,9 +102,45 @@ namespace Game.Editor.Level
                 renderer.sprite = landingEdge ? top : body;
                 renderer.sortingOrder = 1;
             }
+
+            if (ground != null)
+            {
+                foreach (Vector3Int cell in ground.cellBounds.allPositionsWithin)
+                {
+                    if (ground.GetTile(cell) == null || ground.GetTile(cell + Vector3Int.up) != null
+                        || Mathf.Abs(cell.x % 8) != 0 || cell == ChasmLeftLipCell || cell == ChasmRightLipCell)
+                        continue;
+                    var markerObject = new GameObject("HookableStoneMark");
+                    markerObject.transform.SetParent(visuals.transform, false);
+                    markerObject.transform.localPosition = ground.GetCellCenterLocal(cell) + Vector3.up * 0.46f;
+                    var markerRenderer = markerObject.AddComponent<SpriteRenderer>();
+                    markerRenderer.sprite = hookableMarker;
+                    markerRenderer.sortingOrder = 2;
+                }
+            }
+
+            Tilemap levelGround = grid.transform.Find("Ground")?.GetComponent<Tilemap>();
+            if (levelGround != null)
+            {
+                AddChasmLip(visuals.transform, levelGround, chasmLip, ChasmLeftLipCell, false);
+                AddChasmLip(visuals.transform, levelGround, chasmLip, ChasmRightLipCell, true);
+            }
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene))
                 throw new System.IO.IOException("Bölümün görsel düzeni kaydedilemedi.");
+        }
+
+        static void AddChasmLip(Transform parent, Tilemap ground, Sprite sprite, Vector3Int cell, bool flipX)
+        {
+            if (ground.GetTile(cell) == null) return;
+            var lip = new GameObject("FatalChasmLip");
+            lip.transform.SetParent(parent, false);
+            lip.transform.localPosition = ground.GetCellCenterLocal(cell) + Vector3.up * 0.5f;
+            lip.transform.localScale = new Vector3(1f, 0.5f, 1f);
+            var renderer = lip.AddComponent<SpriteRenderer>();
+            renderer.sprite = sprite;
+            renderer.flipX = flipX;
+            renderer.sortingOrder = 3;
         }
 
         static void ApplySpikeSprite(Sprite sprite)
@@ -102,6 +172,10 @@ namespace Game.Editor.Level
         [MenuItem("Tools/Kanca/Tehlike ve Kule Gorsellerini Kur")]
         public static void BuildGameplayVisuals()
         {
+            const string levelScene = ProjectRoot + "/Scenes/Levels/Level_01.unity";
+            if (SceneManager.GetActiveScene().path != levelScene)
+                EditorSceneManager.OpenScene(levelScene, OpenSceneMode.Single);
+            AssetDatabase.Refresh();
             ApplySpikeSprite(LoadPixelSprite(ArtDir + "/church_iron_spikes.png"));
             ApplyLevelVisuals();
             AssetDatabase.SaveAssets();
@@ -135,8 +209,8 @@ namespace Game.Editor.Level
         static void BuildTutorialSign(Sprite boardSprite, Sprite postSprite, TMP_FontAsset font)
         {
             if (font == null) throw new System.InvalidOperationException("Tabela için 16 px Pixelify Sans atlası bulunamadı.");
-            const float fontSize = 64f; // 16 px atlası dört kat örnekler.
-            const float textTransformScale = 1f / 16f; // 8 atlas pikseli, 16 PPU'da 1x dünya ölçeği.
+            const float fontSize = 50f; // TMP world text'te 50 pt, 16 PPU'da 8 ekran pikseli üretir.
+            const float textTransformScale = 1f;
             const float minBoardWidth = 3.6f;
             const float maxBoardWidth = 5.5f;
             const float sidePadding = 0.5f;
@@ -152,9 +226,10 @@ namespace Game.Editor.Level
             board.transform.localPosition = new Vector3(0f, 0.8f, 0f);
             SpriteRenderer boardRenderer = board.GetComponent<SpriteRenderer>();
             boardRenderer.sharedMaterial = AssetDatabase.GetBuiltinExtraResource<Material>("Sprites-Default.mat");
+            boardRenderer.color = new Color(0.18f, 0.13f, 0.10f, 1f);
             GameObject shadowObject = new GameObject("MessageShadow");
             shadowObject.transform.SetParent(boardMount.transform, false);
-            shadowObject.transform.localPosition = new Vector3(0.035f, 0.765f, -0.025f);
+            shadowObject.transform.localPosition = new Vector3(1f / 16f, 0.8125f, -0.025f);
             shadowObject.transform.localScale = Vector3.one * textTransformScale;
             TextMeshPro shadow = shadowObject.AddComponent<TextMeshPro>();
             shadow.font = font;
@@ -163,11 +238,11 @@ namespace Game.Editor.Level
             shadow.alignment = TextAlignmentOptions.Center;
             shadow.textWrappingMode = TextWrappingModes.Normal;
             shadow.overflowMode = TextOverflowModes.Overflow;
-            shadow.color = new Color(0.16f, 0.105f, 0.08f, 0.8f);
+            shadow.color = new Color(0.08f, 0.045f, 0.025f, 1f);
             shadow.sortingOrder = 2;
             GameObject labelObject = new GameObject("Message");
             labelObject.transform.SetParent(boardMount.transform, false);
-            labelObject.transform.localPosition = new Vector3(0f, 0.8f, -0.02f);
+            labelObject.transform.localPosition = new Vector3(0f, 0.8125f, -0.02f);
             labelObject.transform.localScale = Vector3.one * textTransformScale;
             TextMeshPro label = labelObject.AddComponent<TextMeshPro>();
             label.font = font;
@@ -176,7 +251,7 @@ namespace Game.Editor.Level
             label.alignment = TextAlignmentOptions.Center;
             label.textWrappingMode = TextWrappingModes.Normal;
             label.overflowMode = TextOverflowModes.Overflow;
-            label.color = new Color(0.22f, 0.16f, 0.15f);
+            label.color = new Color(0.96f, 0.88f, 0.70f, 1f);
             label.text = "Kanca: {ThrowHook}";
             label.sortingOrder = 3;
 
@@ -184,7 +259,7 @@ namespace Game.Editor.Level
             // Size for the longest known message so runtime text still fits in at most two rows.
             float boardWidth = maxBoardWidth;
             board.transform.localScale = new Vector3(boardWidth, 1.55f, 1f);
-            Vector2 textBounds = new Vector2((boardWidth - sidePadding) / textTransformScale, 20f);
+            Vector2 textBounds = new Vector2((boardWidth - sidePadding) / textTransformScale, 1.25f / textTransformScale);
             label.rectTransform.sizeDelta = textBounds;
             shadow.rectTransform.sizeDelta = textBounds;
             TutorialSign sign = root.AddComponent<TutorialSign>();
@@ -237,7 +312,10 @@ namespace Game.Editor.Level
                     importer.mipmapEnabled = false;
                     importer.wrapMode = TextureWrapMode.Clamp;
                     settings.spriteMeshType = SpriteMeshType.FullRect;
+                    settings.spritePixelsPerUnit = 16f;
                     importer.SetTextureSettings(settings);
+                    importer.spriteImportMode = SpriteImportMode.Single;
+                    importer.spritePixelsPerUnit = 16f;
                     importer.SaveAndReimport();
                 }
             }

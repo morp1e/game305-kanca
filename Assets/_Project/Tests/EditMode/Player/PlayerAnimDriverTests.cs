@@ -33,6 +33,14 @@ namespace Game.Tests
                 PlayerAnimDriver.SelectClip(Vector2.left, true, false, false, false, 0.1f));
         }
 
+        [TestCase(1, -1, -1)]
+        [TestCase(-1, 1, 1)]
+        public void WallSlideFacingFollowsWallThenReturnsToAim(int aimFacing, int wallDirection, int expected)
+        {
+            Assert.AreEqual(expected, PlayerArmRig.ResolveFacing(aimFacing, true, wallDirection));
+            Assert.AreEqual(aimFacing, PlayerArmRig.ResolveFacing(aimFacing, false, wallDirection));
+        }
+
         [TestCase("john-sheet_25", 25)]
         [TestCase("john-sheet_35", 35)]
         public void AttackSpriteNameMapsToSourceFrame(string spriteName, int expected)
@@ -58,7 +66,7 @@ namespace Game.Tests
         {
             Assert.AreEqual("pull_hold", PlayerAnimDriver.SelectHookClip(HookState.Stuck));
             Assert.AreEqual("pull", PlayerAnimDriver.SelectHookClip(HookState.Pulling));
-            Assert.IsNull(PlayerAnimDriver.SelectHookClip(HookState.Launch));
+            Assert.AreEqual("air", PlayerAnimDriver.SelectHookClip(HookState.Launch));
             Assert.IsNull(PlayerAnimDriver.SelectHookClip(HookState.InHand));
         }
 

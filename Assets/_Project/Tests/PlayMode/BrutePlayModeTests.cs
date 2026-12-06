@@ -124,7 +124,7 @@ namespace Game.Tests
             playerObject = new GameObject("Player") { layer = LayerMask.NameToLayer("Player") };
             playerObject.SetActive(false);
             playerObject.AddComponent<Rigidbody2D>();
-            playerObject.AddComponent<CapsuleCollider2D>().size = new Vector2(.8f, 1.8f);
+            playerObject.AddComponent<CapsuleCollider2D>().size = new Vector2(.8f, 1.9f);
             PlayerInputReader input = playerObject.AddComponent<PlayerInputReader>();
             motor = playerObject.AddComponent<PlayerMotor>();
             movementTuning = ScriptableObject.CreateInstance<PlayerMovementTuning>();

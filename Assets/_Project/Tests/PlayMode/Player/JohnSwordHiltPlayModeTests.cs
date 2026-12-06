@@ -14,9 +14,19 @@ namespace Game.Tests.Player
     {
         const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
         const string PrefabPath = "Assets/_Project/Prefabs/Player.prefab";
+        GameObject spawnedPlayer;
+
+        [UnityTearDown]
+        public IEnumerator DestroySpawnedPlayer()
+        {
+            if (spawnedPlayer != null)
+                Object.Destroy(spawnedPlayer);
+            spawnedPlayer = null;
+            yield return null;
+        }
 
         [UnityTest]
-        public IEnumerator Frame25UsesSerializedSocketAssetInsteadOfBase50Coordinate()
+        public IEnumerator AttackSocketUsesV2AtlasFrameInsteadOfLegacyCoordinate()
         {
             GameObject player = SpawnPlayer();
             var rig = player.GetComponent<PlayerArmRig>();
@@ -31,9 +41,7 @@ namespace Game.Tests.Player
             yield return new WaitForFixedUpdate();
             Invoke(driver, "ApplySwordHandPose");
             rig.ApplyCurrentSpriteSockets();
-            AssertSocket(rig, body, 25, "sword_grip", rig.SwordHandTip.position);
-            Object.Destroy(player);
-            yield return null;
+            AssertSocket(rig, body, 34, "sword_grip", rig.SwordHandTip.position);
         }
 
         [UnityTest]
@@ -48,7 +56,7 @@ namespace Game.Tests.Player
             anim.enabled = false;
             Assert.That(rig.SocketSet, Is.Not.Null);
 
-            string[] names = { "idle", "run", "jump", "fall", "pull", "pull_hold", "attack_1", "attack_2", "attack_3", "air_attack" };
+            string[] names = { "idle", "run_start", "run", "jump", "fall", "land", "wall_slide", "hurt", "death", "pull", "pull_hold", "air", "attack_1", "attack_2", "attack_3", "air_attack" };
             foreach (string name in names)
             {
                 SpriteAnimClip clip = FindClip(anim, name);
@@ -72,8 +80,23 @@ namespace Game.Tests.Player
                     body.flipX = false;
                 }
             }
-            Object.Destroy(player);
-            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator HookAimOriginUsesCurrentV2HookHandSocket()
+        {
+            GameObject player = SpawnPlayer();
+            PlayerArmRig rig = player.GetComponent<PlayerArmRig>();
+            var feedback = player.GetComponent<Game.Feedback.HookFeedback>();
+            var anim = player.GetComponentInChildren<SpriteAnimPlayer>(true);
+            anim.enabled = false;
+            SpriteAnimClip clip = FindClip(anim, "pull");
+            anim.GetComponent<SpriteRenderer>().sprite = clip.frames[0];
+            yield return new WaitForFixedUpdate();
+            rig.ApplyCurrentSpriteSockets();
+            Vector3 origin = (Vector3)typeof(Game.Feedback.HookFeedback).GetMethod("AimOrigin", Private).Invoke(feedback, null);
+            Assert.That(Vector2.Distance(origin, rig.HookHandTip.position), Is.LessThan(0.0001f),
+                "Aim line origin must be the current v2 hook_hand socket.");
         }
 
         GameObject SpawnPlayer()
@@ -83,6 +106,7 @@ namespace Game.Tests.Player
             LogAssert.Expect(LogType.Error,
                 "[GrappleHook] tuning, input, body, hookVisual ve aimCamera atanmalı; kanca çalışmayacak.");
             GameObject player = Object.Instantiate(prefab);
+            spawnedPlayer = player;
             player.GetComponent<Game.Hook.GrappleHook>().enabled = false;
             return player;
         }

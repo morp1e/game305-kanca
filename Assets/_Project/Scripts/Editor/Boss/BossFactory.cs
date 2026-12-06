@@ -3,9 +3,11 @@ using Game.Boss;
 using Game.Combat;
 using Game.Core;
 using Game.Hook;
+using Game.Level;
 using Game.Visual;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Tilemaps;
 
 namespace Game.Editor.Boss
 {
@@ -18,6 +20,7 @@ namespace Game.Editor.Boss
         const string GreySpritePath = "Assets/_Project/Art/Pixel/_Greybox/greybox_square.png";
         const string SwordTuningPath = "Assets/_Project/Data/Tuning/SwordTuning.asset";
         const string BossVisualPath = "Assets/_Project/Data/Visual/Boss.asset";
+        const string ChurchGroundTilePath = "Assets/_Project/Data/Levels/Themes/Tiles/church/church_ground.asset";
 
         [MenuItem("Tools/Kanca/Boss'u Kur")]
         public static void BuildAll()
@@ -78,6 +81,55 @@ namespace Game.Editor.Boss
             BuildArenaPrefab(bossPrefab, definition, started, health, respawn, defeated);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
+        }
+
+        /// <summary>Replaces grey beam artwork with the church ground autotile while preserving each collider.</summary>
+        public static void ApplyChurchArenaPlatformVisuals()
+        {
+            string[] arenaPaths =
+            {
+                PrefabPath + "/BossArena.prefab",
+                PrefabPath + "/BossArena_KalkanliAgir.prefab",
+                PrefabPath + "/BossArena_ChainedWarden.prefab"
+            };
+            ThemeTile groundTile = AssetDatabase.LoadAssetAtPath<ThemeTile>(ChurchGroundTilePath);
+            if (groundTile == null) throw new System.InvalidOperationException("Kilise otomatik zemin karosu bulunamadı: " + ChurchGroundTilePath);
+            foreach (string path in arenaPaths)
+            {
+                if (AssetDatabase.LoadAssetAtPath<GameObject>(path) == null) continue;
+                GameObject root = PrefabUtility.LoadPrefabContents(path);
+                try
+                {
+                    Transform previous = root.transform.Find("ChurchPlatformVisuals");
+                    if (previous != null) Object.DestroyImmediate(previous.gameObject);
+                    GameObject gridObject = new GameObject("ChurchPlatformVisuals", typeof(Grid), typeof(SolidCellRegistry));
+                    gridObject.transform.SetParent(root.transform, false);
+                    Grid grid = gridObject.GetComponent<Grid>();
+                    grid.cellSize = Vector3.one;
+                    gridObject.transform.localPosition = new Vector3(-9f, 7f, 0f);
+                    GameObject groundObject = new GameObject("Ground", typeof(Tilemap), typeof(TilemapRenderer));
+                    groundObject.transform.SetParent(gridObject.transform, false);
+                    Tilemap groundMap = groundObject.GetComponent<Tilemap>();
+                    groundObject.GetComponent<TilemapRenderer>().sortingOrder = 1;
+                    new GameObject("NonHookable", typeof(Tilemap), typeof(TilemapRenderer)).transform.SetParent(gridObject.transform, false);
+                    foreach (string beamName in new[] { "BeamLeft", "BeamRight" })
+                    {
+                        Transform beam = root.transform.Find(beamName);
+                        if (beam == null) continue;
+                        SpriteRenderer oldRenderer = beam.GetComponent<SpriteRenderer>();
+                        if (oldRenderer != null) Object.DestroyImmediate(oldRenderer);
+                        Vector3 beamCenter = beam.localPosition;
+                        int firstCell = Mathf.RoundToInt(beamCenter.x - 2f - gridObject.transform.localPosition.x);
+                        for (int x = 0; x < 4; x++) groundMap.SetTile(new Vector3Int(firstCell + x, 0, 0), groundTile);
+                    }
+                    PrefabUtility.SaveAsPrefabAsset(root, path);
+                }
+                finally
+                {
+                    PrefabUtility.UnloadPrefabContents(root);
+                }
+            }
+            AssetDatabase.SaveAssets();
         }
 
         static T GetOrCreate<T>(string path) where T : ScriptableObject
@@ -334,7 +386,7 @@ namespace Game.Editor.Boss
             rootBody.bodyType = RigidbodyType2D.Kinematic;
             rootBody.gravityScale = 0f;
             var arena = root.AddComponent<BossArena>();
-            var entry = new GameObject("EntryTrigger") { layer = 2 };
+            var entry = new GameObject("EntryTrigger") { layer = LayerMask.NameToLayer("Ignore Raycast") };
             entry.transform.SetParent(root.transform, false);
             entry.transform.localPosition = new Vector3(-10f, 3f);
             var entryCollider = entry.AddComponent<BoxCollider2D>();

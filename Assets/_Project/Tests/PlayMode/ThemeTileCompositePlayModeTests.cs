@@ -39,7 +39,9 @@ namespace Game.Tests
             (mapObject.GetComponent<Rigidbody2D>() ?? mapObject.AddComponent<Rigidbody2D>()).bodyType = RigidbodyType2D.Static;
             Physics2D.SyncTransforms();
 
-            PlayerMotor motor = BuildPlayer(new Vector2(1.5f, 3f));
+            // GroundCheckDistance can mark a falling player grounded before a physics contact exists.
+            // Start slightly inside the surface so this test exercises actual composite contact.
+            PlayerMotor motor = BuildPlayer(new Vector2(1.5f, 0.9f));
             Rigidbody2D body = player.GetComponent<Rigidbody2D>();
             for (int i = 0; i < 150 && !(motor.IsGrounded && body.IsTouching(composite)); i++)
                 yield return new WaitForFixedUpdate();
@@ -55,7 +57,7 @@ namespace Game.Tests
                 yield return new WaitForFixedUpdate();
                 Assert.That(body.IsTouching(composite), Is.True, $"zemin teması {i}. adımda kayboldu");
                 Assert.That(motor.Velocity.x, Is.GreaterThan(7.5f), $"karo dikişi {i}. adımda yatay hızı kesti");
-                Assert.That(motor.Position.y, Is.EqualTo(0.9f).Within(0.08f), $"{i}. adımda dikey sıçrama");
+                Assert.That(motor.Position.y, Is.EqualTo(0.95f).Within(0.08f), $"{i}. adımda dikey sıçrama");
             }
 
             Assert.That(composite.pathCount, Is.LessThan(3), "64 karo tek bir collider sınırı oluşturmalı");
@@ -107,7 +109,7 @@ namespace Game.Tests
             player.SetActive(false);
             player.transform.position = position;
             player.AddComponent<Rigidbody2D>();
-            player.AddComponent<CapsuleCollider2D>().size = new Vector2(0.8f, 1.8f);
+            player.AddComponent<CapsuleCollider2D>().size = new Vector2(0.8f, 1.9f);
             PlayerInputReader input = player.AddComponent<PlayerInputReader>();
             PlayerMotor motor = player.AddComponent<PlayerMotor>();
             tuning = ScriptableObject.CreateInstance<PlayerMovementTuning>();

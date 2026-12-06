@@ -15,6 +15,12 @@ namespace Game.VFX.Ambient
         public AmbientVfxTuning Tuning => tuning;
         public ParticleSystem System => particles;
 
+        public void SimulateForEditorCapture(float seconds)
+        {
+            if (particles == null) particles = GetComponent<ParticleSystem>();
+            if (particles != null) particles.Simulate(seconds, true, true, false);
+        }
+
         public void Configure(AmbientVfxTuning settings, Sprite sprite)
         {
             tuning = settings;

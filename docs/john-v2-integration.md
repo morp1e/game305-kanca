@@ -1,0 +1,32 @@
+# John v2 görsel entegrasyonu
+
+## Kaynak ve atlas
+
+Bağlayıcı kaynak standardı `docs/sanat-standartlari.md` v0.7 ve 48 px teslim sözleşmesidir. Kaynak strip, Aseprite dosyası ve ölçü tablosu `Assets/_Project/Art/Characters/John/v2/source/` altında tutulur. `JohnV2VisualSetFactory`, 96×96 hücreleri 16 PPU, Point filtreleme ve sıkıştırmasız atlas olarak üretir. Yeni çizimlerde pivot yatayda x=48, dikeyde ayak piksel merkezi y=95'tir. Ölçek 1 kalır; ayak y=95 collider tabanına oturur.
+
+Fabrika, `Player` ve `PlayerRig` prefablarındaki `SpriteAnimPlayer.set` alanını `JohnVisualSet_v2` yapar, yeni soket setini animasyon/kol rig'ine bağlar. Geri dönüş için aynı prefab alanlarına `Assets/_Project/Data/Visual/Player.asset` atanır. Prefab yazımı Unity Prefab API üzerinden yapılır.
+
+## Klipler
+
+| Klip | Kare | Süre | Döngü | Kaynak |
+|---|---:|---:|---|---|
+| idle | 6 | 125 ms | evet | idle |
+| run_start | 2 | 83 ms | hayır | run tag başlangıcı |
+| run | 6 | 83 ms | evet | run tag döngüsü |
+| jump | 3 | 83 ms | hayır | jump-fall-land |
+| fall | 2 | 83 ms | evet | jump-fall-land |
+| land | 2 | 83 ms | hayır | jump-fall-land |
+| wall_slide | 4 | 83 ms | evet | wall_slide |
+| hurt | 3 | 83 ms | hayır | hurt |
+| death | 6 | 83 ms | hayır, son kare tutulur | death |
+| attack_1 | 7 | 83 ms | hayır | attack_1 |
+| attack_2, attack_3, air_attack | 7 | 83 ms | hayır | geçici olarak attack_1 ile aynı kare dizisi |
+| pull_hold | 1 | 83 ms | evet | kanca tag'i |
+| pull | 2 | 83 ms | evet | kanca tag'i |
+| air | 2 | 83 ms | evet | kanca tag'i |
+
+`attack_1` vuruş olayı tag `hit` kare 4'te, sıfır tabanlı `eventFrame=3` olarak tanımlıdır. `pull_release` eski setteki mevcut klipten korunur. Ölçüm tablosunda ayak y=95 olmayan jump/fall, run'ın havadaki pozu, wall_slide ve death kareleri kendi çizili yüksekliklerinde bırakılır.
+
+## Soketler
+
+Yeni atlas kare indeksleri `sockets-v2.json` ve `JohnV2SpriteSockets.asset` içinde saklanır. Her kare shoulder, hook_hand ve sword_grip içerir. Kanca ve saldırı el koordinatları teslim ölçüm tablolarından başlatılmış, kalan soketler görünür kol/el piksellerine hizalanmıştır. `tools/art/generate_john_v2_sockets.py` soket noktalarını üretir ve kaynak PNG'lerde opak piksel olmasını doğrular. Eski 64 px `sockets.json` ve `JohnSpriteSockets.asset` korunur.
