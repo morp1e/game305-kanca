@@ -29,7 +29,7 @@ namespace Game.Tests.Level
             try
             {
                 player.AddComponent<Rigidbody2D>();
-                player.AddComponent<CapsuleCollider2D>().size = new Vector2(0.8f, 1.8f);
+                player.AddComponent<CapsuleCollider2D>().size = new Vector2(0.8f, 1.9f);
                 PlayerInputReader input = player.AddComponent<PlayerInputReader>();
                 PlayerMotor motor = player.AddComponent<PlayerMotor>();
                 SwordAttack sword = player.AddComponent<SwordAttack>();

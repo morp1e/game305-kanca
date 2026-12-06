@@ -18,6 +18,39 @@ namespace Game.Tests.VFX
     public class PlayerFeelVfxTests
     {
         [UnityTest]
+        public IEnumerator NonLethalDamageShowsWhiteFlashAndPooledImpact()
+        {
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Player.prefab");
+            Assert.IsNotNull(prefab);
+            bool hadReduceFlashing = PlayerPrefs.HasKey("a11y.reduceFlashing");
+            int previousReduceFlashing = PlayerPrefs.GetInt("a11y.reduceFlashing", 0);
+            PlayerPrefs.SetInt("a11y.reduceFlashing", 0);
+            UnityEngine.TestTools.LogAssert.Expect(LogType.Error,
+                "[GrappleHook] tuning, input, body, hookVisual ve aimCamera atanmalı; kanca çalışmayacak.");
+            GameObject player = Object.Instantiate(prefab, Vector3.zero, Quaternion.identity);
+            PlayerHealth health = player.GetComponent<PlayerHealth>();
+            PlayerFeelVfx feel = player.GetComponent<PlayerFeelVfx>();
+            SpriteRenderer bodyRenderer = player.transform.Find("Visual").GetComponent<SpriteRenderer>();
+            Assert.IsNotNull(health);
+            Assert.IsNotNull(feel);
+            yield return null;
+
+            health.TakeHit(new HitInfo(1f, Vector2.left, 0f, player));
+            Assert.That(feel.Burst.TotalEmittedCount, Is.GreaterThan(0), "hasar darbe partikülü havuzdan çıkarılmalı");
+            yield return null;
+            Assert.That(bodyRenderer.enabled, Is.True, "ilk i-frame gizlenmesi kısa hasar flaşını kapatmamalı");
+            Assert.That(bodyRenderer.color, Is.EqualTo(Color.white));
+            Assert.That(bodyRenderer.sharedMaterial.name, Is.EqualTo("PlayerDamageFlashRuntime"), "sprite alfa silüeti beyaz flaş materyaliyle gösterilmeli");
+            yield return new WaitForSeconds(feel.Tuning.damageFlashSeconds + 0.02f);
+            Assert.That(bodyRenderer.color, Is.EqualTo(Color.white), "sprite tint başlangıç beyazına dönmeli");
+
+            Object.Destroy(player);
+            if (hadReduceFlashing) PlayerPrefs.SetInt("a11y.reduceFlashing", previousReduceFlashing);
+            else PlayerPrefs.DeleteKey("a11y.reduceFlashing");
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator ParticleBurstReusesReleasedParticleObjects()
         {
             var host = new GameObject("ParticleBurstTest");
@@ -108,11 +141,13 @@ namespace Game.Tests.VFX
             Transform visual = player.transform.Find("Visual");
             SpriteRenderer bodyRenderer = visual.GetComponent<SpriteRenderer>();
             PlayerHealth health = player.GetComponent<PlayerHealth>();
+            PlayerFeelVfx feel = player.GetComponent<PlayerFeelVfx>();
             PlayerAnimDriver animDriver = visual.GetComponent<PlayerAnimDriver>();
             SpriteAnimPlayer animPlayer = visual.GetComponent<SpriteAnimPlayer>();
             RespawnController respawn = player.GetComponent<RespawnController>();
             Assert.IsNotNull(bodyRenderer);
             Assert.IsNotNull(health);
+            Assert.IsNotNull(feel);
             Assert.IsNotNull(animDriver);
             Assert.IsNotNull(respawn);
 
@@ -130,6 +165,7 @@ namespace Game.Tests.VFX
             try
             {
                 health.TakeHit(new HitInfo(health.MaxHealth, Vector2.zero, 0f, player));
+                Assert.That(feel.Burst.TotalEmittedCount, Is.GreaterThan(0), "ölüm partikülleri ölüm animasyonu sırasında başlamalı");
                 Assert.That(animDriver.ActiveClipName, Is.EqualTo("death"));
                 Assert.That(animPlayer.GetClipDuration("death"), Is.GreaterThan(0f));
 

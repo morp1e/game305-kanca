@@ -34,7 +34,7 @@ namespace Game.Tests
             hookVisual = new GameObject("HookVisual");
             player = new GameObject("Player") { layer = LayerMask.NameToLayer("Player") }; player.SetActive(false);
             player.AddComponent<Rigidbody2D>().gravityScale = 0f;
-            player.AddComponent<CapsuleCollider2D>().size = new Vector2(.8f, 1.8f);
+            player.AddComponent<CapsuleCollider2D>().size = new Vector2(.8f, 1.9f);
             input = player.AddComponent<PlayerInputReader>(); motor = player.AddComponent<PlayerMotor>(); hook = player.AddComponent<GrappleHook>();
             visual = new GameObject("HookSprite");
             var movement = ScriptableObject.CreateInstance<PlayerMovementTuning>();

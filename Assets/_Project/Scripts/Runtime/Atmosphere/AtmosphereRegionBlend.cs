@@ -7,11 +7,17 @@ namespace Game.Atmosphere
     {
         Camera targetCamera;
         SpriteRenderer targetRenderer;
-        float startX;
-        float endX;
-        float fadeWidth;
-        float baseAlpha;
-        AtmosphereRegionDefinition[] outsideRegions;
+        [SerializeField] float startX;
+        [SerializeField] float endX;
+        [SerializeField] float fadeWidth;
+        [SerializeField] float baseAlpha = 1f;
+        [SerializeField] AtmosphereRegionDefinition[] outsideRegions;
+
+        void Awake()
+        {
+            targetCamera = Camera.main;
+            targetRenderer = GetComponent<SpriteRenderer>();
+        }
 
         public void Configure(Camera camera, float regionStartX, float regionEndX, float regionFadeWidth)
         {
@@ -34,6 +40,13 @@ namespace Game.Atmosphere
         }
 
         void LateUpdate() => UpdateOpacity();
+
+        public void RefreshForEditorCapture()
+        {
+            if (targetCamera == null) targetCamera = Camera.main;
+            if (targetRenderer == null) targetRenderer = GetComponent<SpriteRenderer>();
+            UpdateOpacity();
+        }
 
         void UpdateOpacity()
         {

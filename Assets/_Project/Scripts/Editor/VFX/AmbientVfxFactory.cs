@@ -38,7 +38,8 @@ namespace Game.Editor.VFX
             new Placement(AmbientVfxKind.CandleSmoke, 190f, 5f, "Crypt candle"),
             new Placement(AmbientVfxKind.CryptFog, 169f, 4f, "Crypt low fog"),
             new Placement(AmbientVfxKind.TowerDust, 209f, 29f, "Bell tower falling stone dust"),
-            new Placement(AmbientVfxKind.ArenaAsh, 276f, 30f, "Boss arena ash")
+            new Placement(AmbientVfxKind.ArenaAshDepth, 276f, 30f, "Boss arena ash depth"),
+            new Placement(AmbientVfxKind.ArenaAsh, 276f, 30f, "Boss arena ember foreground")
         };
 
         [MenuItem("Tools/Kanca/VFX/Kilise Ortam VFX Ayarlarini Kur")]
@@ -168,9 +169,15 @@ namespace Game.Editor.VFX
                     tuning.emissionArea = new Vector2(3f, 2.5f); tuning.drift = new Vector2(0.03f, -0.22f);
                     break;
                 case AmbientVfxKind.ArenaAsh:
-                    tuning.poolCapacity = 24; tuning.emissionRate = 2.8f; tuning.lifetime = 6f;
-                    tuning.startSpeed = 0f; tuning.sizePixels = 1f; tuning.tint = new Color(0.74f, 0.68f, 0.59f, 0.58f);
-                    tuning.emissionArea = new Vector2(14f, 7f); tuning.drift = new Vector2(0.14f, -0.08f);
+                    tuning.poolCapacity = 10; tuning.emissionRate = 0.8f; tuning.lifetime = 4.5f;
+                    tuning.startSpeed = 0f; tuning.sizePixels = 2f; tuning.tint = new Color(0.91f, 0.58f, 0.42f, 0.28f);
+                    tuning.emissionArea = new Vector2(14f, 7f); tuning.drift = new Vector2(0.10f, -0.06f);
+                    break;
+                case AmbientVfxKind.ArenaAshDepth:
+                    tuning.poolCapacity = 40; tuning.emissionRate = 4.5f; tuning.lifetime = 10f;
+                    tuning.startSpeed = 0f; tuning.sizePixels = 1f; tuning.tint = new Color(0.68f, 0.62f, 0.67f, 0.14f);
+                    tuning.emissionArea = new Vector2(16f, 8f); tuning.drift = new Vector2(0.035f, 0.018f);
+                    tuning.sortingOrder = -10;
                     break;
             }
             EditorUtility.SetDirty(tuning);

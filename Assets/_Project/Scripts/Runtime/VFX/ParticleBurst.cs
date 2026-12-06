@@ -33,18 +33,26 @@ namespace Game.VFX
 
         Particle CreateParticle()
         {
-            var particleObject = new GameObject("PixelVfxParticle");
-            var particle = new Particle
-            {
-                gameObject = particleObject,
-                transform = particleObject.transform,
-                renderer = particleObject.AddComponent<SpriteRenderer>()
-            };
-            particleObject.SetActive(false);
+            var particle = new Particle();
+            CreateParticleObject(particle);
             return particle;
         }
 
-        static void OnGetParticle(Particle particle) => particle.gameObject.SetActive(true);
+        static void CreateParticleObject(Particle particle)
+        {
+            var particleObject = new GameObject("PixelVfxParticle");
+            particle.gameObject = particleObject;
+            particle.transform = particleObject.transform;
+            particle.renderer = particleObject.AddComponent<SpriteRenderer>();
+            particleObject.SetActive(false);
+        }
+
+        static void OnGetParticle(Particle particle)
+        {
+            // Scene unload can destroy an inactive pooled object while its C# record survives.
+            if (particle.gameObject == null) CreateParticleObject(particle);
+            particle.gameObject.SetActive(true);
+        }
 
         static void OnReleaseParticle(Particle particle)
         {
@@ -94,6 +102,13 @@ namespace Game.VFX
             for (int i = activeParticles.Count - 1; i >= 0; i--)
             {
                 Particle particle = activeParticles[i];
+                // Detached particles belong to their scene and may be destroyed on unload.
+                if (particle.gameObject == null)
+                {
+                    activeParticles.RemoveAt(i);
+                    continue;
+                }
+
                 particle.remaining -= deltaTime;
                 if (particle.remaining <= 0f)
                 {

@@ -61,12 +61,18 @@ namespace Game.Tests.EditMode.Level
             AssetDatabase.CreateFolder("Assets/_Project/Tests/EditMode/Level", "TempLevelBuildSmoke");
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             GameObject grid = new GameObject("Grid", typeof(Grid));
+            GameObject groundObject = new GameObject("Ground", typeof(Tilemap), typeof(TilemapRenderer));
+            groundObject.transform.SetParent(grid.transform, false);
             GameObject surface = new GameObject("NonHookable", typeof(Tilemap), typeof(TilemapRenderer),
                 typeof(TilemapCollider2D));
             surface.transform.SetParent(grid.transform, false);
             Tilemap tilemap = surface.GetComponent<Tilemap>();
             Tile tile = ScriptableObject.CreateInstance<Tile>();
             AssetDatabase.CreateAsset(tile, TempAssetFolder + "/tower-test-tile.asset");
+            Tilemap ground = groundObject.GetComponent<Tilemap>();
+            ground.SetTile(new Vector3Int(8, 0, 0), tile);
+            ground.SetTile(new Vector3Int(79, 11, 0), tile);
+            ground.SetTile(new Vector3Int(88, 11, 0), tile);
             Vector3Int cell = new Vector3Int(8, 12, 0);
             tilemap.SetTile(cell, tile);
             TilemapCollider2D collider = surface.GetComponent<TilemapCollider2D>();
@@ -79,11 +85,19 @@ namespace Game.Tests.EditMode.Level
             Assert.That(collider.enabled, Is.True);
             Transform visuals = grid.transform.Find("LevelArtVisuals");
             Assert.That(visuals, Is.Not.Null);
-            Assert.That(visuals.childCount, Is.EqualTo(1));
+            Assert.That(visuals.childCount, Is.EqualTo(4));
             SpriteRenderer renderer = visuals.GetChild(0).GetComponent<SpriteRenderer>();
             Assert.That(renderer, Is.Not.Null);
             Assert.That(renderer.sprite, Is.EqualTo(AssetDatabase.LoadAssetAtPath<Sprite>(
                 "Assets/_Project/Art/Environment/Level/church_tower_iron_top.png")));
+            Assert.That(visuals.Find("HookableStoneMark"), Is.Not.Null);
+            Assert.That(visuals.Find("HookableStoneMark").GetComponent<SpriteRenderer>().sprite,
+                Is.EqualTo(AssetDatabase.LoadAssetAtPath<Sprite>(
+                    "Assets/_Project/Art/Environment/Level/church_hookable_marker.png")));
+            int chasmLipCount = 0;
+            for (int i = 0; i < visuals.childCount; i++)
+                if (visuals.GetChild(i).name == "FatalChasmLip") chasmLipCount++;
+            Assert.That(chasmLipCount, Is.EqualTo(2));
         }
 
         static void AssertComposite(Tilemap tilemap, bool expectMerged)

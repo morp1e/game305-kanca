@@ -19,6 +19,8 @@ namespace Game.Editor.Level
         const string CratePrefabPath = ProjectRoot + "/Prefabs/Crate.prefab";
         const string TrainingDummyPrefabPath = ProjectRoot + "/Prefabs/TrainingDummy.prefab";
         const string SpikePrefabPath = ProjectRoot + "/Prefabs/Hazard_Spikes.prefab";
+        static readonly Vector3Int ChasmLeftLipCell = new Vector3Int(79, 11, 0);
+        static readonly Vector3Int ChasmRightLipCell = new Vector3Int(88, 11, 0);
 
         [MenuItem("Tools/Kanca/Bolum Ogelerini Kur")]
         public static void BuildMenu()
@@ -81,6 +83,9 @@ namespace Game.Editor.Level
 
             Sprite top = LoadPixelSprite(ArtDir + "/church_tower_iron_top.png");
             Sprite body = LoadPixelSprite(ArtDir + "/church_tower_iron_body.png");
+            Sprite hookableMarker = LoadPixelSprite(ArtDir + "/church_hookable_marker.png");
+            Sprite chasmLip = LoadPixelSprite(ArtDir + "/church_chasm_lip.png");
+            Tilemap ground = grid.transform.Find("Ground")?.GetComponent<Tilemap>();
             Transform previous = grid.transform.Find("LevelArtVisuals");
             if (previous != null) Object.DestroyImmediate(previous.gameObject);
             var visuals = new GameObject("LevelArtVisuals");
@@ -97,9 +102,45 @@ namespace Game.Editor.Level
                 renderer.sprite = landingEdge ? top : body;
                 renderer.sortingOrder = 1;
             }
+
+            if (ground != null)
+            {
+                foreach (Vector3Int cell in ground.cellBounds.allPositionsWithin)
+                {
+                    if (ground.GetTile(cell) == null || ground.GetTile(cell + Vector3Int.up) != null
+                        || Mathf.Abs(cell.x % 8) != 0 || cell == ChasmLeftLipCell || cell == ChasmRightLipCell)
+                        continue;
+                    var markerObject = new GameObject("HookableStoneMark");
+                    markerObject.transform.SetParent(visuals.transform, false);
+                    markerObject.transform.localPosition = ground.GetCellCenterLocal(cell) + Vector3.up * 0.46f;
+                    var markerRenderer = markerObject.AddComponent<SpriteRenderer>();
+                    markerRenderer.sprite = hookableMarker;
+                    markerRenderer.sortingOrder = 2;
+                }
+            }
+
+            Tilemap levelGround = grid.transform.Find("Ground")?.GetComponent<Tilemap>();
+            if (levelGround != null)
+            {
+                AddChasmLip(visuals.transform, levelGround, chasmLip, ChasmLeftLipCell, false);
+                AddChasmLip(visuals.transform, levelGround, chasmLip, ChasmRightLipCell, true);
+            }
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene))
                 throw new System.IO.IOException("Bölümün görsel düzeni kaydedilemedi.");
+        }
+
+        static void AddChasmLip(Transform parent, Tilemap ground, Sprite sprite, Vector3Int cell, bool flipX)
+        {
+            if (ground.GetTile(cell) == null) return;
+            var lip = new GameObject("FatalChasmLip");
+            lip.transform.SetParent(parent, false);
+            lip.transform.localPosition = ground.GetCellCenterLocal(cell) + Vector3.up * 0.5f;
+            lip.transform.localScale = new Vector3(1f, 0.5f, 1f);
+            var renderer = lip.AddComponent<SpriteRenderer>();
+            renderer.sprite = sprite;
+            renderer.flipX = flipX;
+            renderer.sortingOrder = 3;
         }
 
         static void ApplySpikeSprite(Sprite sprite)
@@ -131,6 +172,10 @@ namespace Game.Editor.Level
         [MenuItem("Tools/Kanca/Tehlike ve Kule Gorsellerini Kur")]
         public static void BuildGameplayVisuals()
         {
+            const string levelScene = ProjectRoot + "/Scenes/Levels/Level_01.unity";
+            if (SceneManager.GetActiveScene().path != levelScene)
+                EditorSceneManager.OpenScene(levelScene, OpenSceneMode.Single);
+            AssetDatabase.Refresh();
             ApplySpikeSprite(LoadPixelSprite(ArtDir + "/church_iron_spikes.png"));
             ApplyLevelVisuals();
             AssetDatabase.SaveAssets();

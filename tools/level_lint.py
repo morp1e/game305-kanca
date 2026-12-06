@@ -22,14 +22,13 @@ EMPTY = frozenset(" .")
 EPSILON = 1e-9
 EMPTY_CELLS = frozenset()
 
-# Studio ölçü standardı ve linter eşikleri. Tavan: 2.5 karo görsel + 0.5 baş payı
-# hata sınırıdır; 1 karo ek tasarım payıyla 4 karo uyarı sınırıdır. Görüş alanı
+# Studio ölçü standardı ve linter eşikleri. En düşük geçiş collider (1.9 karo)
+# + 1.1 karo ek açıklık; 1 karo ek tasarım payıyla 4 karo uyarı sınırıdır. Görüş alanı
 # sanat standardından gelir. Katı karo oranı >%40 ve işaret yakınlığı <2 karo
 # kompozisyon/öğretim okunabilirliği eşikleridir.
-MIN_CEILING_ERROR = 3.0
-MIN_CEILING_WARNING = 4.0
-PLAYER_VISUAL_HEIGHT = 2.5
-PLAYER_CLEARANCE = 0.5
+PLAYER_VISUAL_HEIGHT = 3.0
+PLAYER_CLEARANCE = 1.1
+MIN_CEILING_WARNING_CLEARANCE = 1.0
 VIEW_WIDTH = 30.0
 VIEW_HEIGHT = 16.875
 SPAWN_SOLID_RATIO_WARNING = 0.40
@@ -1409,6 +1408,8 @@ def _check_design_rules(data: MapData, issues: list[Issue], gaps: list[dict], tu
     visual_height = metrics.get("visual_height", PLAYER_VISUAL_HEIGHT)
     view_width = metrics.get("view_width", VIEW_WIDTH)
     view_height = metrics.get("view_height", VIEW_HEIGHT)
+    min_ceiling_error = tuning.capsule_height + PLAYER_CLEARANCE
+    min_ceiling_warning = min_ceiling_error + MIN_CEILING_WARNING_CLEARANCE
 
     # Tavan ölçümü durulabilir zemin hücrelerinden yapılır; aynı platformda yalnız en düşük açıklık raporlanır.
     platform_clearance: dict[tuple[int, int, int], int] = {}
@@ -1431,11 +1432,11 @@ def _check_design_rules(data: MapData, issues: list[Issue], gaps: list[dict], tu
         platform = platform_by_cell.get((x, y), (y, x, x))
         platform_clearance[platform] = min(clearance, platform_clearance.get(platform, clearance))
     for (y, x, _), clearance in platform_clearance.items():
-        if clearance < MIN_CEILING_ERROR:
-            issues.append(_issue(data, "error", f"Tavan açıklığı {clearance} karo; en az {MIN_CEILING_ERROR:g} olmalı (oyuncu {visual_height:g} karo + baş payı).",
+        if clearance < min_ceiling_error:
+            issues.append(_issue(data, "error", f"Tavan açıklığı {clearance} karo; en az {min_ceiling_error:g} olmalı ({tuning.capsule_height:g} karo collider + geçiş payı).",
                                  x, y, "MIN_CEILING"))
-        elif clearance < MIN_CEILING_WARNING:
-            issues.append(_issue(data, "warning", f"Tavan açıklığı {clearance} karo; {MIN_CEILING_WARNING:g} karo önerilir.",
+        elif clearance < min_ceiling_warning:
+            issues.append(_issue(data, "warning", f"Tavan açıklığı {clearance} karo; {min_ceiling_warning:g} karo önerilir.",
                                  x, y, "MIN_CEILING"))
 
     peak, samples = _simulate_jump(tuning)

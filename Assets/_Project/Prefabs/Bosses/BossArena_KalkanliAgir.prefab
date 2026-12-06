@@ -835,7 +835,7 @@ GameObject:
   - component: {fileID: 4631603362899206320}
   - component: {fileID: 5593091056246554148}
   - component: {fileID: 6149731131186350298}
-  - component: {fileID: 276350309930108074}
+  - component: {fileID: 3392597509438404192}
   m_Layer: 0
   m_Name: BossArena_KalkanliAgir
   m_TagString: Untagged
@@ -862,8 +862,8 @@ Transform:
   - {fileID: 2954995505281545507}
   - {fileID: 9071100359815702933}
   - {fileID: 648168731774439127}
-  - {fileID: 8285842421906072907}
   - {fileID: 6207246012907058378}
+  - {fileID: 8285842421906072907}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!50 &5593091056246554148
@@ -921,7 +921,7 @@ MonoBehaviour:
   - {fileID: 3439741406392047084}
   - {fileID: 4125427432822310872}
   arenaCamera: {fileID: 9162775475476687388}
---- !u!114 &276350309930108074
+--- !u!114 &3392597509438404192
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

@@ -5,6 +5,7 @@ using System.IO;
 using System.Reflection;
 using System.Text;
 using Game.Boss;
+using Game.Atmosphere;
 using Game.CameraRig;
 using Game.Combat;
 using Game.Core;
@@ -14,6 +15,7 @@ using Game.Hook;
 using Game.Input;
 using Game.Player;
 using Game.Visual;
+using Game.VFX.Ambient;
 using Unity.Cinemachine;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -864,7 +866,6 @@ namespace Game.Editor.QA
 
                 EnableParallaxCallbacks();
                 brain.ManualUpdate(Time.frameCount + 1, -1f);
-                ApplyParallaxLateUpdate();
             }
             else
             {
@@ -873,6 +874,8 @@ namespace Game.Editor.QA
                 float cameraSize = GetCameraSize(shot.notes);
                 if (cameraSize > 0f) camera.orthographicSize = cameraSize;
             }
+
+            ApplyParallaxLateUpdate();
 
             Physics2D.SyncTransforms();
             RenderPngPair(camera, Path.Combine(outputDirectory, shot.id), shot.includeOverlayCanvases);
@@ -954,6 +957,10 @@ namespace Game.Editor.QA
         {
             ParallaxLayer[] layers = UnityEngine.Object.FindObjectsByType<ParallaxLayer>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             for (int i = 0; i < layers.Length; i++) InvokeLifecycle(layers[i], "LateUpdate");
+            AtmosphereRegionBlend[] regions = UnityEngine.Object.FindObjectsByType<AtmosphereRegionBlend>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            for (int i = 0; i < regions.Length; i++) regions[i].RefreshForEditorCapture();
+            AmbientVfxField[] ambient = UnityEngine.Object.FindObjectsByType<AmbientVfxField>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            for (int i = 0; i < ambient.Length; i++) ambient[i].SimulateForEditorCapture(3f);
         }
 
         static void DisableParallaxCallbacks()

@@ -3,14 +3,37 @@ using Game.Atmosphere;
 using Game.CameraRig;
 using Unity.Cinemachine;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
+using UnityEngine.Tilemaps;
 
 namespace Game.Editor.Level
 {
     public static class AtmosphereBuilder
     {
         const string ThemeDirectory = "Assets/_Project/Data/Levels/Themes";
+        const string LevelPath = "Assets/_Project/Scenes/Levels/Level_01.unity";
+
+        public static void RebuildLevel01Presentation()
+        {
+            var scene = EditorSceneManager.OpenScene(LevelPath, OpenSceneMode.Single);
+            GameObject grid = GameObject.Find("Grid");
+            if (grid == null) throw new System.InvalidOperationException("Level_01 Grid bulunamadı.");
+            for (int i = grid.transform.childCount - 1; i >= 0; i--)
+            {
+                Transform child = grid.transform.GetChild(i);
+                if (child.name.StartsWith("AtmosphereLayer_") || child.name.StartsWith("AtmosphereRegion_") || child.name == "AtmosphereDust")
+                    UnityEngine.Object.DestroyImmediate(child.gameObject);
+            }
+            Tilemap ground = grid.transform.Find("Ground")?.GetComponent<Tilemap>();
+            if (ground == null) throw new System.InvalidOperationException("Level_01 Ground Tilemap bulunamadı.");
+            BoundsInt bounds = ground.cellBounds;
+            Build(grid.transform, "church", new RectInt(bounds.xMin, bounds.yMin, bounds.size.x, bounds.size.y));
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene)) throw new System.IO.IOException("Level_01 atmosferi kaydedilemedi.");
+        }
 
         public static void Build(Transform root, string themeId, RectInt cells)
         {
@@ -174,8 +197,12 @@ namespace Game.Editor.Level
                 viewBottom, data.y, pivotY, renderHeight, data.tileX, sectionWidth);
             if (region != null)
             {
+                float previewAlpha = renderer.color.a;
                 layer.AddComponent<AtmosphereRegionBlend>().Configure(camera,
                     region.startX, region.endX, region.fadeWidth);
+                Color previewColor = renderer.color;
+                previewColor.a = previewAlpha;
+                renderer.color = previewColor;
             }
             return layer;
         }
