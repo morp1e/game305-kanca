@@ -334,7 +334,7 @@ namespace Game.Editor.Boss
             rootBody.bodyType = RigidbodyType2D.Kinematic;
             rootBody.gravityScale = 0f;
             var arena = root.AddComponent<BossArena>();
-            var entry = new GameObject("EntryTrigger") { layer = 2 };
+            var entry = new GameObject("EntryTrigger") { layer = LayerMask.NameToLayer("Ignore Raycast") };
             entry.transform.SetParent(root.transform, false);
             entry.transform.localPosition = new Vector3(-10f, 3f);
             var entryCollider = entry.AddComponent<BoxCollider2D>();
