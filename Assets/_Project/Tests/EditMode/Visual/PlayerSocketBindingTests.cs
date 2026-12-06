@@ -1,5 +1,6 @@
 using System.IO;
 using Game.Editor.Build;
+using Game.Editor.Import;
 using Game.Editor.Visual;
 using Game.Player;
 using Game.Visual;
@@ -16,6 +17,13 @@ namespace Game.Tests.Visual
             "Assets/_Project/Prefabs/Player.prefab",
             "Assets/_Project/Prefabs/PlayerRig.prefab"
         };
+
+        [TearDown]
+        public void RestoreV2PrefabBindingsAfterLegacySocketTest()
+        {
+            JohnV2VisualSetFactory.AssignExisting();
+            AssetDatabase.SaveAssets();
+        }
 
         [Test]
         public void BindingRepairedPlayerAndPlayerRigSurvivesReloadAndIsIdempotent()
