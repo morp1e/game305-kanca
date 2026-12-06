@@ -204,7 +204,7 @@ namespace Game.Tests
             var player = NewObject("Player", LayerMask.NameToLayer("Player")); player.SetActive(false);
             player.transform.position = new Vector2(0f, 1f);
             player.AddComponent<Rigidbody2D>().gravityScale = 0f;
-            player.AddComponent<CapsuleCollider2D>().size = new Vector2(.8f, 1.8f);
+            player.AddComponent<CapsuleCollider2D>().size = new Vector2(.8f, 1.9f);
             var input = player.AddComponent<PlayerInputReader>();
             var motor = player.AddComponent<PlayerMotor>();
             var hook = player.AddComponent<GrappleHook>();

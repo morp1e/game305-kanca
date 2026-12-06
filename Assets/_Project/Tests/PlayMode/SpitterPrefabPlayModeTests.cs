@@ -198,7 +198,7 @@ namespace Game.Tests
             playerObject.SetActive(false);
             playerObject.transform.position = position;
             playerObject.AddComponent<Rigidbody2D>();
-            playerObject.AddComponent<CapsuleCollider2D>().size = new Vector2(.8f, 1.8f);
+            playerObject.AddComponent<CapsuleCollider2D>().size = new Vector2(.8f, 1.9f);
             PlayerInputReader input = playerObject.AddComponent<PlayerInputReader>();
             PlayerMotor motor = playerObject.AddComponent<PlayerMotor>();
             movementTuning = ScriptableObject.CreateInstance<PlayerMovementTuning>();

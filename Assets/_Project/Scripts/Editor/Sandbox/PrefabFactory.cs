@@ -223,12 +223,12 @@ namespace Game.Editor.Sandbox
         {
             var player = new GameObject("Player"); player.layer = LayerMask.NameToLayer("Player");
             var rb = player.AddComponent<Rigidbody2D>(); rb.bodyType = RigidbodyType2D.Dynamic; rb.gravityScale = 0f; rb.interpolation = RigidbodyInterpolation2D.Interpolate;
-            var capsule = player.AddComponent<CapsuleCollider2D>(); capsule.direction = CapsuleDirection2D.Vertical; capsule.size = new Vector2(.8f, 1.8f);
+            var capsule = player.AddComponent<CapsuleCollider2D>(); capsule.direction = CapsuleDirection2D.Vertical; capsule.size = new Vector2(.8f, 1.9f);
             var input = player.AddComponent<PlayerInputReader>(); var motor = player.AddComponent<PlayerMotor>(); var hook = player.AddComponent<GrappleHook>();
             var health = player.AddComponent<PlayerHealth>();
             var visualRoot = new GameObject("Visual"); visualRoot.transform.SetParent(player.transform, false);
             var playerVisualSet = AssetDatabase.LoadAssetAtPath<SpriteAnimSet>(DataDir + "/Visual/Player.asset");
-            visualRoot.transform.localPosition = playerVisualSet != null ? new Vector3(0f, -0.9f, 0f) : Vector3.zero;
+            visualRoot.transform.localPosition = playerVisualSet != null ? new Vector3(0f, -0.95f, 0f) : Vector3.zero;
             var bodyRenderer = visualRoot.AddComponent<SpriteRenderer>();
             bodyRenderer.sprite = sprite;
             if (playerVisualSet == null)

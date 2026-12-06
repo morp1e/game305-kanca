@@ -56,6 +56,20 @@ namespace Game.Tests
             }
         }
 
+        [Test]
+        public void BothPlayerPrefabsUseVersionSevenColliderAndKeepFeetAligned()
+        {
+            foreach (string path in PlayerPrefabPaths)
+            {
+                GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                CapsuleCollider2D collider = prefab.GetComponentInChildren<CapsuleCollider2D>(true);
+                Assert.That(collider, Is.Not.Null, path);
+                Assert.That(collider.direction, Is.EqualTo(CapsuleDirection2D.Vertical), path);
+                Assert.That(collider.size, Is.EqualTo(new Vector2(0.8f, 1.9f)), path);
+                Assert.That(collider.offset, Is.EqualTo(Vector2.zero), path);
+            }
+        }
+
         [TestCase(false, false, false, false)]
         [TestCase(false, true, false, false)]
         [TestCase(false, true, true, true)]

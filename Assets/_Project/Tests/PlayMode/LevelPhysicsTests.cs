@@ -30,7 +30,7 @@ namespace Game.Tests
             player.SetActive(false);
             player.transform.position = position;
             player.AddComponent<Rigidbody2D>();
-            player.AddComponent<CapsuleCollider2D>().size = new Vector2(0.8f, 1.8f);
+            player.AddComponent<CapsuleCollider2D>().size = new Vector2(0.8f, 1.9f);
             var input = player.AddComponent<PlayerInputReader>();
             motor = player.AddComponent<PlayerMotor>();
             respawn = player.AddComponent<RespawnController>();

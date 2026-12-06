@@ -44,7 +44,7 @@ namespace Game.Tests
             player.SetActive(false);
             player.transform.position = new Vector3(0f, 1f, 0f);
             player.AddComponent<Rigidbody2D>();
-            player.AddComponent<CapsuleCollider2D>().size = new Vector2(0.8f, 1.8f);
+            player.AddComponent<CapsuleCollider2D>().size = new Vector2(0.8f, 1.9f);
             input = player.AddComponent<PlayerInputReader>();
             motor = player.AddComponent<PlayerMotor>();
             hook = player.AddComponent<GrappleHook>();

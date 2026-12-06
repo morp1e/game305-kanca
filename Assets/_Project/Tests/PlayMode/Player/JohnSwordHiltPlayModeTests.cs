@@ -14,6 +14,16 @@ namespace Game.Tests.Player
     {
         const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
         const string PrefabPath = "Assets/_Project/Prefabs/Player.prefab";
+        GameObject spawnedPlayer;
+
+        [UnityTearDown]
+        public IEnumerator DestroySpawnedPlayer()
+        {
+            if (spawnedPlayer != null)
+                Object.Destroy(spawnedPlayer);
+            spawnedPlayer = null;
+            yield return null;
+        }
 
         [UnityTest]
         public IEnumerator Frame25UsesSerializedSocketAssetInsteadOfBase50Coordinate()
@@ -32,8 +42,6 @@ namespace Game.Tests.Player
             Invoke(driver, "ApplySwordHandPose");
             rig.ApplyCurrentSpriteSockets();
             AssertSocket(rig, body, 25, "sword_grip", rig.SwordHandTip.position);
-            Object.Destroy(player);
-            yield return null;
         }
 
         [UnityTest]
@@ -72,8 +80,6 @@ namespace Game.Tests.Player
                     body.flipX = false;
                 }
             }
-            Object.Destroy(player);
-            yield return null;
         }
 
         GameObject SpawnPlayer()
@@ -83,6 +89,7 @@ namespace Game.Tests.Player
             LogAssert.Expect(LogType.Error,
                 "[GrappleHook] tuning, input, body, hookVisual ve aimCamera atanmalı; kanca çalışmayacak.");
             GameObject player = Object.Instantiate(prefab);
+            spawnedPlayer = player;
             player.GetComponent<Game.Hook.GrappleHook>().enabled = false;
             return player;
         }

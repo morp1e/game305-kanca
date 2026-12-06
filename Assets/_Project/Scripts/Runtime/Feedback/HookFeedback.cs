@@ -13,6 +13,7 @@ namespace Game.Feedback
         [SerializeField] HookFeedbackTuning tuning = new HookFeedbackTuning();
         [SerializeField, FormerlySerializedAs("sword")] Transform hookVisual;
         [SerializeField] LineRenderer aimLine;
+        [SerializeField] LineRenderer aimOutline;
         [SerializeField] TrailRenderer trail;
         [SerializeField] Vector2Event kickEvent;
         [SerializeField, Tooltip("Nişan çizgisinin rengi. Ö")]
@@ -39,6 +40,7 @@ namespace Game.Feedback
         SpriteRenderer lockFlashRenderer;
         SpriteRenderer rangeMarkerRenderer;
         SpriteRenderer assistHighlightRenderer;
+        SpriteRenderer reticleOutlineRenderer;
         Sprite reticleSprite;
         Vector2 lastPointerScreen;
         bool hasPointerSample;
@@ -52,6 +54,7 @@ namespace Game.Feedback
         void Awake()
         {
             if (aimLine == null) aimLine = CreateAimLine();
+            if (aimOutline == null) aimOutline = CreateAimOutline();
             if (trail == null) trail = CreateTrail();
             aimAlways = tuning != null && !string.IsNullOrEmpty(tuning.aimAlwaysPreferenceKey)
                 && PlayerPrefs.GetInt(tuning.aimAlwaysPreferenceKey, 0) == 1;
@@ -188,6 +191,13 @@ namespace Game.Feedback
             return child.AddComponent<TrailRenderer>();
         }
 
+        LineRenderer CreateAimOutline()
+        {
+            var child = new GameObject("AimLineOutline");
+            child.transform.SetParent(transform, false);
+            return child.AddComponent<LineRenderer>();
+        }
+
         void ConfigureAimLine()
         {
             aimLine.positionCount = 2;
@@ -207,8 +217,19 @@ namespace Game.Feedback
                 generatedMaterial = new Material(shader);
                 generatedMaterial.mainTexture = dashTexture;
                 aimLine.material = generatedMaterial;
+                aimOutline.material = generatedMaterial;
             }
             aimLine.enabled = false;
+            aimOutline.positionCount = 2;
+            aimOutline.useWorldSpace = true;
+            aimOutline.textureMode = LineTextureMode.Tile;
+            aimOutline.sortingLayerName = "UI_World";
+            aimOutline.sortingOrder = aimLine.sortingOrder - 1;
+            aimOutline.startWidth = aimLine.startWidth + 2f / 16f;
+            aimOutline.endWidth = aimLine.endWidth + 2f / 16f;
+            var outlineColor = tuning != null ? tuning.lineOutlineColor : new Color(0.035f, 0.025f, 0.07f, 1f);
+            aimOutline.startColor = aimOutline.endColor = outlineColor;
+            aimOutline.enabled = false;
         }
 
         void ConfigureTrail()
@@ -283,6 +304,7 @@ namespace Game.Feedback
             if (reticleRenderer == null && hook != null && hook.AimReticle != null)
                 reticleRenderer = hook.AimReticle.GetComponent<SpriteRenderer>();
             if (reticleRenderer != null) reticleRenderer.enabled = visible;
+            if (reticleOutlineRenderer != null) reticleOutlineRenderer.enabled = visible;
         }
 
         void SetHookVisualVisible(bool visible)
@@ -296,6 +318,7 @@ namespace Game.Feedback
             if (aimLine == null || hook == null || hook.State != HookState.InHand || hookVisual == null)
             {
                 if (aimLine != null) aimLine.enabled = false;
+                if (aimOutline != null) aimOutline.enabled = false;
                 SetReticleVisible(hook == null || hook.State == HookState.InHand);
                 return;
             }
@@ -307,6 +330,15 @@ namespace Game.Feedback
                 aimAlways, false, Time.unscaledTime - lastPointerMoveTime,
                 tuning.pointerActivitySeconds, tuning.fadeSeconds);
             aimLine.enabled = AimVisibility > 0f;
+            if (aimOutline != null)
+            {
+                aimOutline.enabled = aimLine.enabled;
+                aimOutline.SetPosition(0, AimOrigin());
+                aimOutline.SetPosition(1, result.EndPoint);
+                var outline = tuning != null ? tuning.lineOutlineColor : new Color(0.035f, 0.025f, 0.07f, 1f);
+                outline.a *= AimVisibility;
+                aimOutline.startColor = aimOutline.endColor = outline;
+            }
             var color = tuning != null ? tuning.lineColor : aimColor;
             color.a *= AimVisibility * (tuning != null ? tuning.aimAlpha : 1f);
             var endColor = color;
@@ -384,6 +416,7 @@ namespace Game.Feedback
             if (reticleSprite != null) reticleRenderer.sprite = reticleSprite;
             else if (tuning != null && tuning.icons != null && index < tuning.icons.Length && tuning.icons[index] != null)
                 reticleRenderer.sprite = tuning.icons[index];
+            UpdateReticleOutline();
 
             var pattern = HookFeedbackMath.PatternFor(tuning, state);
             if (pattern == currentPattern || aimLine == null) return;
@@ -391,6 +424,24 @@ namespace Game.Feedback
             if (dashTexture != null) Destroy(dashTexture);
             dashTexture = CreateTexture(pattern);
             if (generatedMaterial != null) generatedMaterial.mainTexture = dashTexture;
+        }
+
+        void UpdateReticleOutline()
+        {
+            if (reticleRenderer == null || reticleRenderer.sprite == null) return;
+            if (reticleOutlineRenderer == null)
+            {
+                var outline = new GameObject("HookReticleOutline");
+                outline.transform.SetParent(reticleRenderer.transform.parent, true);
+                reticleOutlineRenderer = outline.AddComponent<SpriteRenderer>();
+                reticleOutlineRenderer.sortingLayerID = reticleRenderer.sortingLayerID;
+                reticleOutlineRenderer.sortingOrder = reticleRenderer.sortingOrder - 1;
+            }
+            reticleOutlineRenderer.sprite = reticleRenderer.sprite;
+            reticleOutlineRenderer.color = new Color(0.035f, 0.025f, 0.07f, reticleRenderer.color.a);
+            reticleOutlineRenderer.transform.position = reticleRenderer.transform.position;
+            reticleOutlineRenderer.transform.rotation = reticleRenderer.transform.rotation;
+            reticleOutlineRenderer.transform.localScale = reticleRenderer.transform.localScale * 1.5f;
         }
 
         Texture2D CreateTexture(HookAimPattern pattern)

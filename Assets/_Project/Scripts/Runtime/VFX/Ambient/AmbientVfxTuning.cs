@@ -9,7 +9,8 @@ namespace Game.VFX.Ambient
         CandleSmoke,
         CryptFog,
         TowerDust,
-        ArenaAsh
+        ArenaAsh,
+        ArenaAshDepth
     }
 
     [CreateAssetMenu(menuName = "Game/VFX/Ambient Tuning", fileName = "AmbientVfxTuning")]

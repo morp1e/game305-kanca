@@ -5,6 +5,7 @@ using Game.Dialogue;
 using Game.Input;
 using Game.Hook;
 using Game.Player;
+using Game.VFX;
 using UnityEngine;
 
 namespace Game.Combat
@@ -30,6 +31,8 @@ namespace Game.Combat
         readonly ComboSequence combo = new ComboSequence();
         ContactFilter2D hitFilter;
         HitstopService hitstop;
+        ParticleBurst hitBurst;
+        FeelVfxTuning feelTuning;
         GrappleHook hook;
         LaunchStrikeWindow launchStrike;
         float elapsed, aimAngle, previousElapsed;
@@ -55,6 +58,9 @@ namespace Game.Combat
             int layers = tuning != null ? tuning.hitLayers.value : ~0;
             hitFilter = new ContactFilter2D(); hitFilter.SetLayerMask(layers | LayerMask.GetMask("Ground")); hitFilter.useTriggers = true;
             hitstop = HitstopService.Ensure(gameObject); hitstop.Ended += ApplyPendingKnockback;
+            hitBurst = GetComponent<ParticleBurst>() ?? gameObject.AddComponent<ParticleBurst>();
+            PlayerFeelVfx feel = GetComponent<PlayerFeelVfx>();
+            feelTuning = feel != null ? feel.Tuning : null;
             hook = GetComponent<GrappleHook>();
             launchStrike = GetComponent<LaunchStrikeWindow>();
             if (launchStrike == null) launchStrike = gameObject.AddComponent<LaunchStrikeWindow>();
@@ -188,6 +194,7 @@ namespace Game.Combat
                 }
                 if (hitResult == HitResult.Blocked)
                 {
+                    EmitImpact(hitPoint, true);
                     if (body != null && !body.ExternalControl)
                     {
                         Vector2 awayFromBlocker = body.Position - (Vector2)target.transform.position;
@@ -208,6 +215,7 @@ namespace Game.Combat
                 bool finisherHit = launchBonus;
                 LastHitWasLaunchStrike = finisherHit;
                 bool killed = hitResult == HitResult.Killed || IsDead(target, before);
+                EmitImpact(hitPoint, false);
                 var targetBrain = target.GetComponentInParent<Game.Enemies.EnemyBrain>();
                 bool hasSuperArmor = targetBrain != null && targetBrain.HasTelegraphSuperArmor;
                 Rigidbody2D targetBody = target.GetComponentInParent<Rigidbody2D>();
@@ -233,6 +241,15 @@ namespace Game.Combat
             for (int i = 0; i < pending.Count; i++) if (pending[i].body != null && pending[i].body.simulated)
                 pending[i].body.AddForce(pending[i].impulse, ForceMode2D.Impulse);
             pending.Clear(); waitingForHitstop = false;
+        }
+
+        void EmitImpact(Vector2 point, bool metal)
+        {
+            if (hitBurst == null || feelTuning == null || feelTuning.reducedEffects) return;
+            Color color = metal ? feelTuning.metalHitColor : feelTuning.fleshHitColor;
+            hitBurst.Emit(feelTuning.deathSprite != null ? feelTuning.deathSprite : feelTuning.dustSprite,
+                point, feelTuning.hitParticleCount, feelTuning.hitParticleLifetime, feelTuning.hitParticleSpeed,
+                color, feelTuning.particleSizeMin, feelTuning.particleSizeMax, feelTuning.particleSortingOrder + 1);
         }
 
         static float GetHealth(MonoBehaviour target)

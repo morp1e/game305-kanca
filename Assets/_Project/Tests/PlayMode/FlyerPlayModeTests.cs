@@ -414,7 +414,7 @@ namespace Game.Tests
             Rigidbody2D body = playerObject.AddComponent<Rigidbody2D>();
             body.gravityScale = 0f;
             body.bodyType = RigidbodyType2D.Kinematic;
-            playerObject.AddComponent<CapsuleCollider2D>().size = new Vector2(.8f, 1.8f);
+            playerObject.AddComponent<CapsuleCollider2D>().size = new Vector2(.8f, 1.9f);
             PlayerInputReader input = playerObject.AddComponent<PlayerInputReader>();
             PlayerMotor motor = playerObject.AddComponent<PlayerMotor>();
             movementTuning = ScriptableObject.CreateInstance<PlayerMovementTuning>();

@@ -1,4 +1,5 @@
 using TMPro;
+using UnityEngine.InputSystem;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -7,10 +8,9 @@ namespace Game.Player
     /// <summary>Sol üstte kendi ekran alanını kurup profil adını kısa süre gösterir.</summary>
     public sealed class MovementProfileLabel : MonoBehaviour
     {
-        const float VisibleSeconds = 3f;
         CanvasGroup canvasGroup;
         TMP_Text label;
-        float remaining;
+        bool debugVisible;
 
         void Awake()
         {
@@ -51,25 +51,22 @@ namespace Game.Player
             label.outlineWidth = 0.18f;
             label.outlineColor = Color.black;
             label.text = "Hareket: Seçilen (F1-F5)";
-            canvasGroup.alpha = 1f;
-            remaining = VisibleSeconds;
+            canvasGroup.alpha = 0f;
         }
 
         void Update()
         {
-            if (remaining > 0f)
-            {
-                remaining = Mathf.Max(0f, remaining - Time.unscaledDeltaTime);
-                canvasGroup.alpha = remaining > 0f ? 1f : 0.25f;
-            }
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard == null || !keyboard.f12Key.wasPressedThisFrame) return;
+            debugVisible = !debugVisible;
+            canvasGroup.alpha = debugVisible ? 1f : 0f;
         }
 
         public void Show(string profileName)
         {
             if (label == null) return;
             label.text = "Hareket: " + profileName + " (F1-F5)";
-            remaining = VisibleSeconds;
-            canvasGroup.alpha = 1f;
+            canvasGroup.alpha = debugVisible ? 1f : 0f;
         }
     }
 }

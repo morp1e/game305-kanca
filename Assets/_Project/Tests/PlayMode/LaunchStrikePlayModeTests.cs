@@ -68,7 +68,7 @@ namespace Game.Tests
             player.SetActive(false);
             player.transform.position = new Vector2(0f, 1f);
             player.AddComponent<Rigidbody2D>().gravityScale = 0f;
-            player.AddComponent<CapsuleCollider2D>().size = new Vector2(.8f, 1.8f);
+            player.AddComponent<CapsuleCollider2D>().size = new Vector2(.8f, 1.9f);
             input = player.AddComponent<PlayerInputReader>();
             motor = player.AddComponent<PlayerMotor>();
             hook = player.AddComponent<GrappleHook>();

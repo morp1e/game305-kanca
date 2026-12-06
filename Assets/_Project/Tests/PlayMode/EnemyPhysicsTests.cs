@@ -197,7 +197,7 @@ namespace Game.Tests
             playerObject.SetActive(false);
             playerObject.transform.position = new Vector2(.25f, 0f);
             playerObject.AddComponent<Rigidbody2D>();
-            playerObject.AddComponent<CapsuleCollider2D>().size = new Vector2(.8f, 1.8f);
+            playerObject.AddComponent<CapsuleCollider2D>().size = new Vector2(.8f, 1.9f);
             PlayerInputReader input = playerObject.AddComponent<PlayerInputReader>();
             PlayerMotor motor = playerObject.AddComponent<PlayerMotor>();
             RespawnController respawn = playerObject.AddComponent<RespawnController>();
