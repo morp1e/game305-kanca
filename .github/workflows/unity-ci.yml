@@ -1,0 +1,105 @@
+name: Unity CI
+
+on:
+  push:
+    branches: [main, kilise-sprint3-int, kanca-gelistirme]
+    paths-ignore:
+      - 'docs/**'
+      - 'Sanat/**'
+      - 'art-reference/**'
+      - 'vault/**'
+  pull_request:
+    branches: [main, kilise-sprint3-int, kanca-gelistirme]
+    paths-ignore:
+      - 'docs/**'
+      - 'Sanat/**'
+      - 'art-reference/**'
+      - 'vault/**'
+
+concurrency:
+  group: unity-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  checks: write
+
+jobs:
+  unity:
+    name: Unity tests and Linux build
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout metadata without LFS files
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Create LFS object list
+        run: git lfs ls-files -l | cut -d' ' -f1 | sort > .lfs-assets-id
+
+      - name: Restore LFS object cache
+        uses: actions/cache@v4
+        with:
+          path: .git/lfs
+          key: ${{ runner.os }}-lfs-${{ hashFiles('.lfs-assets-id') }}
+
+      - name: Checkout repository with LFS files
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Restore Unity Library cache
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-${{ runner.os }}-6000.3.28f1-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-${{ runner.os }}-6000.3.28f1-
+
+      - name: Run EditMode and PlayMode tests
+        id: tests
+        uses: game-ci/unity-test-runner@v4.4.0
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: .
+          unityVersion: auto
+          cliVersion: v0.1.77
+          testMode: all
+          coverageEnabled: false
+          artifactsPath: test-results
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+          checkName: Unity test results
+
+      - name: Upload Unity test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unity-test-results
+          path: ${{ steps.tests.outputs.artifactsPath }}
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Build StandaloneLinux64
+        uses: game-ci/unity-builder@v6.0.0
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: StandaloneLinux64
+          unityVersion: auto
+          cliVersion: v0.1.77
+          buildsPath: build
+
+      - name: Upload Linux build
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: standalone-linux64
+          path: build
+          if-no-files-found: error
+          retention-days: 7
