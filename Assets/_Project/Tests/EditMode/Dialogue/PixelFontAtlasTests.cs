@@ -62,10 +62,8 @@ namespace Game.Tests
         {
             foreach (var text in labels)
             {
-                // Başlık rolü yalnız oyun adı ve boss adıdır; "Subtitle" gövde fontundadır.
-                bool heading = text.gameObject.name == "Title" ||
-                    text.gameObject.name.IndexOf("bossname", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    (text.text != null && text.text.IndexOf("NECROSWORD", StringComparison.OrdinalIgnoreCase) >= 0);
+                // Üretimle aynı kural: rolün tek kaynağı Game.UI.TextRoles.
+                bool heading = Game.UI.TextRoles.IsHeading(text.gameObject.name, text.text);
                 var expected = heading ? head : body;
                 Assert.That(text.font, Is.SameAs(expected), text.gameObject.name);
                 float natural = heading ? 43f : 56f / 3f;

@@ -12,6 +12,9 @@ EditorBuildSettings:
     path: Assets/_Project/Scenes/Levels/Level_01.unity
     guid: 51a5295d51fcaa24fb9a8b583e2179d6
   - enabled: 1
+    path: Assets/_Project/Scenes/Menus/End.unity
+    guid: b0bf7317d0b59214194e388d2f40dc25
+  - enabled: 1
     path: Assets/_Project/Scenes/Sandbox/Sandbox_Hook.unity
     guid: 84144fa3fe1d1bc459d5927e0dbe5db1
   - enabled: 1
@@ -20,9 +23,6 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/Sandbox/Sandbox_Dev.unity
     guid: a82c7c5e5e31c44098c3ba72f73d3007
-  - enabled: 1
-    path: Assets/_Project/Scenes/Menus/End.unity
-    guid: b0bf7317d0b59214194e388d2f40dc25
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0

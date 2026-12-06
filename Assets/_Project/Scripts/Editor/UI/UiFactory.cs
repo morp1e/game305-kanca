@@ -269,7 +269,7 @@ namespace Game.Editor.UI
             shadeImage.raycastTarget = false;
             var tablet = CreateRect("TitleTablet", canvas);
             // 288x162 px tablet: üst 88..alt -72 px. Başlık, ince çizgi, iki satır alt başlık, 22 px aralıklı üç düğme.
-            Anchor(tablet, new Vector2(0.5f, 0.5f), new Vector2(0f, 36f), new Vector2(1152f, 648f));
+            Anchor(tablet, new Vector2(0.5f, 0.5f), new Vector2(0f, 24f), new Vector2(1152f, 672f));
             var tabletImage = tablet.gameObject.AddComponent<Image>();
             tabletImage.sprite = LoadSprite(PanelSprite, 6);
             tabletImage.type = Image.Type.Sliced;
@@ -283,7 +283,7 @@ namespace Game.Editor.UI
             var rule = CreateRect("Rule", canvas);
             Anchor(rule, new Vector2(0.5f, 0.5f), new Vector2(0f, 192f), new Vector2(160f, 8f));
             rule.gameObject.AddComponent<Image>().color = UiPalette.Accent;
-            var subtitle = CreateText("Subtitle", canvas, "", 30f, UiPalette.TextDim, TextAlignmentOptions.Top);
+            var subtitle = CreateText("Subtitle", canvas, "Konuşan bir kılıç, sol elde bir kanca, yolun sonunda bir bekçi.", 30f, UiPalette.TextDim, TextAlignmentOptions.Top);
             subtitle.textWrappingMode = TextWrappingModes.Normal;
             Anchor(subtitle.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 96f), new Vector2(1056f, 160f));
             var start = CreateButton("Start", canvas, "Başla", new Vector2(0f, -40f), MenuButtonSize);
@@ -505,6 +505,8 @@ namespace Game.Editor.UI
             if (scaler == null) return;
             scaler.referenceResolution = Reference;
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            // UI sprite'ları 16 PPU: 1 sprite pikseli = 1 sanal piksel; 9-slice kenarları (6 px) 37.5 px'e şişmez.
+            scaler.referencePixelsPerUnit = 16f;
             foreach (var rect in canvas.GetComponentsInChildren<RectTransform>(true))
             {
                 if (rect == canvas) continue;
@@ -536,8 +538,7 @@ namespace Game.Editor.UI
             var body = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontAtlasFactory.BodyPath);
             foreach (var text in canvas.GetComponentsInChildren<TMP_Text>(true))
             {
-                bool heading = IsHeadingText(text.gameObject.name) ||
-                    (text.text != null && text.text.IndexOf("NECROSWORD", System.StringComparison.OrdinalIgnoreCase) >= 0);
+                bool heading = TextRoles.IsHeading(text.gameObject.name, text.text);
                 text.font = heading ? head : body;
                 text.fontSize = heading ? 43f : 56f / 3f;
                 text.enableAutoSizing = false;
@@ -546,10 +547,6 @@ namespace Game.Editor.UI
                     text.overflowMode = TextOverflowModes.Overflow;
             }
         }
-
-        /// <summary>Başlık fontu (Jacquard) yalnız oyun adı ve boss adı içindir; "Subtitle" gibi adlar gövde fontunda kalır.</summary>
-        static bool IsHeadingText(string objectName) =>
-            objectName == "Title" || objectName.Equals("BossName", System.StringComparison.OrdinalIgnoreCase);
 
         static RectTransform CreateCanvas(string name, Transform parent, int sortingOrder)
         {
@@ -609,7 +606,7 @@ namespace Game.Editor.UI
             var rect = CreateRect(name, parent);
             var label = rect.gameObject.AddComponent<TextMeshProUGUI>();
             label.text = text;
-            bool heading = IsHeadingText(name);
+            bool heading = TextRoles.IsHeading(name, text);
             label.font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(heading ? FontAtlasFactory.HeadPath : FontAtlasFactory.BodyPath);
             label.fontSize = heading ? 43f : 56f / 3f;
             label.color = color;
@@ -618,6 +615,7 @@ namespace Game.Editor.UI
             label.characterSpacing = 0f;
             label.enableAutoSizing = false;
             label.raycastTarget = false;
+            label.gameObject.AddComponent<TextPixelSnap>();
             var outline = label.gameObject.AddComponent<Outline>();
             outline.effectColor = new Color(0.025f, 0.03f, 0.045f, 0.96f);
             outline.effectDistance = new Vector2(1f, -1f);

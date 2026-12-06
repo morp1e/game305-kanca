@@ -284,6 +284,7 @@ namespace Game.Boss.Presentation
             text.textWrappingMode = TextWrappingModes.NoWrap;
             text.outlineWidth = 0.2f;
             text.outlineColor = Color.black;
+            gameObject.AddComponent<Game.UI.TextPixelSnap>();
             return text;
         }
 
