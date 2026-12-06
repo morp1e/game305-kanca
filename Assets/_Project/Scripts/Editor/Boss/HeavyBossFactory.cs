@@ -15,10 +15,10 @@ namespace Game.Editor.Boss
     /// <summary>Kalkanlı Ağır'ın verisini ve prefablarını Unity editöründe üretir.</summary>
     public static class HeavyBossFactory
     {
-        const string Data = "Assets/_Project/Data/Boss";
-        const string Prefabs = "Assets/_Project/Prefabs/Boss";
+        const string Data = "Assets/_Project/Data/Bosses";
+        const string Prefabs = "Assets/_Project/Prefabs/Bosses";
         const string Art = "Assets/_Project/Art/Placeholder/BossKalkanliAgir";
-        const string VisualSheet = "Assets/_Project/Art/Boss/KalkanliAgir/kalkanli-agir-sheet.png";
+        const string VisualSheet = "Assets/_Project/Art/Bosses/KalkanliAgir/kalkanli-agir-sheet.png";
         const string VisualSet = "Assets/_Project/Data/Visual/KalkanliAgir.asset";
         const string BossPath = Prefabs + "/KalkanliAgir.prefab";
         const string ArenaPath = Prefabs + "/BossArena_KalkanliAgir.prefab";

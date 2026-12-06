@@ -83,7 +83,7 @@ namespace Game.Tests.EditMode.Level
             SpriteRenderer renderer = visuals.GetChild(0).GetComponent<SpriteRenderer>();
             Assert.That(renderer, Is.Not.Null);
             Assert.That(renderer.sprite, Is.EqualTo(AssetDatabase.LoadAssetAtPath<Sprite>(
-                "Assets/_Project/Art/Level/church_tower_iron_top.png")));
+                "Assets/_Project/Art/Environment/Level/church_tower_iron_top.png")));
         }
 
         static void AssertComposite(Tilemap tilemap, bool expectMerged)

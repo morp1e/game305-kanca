@@ -26,6 +26,7 @@ namespace Game.Editor.UI
         const string UiPrefabDir = Root + "/Prefabs/UI";
         const string ResourcesFlowDir = Root + "/Resources/Flow";
         const string SceneDir = Root + "/Scenes";
+        const string MenuSceneDir = SceneDir + "/Menus";
         static readonly Vector2 Reference = new Vector2(1920f, 1080f);
         const string ChurchBackground = "Assets/ThirdParty/GothicVania/church/environment/derived/backgrounds-cathedral-base.png";
         const string CandleFullSprite = "Assets/_Project/Art/UI/Menu/candle-full.png";
@@ -37,7 +38,7 @@ namespace Game.Editor.UI
         [MenuItem("Tools/Kanca/Arayuzu Kur")]
         public static void BuildAll()
         {
-            foreach (var folder in new[] { EventDir, FlowDir, UiPrefabDir, ResourcesFlowDir, SceneDir }) EnsureFolder(folder);
+            foreach (var folder in new[] { EventDir, FlowDir, UiPrefabDir, ResourcesFlowDir, SceneDir, MenuSceneDir }) EnsureFolder(folder);
             var catalog = GetOrCreate<SceneCatalog>(FlowDir + "/SceneCatalog.asset");
             var playerHealth = GetOrCreate<HealthEvent>(EventDir + "/Event_PlayerHealth.asset");
             var bossStarted = GetOrCreate<StringEvent>(EventDir + "/Event_BossFightStarted.asset");
@@ -251,7 +252,7 @@ namespace Game.Editor.UI
                 ("startButton", start.button), ("startLabel", start.label),
                 ("settingsButton", settingsButton.button), ("settingsMenu", settings),
                 ("quitButton", quit.button), ("quitLabel", quit.label));
-            EditorSceneManager.SaveScene(scene, SceneDir + "/Title.unity");
+            EditorSceneManager.SaveScene(scene, MenuSceneDir + "/Title.unity");
         }
 
         static SettingsMenu BuildSettingsMenu(Transform parent)
@@ -335,7 +336,7 @@ namespace Game.Editor.UI
             var back = CreateButton("Title", canvas, "Başlık ekranına dön", new Vector2(0f, -120f));
             var end = canvas.gameObject.AddComponent<EndScreen>();
             Set(end, ("headingLabel", heading), ("summaryLabel", summary), ("titleButton", back.button), ("buttonLabel", back.label));
-            EditorSceneManager.SaveScene(scene, SceneDir + "/End.unity");
+            EditorSceneManager.SaveScene(scene, MenuSceneDir + "/End.unity");
         }
 
         static UnityEngine.SceneManagement.Scene NewMenuScene(out RectTransform canvas)
@@ -356,14 +357,15 @@ namespace Game.Editor.UI
         static void AddMenuScenesToBuild(SceneCatalog catalog)
         {
             var scenes = EditorBuildSettings.scenes.ToList();
+            scenes.RemoveAll(s => s.path == SceneDir + "/Title.unity" || s.path == SceneDir + "/End.unity");
             void Ensure(string path, int index)
             {
                 scenes.RemoveAll(s => s.path == path);
                 scenes.Insert(Mathf.Clamp(index, 0, scenes.Count), new EditorBuildSettingsScene(path, true));
             }
             // Başlık ilk sahnedir (oyun buradan açılır); bitiş sona eklenir.
-            Ensure(SceneDir + "/Title.unity", 0);
-            Ensure(SceneDir + "/End.unity", scenes.Count);
+            Ensure(MenuSceneDir + "/Title.unity", 0);
+            Ensure(MenuSceneDir + "/End.unity", scenes.Count);
             EditorBuildSettings.scenes = scenes.ToArray();
         }
 

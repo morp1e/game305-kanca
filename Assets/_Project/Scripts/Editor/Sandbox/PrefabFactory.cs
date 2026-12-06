@@ -27,8 +27,8 @@ namespace Game.Editor.Sandbox
         const string PixelDir = Root + "/Art/Pixel/_Greybox";
         const string SparkMaterialPath = Root + "/Art/Materials/Mat_SwordSpark.mat";
         const string ChainSpritePath = Root + "/Art/Pixel/prop_chain.aseprite";
-        const string ChurchSpikeSpritePath = Root + "/Art/Level/church_iron_spikes.png";
-        const string ChurchCheckpointSpritePath = Root + "/Art/Level/church_checkpoint_shrine.png";
+        const string ChurchSpikeSpritePath = Root + "/Art/Environment/Level/church_iron_spikes.png";
+        const string ChurchCheckpointSpritePath = Root + "/Art/Environment/Level/church_checkpoint_shrine.png";
         static readonly string[] TeamVisualSheets =
         {
             Root + "/Art/Characters/John/john-sheet.png",

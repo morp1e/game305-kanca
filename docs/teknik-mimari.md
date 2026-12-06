@@ -28,15 +28,18 @@
 Assets/
   _Project/
     Art/
+      Bosses/       (boss görselleri)
+      Environment/{Decor,Level}
+      Characters/   Enemies/   Props/   UI/   VFX/
       Pixel/        (PPU 16, Point, sıkıştırma yok)
       Painted/      (PPU 64, Bilinear, BC7)
       Tiles/        (PPU 128, Bilinear, BC7)
     Audio/
-    Data/           (SO asset'leri: ayarlar, boss desenleri, olay kanalları)
-    Prefabs/
+    Data/           (Bosses, Enemies, Levels, Tuning, Visual ve olay verileri)
+    Prefabs/{Bosses,Enemies,Environment,Player,UI}/
     Resources/Flow/ (SceneFlow.prefab: sahne akışı, karartma, süre/ölüm sayacı)
     Scenes/
-      Title.unity, End.unity  (UiFactory üretir)
+      Menus/{Title.unity,End.unity}  (UiFactory üretir)
       Levels/
       Sandbox/      (kişisel deneme sahneleri ve üretilen Sandbox_Dev)
     Scripts/

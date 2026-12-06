@@ -13,9 +13,9 @@ namespace Game.Editor.Tests.Smoke
     /// <summary>QA duman testlerinin gerçek sahne ve akış girdilerini denetler.</summary>
     public static class SmokeFactory
     {
-        const string TitlePath = "Assets/_Project/Scenes/Title.unity";
+        const string TitlePath = "Assets/_Project/Scenes/Menus/Title.unity";
         const string LevelPath = "Assets/_Project/Scenes/Levels/Level_01.unity";
-        const string EndPath = "Assets/_Project/Scenes/End.unity";
+        const string EndPath = "Assets/_Project/Scenes/Menus/End.unity";
         const string CatalogPath = "Assets/_Project/Data/Flow/SceneCatalog.asset";
 
         [MenuItem("Tools/Kanca/QA/Duman Testi Girdilerini Denetle")]

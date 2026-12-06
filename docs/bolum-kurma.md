@@ -34,10 +34,10 @@ Lejant `Assets/_Project/Data/Levels/LevelLegend.asset` içinde tutulur. Kurucu e
 | `#` | Kancalanabilir Ground karosu. Temalı bölümde her hücre aynı yüzey `ThemeTile` varlığını kullanır. |
 | `X` | `NonHookable` işaretli Tilemap karosu. Temalı bölümde yüzey `ThemeTile` varlığı kullanır. |
 | `~` | Çarpışmasız dekor karosu. |
-| `%` | `Level/CrumbleBlock` prefabı. |
-| `W` | `Level/BreakableWall` prefabı. Tema maskesinde katı komşu sayılır. |
-| `1`-`9` | `Level/TutorialSign` prefabı. `@sign` ile verilen metin tabelaya yazılır. |
-| `L` | `Level/Torch` prefabı. |
+| `%` | `Environment/CrumbleBlock` prefabı. |
+| `W` | `Environment/BreakableWall` prefabı. Tema maskesinde katı komşu sayılır. |
+| `1`-`9` | `Environment/TutorialSign` prefabı. `@sign` ile verilen metin tabelaya yazılır. |
+| `L` | `Environment/Torch` prefabı. |
 | `^` | `Hazard_Spikes` prefabı. |
 | `S` | Oyuncu başlangıcı. Haritada tam bir tane olmalıdır. |
 | `C` | Checkpoint prefabı. |

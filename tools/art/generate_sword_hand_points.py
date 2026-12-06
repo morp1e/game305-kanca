@@ -10,7 +10,8 @@ import pathlib
 import struct
 import zlib
 
-HERE = pathlib.Path(__file__).resolve().parent
+PROJECT = pathlib.Path(__file__).resolve().parents[2]
+HERE = PROJECT / "Assets" / "_Project" / "Art" / "Characters" / "John"
 SHEET = HERE / "john-sheet.png"
 OUTPUT = HERE / "Resources" / "sword-hand-points.json"
 RANGES = {"attack_1": range(25, 28), "attack_2": range(28, 31),

@@ -12,7 +12,7 @@ namespace Game.Editor.Boss
     public static class BossPresentationFactory
     {
         const string EventPath = "Assets/_Project/Data/Events";
-        const string ArenaPath = "Assets/_Project/Prefabs/Boss/BossArena_KalkanliAgir.prefab";
+        const string ArenaPath = "Assets/_Project/Prefabs/Bosses/BossArena_KalkanliAgir.prefab";
 
         [MenuItem("Tools/Kanca/Boss Sunumunu Kur")]
         public static void BuildAll()

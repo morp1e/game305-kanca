@@ -7,9 +7,9 @@ namespace Game.Tests.Flow
 {
     public sealed class SceneBuildSettingsTests
     {
-        [TestCase("Title", "Assets/_Project/Scenes/Title.unity")]
+        [TestCase("Title", "Assets/_Project/Scenes/Menus/Title.unity")]
         [TestCase("Level_01", "Assets/_Project/Scenes/Levels/Level_01.unity")]
-        [TestCase("End", "Assets/_Project/Scenes/End.unity")]
+        [TestCase("End", "Assets/_Project/Scenes/Menus/End.unity")]
         public void FlowScene_IsEnabledInBuildSettingsAndAssetExists(string sceneName, string scenePath)
         {
             EditorBuildSettingsScene entry = EditorBuildSettings.scenes

@@ -158,7 +158,7 @@ namespace Game.Tests.Smoke
         [UnityTest]
         public IEnumerator TitleLevelEndFlowAndThreeHundredFrameBaseline()
         {
-            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/_Project/Scenes/Title.unity",
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/_Project/Scenes/Menus/Title.unity",
                 new LoadSceneParameters(LoadSceneMode.Single));
             SceneFlow flow = SceneFlow.Ensure();
             flow.StartGame();

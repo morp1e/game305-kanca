@@ -12,9 +12,9 @@ namespace Game.Editor.Build
     {
         static readonly string[] ReleaseScenes =
         {
-            "Assets/_Project/Scenes/Title.unity",
+            "Assets/_Project/Scenes/Menus/Title.unity",
             "Assets/_Project/Scenes/Levels/Level_01.unity",
-            "Assets/_Project/Scenes/End.unity"
+            "Assets/_Project/Scenes/Menus/End.unity"
         };
 
         [MenuItem("Tools/Kanca/Build/Mac Apple Silicon")]

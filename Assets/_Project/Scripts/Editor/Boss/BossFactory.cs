@@ -12,9 +12,9 @@ namespace Game.Editor.Boss
     /// <summary>Boss dövüşünün ayarlarını, olaylarını ve gri kutu prefab'larını üretir.</summary>
     public static class BossFactory
     {
-        const string DataPath = "Assets/_Project/Data/Boss";
+        const string DataPath = "Assets/_Project/Data/Bosses";
         const string EventPath = "Assets/_Project/Data/Events";
-        const string PrefabPath = "Assets/_Project/Prefabs/Boss";
+        const string PrefabPath = "Assets/_Project/Prefabs/Bosses";
         const string GreySpritePath = "Assets/_Project/Art/Pixel/_Greybox/greybox_square.png";
         const string SwordTuningPath = "Assets/_Project/Data/Tuning/SwordTuning.asset";
         const string BossVisualPath = "Assets/_Project/Data/Visual/Boss.asset";

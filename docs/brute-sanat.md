@@ -7,7 +7,7 @@ Brute, Lazzaro'nun kiliseyi tutan askerlerinden biridir. Önceki dört ayaklı H
 - Oyun sprite'ı `Assets/_Project/Art/Enemies/Brute/brute-sheet.png` içindedir. Kareler 64×64 px, PPU 16, pivot alt-orta ve alfa 0 veya 255'tir.
 - Gövde yüksekliği 44 px'tir. Beş açılı model referansı `brute-model-sheet.png` içindedir. Sıfır tabanlı 2. kare sağa bakan yan profildir ve oyun şeritleri bu yöndedir.
 - `brute-scale-preview.png`, 16 PPU'da Brute, John ve Kalkanlı Ağır'ı soldan sağa gösterir. Brute yaklaşık 44 px, John yaklaşık 50 px, Kalkanlı Ağır yaklaşık 64 px gövde yüksekliğindedir.
-- Imagegen kaynakları `source/` klasöründedir. `build_brute_art.py`, 8 px merkez örnekleme, yeşil anahtar temizliği, 24 renge indirgeme ve en yakın komşu yerleştirmeyle son sprite'ları yeniden üretir.
+- Imagegen kaynakları `Assets/_Project/Art/Enemies/Brute/source/` klasöründedir. `python3 tools/art/build_brute_art.py` komutu, 8 px merkez örnekleme, yeşil anahtar temizliği, 24 renge indirgeme ve en yakın komşu yerleştirmeyle son sprite'ları yeniden üretir.
 - `Editor/BruteArtFactory.cs`, iki sprite sheet'i 16 PPU, Point filtre, sıkıştırmasız doku ve sidecar'dan okunan alt-orta pivot/karelerle Unity'ye kurar. Fabrika menüsü `Tools/Kanca/Brute/Görsel Setini Kur` yolundadır.
 
 ## Animasyon kareleri
