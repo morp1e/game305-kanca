@@ -1,9 +1,12 @@
 using System.Collections;
 using System.Reflection;
+using Game.Combat;
 using Game.Input;
+using Game.Level;
 using Game.Player;
 using Game.VFX;
 using Game.Hook;
+using Game.Visual;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -66,6 +69,61 @@ namespace Game.Tests.VFX
             Object.Destroy(player);
             Object.Destroy(floor);
             yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator ActualPlayerPrefabDeathKeepsBoundsAndTransformsStableOnEveryFrame()
+        {
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Player.prefab");
+            Assert.IsNotNull(prefab);
+            UnityEngine.TestTools.LogAssert.Expect(LogType.Error,
+                "[GrappleHook] tuning, input, body, hookVisual ve aimCamera atanmalı; kanca çalışmayacak.");
+            GameObject player = Object.Instantiate(prefab, Vector3.zero, Quaternion.identity);
+            Transform visual = player.transform.Find("Visual");
+            SpriteRenderer bodyRenderer = visual.GetComponent<SpriteRenderer>();
+            PlayerHealth health = player.GetComponent<PlayerHealth>();
+            PlayerAnimDriver animDriver = visual.GetComponent<PlayerAnimDriver>();
+            SpriteAnimPlayer animPlayer = visual.GetComponent<SpriteAnimPlayer>();
+            RespawnController respawn = player.GetComponent<RespawnController>();
+            Assert.IsNotNull(bodyRenderer);
+            Assert.IsNotNull(health);
+            Assert.IsNotNull(animDriver);
+            Assert.IsNotNull(respawn);
+
+            yield return null;
+            float idleBoundsHeight = bodyRenderer.bounds.size.y;
+            Vector3 playerScale = player.transform.localScale;
+            Vector3 visualScale = visual.localScale;
+            int previousCaptureFramerate = Time.captureFramerate;
+            Time.captureFramerate = 60;
+            try
+            {
+                health.TakeHit(new HitInfo(health.MaxHealth, Vector2.zero, 0f, player));
+                Assert.That(animDriver.ActiveClipName, Is.EqualTo("death"));
+                Assert.That(animPlayer.GetClipDuration("death"), Is.GreaterThan(0f));
+
+                var seenFrames = new System.Collections.Generic.HashSet<string>();
+                for (int frame = 0; frame < 40 && respawn.IsDeathAnimationPending; frame++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    yield return null;
+                    if (!respawn.IsDeathAnimationPending) break;
+                    Bounds bounds = bodyRenderer.bounds;
+                    string spriteName = bodyRenderer.sprite != null ? bodyRenderer.sprite.name : "null";
+                    Debug.Log($"JOHN_DEATH_FRAME frame={frame} sprite={spriteName} dt={Time.deltaTime:F4} boundsHeight={bounds.size.y:F4} playerScale={player.transform.localScale} visualScale={visual.localScale}");
+                    seenFrames.Add(spriteName);
+                    Assert.That(bounds.size.y, Is.LessThanOrEqualTo(idleBoundsHeight + 0.125f), spriteName);
+                    Assert.That(player.transform.localScale, Is.EqualTo(playerScale), spriteName + " player scale");
+                    Assert.That(visual.localScale, Is.EqualTo(visualScale), spriteName + " Visual scale");
+                }
+
+                Assert.That(seenFrames.Count, Is.EqualTo(3), "Üç gerçek John death karesinin tamamı gözlenmeli.");
+            }
+            finally
+            {
+                Time.captureFramerate = previousCaptureFramerate;
+                Object.Destroy(player);
+            }
         }
 
         static void AssertUnitScale(Transform visual, string phase)
@@ -149,7 +207,6 @@ namespace Game.Tests.VFX
             visual.transform.SetParent(root.transform, false);
             feel = visual.AddComponent<PlayerFeelVfx>();
             SetField(feel, "tuning", tuning);
-            SetField(feel, "visualRoot", visual.transform);
             root.SetActive(true);
             body.position = new Vector2(0f, 4f);
             body.linearVelocity = Vector2.down * tuning.heavyLandingSpeed;
