@@ -17,6 +17,7 @@ namespace Game.Editor.Level
         const string ArtDir = ProjectRoot + "/Art/Environment/Level";
         const string FontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/Pixelify Sans Bitmap.asset";
         const string CratePrefabPath = ProjectRoot + "/Prefabs/Crate.prefab";
+        const string TrainingDummyPrefabPath = ProjectRoot + "/Prefabs/TrainingDummy.prefab";
         const string SpikePrefabPath = ProjectRoot + "/Prefabs/Hazard_Spikes.prefab";
 
         [MenuItem("Tools/Kanca/Bolum Ogelerini Kur")]
@@ -36,9 +37,37 @@ namespace Game.Editor.Level
             BuildBreakableWall(breakableWall);
             BuildTutorialSign(signBoard, signPost, font);
             BuildCrate(crate);
+            ApplyTrainingDummyVisual(crate);
             ApplySpikeSprite(spikes);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
+        }
+
+        /// <summary>Applies this lane's existing church art to owned gameplay prefabs without changing their physics.</summary>
+        public static void BuildArtLane()
+        {
+            BuildMenu();
+            Game.Editor.Boss.BossFactory.ApplyChurchArenaPlatformVisuals();
+            Game.Editor.Lighting.LightingFactory.ApplyWindowBeamVisuals();
+            AssetDatabase.SaveAssets();
+        }
+
+        static void ApplyTrainingDummyVisual(Sprite sprite)
+        {
+            GameObject root = PrefabUtility.LoadPrefabContents(TrainingDummyPrefabPath);
+            try
+            {
+                SpriteRenderer renderer = root.GetComponent<SpriteRenderer>();
+                if (renderer == null) throw new MissingComponentException("TrainingDummy prefabında SpriteRenderer bulunamadı.");
+                renderer.sprite = sprite;
+                renderer.color = Color.white;
+                EditorUtility.SetDirty(renderer);
+                PrefabUtility.SaveAsPrefabAsset(root, TrainingDummyPrefabPath);
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
         }
 
         /// <summary>Temalı NonHookable hücrelerine koyu demir ve ahşap görünüm verir; Tilemap collider'larına dokunmaz.</summary>
@@ -237,7 +266,10 @@ namespace Game.Editor.Level
                     importer.mipmapEnabled = false;
                     importer.wrapMode = TextureWrapMode.Clamp;
                     settings.spriteMeshType = SpriteMeshType.FullRect;
+                    settings.spritePixelsPerUnit = 16f;
                     importer.SetTextureSettings(settings);
+                    importer.spriteImportMode = SpriteImportMode.Single;
+                    importer.spritePixelsPerUnit = 16f;
                     importer.SaveAndReimport();
                 }
             }
