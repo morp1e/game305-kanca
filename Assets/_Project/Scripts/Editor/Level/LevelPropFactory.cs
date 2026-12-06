@@ -15,7 +15,7 @@ namespace Game.Editor.Level
         const string ProjectRoot = "Assets/_Project";
         const string PrefabDir = ProjectRoot + "/Prefabs/Environment";
         const string ArtDir = ProjectRoot + "/Art/Environment/Level";
-        const string FontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/Pixelify Sans Bitmap 8px.asset";
+        const string FontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/Jersey 10 Bitmap.asset";
         const string CratePrefabPath = ProjectRoot + "/Prefabs/Crate.prefab";
         const string TrainingDummyPrefabPath = ProjectRoot + "/Prefabs/TrainingDummy.prefab";
         const string SpikePrefabPath = ProjectRoot + "/Prefabs/Hazard_Spikes.prefab";
@@ -208,8 +208,8 @@ namespace Game.Editor.Level
 
         static void BuildTutorialSign(Sprite boardSprite, Sprite postSprite, TMP_FontAsset font)
         {
-            if (font == null) throw new System.InvalidOperationException("Tabela için 16 px Pixelify Sans atlası bulunamadı.");
-            const float fontSize = 50f; // TMP world text'te 50 pt, 16 PPU'da 8 ekran pikseli üretir.
+            if (font == null) throw new System.InvalidOperationException("Jersey 10 statik piksel atlası bulunamadı.");
+            const float fontSize = 56f / 3f;
             const float textTransformScale = 1f;
             const float minBoardWidth = 3.6f;
             const float maxBoardWidth = 5.5f;

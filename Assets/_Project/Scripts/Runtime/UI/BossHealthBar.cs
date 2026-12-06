@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Globalization;
 using Game.Core;
 using TMPro;
 using UnityEngine;
@@ -71,7 +72,7 @@ namespace Game.UI
 
         void OnStarted(string displayName)
         {
-            if (bossName != null) bossName.text = displayName;
+            if (bossName != null) bossName.text = displayName.ToUpper(CultureInfo.GetCultureInfo("tr-TR"));
             FadeTo(true, 0f);
         }
 

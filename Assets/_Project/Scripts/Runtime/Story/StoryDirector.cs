@@ -215,13 +215,15 @@ namespace Game.Story
             canvas.sortingOrder = 1000;
             var scaler = root.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(320f, 180f);
+            scaler.referenceResolution = new Vector2(480f, 270f);
             shade = MakeImage(root.transform, "Shade", new Color(0.035f, 0.025f, 0.045f, 0.84f), new Vector2(0.08f, 0.12f), new Vector2(0.92f, 0.88f));
             heading = MakeText(root.transform, "Heading", 18f, new Vector2(0.15f, 0.58f), new Vector2(0.85f, 0.78f));
-            body = MakeText(root.transform, "Body", 11f, new Vector2(0.16f, 0.29f), new Vector2(0.84f, 0.58f));
+            heading.font = Resources.Load<TMP_FontAsset>("Fonts & Materials/Jacquard 24 Bitmap");
+            heading.fontSize = 43f;
+            body = MakeText(root.transform, "Body", 56f / 3f, new Vector2(0.16f, 0.29f), new Vector2(0.84f, 0.58f));
             body.alignment = TextAlignmentOptions.TopLeft;
             body.textWrappingMode = TextWrappingModes.Normal;
-            prompt = MakeText(root.transform, "Prompt", 8f, new Vector2(0.15f, 0.15f), new Vector2(0.85f, 0.25f));
+            prompt = MakeText(root.transform, "Prompt", 56f / 3f, new Vector2(0.15f, 0.15f), new Vector2(0.85f, 0.25f));
             prompt.text = "Enter / Boşluk: sürdür    Esc: atla";
         }
 

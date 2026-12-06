@@ -52,7 +52,7 @@ printf 'Unity: %s\nÇekim listesi: %s\nÇıktı: %s\nGünlük: %s\n' \
     "$unity_bin" "$shots_file" "$output_dir" "$log_file"
 
 set +e
-"$unity_bin" -batchmode -force-metal -projectPath "$project_dir" \
+bash "$project_dir/tools/with-unity-slot.sh" "$unity_bin" -batchmode -force-metal -projectPath "$project_dir" \
     -executeMethod Game.Editor.QA.QaCaptureRunner.CaptureFromCommandLine \
     -qaPlayMode -qaShots "$shots_file" -qaOut "$output_dir" -logFile "$log_file"
 unity_status=$?
