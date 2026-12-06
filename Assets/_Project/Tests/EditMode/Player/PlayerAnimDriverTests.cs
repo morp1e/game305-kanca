@@ -42,65 +42,6 @@ namespace Game.Tests
             Assert.IsFalse(PlayerAnimDriver.TrySourceFrameIndex("john-sheet", out _));
         }
 
-        [Test]
-        public void JohnSwordHandDataCoversEveryGroundAndAirAttackFrame()
-        {
-            TextAsset data = Resources.Load<TextAsset>("sword-hand-points");
-            Assert.IsNotNull(data, "John el noktası JSON'u Resources içinden yüklenmeli.");
-            HandPointFile parsed = JsonUtility.FromJson<HandPointFile>(data.text);
-            var expected = new System.Collections.Generic.Dictionary<string, int[]>
-            {
-                { "attack_1", new[] { 25, 26, 27 } }, { "attack_2", new[] { 28, 29, 30 } },
-                { "attack_3", new[] { 31, 32, 33 } }, { "air_attack", new[] { 34, 35 } }
-            };
-            Assert.AreEqual(expected.Count, parsed.clips.Length);
-            foreach (HandPointClip clip in parsed.clips)
-            {
-                Assert.IsTrue(expected.ContainsKey(clip.name), clip.name);
-                int[] frames = expected[clip.name];
-                Assert.AreEqual(frames.Length, clip.frames.Length, clip.name);
-                for (int i = 0; i < frames.Length; i++)
-                {
-                    Assert.AreEqual(frames[i], clip.frames[i].frame, clip.name);
-                    Assert.That(clip.frames[i].x, Is.InRange(0f, 63f));
-                    Assert.That(clip.frames[i].y, Is.InRange(0f, 63f));
-                }
-            }
-        }
-
-        [TestCase(1)]
-        [TestCase(-1)]
-        public void HiltPivotMatchesEveryAuthoredHandPixelWithinOnePixel(int facing)
-        {
-            TextAsset data = Resources.Load<TextAsset>("sword-hand-points");
-            HandPointFile parsed = JsonUtility.FromJson<HandPointFile>(data.text);
-            var root = new GameObject("HandPoseRoot");
-            var pivot = new GameObject("SwordArm"); pivot.transform.SetParent(root.transform, false);
-            var hand = new GameObject("HandTip"); hand.transform.SetParent(pivot.transform, false);
-            PlayerArmRig rig = root.AddComponent<PlayerArmRig>();
-            typeof(PlayerArmRig).GetField("swordArmPivot", Private).SetValue(rig, pivot.transform);
-            pivot.transform.position = new Vector3(3.25f, -1.5f, 0f);
-            pivot.transform.rotation = Quaternion.Euler(0f, 0f, 37f);
-            pivot.transform.localScale = new Vector3(1f, facing, 1f);
-            try
-            {
-                foreach (HandPointClip clip in parsed.clips)
-                    foreach (HandPoint point in clip.frames)
-                    {
-                        Vector3 local = PlayerAnimDriver.HandPointLocalPosition(point.x, point.y, facing);
-                        Vector2 expectedWorld = root.transform.TransformPoint(local);
-                        rig.SetSwordHandWorldPose(expectedWorld, -42f, facing);
-                        Assert.That(Vector2.Distance(hand.transform.position, expectedWorld) * 16f,
-                            Is.LessThanOrEqualTo(1f), $"{clip.name} frame {point.frame} facing {facing}");
-                    }
-            }
-            finally { Object.DestroyImmediate(root); }
-        }
-
-        [System.Serializable] sealed class HandPointFile { public HandPointClip[] clips; }
-        [System.Serializable] sealed class HandPointClip { public string name; public HandPoint[] frames; }
-        [System.Serializable] sealed class HandPoint { public int frame; public float x; public float y; }
-
         [TestCase(0, false, "attack_1")]
         [TestCase(1, false, "attack_2")]
         [TestCase(2, false, "attack_3")]

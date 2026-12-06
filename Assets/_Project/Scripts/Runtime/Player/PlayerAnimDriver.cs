@@ -9,6 +9,7 @@ using UnityEngine;
 namespace Game.Player
 {
     /// <summary>Oyuncu durumunu görsel klip adlarına bağlar; hareket davranışını değiştirmez.</summary>
+    [DefaultExecutionOrder(100)]
     public sealed class PlayerAnimDriver : MonoBehaviour
     {
         [SerializeField, Tooltip("Oyuncu hareket durumu.")] PlayerMotor motor;
@@ -19,12 +20,7 @@ namespace Game.Player
         [SerializeField, Tooltip("Kanca kullanırken ayrı kılıç ucunu saklayan görsel.")] SwordVisual swordVisual;
         [SerializeField, Tooltip("Kombo adımını animasyon klibine bağlayan kılıç saldırısı.")] SwordAttack swordAttack;
         [SerializeField, Min(0f), Tooltip("Bu yatay hızın üstünde koşu klibi oynar.")] float runSpeedThreshold = 0.1f;
-
-        [Serializable] sealed class HandPointFile { public HandPointClip[] clips; }
-        [Serializable] sealed class HandPointClip { public string name; public HandPoint[] frames; }
-        [Serializable] sealed class HandPoint { public int frame; public float x; public float y; }
-        [SerializeField, Tooltip("John'un attack kareleri için JSON el noktaları.")] TextAsset swordHandPoints;
-        HandPointClip[] handPointClips;
+        [SerializeField, Tooltip("John'un kare başına gövde ve el soketleri.")] SpriteSocketSet socketSet;
         SpriteRenderer bodyRenderer;
         float attackAimAngle;
         float attackArc;
@@ -124,6 +120,7 @@ namespace Game.Player
             if (motor == null) motor = GetComponentInParent<PlayerMotor>();
             if (health == null) health = GetComponentInParent<PlayerHealth>();
             if (armRig == null) armRig = GetComponentInParent<PlayerArmRig>();
+            if (socketSet == null && armRig != null) socketSet = armRig.SocketSet;
             if (animPlayer == null) animPlayer = GetComponent<SpriteAnimPlayer>();
             if (hook == null) hook = GetComponentInParent<GrappleHook>();
             if (swordAttack == null) swordAttack = GetComponentInParent<SwordAttack>();
@@ -134,46 +131,51 @@ namespace Game.Player
             }
             respawn = GetComponentInParent<RespawnController>();
             bodyRenderer = animPlayer != null ? animPlayer.GetComponent<SpriteRenderer>() : GetComponent<SpriteRenderer>();
-            if (swordHandPoints == null) swordHandPoints = Resources.Load<TextAsset>("sword-hand-points");
-            if (swordHandPoints != null)
-            {
-                HandPointFile file = JsonUtility.FromJson<HandPointFile>(swordHandPoints.text);
-                handPointClips = file != null ? file.clips : null;
-            }
         }
 
-        void LateUpdate() => ApplySwordHandPose();
+        void LateUpdate()
+        {
+            if (armRig != null) armRig.ApplyCurrentSpriteSockets();
+            ApplySwordHandPose();
+            if (armRig != null) armRig.ApplyCurrentSpriteSockets();
+        }
 
         void ApplySwordHandPose()
         {
-            if (armRig == null || string.IsNullOrEmpty(attackClip) || bodyRenderer == null || bodyRenderer.sprite == null || handPointClips == null)
+            if (armRig == null || string.IsNullOrEmpty(attackClip) || bodyRenderer == null || bodyRenderer.sprite == null || socketSet == null)
             {
                 ClearCustomHandPose();
                 return;
             }
-            HandPointClip clip = null;
-            foreach (HandPointClip candidate in handPointClips)
-                if (candidate != null && string.Equals(candidate.name, attackClip, StringComparison.Ordinal)) { clip = candidate; break; }
-            if (clip == null || clip.frames == null || clip.frames.Length == 0 ||
-                !TrySourceFrameIndex(bodyRenderer.sprite.name, out int sourceFrame))
+            if (!TrySourceFrameIndex(bodyRenderer.sprite.name, out int sourceFrame) ||
+                !socketSet.TryGetWorldPosition(sourceFrame, "sword_grip", bodyRenderer.sprite,
+                    bodyRenderer.transform, bodyRenderer.flipX, out Vector3 world))
             {
                 ClearCustomHandPose();
                 return;
             }
-
-            int poseIndex = -1;
-            for (int i = 0; i < clip.frames.Length; i++)
-                if (clip.frames[i].frame == sourceFrame) { poseIndex = i; break; }
-            if (poseIndex < 0) { ClearCustomHandPose(); return; }
-
-            HandPoint point = clip.frames[poseIndex];
             int facing = armRig.Facing;
-            Vector2 worldHand = bodyRenderer.transform.TransformPoint(HandPointLocalPosition(point.x, point.y, facing));
-            float progress = clip.frames.Length <= 1 ? 0.5f : (float)poseIndex / (clip.frames.Length - 1);
+            SpriteAnimClip clip = animPlayer != null ? FindClip(animPlayer, attackClip) : null;
+            int poseIndex = FindFrameIndex(clip, bodyRenderer.sprite);
+            float progress = clip == null || clip.frames.Length <= 1 ? 0.5f : (float)poseIndex / (clip.frames.Length - 1);
             float swingDirection = SwordAttack.SwingDirectionFor(attackStep, attackAimAngle);
             float bladeAngle = attackAimAngle + swingDirection * attackArc * (progress - 0.5f);
-            armRig.SetSwordHandWorldPose(worldHand, bladeAngle, facing);
+            armRig.SetSwordHandWorldPose(world, bladeAngle, facing);
             customHandPose = true;
+        }
+
+        static SpriteAnimClip FindClip(SpriteAnimPlayer player, string name)
+        {
+            var field = typeof(SpriteAnimPlayer).GetField("set", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            SpriteAnimSet set = field != null ? field.GetValue(player) as SpriteAnimSet : null;
+            return set != null ? set.Find(name) : null;
+        }
+
+        static int FindFrameIndex(SpriteAnimClip clip, Sprite sprite)
+        {
+            if (clip == null || clip.frames == null) return 0;
+            for (int i = 0; i < clip.frames.Length; i++) if (clip.frames[i] == sprite) return i;
+            return 0;
         }
 
         void ClearCustomHandPose()
@@ -191,10 +193,6 @@ namespace Game.Player
             return separator >= 0 && int.TryParse(spriteName.Substring(separator + 1), NumberStyles.Integer,
                 CultureInfo.InvariantCulture, out frame);
         }
-
-        public static Vector3 HandPointLocalPosition(float pixelX, float pixelY, int facing) =>
-            new Vector3((pixelX + 0.5f - 32f) / 16f * (facing < 0 ? -1 : 1),
-                (64f - pixelY - 0.5f) / 16f, 0f);
 
         void Start()
         {

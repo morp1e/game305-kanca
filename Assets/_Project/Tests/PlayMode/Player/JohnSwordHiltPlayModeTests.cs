@@ -13,102 +13,89 @@ namespace Game.Tests.Player
     public sealed class JohnSwordHiltPlayModeTests
     {
         const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
+        const string PrefabPath = "Assets/_Project/Prefabs/Player.prefab";
 
         [UnityTest]
-        public IEnumerator Base50PxFrame25UsesSameWorldPivotMeasurement()
+        public IEnumerator Frame25UsesSerializedSocketAssetInsteadOfBase50Coordinate()
         {
-            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Player.prefab");
-            LogAssert.Expect(LogType.Error,
-                "[GrappleHook] tuning, input, body, hookVisual ve aimCamera atanmalı; kanca çalışmayacak.");
-            GameObject player = Object.Instantiate(prefab);
-            player.GetComponent<Game.Hook.GrappleHook>().enabled = false;
-            PlayerAnimDriver driver = player.GetComponentInChildren<PlayerAnimDriver>(true);
-            PlayerArmRig rig = player.GetComponent<PlayerArmRig>();
-            SpriteAnimPlayer anim = player.GetComponentInChildren<SpriteAnimPlayer>(true);
-            SpriteRenderer body = anim.GetComponent<SpriteRenderer>();
-            SpriteRenderer hiltRenderer = rig.SwordHandTip.GetComponent<SpriteRenderer>();
-            SpriteAnimClip frame25 = FindClip(anim, "attack_1");
-            body.sprite = frame25.frames[0];
-            string basePoints = "{\"clips\":[{\"name\":\"attack_1\",\"frames\":[{\"frame\":25,\"x\":28,\"y\":17}]}]}";
-            System.Type handPointFileType = typeof(PlayerAnimDriver).GetNestedType("HandPointFile", BindingFlags.NonPublic);
-            object parsed = JsonUtility.FromJson(basePoints, handPointFileType);
-            object oldClips = handPointFileType.GetField("clips", BindingFlags.Instance | BindingFlags.Public).GetValue(parsed);
-            SetField(driver, "handPointClips", oldClips);
+            GameObject player = SpawnPlayer();
+            var rig = player.GetComponent<PlayerArmRig>();
+            var driver = player.GetComponentInChildren<PlayerAnimDriver>(true);
+            driver.enabled = false;
+            var anim = player.GetComponentInChildren<SpriteAnimPlayer>(true);
+            var body = anim.GetComponent<SpriteRenderer>();
+            anim.enabled = false;
+            var clip = FindClip(anim, "attack_1");
+            body.sprite = clip.frames[0];
             SetField(driver, "attackClip", "attack_1");
-            SetField(driver, "attackStep", 0);
-            SetField(driver, "attackAimAngle", 0f);
-            SetField(driver, "attackArc", 0f);
-            SetField(driver, "attackRemaining", 10f);
-            yield return null;
-            Physics2D.SyncTransforms();
-            typeof(PlayerAnimDriver).GetMethod("ApplySwordHandPose", Private).Invoke(driver, null);
-            Physics2D.SyncTransforms();
-            Vector2 base50Hand = body.transform.TransformPoint(PlayerAnimDriver.HandPointLocalPosition(28f, 17f, rig.Facing));
-            float errorPixels = Vector2.Distance(hiltRenderer.transform.position, base50Hand) * 16f;
-            Debug.Log($"SWORD_HILT_MEASURE version=6b42475-base50 clip=attack_1 frame=25 errorPx={errorPixels:F3}");
-            Assert.That(errorPixels, Is.LessThanOrEqualTo(1f));
+            yield return new WaitForFixedUpdate();
+            Invoke(driver, "ApplySwordHandPose");
+            rig.ApplyCurrentSpriteSockets();
+            AssertSocket(rig, body, 25, "sword_grip", rig.SwordHandTip.position);
             Object.Destroy(player);
             yield return null;
         }
 
         [UnityTest]
-        public IEnumerator EverySwordAttackFrameKeepsHiltWithinOnePixelOfPaintedHand()
+        public IEnumerator RealJohnPrefabTracksEveryRequestedAnimationSocketAndMirrorsLeft()
         {
-            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Player.prefab");
-            Assert.That(prefab, Is.Not.Null);
-            LogAssert.Expect(LogType.Error,
-                "[GrappleHook] tuning, input, body, hookVisual ve aimCamera atanmalı; kanca çalışmayacak.");
-            GameObject player = Object.Instantiate(prefab);
-            player.GetComponent<Game.Hook.GrappleHook>().enabled = false;
-            PlayerAnimDriver driver = player.GetComponentInChildren<PlayerAnimDriver>(true);
-            SpriteAnimPlayer anim = player.GetComponentInChildren<SpriteAnimPlayer>(true);
-            PlayerArmRig rig = player.GetComponent<PlayerArmRig>();
-            SpriteRenderer body = anim.GetComponent<SpriteRenderer>();
-            Transform hand = rig.SwordHandTip;
-            SpriteRenderer hiltRenderer = hand.GetComponent<SpriteRenderer>();
-            Assert.That(hiltRenderer, Is.Not.Null);
+            GameObject player = SpawnPlayer();
+            var rig = player.GetComponent<PlayerArmRig>();
+            var driver = player.GetComponentInChildren<PlayerAnimDriver>(true);
+            driver.enabled = false;
+            var anim = player.GetComponentInChildren<SpriteAnimPlayer>(true);
+            var body = anim.GetComponent<SpriteRenderer>();
+            anim.enabled = false;
+            Assert.That(rig.SocketSet, Is.Not.Null);
 
-            string[] clips = { "attack_1", "attack_2", "attack_3", "air_attack" };
-            foreach (string clipName in clips)
+            string[] names = { "idle", "run", "jump", "fall", "pull", "pull_hold", "attack_1", "attack_2", "attack_3", "air_attack" };
+            foreach (string name in names)
             {
-                SpriteAnimClip clip = FindClip(anim, clipName);
-                Assert.That(clip, Is.Not.Null, clipName);
-                SetField(driver, "attackClip", clipName);
-                SetField(driver, "attackStep", clipName == "attack_1" ? 0 : clipName == "attack_2" ? 1 : clipName == "attack_3" ? 2 : 0);
-                SetField(driver, "attackAimAngle", 0f);
-                SetField(driver, "attackArc", 0f);
-                SetField(driver, "attackRemaining", 10f);
+                SpriteAnimClip clip = FindClip(anim, name);
+                Assert.That(clip, Is.Not.Null, "Prefab animation clip " + name);
+                SetField(driver, "attackClip", name.StartsWith("attack_") || name == "air_attack" ? name : null);
                 for (int i = 0; i < clip.frames.Length; i++)
                 {
                     body.sprite = clip.frames[i];
-                    yield return null;
-                    Physics2D.SyncTransforms();
-                    typeof(PlayerAnimDriver).GetMethod("ApplySwordHandPose", Private).Invoke(driver, null);
-                    Physics2D.SyncTransforms();
-                    int sourceFrame = int.Parse(clip.frames[i].name.Substring(clip.frames[i].name.LastIndexOf('_') + 1));
-                    Vector2 paintedHand = PaintedHandWorld(driver, body, clipName, sourceFrame, rig.Facing);
-                    float errorPixels = Vector2.Distance(hiltRenderer.transform.position, paintedHand) * 16f;
-                    Debug.Log($"SWORD_HILT_MEASURE version=new clip={clipName} frame={sourceFrame} errorPx={errorPixels:F3}");
-                    Assert.That(errorPixels, Is.LessThanOrEqualTo(1f), $"{clipName} frame {sourceFrame}: hilt-hand gap {errorPixels:F2}px");
+                    body.flipX = false;
+                    yield return new WaitForFixedUpdate();
+                    if (name.StartsWith("attack_") || name == "air_attack") Invoke(driver, "ApplySwordHandPose");
+                    rig.ApplyCurrentSpriteSockets();
+                    int frame = SourceFrame(clip.frames[i]);
+                    AssertSocket(rig, body, frame, "hook_hand", rig.HookHandTip.position, name);
+                    AssertSocket(rig, body, frame, "sword_grip", rig.SwordHandTip.position, name);
+
+                    body.flipX = true;
+                    rig.ApplyCurrentSpriteSockets();
+                    AssertSocket(rig, body, frame, "hook_hand", rig.HookHandTip.position, name + " flipped");
+                    AssertSocket(rig, body, frame, "sword_grip", rig.SwordHandTip.position, name + " flipped");
+                    body.flipX = false;
                 }
             }
             Object.Destroy(player);
             yield return null;
         }
 
-        static Vector2 PaintedHandWorld(PlayerAnimDriver driver, SpriteRenderer body, string clipName, int frame, int facing)
+        GameObject SpawnPlayer()
         {
-            TextAsset data = Resources.Load<TextAsset>("sword-hand-points");
-            Assert.That(data, Is.Not.Null);
-            HandPointFile parsed = JsonUtility.FromJson<HandPointFile>(data.text);
-            foreach (HandPointClip clip in parsed.clips)
-                if (clip.name == clipName)
-                    foreach (HandPoint point in clip.frames)
-                        if (point.frame == frame)
-                            return body.transform.TransformPoint(PlayerAnimDriver.HandPointLocalPosition(point.x, point.y, facing));
-            Assert.Fail($"{clipName} frame {frame} hand point is missing.");
-            return Vector2.zero;
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+            Assert.That(prefab, Is.Not.Null);
+            LogAssert.Expect(LogType.Error,
+                "[GrappleHook] tuning, input, body, hookVisual ve aimCamera atanmalı; kanca çalışmayacak.");
+            GameObject player = Object.Instantiate(prefab);
+            player.GetComponent<Game.Hook.GrappleHook>().enabled = false;
+            return player;
         }
+
+        static void AssertSocket(PlayerArmRig rig, SpriteRenderer body, int frame, string socket, Vector3 actual, string label = "")
+        {
+            Assert.That(rig.SocketSet.TryGetWorldPosition(frame, socket, body.sprite, body.transform, body.flipX,
+                out Vector3 expected), Is.True, $"{label} {socket} frame {frame} missing");
+            Assert.That(Vector2.Distance(actual, expected), Is.LessThanOrEqualTo(1f / 16f + 0.0001f),
+                $"{label} {socket} frame {frame}, delta px={Vector2.Distance(actual, expected) * 16f:F3}");
+        }
+
+        static int SourceFrame(Sprite sprite) => PlayerAnimDriver.TrySourceFrameIndex(sprite.name, out int frame) ? frame : -1;
 
         static SpriteAnimClip FindClip(SpriteAnimPlayer anim, string name)
         {
@@ -116,12 +103,8 @@ namespace Game.Tests.Player
             return set != null ? set.Find(name) : null;
         }
 
-        static void SetField(object target, string name, object value) =>
-            target.GetType().GetField(name, Private).SetValue(target, value);
-
-        [System.Serializable] sealed class HandPointFile { public HandPointClip[] clips; }
-        [System.Serializable] sealed class HandPointClip { public string name; public HandPoint[] frames; }
-        [System.Serializable] sealed class HandPoint { public int frame; public float x; public float y; }
+        static void SetField(object target, string name, object value) => target.GetType().GetField(name, Private).SetValue(target, value);
+        static void Invoke(object target, string name) => target.GetType().GetMethod(name, Private).Invoke(target, null);
     }
 }
 #endif

@@ -3,6 +3,7 @@ using System.Collections;
 using UnityEngine.Animations;
 using UnityEngine.Playables;
 using UnityEngine;
+using Game.Player;
 
 namespace Game.Combat
 {
@@ -38,6 +39,7 @@ namespace Game.Combat
         bool hasSmearGeometry;
         bool bladeSuppressed;
         bool slashActive;
+        Transform gripAnchor;
         Color defaultSparkColor = Color.white;
         Color slashBaseColor = Color.white;
         Color activeSlashColor = Color.white;
@@ -52,6 +54,21 @@ namespace Game.Combat
         {
             bladeSuppressed = suppressed;
             UpdateBladeVisibility();
+        }
+
+        public Transform GripAnchor => gripAnchor;
+
+        public void BindGripAnchor(Transform anchor)
+        {
+            gripAnchor = anchor;
+            if (anchor == null || bladeSpriteRenderer == null || bladeSpriteRenderer.transform == anchor) return;
+            Transform bladeTransform = bladeSpriteRenderer.transform;
+            if (bladeTransform.parent == anchor) return;
+            Vector3 scale = bladeTransform.localScale;
+            bladeTransform.SetParent(anchor, false);
+            bladeTransform.localPosition = Vector3.zero;
+            bladeTransform.localRotation = Quaternion.identity;
+            bladeTransform.localScale = scale;
         }
 
         void SetSlashActive(bool active)
@@ -120,6 +137,11 @@ namespace Game.Combat
                 sparkRenderer.sharedMaterial = sparkMaterial != null ? sparkMaterial : CreateSparkMaterial();
             }
             attack = GetComponentInParent<SwordAttack>();
+            if (gripAnchor == null)
+            {
+                PlayerArmRig rig = GetComponentInParent<PlayerArmRig>();
+                if (rig != null) BindGripAnchor(rig.SwordHandTip);
+            }
             launchStrike = GetComponentInParent<LaunchStrikeWindow>();
             if (attack != null) { attack.SlashStarted += BeginSlash; attack.HitOccurred += OnHit; }
         }

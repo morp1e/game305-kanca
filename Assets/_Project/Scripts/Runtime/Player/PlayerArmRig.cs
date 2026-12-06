@@ -1,4 +1,5 @@
 using Game.Input;
+using Game.Visual;
 using UnityEngine;
 
 namespace Game.Player
@@ -13,6 +14,8 @@ namespace Game.Player
         [SerializeField] Transform swordArmPivot;
         [SerializeField] PlayerInputReader input;
         [SerializeField] Camera aimCamera;
+        [SerializeField] SpriteSocketSet socketSet;
+        [SerializeField] Transform shoulderAimSocket;
         [SerializeField, Tooltip("Animasyonlu gövde seti atanmışsa kanca el ucuna tuning ofsetini uygula.")] bool useHookHandOffset;
 
         float? swordOverride;
@@ -25,16 +28,28 @@ namespace Game.Player
         public Transform SwordArmPivot => swordArmPivot;
         public Transform HookHandTip => hookArmPivot != null ? hookArmPivot.Find("HandTip") : null;
         public Transform SwordHandTip => swordArmPivot != null ? swordArmPivot.Find("HandTip") : null;
+        public Transform ShoulderAimSocket => shoulderAimSocket;
+        public SpriteSocketSet SocketSet => socketSet;
 
         void Update()
         {
+            ApplyCurrentSpriteSockets();
             if (tuning == null || input == null || aimCamera == null || hookArmPivot == null || swordArmPivot == null) return;
             Vector2 cursor = input.PointerWorld(aimCamera);
             Vector2 center = aimCenter != null ? (Vector2)aimCenter.position :
                 bodySprite != null ? (Vector2)bodySprite.position : (Vector2)transform.position;
             Facing = ArmAimMath.Facing(center, cursor, tuning.facingDeadZone, Facing);
-            hookArmPivot.position = Shoulder(center, tuning.backShoulderOffset);
-            swordArmPivot.position = Shoulder(center, tuning.frontShoulderOffset);
+            SpriteRenderer bodyRenderer = bodySprite != null ? bodySprite.GetComponent<SpriteRenderer>() : null;
+            int sourceFrame = bodyRenderer != null && bodyRenderer.sprite != null &&
+                PlayerAnimDriver.TrySourceFrameIndex(bodyRenderer.sprite.name, out int parsedFrame) ? parsedFrame : -1;
+            Vector3 socketShoulder = default;
+            bool hasShoulder = socketSet != null && bodyRenderer != null &&
+                socketSet.TryGetWorldPosition(sourceFrame, "shoulder", bodyRenderer.sprite, bodyRenderer.transform,
+                    bodyRenderer.flipX, out socketShoulder);
+            Vector2 shoulder = hasShoulder ? (Vector2)socketShoulder : Shoulder(center, tuning.backShoulderOffset);
+            if (shoulderAimSocket != null) shoulderAimSocket.position = shoulder;
+            hookArmPivot.position = shoulder;
+            swordArmPivot.position = hasShoulder ? shoulder : Shoulder(center, tuning.frontShoulderOffset);
             if (useHookHandOffset)
             {
                 Transform hookHandTip = HookHandTip;
@@ -60,18 +75,19 @@ namespace Game.Player
                 if (!swordOverride.HasValue) swordAngle = Mathf.LerpAngle(swordArmPivot.eulerAngles.z, swordAngle, alpha);
             }
             hookArmPivot.rotation = Quaternion.Euler(0f, 0f, hookAngle);
+            PlaceSocketHand(bodyRenderer, sourceFrame, "hook_hand", HookHandTip);
             Transform swordHand = SwordHandTip;
             if (swordResting)
             {
                 // Dinlenme: kabza John'un çizili ön elinde, bıçak aşağı-ileri; imleç kılıcı başın üstüne kaldırmaz,
                 // bıçak ucu zemine gömülmez.
-                Vector2 shoulder = swordArmPivot.position;
+                Vector2 shoulderOrigin = swordArmPivot.position;
                 Vector2 hand = center + new Vector2(tuning.swordRestHand.x * Facing, tuning.swordRestHand.y);
-                float armWorld = ArmAimMath.Angle(shoulder, hand);
+                float armWorld = ArmAimMath.Angle(shoulderOrigin, hand);
                 swordArmPivot.rotation = Quaternion.Euler(0f, 0f, armWorld);
                 if (swordHand != null)
                 {
-                    swordHand.localPosition = Vector3.right * Vector2.Distance(shoulder, hand);
+                    swordHand.localPosition = Vector3.right * Vector2.Distance(shoulderOrigin, hand);
                     float bladeWorld = Facing > 0 ? tuning.swordRestBladeAngle : ArmAimMath.MirrorAngle(tuning.swordRestBladeAngle);
                     swordHand.localRotation = Quaternion.Euler(0f, 0f, RestBladeLocalAngle(armWorld, bladeWorld, Facing));
                 }
@@ -80,10 +96,36 @@ namespace Game.Player
             {
                 swordArmPivot.rotation = Quaternion.Euler(0f, 0f, swordAngle);
                 ResetSwordHand();
+                PlaceSocketHand(bodyRenderer, sourceFrame, "sword_grip", swordHand);
             }
             initialized = true;
             SetSorting();
             SortBlade(swordResting ? (float?)null : swordWorld);
+        }
+
+        void LateUpdate()
+        {
+            ApplyCurrentSpriteSockets();
+        }
+
+        public void ApplyCurrentSpriteSockets()
+        {
+            if (socketSet == null || bodySprite == null) return;
+            SpriteRenderer bodyRenderer = bodySprite.GetComponent<SpriteRenderer>();
+            if (bodyRenderer == null || bodyRenderer.sprite == null ||
+                !PlayerAnimDriver.TrySourceFrameIndex(bodyRenderer.sprite.name, out int frame)) return;
+            bool flip = bodyRenderer.flipX;
+            if (shoulderAimSocket != null && socketSet.TryGetWorldPosition(frame, "shoulder", bodyRenderer.sprite,
+                    bodyRenderer.transform, flip, out Vector3 shoulder)) shoulderAimSocket.position = shoulder;
+            PlaceSocketHand(bodyRenderer, frame, "hook_hand", HookHandTip);
+            PlaceSocketHand(bodyRenderer, frame, "sword_grip", SwordHandTip);
+        }
+
+        void PlaceSocketHand(SpriteRenderer bodyRenderer, int frame, string socketName, Transform hand)
+        {
+            if (hand == null || socketSet == null || bodyRenderer == null || bodyRenderer.sprite == null) return;
+            if (socketSet.TryGetWorldPosition(frame, socketName, bodyRenderer.sprite, bodyRenderer.transform,
+                    bodyRenderer.flipX, out Vector3 world)) hand.position = world;
         }
 
         public void SetSwordArmOverride(float? angle)
@@ -98,7 +140,7 @@ namespace Game.Player
         {
             Transform hand = SwordHandTip;
             if (hand == null || swordArmPivot == null) return;
-            hand.localPosition = swordArmPivot.InverseTransformPoint(worldHand);
+            hand.position = worldHand;
             float mirroredDelta = Mathf.DeltaAngle(swordArmPivot.eulerAngles.z, bladeWorldAngle) * (facing < 0 ? -1f : 1f);
             hand.localRotation = Quaternion.Euler(0f, 0f, mirroredDelta);
         }
