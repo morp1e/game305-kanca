@@ -156,7 +156,8 @@ def render_pose(source, scale):
     return output
 
 
-def render_strip(path, columns, rows, count, target_height, palette, palette_cache):
+def render_strip(path, columns, rows, count, target_height, palette, palette_cache,
+                 keep_pose_scale=False):
     poses = sample_strip(path, columns, rows, count, palette, palette_cache)
     reference_height = poses[0][3][3] - poses[0][3][1]
     widest_pose = max(pose[3][2] - pose[3][0] for pose in poses)
@@ -173,7 +174,7 @@ def render_strip(path, columns, rows, count, target_height, palette, palette_cac
     for pose in poses:
         pose_height = pose[3][3] - pose[3][1]
         pose_width = pose[3][2] - pose[3][0]
-        pose_scale = min(target_height / pose_height, (FRAME - 2) / pose_width)
+        pose_scale = scale if keep_pose_scale else min(target_height / pose_height, (FRAME - 2) / pose_width)
         rendered.append(render_pose(pose, pose_scale))
         scales.append(pose_scale)
     return rendered, min(scales)
@@ -228,6 +229,7 @@ def main():
         strip_path = os.path.join(ART_SOURCE, filename)
         new_frames, scale = render_strip(
             strip_path, columns, rows, count, target_height, palette, palette_cache,
+            keep_pose_scale=filename == "john-death.png",
         )
         frames.extend(new_frames)
         reports.append("%s=%d scale=%.4f" % (filename, count, scale))

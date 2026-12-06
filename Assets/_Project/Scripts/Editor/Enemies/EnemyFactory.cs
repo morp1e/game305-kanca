@@ -89,6 +89,7 @@ namespace Game.Editor.Enemies
                     definition.noticeWaitDuration = .15f;
                 }
             }
+            EnemyAiV2Factory.EnsureMigrated(name, definition, newDefinition);
             if (name == "Brute")
             {
                 definition.turnPause = .35f;
@@ -100,28 +101,6 @@ namespace Game.Editor.Enemies
             {
                 definition.turnPause = .35f;
             }
-            definition.minPatrolSegment = 1f;
-            definition.patrolEndDwell = .6f;
-            definition.minTurnInterval = 1f;
-            definition.stationaryPatrolRangeThreshold = .05f;
-            definition.flyerCastSkin = .02f;
-            definition.flyerReturnBlockedTimeout = .75f;
-            definition.patrolProbeStep = .2f;
-            definition.patrolArrivalEpsilon = .06f;
-                definition.patrolGroundProbeDistance = .5f;
-            definition.patrolWallProbeDistance = .2f;
-            definition.reprobeInterval = .4f;
-            definition.rearDetectionRadius = Mathf.Min(2f, definition.detectionRadius);
-            definition.reactionDelay = .08f;
-            definition.loseGrace = .5f;
-            definition.memoryDuration = 3f;
-            definition.leashDistance = 10f;
-            definition.reengageCooldown = .75f;
-            definition.stuckTime = 1f;
-            definition.stuckMinProgress = .1f;
-            definition.attackTokenCost = name == "Brute" ? 2 : 1;
-            definition.turnAroundDelay = name == "Brute" ? .35f : 0f;
-            definition.groundLayers = LayerMask.GetMask("Ground");
             definition.projectile = name == "Spitter" ? projectile : null;
             // Alanlar CreateAsset'ten sonra C# ile yazıldı; işaretlenmezse Unity diske varsayılanları kaydeder
             // (2026-10-30: dört tanımın hepsi Walker değerleriyle kalmıştı).

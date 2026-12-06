@@ -8,9 +8,9 @@ Walker, Brute, Flyer ve Spitter ortak durum makinesi ile algıyı kullanır. Wal
 
 ### Flyer
 
-Flyer ortak `EnemyPerception` görüş hattı ve durum makinesini kullanır. Telegraph başladığında görülen oyuncu konumunu kilitler, 0,35 saniye hazırlıkta kalır ve dalış sırasında hedefi güncellemez. Temas hasarı yalnız Attack durumunda açıktır; bu hafif düşman bir saldırı jetonu kullanır.
+Flyer ortak `EnemyPerception` görüş hattı ve durum makinesini kullanır. Telegraph başladığında görülen oyuncu konumunu kilitler, 0,35 saniye hazırlıkta kalır ve dalış sırasında hedefi güncellemez. Temas hasarı yalnız Attack durumunda açıktır; bu hafif düşman bir saldırı jetonu kullanır. Dalış sonrası Recover süresi bitince Home'a değil Chase durumuna geçer. Chase oyuncunun üst yanındaki tanımlı noktaya yumuşak hareket eder, orada saldırı jetonu ve cooldown hazırsa yeniden Telegraph başlatır.
 
-Süzülme, dalış, Recover, Search ve Return hareketi Flyer collider'ının `groundLayers` üzerindeki Cast sonucu ile sınırlandırılır. Flyer Return hedefi patrol segmenti değil, Home noktasının X ve Y koordinatlarıdır. Nöbetçi Flyer yerinde kalır, varsayılan yöne bakar ve animasyon setindeki idle klibini, yoksa fly klibini kullanır. Home yolu kapalıysa Recover takılma gözcüsü Return'a geçirir; Return gözcüsü süre dolunca Return durumunda hızı sıfırlar ve Flyer engelin önünde yerinde süzülür.
+Süzülme, dalış, Recover, takip, Search ve Return hareketi Flyer collider'ının `groundLayers` üzerindeki Cast sonucu ile sınırlandırılır. Engelli takip hedefinde Flyer tanımlı yan ve üst alternatifleri dener, hepsi engelliyse takılma süresinden sonra Search'e geçer. Search son konuma Cast ile ulaşamıyorsa Flyer engel gözcüsü süre dolunca Return'a geçirir. Takip noktası tarafı bir saniyeden sık değişmez ve oyuncu geçişinde histerezis kullanır. Görüş `memoryDuration` süresince kaybolursa son görülen konumda Search başlar, arama bitince Return/Home gelir; oyuncu `leashDistance` dışına çıkarsa Return başlar. Bu iki durum dışında Flyer Home'a dönmez. Flyer Return hedefi patrol segmenti değil, Home noktasının X ve Y koordinatlarıdır. Nöbetçi Flyer yerinde kalır, varsayılan yöne bakar ve animasyon setindeki idle klibini, yoksa fly klibini kullanır. Return gözcüsü süre dolunca Return durumunda hızı sıfırlar ve Flyer engelin önünde yerinde süzülür.
 
 ## Devriye ve eve dönüş
 
@@ -25,6 +25,8 @@ Yer değiştirme tabanlı dönüş kilidi tamamen kaldırıldı. `minTravelBetwe
 ## Algı ve veri
 
 `EnemyPerception` görüş hattı, serileştirilmiş `groundLayers`, öndeki `detectionRadius`, arkadaki `rearDetectionRadius`, `reactionDelay`, `loseTargetRadius`, `loseGrace` ve `memoryDuration` alanlarını kullanır. `EnemyDefinition.OnValidate` eşiklerin çapraz tutarlılığını sağlar. Sonda mesafeleri, segment eşiği ve varış toleransı aynı tanımdadır.
+
+Walker arkadan 4 birim içinde görüş hattı açık oyuncuyu fark eder; diğer düşmanların arka algı değeri kendi asset ayarında kalır. `EnemyDefinition.schemaVersion` asset içinde şema sürümünü tutar. Editör factory'si v0->v1 ortak AI başlangıç alanlarını ve Flyer'ın 14 birim leash varsayılanını, v1->v2 Flyer takip alanlarını, v2->v3 Flyer Cast ve Return güvenlik alanlarını taşır. Her adım yalnız kendi eklediği alanları başlatır; ayarlanmış asset değerlerini korur. Göç etiketleri durum kaynağı değildir ve factory eski göç etiketlerini temizler.
 
 `Tools/Kanca/Dusman AI v2 Ayarlarini Yaz` editör factory metodu tanımları serializer üzerinden günceller. `EnemyDebugSettings` Scene görünümündeki devriye segmenti, uçlar, sondalar, algı yarıçapı ve görüş hattı, hafıza konumu, Return hedefi ve durum etiketini açıp kapatır. Bu çizim kodunda statik önbellek yoktur.
 

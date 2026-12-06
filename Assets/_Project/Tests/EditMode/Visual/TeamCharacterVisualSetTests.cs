@@ -64,6 +64,30 @@ namespace Game.Tests
         }
 
         [Test]
+        public void JohnDeathFramesUseOneSourceScaleAndStayWithinIdleHeightLimit()
+        {
+            SpriteAnimSet set = AssetDatabase.LoadAssetAtPath<SpriteAnimSet>("Assets/_Project/Data/Visual/Player.asset");
+            Sprite[] idle = set.Find("idle").frames;
+            Sprite[] death = set.Find("death").frames;
+            var idleBounds = ReadAlphaBounds(JohnSheet, idle[0]);
+            int idleHeight = idleBounds.maxY - idleBounds.minY + 1;
+            Assert.AreEqual(3, death.Length);
+
+            var rows = new System.Text.StringBuilder("frame | width | height | foot row\n");
+            for (int i = 0; i < death.Length; i++)
+            {
+                var bounds = ReadAlphaBounds(JohnSheet, death[i]);
+                int width = bounds.maxX - bounds.minX + 1;
+                int height = bounds.maxY - bounds.minY + 1;
+                rows.Append(i).Append(" | ").Append(width).Append(" | ").Append(height)
+                    .Append(" | ").Append(bounds.minY).Append('\n');
+                Assert.LessOrEqual(height, idleHeight + 2, rows.ToString());
+                Assert.AreEqual(idleBounds.minY, bounds.minY, "death karelerinin ayak satırı sabit kalmalı");
+            }
+            TestContext.WriteLine(rows.ToString());
+        }
+
+        [Test]
         public void JohnNaturalResolutionBaseFramesArePixelExactCopiesOfArtSource()
         {
             Texture2D generated = LoadPng(JohnSheet);
@@ -90,17 +114,21 @@ namespace Game.Tests
             return texture;
         }
 
-        static (int minY, int maxY) ReadAlphaBounds(string path, Sprite frame)
+        static (int minX, int maxX, int minY, int maxY) ReadAlphaBounds(string path, Sprite frame)
         {
             Texture2D texture = LoadPng(path);
             try
             {
                 int x0 = Mathf.RoundToInt(frame.rect.x), y0 = Mathf.RoundToInt(frame.rect.y);
-                int minY = 64, maxY = -1;
+                int minX = 64, maxX = -1, minY = 64, maxY = -1;
                 for (int y = 0; y < 64; y++)
                 for (int x = 0; x < 64; x++)
-                    if (texture.GetPixel(x0 + x, y0 + y).a > 0f) { minY = Mathf.Min(minY, y); maxY = Mathf.Max(maxY, y); }
-                return (minY, maxY);
+                    if (texture.GetPixel(x0 + x, y0 + y).a > 0f)
+                    {
+                        minX = Mathf.Min(minX, x); maxX = Mathf.Max(maxX, x);
+                        minY = Mathf.Min(minY, y); maxY = Mathf.Max(maxY, y);
+                    }
+                return (minX, maxX, minY, maxY);
             }
             finally { Object.DestroyImmediate(texture); }
         }

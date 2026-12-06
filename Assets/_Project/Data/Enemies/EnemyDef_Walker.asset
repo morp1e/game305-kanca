@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7dbcb578d6f24fcca1998cbd5a45b4bb, type: 3}
   m_Name: EnemyDef_Walker
   m_EditorClassIdentifier: Game.Runtime::Game.Enemies.EnemyDefinition
+  schemaVersion: 3
   visualSet: {fileID: 11400000, guid: a0a6a5ea939894a23ba24543035072ff, type: 2}
   telegraphTintStrength: 0
   deathHoldSeconds: 0.6
@@ -35,7 +36,7 @@ MonoBehaviour:
   probeHeight: 0.02
   reprobeInterval: 0.4
   detectionRadius: 6
-  rearDetectionRadius: 2
+  rearDetectionRadius: 4
   reactionDelay: 0.08
   loseGrace: 0.5
   memoryDuration: 3
@@ -47,6 +48,12 @@ MonoBehaviour:
   turnAroundDelay: 0
   flyerCastSkin: 0.02
   flyerReturnBlockedTimeout: 0.75
+  flyerFollowSideOffset: 0
+  flyerFollowHeight: 0
+  flyerFollowArrivalTolerance: 0
+  flyerFollowSideHysteresis: 0
+  flyerFollowRetryInterval: 0
+  flyerFollowBlockedTimeout: 0
   groundLayers:
     serializedVersion: 2
     m_Bits: 64
@@ -84,6 +91,11 @@ MonoBehaviour:
   attackOvershoot: 0.25
   fleeRadius: 3
   retreatSpeed: 2
+  projectileCount: 3
+  projectileSpreadDegrees: 16
+  projectileSpawnOffset: 0.6
+  blinkLandingClearance: 0.03
+  pushVerticalBias: 0.25
   blinkDistance: 5
   blinkCooldown: 4
   blinkPreparationDuration: 0.25

@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7dbcb578d6f24fcca1998cbd5a45b4bb, type: 3}
   m_Name: EnemyDef_Spitter
   m_EditorClassIdentifier: Game.Runtime::Game.Enemies.EnemyDefinition
+  schemaVersion: 3
   visualSet: {fileID: 11400000, guid: a2719c6c4e72b4bfd963cc5235612c78, type: 2}
   telegraphTintStrength: 0
   deathHoldSeconds: 0.6
@@ -21,6 +22,9 @@ MonoBehaviour:
   patrolRange: 2
   turnPause: 0.35
   minPatrolSegment: 1
+  patrolEndDwell: 0.6
+  minTurnInterval: 1
+  stationaryPatrolRangeThreshold: 0.05
   patrolProbeStep: 0.2
   patrolArrivalEpsilon: 0.06
   patrolGroundProbeDistance: 0.5
@@ -42,6 +46,14 @@ MonoBehaviour:
   stuckMinProgress: 0.1
   attackTokenCost: 1
   turnAroundDelay: 0
+  flyerCastSkin: 0.02
+  flyerReturnBlockedTimeout: 0.75
+  flyerFollowSideOffset: 0
+  flyerFollowHeight: 0
+  flyerFollowArrivalTolerance: 0
+  flyerFollowSideHysteresis: 0
+  flyerFollowRetryInterval: 0
+  flyerFollowBlockedTimeout: 0
   groundLayers:
     serializedVersion: 2
     m_Bits: 64

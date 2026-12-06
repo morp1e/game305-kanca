@@ -1,9 +1,13 @@
 using System.Collections;
+using System.IO;
 using System.Reflection;
+using Game.Combat;
 using Game.Input;
+using Game.Level;
 using Game.Player;
 using Game.VFX;
 using Game.Hook;
+using Game.Visual;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -68,10 +72,128 @@ namespace Game.Tests.VFX
             yield return null;
         }
 
+        [UnityTest]
+        public IEnumerator ActualPlayerPrefabDeathKeepsOpaquePixelsAndTransformsStableOnEveryFrame()
+        {
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Player.prefab");
+            Assert.IsNotNull(prefab);
+            UnityEngine.TestTools.LogAssert.Expect(LogType.Error,
+                "[GrappleHook] tuning, input, body, hookVisual ve aimCamera atanmalı; kanca çalışmayacak.");
+            GameObject player = Object.Instantiate(prefab, Vector3.zero, Quaternion.identity);
+            Transform visual = player.transform.Find("Visual");
+            SpriteRenderer bodyRenderer = visual.GetComponent<SpriteRenderer>();
+            PlayerHealth health = player.GetComponent<PlayerHealth>();
+            PlayerAnimDriver animDriver = visual.GetComponent<PlayerAnimDriver>();
+            SpriteAnimPlayer animPlayer = visual.GetComponent<SpriteAnimPlayer>();
+            RespawnController respawn = player.GetComponent<RespawnController>();
+            Assert.IsNotNull(bodyRenderer);
+            Assert.IsNotNull(health);
+            Assert.IsNotNull(animDriver);
+            Assert.IsNotNull(respawn);
+
+            SpriteAnimSet visualSet = AssetDatabase.LoadAssetAtPath<SpriteAnimSet>("Assets/_Project/Data/Visual/Player.asset");
+            Assert.IsNotNull(visualSet);
+            SpriteAnimClip idleClip = visualSet.Find("idle");
+            Assert.IsNotNull(idleClip);
+            OpaqueBounds idleOpaque = GetOpaqueBounds(idleClip.frames[0]);
+            int maxDeathOpaqueWidth = Mathf.CeilToInt(idleOpaque.width * 2.5f);
+            yield return null;
+            Vector3 playerScale = player.transform.localScale;
+            Vector3 visualScale = visual.localScale;
+            int previousCaptureFramerate = Time.captureFramerate;
+            Time.captureFramerate = 60;
+            try
+            {
+                health.TakeHit(new HitInfo(health.MaxHealth, Vector2.zero, 0f, player));
+                Assert.That(animDriver.ActiveClipName, Is.EqualTo("death"));
+                Assert.That(animPlayer.GetClipDuration("death"), Is.GreaterThan(0f));
+
+                var seenFrames = new System.Collections.Generic.HashSet<string>();
+                for (int frame = 0; frame < 40 && respawn.IsDeathAnimationPending; frame++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    yield return null;
+                    if (!respawn.IsDeathAnimationPending) break;
+                    OpaqueBounds opaque = GetOpaqueBounds(bodyRenderer.sprite);
+                    string spriteName = bodyRenderer.sprite != null ? bodyRenderer.sprite.name : "null";
+                    Debug.Log($"JOHN_DEATH_FRAME frame={frame} sprite={spriteName} opaque={opaque.width}x{opaque.height} bottom={opaque.minY} idle={idleOpaque.width}x{idleOpaque.height} bottom={idleOpaque.minY}");
+                    seenFrames.Add(spriteName);
+                    Assert.That(opaque.height, Is.LessThanOrEqualTo(idleOpaque.height + 2), spriteName + " opak yükseklik");
+                    Assert.That(opaque.width, Is.LessThanOrEqualTo(maxDeathOpaqueWidth),
+                        spriteName + " opak genişlik (idle genişliğinin 2.5 katı üst sınır)");
+                    Assert.That(opaque.minY, Is.EqualTo(idleOpaque.minY), spriteName + " opak ayak satırı");
+                    Assert.That(player.transform.localScale, Is.EqualTo(playerScale), spriteName + " player scale");
+                    Assert.That(visual.localScale, Is.EqualTo(visualScale), spriteName + " Visual scale");
+                }
+
+                Assert.That(seenFrames.Count, Is.EqualTo(3), "Üç gerçek John death karesinin tamamı gözlenmeli.");
+            }
+            finally
+            {
+                Time.captureFramerate = previousCaptureFramerate;
+                Object.Destroy(player);
+            }
+        }
+
         static void AssertUnitScale(Transform visual, string phase)
         {
             Assert.That(visual.localScale.y, Is.EqualTo(1f).Within(.0001f), phase);
             Assert.That(Mathf.Abs(visual.localScale.x), Is.EqualTo(1f).Within(.0001f), phase);
+        }
+
+        struct OpaqueBounds
+        {
+            public int minX, minY, maxX, maxY;
+            public int width => maxX - minX + 1;
+            public int height => maxY - minY + 1;
+        }
+
+        static OpaqueBounds GetOpaqueBounds(Sprite sprite)
+        {
+            Assert.IsNotNull(sprite);
+            Texture2D texture = sprite.texture;
+            bool ownsTexture = false;
+            bool readSourcePng = false;
+            try
+            {
+                if (!texture.isReadable)
+                {
+                    string assetPath = AssetDatabase.GetAssetPath(sprite);
+                    byte[] png = File.ReadAllBytes(Path.GetFullPath(assetPath));
+                    texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+                    Assert.IsTrue(texture.LoadImage(png), "Sprite kaynak PNG olarak okunmalı: " + assetPath);
+                    ownsTexture = true;
+                    readSourcePng = true;
+                }
+
+                Rect rect = readSourcePng ? sprite.rect : sprite.textureRect;
+                int left = Mathf.RoundToInt(rect.xMin);
+                int bottom = Mathf.RoundToInt(rect.yMin);
+                int right = Mathf.RoundToInt(rect.xMax);
+                int top = Mathf.RoundToInt(rect.yMax);
+                Color32[] pixels = texture.GetPixels32();
+                int textureWidth = texture.width;
+                var bounds = new OpaqueBounds
+                {
+                    minX = Mathf.RoundToInt(rect.width), minY = Mathf.RoundToInt(rect.height),
+                    maxX = -1, maxY = -1
+                };
+                for (int y = bottom; y < top; y++)
+                for (int x = left; x < right; x++)
+                {
+                    if (pixels[y * textureWidth + x].a == 0) continue;
+                    bounds.minX = Mathf.Min(bounds.minX, x - left);
+                    bounds.maxX = Mathf.Max(bounds.maxX, x - left);
+                    bounds.minY = Mathf.Min(bounds.minY, y - bottom);
+                    bounds.maxY = Mathf.Max(bounds.maxY, y - bottom);
+                }
+                Assert.That(bounds.width, Is.GreaterThan(0), sprite.name + " opak piksel içermeli");
+                return bounds;
+            }
+            finally
+            {
+                if (ownsTexture) Object.DestroyImmediate(texture);
+            }
         }
 
         [UnityTest]
@@ -149,7 +271,6 @@ namespace Game.Tests.VFX
             visual.transform.SetParent(root.transform, false);
             feel = visual.AddComponent<PlayerFeelVfx>();
             SetField(feel, "tuning", tuning);
-            SetField(feel, "visualRoot", visual.transform);
             root.SetActive(true);
             body.position = new Vector2(0f, 4f);
             body.linearVelocity = Vector2.down * tuning.heavyLandingSpeed;

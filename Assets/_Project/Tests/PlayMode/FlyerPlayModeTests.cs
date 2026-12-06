@@ -48,7 +48,10 @@ namespace Game.Tests
             SpriteAnimClip idle = runtimeDefinition.visualSet.Find("idle");
             Assert.That(idle, Is.Not.Null, "Flyer factory animasyon setinde idle klibi olmalı");
             SpriteAnimPlayer player = flyer.GetComponentInChildren<SpriteAnimPlayer>();
-            Assert.That(player.CurrentSpriteName, Is.EqualTo(idle.frames[0].name));
+            bool usesIdleFrame = false;
+            for (int i = 0; i < idle.frames.Length; i++)
+                if (idle.frames[i] != null && player.CurrentSpriteName == idle.frames[i].name) usesIdleFrame = true;
+            Assert.That(usesIdleFrame, Is.True, "Duran Flyer idle klibinin karelerinden birini göstermeli");
         }
 
         [UnityTest]
@@ -112,7 +115,7 @@ namespace Game.Tests
             yield return WaitForState(EnemyState.Telegraph, 1f);
             GameObject wall = AddGroundBox("DiveAndSearchWall", new Vector2(-1f, 2f), new Vector2(.3f, 6f));
             yield return WaitForState(EnemyState.Recover, 1f);
-            yield return WaitForState(EnemyState.Patrol, 2f);
+            yield return WaitForState(EnemyState.Chase, 2f);
             yield return WaitForState(EnemyState.Search, 1f);
             yield return new WaitForSeconds(.3f);
 
@@ -126,7 +129,194 @@ namespace Game.Tests
         }
 
         [UnityTest]
-        public IEnumerator BlockedHomePathUsesTwoDimensionalTargetThenHoversInReturn()
+        public IEnumerator RecoverReturnsToFollowAndFlyerPursuesRunningPlayer()
+        {
+            BuildPlayer(new Vector2(0f, 2f));
+            flyer = SpawnFlyer(new Vector2(-2f, 2f));
+            runtimeDefinition.patrolRange = .01f;
+            runtimeDefinition.reactionDelay = 0f;
+            runtimeDefinition.telegraphDuration = .1f;
+            runtimeDefinition.attackDuration = .12f;
+            runtimeDefinition.recoverDuration = .12f;
+            runtimeDefinition.attackCooldown = 3f;
+            runtimeDefinition.detectionRadius = 20f;
+            runtimeDefinition.loseTargetRadius = 22f;
+            runtimeDefinition.leashDistance = 30f;
+            Physics2D.SyncTransforms();
+
+            yield return WaitForState(EnemyState.Telegraph, 1f);
+            yield return WaitForState(EnemyState.Recover, 1f);
+            yield return WaitForState(EnemyState.Chase, 1f);
+            Assert.That(flyer.TransitionHistory, Has.Some.Matches<EnemyTransitionRecord>(r =>
+                r.From == EnemyState.Recover && r.To == EnemyState.Chase));
+            Assert.That(flyer.TransitionHistory, Has.None.Matches<EnemyTransitionRecord>(r => r.To == EnemyState.Return));
+
+            Vector2 beforeRun = flyer.transform.position;
+            SetPlayerPosition(new Vector2(5f, 2f));
+            yield return new WaitForSeconds(.8f);
+            Assert.That(Vector2.Distance(flyer.transform.position, playerObject.transform.position), Is.LessThan(6f),
+                "Kilitteki Flyer oyuncu koşunca peşinden ilerlemeli");
+            Assert.That(flyer.transform.position.y, Is.GreaterThan(playerObject.transform.position.y),
+                "Flyer takip noktasında oyuncunun üst yanına yönelmeli");
+            Assert.That(Vector2.Distance(flyer.transform.position, beforeRun), Is.GreaterThan(.5f));
+            Assert.That(flyer.CurrentState, Is.Not.EqualTo(EnemyState.Return));
+            Assert.That(flyer.CurrentState, Is.Not.EqualTo(EnemyState.Search));
+        }
+
+        [UnityTest]
+        public IEnumerator LostSightSearchesFromMemoryThenReturnsHome()
+        {
+            BuildPlayer(new Vector2(0f, 2f));
+            flyer = SpawnFlyer(new Vector2(-2f, 2f));
+            runtimeDefinition.patrolRange = .01f;
+            runtimeDefinition.reactionDelay = 0f;
+            runtimeDefinition.telegraphDuration = .1f;
+            runtimeDefinition.attackDuration = .12f;
+            runtimeDefinition.recoverDuration = .12f;
+            runtimeDefinition.attackCooldown = 4f;
+            runtimeDefinition.detectionRadius = 12f;
+            runtimeDefinition.loseTargetRadius = 14f;
+            runtimeDefinition.memoryDuration = .4f;
+            runtimeDefinition.loseGrace = .4f;
+            runtimeDefinition.searchDuration = .2f;
+            runtimeDefinition.leashDistance = 14f;
+            Physics2D.SyncTransforms();
+
+            yield return WaitForState(EnemyState.Chase, 2f);
+            GameObject wall = AddGroundBox("FlyerSightBlocker", new Vector2(-.3f, 2f), new Vector2(.35f, 5f));
+            Physics2D.SyncTransforms();
+            yield return WaitForState(EnemyState.Search, 1f);
+            yield return WaitForState(EnemyState.Return, 1f);
+            Assert.That(flyer.TransitionHistory, Has.Some.Matches<EnemyTransitionRecord>(r => r.To == EnemyState.Search && r.Reason == "Target lost"));
+            Assert.That(wall != null, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator FollowCastKeepsFlyerBelowLowCeiling()
+        {
+            BuildPlayer(new Vector2(0f, 1.5f));
+            GameObject ceiling = AddGroundBox("FlyerFollowCeiling", new Vector2(0f, 3.5f), new Vector2(12f, .3f));
+            flyer = SpawnFlyer(new Vector2(-2f, 1.5f));
+            runtimeDefinition.patrolRange = .01f;
+            runtimeDefinition.reactionDelay = 0f;
+            runtimeDefinition.telegraphDuration = 1f;
+            runtimeDefinition.attackDuration = 1f;
+            runtimeDefinition.recoverDuration = .1f;
+            runtimeDefinition.detectionRadius = 12f;
+            runtimeDefinition.loseTargetRadius = 14f;
+            Physics2D.SyncTransforms();
+
+            yield return WaitForState(EnemyState.Chase, 2f);
+            for (int i = 0; i < 80; i++) yield return new WaitForFixedUpdate();
+            Assert.That(flyer.GetComponent<Collider2D>().bounds.max.y,
+                Is.LessThanOrEqualTo(ceiling.GetComponent<Collider2D>().bounds.min.y + .03f));
+        }
+
+        [UnityTest]
+        public IEnumerator RealFlyerPrefabFollowsInsideFourteenUnitsAndReturnsPastLeash()
+        {
+            BuildPlayer(new Vector2(0f, 2f));
+            flyer = SpawnFlyer(new Vector2(-2f, 2f));
+            runtimeDefinition.patrolRange = .01f;
+            runtimeDefinition.reactionDelay = 0f;
+            runtimeDefinition.telegraphDuration = .1f;
+            runtimeDefinition.attackDuration = .1f;
+            runtimeDefinition.recoverDuration = .1f;
+            runtimeDefinition.attackCooldown = 20f;
+            runtimeDefinition.detectionRadius = 24f;
+            runtimeDefinition.loseTargetRadius = 26f;
+            runtimeDefinition.leashDistance = 14f;
+            runtimeDefinition.reengageCooldown = .1f;
+            Physics2D.SyncTransforms();
+
+            yield return WaitForState(EnemyState.Telegraph, 2f);
+            yield return WaitForState(EnemyState.Recover, 2f);
+            yield return WaitForState(EnemyState.Chase, 2f);
+            SetPlayerPosition(new Vector2(12f, 2f));
+            yield return new WaitForSeconds(.5f);
+            Assert.That(flyer.CurrentState, Is.EqualTo(EnemyState.Chase), "14 birimin içindeki hedef takip edilmeli");
+            Assert.That(flyer.transform.position.x, Is.GreaterThan(-1f), "Gerçek prefab içeride oyuncuya yaklaşmalı");
+
+            SetPlayerPosition(new Vector2(18f, 2f));
+            yield return WaitForState(EnemyState.Return, 3f);
+            Assert.That(flyer.TransitionHistory, Has.Some.Matches<EnemyTransitionRecord>(r =>
+                r.To == EnemyState.Return && r.Reason == "Leash exceeded"));
+            yield return new WaitForSeconds(.3f);
+            Assert.That(flyer.CurrentState, Is.EqualTo(EnemyState.Return), "Cooldown dolsa da leash dışındaki oyuncu kovalama başlatmamalı");
+            SetPlayerPosition(new Vector2(12f, 2f));
+            yield return WaitForState(EnemyState.Chase, 1f);
+        }
+
+        [UnityTest]
+        public IEnumerator RealFlyerPrefabUsesCastWhileFollowingInNarrowCorridor()
+        {
+            BuildPlayer(new Vector2(0f, 1.15f));
+            GameObject floor = AddGroundBox("FlyerCorridorFloor", new Vector2(0f, 0f), new Vector2(12f, .5f));
+            GameObject ceiling = AddGroundBox("FlyerCorridorCeiling", new Vector2(0f, 2.65f), new Vector2(12f, .35f));
+            GameObject leftWall = AddGroundBox("FlyerCorridorLeft", new Vector2(-3f, 1.3f), new Vector2(.35f, 3f));
+            GameObject rightWall = AddGroundBox("FlyerCorridorRight", new Vector2(3f, 1.3f), new Vector2(.35f, 3f));
+            flyer = SpawnFlyer(new Vector2(-1.5f, 1.15f));
+            runtimeDefinition.patrolRange = .01f;
+            runtimeDefinition.reactionDelay = 0f;
+            runtimeDefinition.telegraphDuration = .1f;
+            runtimeDefinition.attackDuration = .1f;
+            runtimeDefinition.recoverDuration = .1f;
+            runtimeDefinition.attackCooldown = 20f;
+            runtimeDefinition.detectionRadius = 12f;
+            runtimeDefinition.loseTargetRadius = 14f;
+            runtimeDefinition.flyerFollowHeight = 1.8f;
+            runtimeDefinition.leashDistance = 20f;
+            Physics2D.SyncTransforms();
+
+            yield return WaitForState(EnemyState.Telegraph, 2f);
+            yield return WaitForState(EnemyState.Recover, 2f);
+            yield return WaitForState(EnemyState.Chase, 2f);
+            Vector2 start = flyer.transform.position;
+            for (int i = 0; i < 80; i++)
+            {
+                SetPlayerPosition(new Vector2(1f, 1.15f));
+                yield return new WaitForFixedUpdate();
+                Bounds body = flyer.GetComponent<Collider2D>().bounds;
+                Assert.That(body.min.y, Is.GreaterThanOrEqualTo(floor.GetComponent<Collider2D>().bounds.max.y - .001f), "Cast Flyer'ı zemine gömmemeli");
+                Assert.That(body.max.y, Is.LessThanOrEqualTo(ceiling.GetComponent<Collider2D>().bounds.min.y + .001f), "Cast Flyer'ı alçak tavana gömmemeli");
+                Assert.That(body.min.x, Is.GreaterThanOrEqualTo(leftWall.GetComponent<Collider2D>().bounds.max.x - .001f));
+                Assert.That(body.max.x, Is.LessThanOrEqualTo(rightWall.GetComponent<Collider2D>().bounds.min.x + .001f));
+            }
+            Assert.That(flyer.CurrentState, Is.EqualTo(EnemyState.Chase));
+            Assert.That(Vector2.Distance(flyer.transform.position, start), Is.GreaterThan(.5f), "Cast sınırlı takip hareketli kalmalı");
+        }
+
+        [UnityTest]
+        public IEnumerator FollowSideHysteresisLimitsRapidSideFlips()
+        {
+            BuildPlayer(new Vector2(2f, 2f));
+            flyer = SpawnFlyer(new Vector2(0f, 2f));
+            runtimeDefinition.patrolRange = .01f;
+            runtimeDefinition.reactionDelay = 0f;
+            runtimeDefinition.telegraphDuration = .05f;
+            runtimeDefinition.attackDuration = .05f;
+            runtimeDefinition.recoverDuration = .05f;
+            runtimeDefinition.attackCooldown = 10f;
+            runtimeDefinition.detectionRadius = 12f;
+            runtimeDefinition.loseTargetRadius = 14f;
+            Physics2D.SyncTransforms();
+            yield return WaitForState(EnemyState.Chase, 1f);
+
+            int previous = (int)GetField(flyer, "followSide");
+            int changes = 0;
+            for (int i = 0; i < 60; i++)
+            {
+                SetPlayerPosition(new Vector2(i % 2 == 0 ? -2f : 2f, 2f));
+                yield return new WaitForFixedUpdate();
+                int current = (int)GetField(flyer, "followSide");
+                if (current != previous) changes++;
+                previous = current;
+            }
+            Assert.That(changes, Is.LessThanOrEqualTo(1), "Takip tarafı bir saniyede en fazla bir kez değişmeli");
+        }
+
+        [UnityTest]
+        public IEnumerator LockedFlyerDoesNotReturnHomeAfterRecover()
         {
             BuildPlayer(new Vector2(4f, 2f));
             flyer = SpawnFlyer(Vector2.zero + Vector2.up * 2f);
@@ -146,20 +336,11 @@ namespace Game.Tests
             while (flyer.transform.position.x < 1.3f && Time.time < approachDeadline)
                 yield return new WaitForFixedUpdate();
             Assert.That(flyer.transform.position.x, Is.GreaterThan(1.3f), "Dalış duvarı yerleştirmeden önce duvarın ötesine geçmeli");
-            GameObject wall = AddGroundBox("FlyerHomeBlocker", new Vector2(.7f, 2f), new Vector2(.3f, 6f));
-            Physics2D.SyncTransforms();
-
             yield return WaitForState(EnemyState.Recover, 3f);
-            yield return WaitForState(EnemyState.Return, 2f);
-            yield return new WaitForSeconds(1.2f);
-            float wallRight = wall.GetComponent<Collider2D>().bounds.max.x;
-            float flyerLeft = flyer.GetComponent<Collider2D>().bounds.min.x;
-            Assert.That(flyerLeft, Is.GreaterThanOrEqualTo(wallRight - .03f), "Home Cast duvarın içine girmemeli");
-            Vector2 settledPosition = flyer.transform.position;
-            yield return new WaitForSeconds(.4f);
-            Assert.That(flyer.CurrentState, Is.EqualTo(EnemyState.Return));
-            Assert.That(Vector2.Distance(flyer.transform.position, settledPosition), Is.LessThan(.03f),
-                "Home yolu kapalıysa timeout sonrası Flyer Return durumunda yerinde süzülmeli");
+            yield return WaitForState(EnemyState.Chase, 2f);
+            Assert.That(flyer.CurrentState, Is.EqualTo(EnemyState.Chase));
+            Assert.That(flyer.TransitionHistory, Has.None.Matches<EnemyTransitionRecord>(r => r.To == EnemyState.Return));
+            Assert.That(flyer.transform.position.x, Is.GreaterThan(1f), "Recover sonrası kilitli oyuncuya yakın kalmalı");
         }
 
         [UnityTest]

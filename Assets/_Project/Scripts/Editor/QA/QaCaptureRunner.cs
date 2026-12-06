@@ -647,6 +647,7 @@ namespace Game.Editor.QA
                 return;
             }
             if (action.type == "deathEvent") return;
+            if (action.type == "lethalHit") return;
             if (action.type == "dialogueCue")
             {
                 if (!Enum.TryParse(action.cue, true, out SwordCue _))
@@ -705,6 +706,14 @@ namespace Game.Editor.QA
                 if (deathEvent == null) throw new InvalidOperationException("Player death GameEvent bulunamadı.");
                 deathEvent.Raise();
                 if (!string.IsNullOrEmpty(action.text)) ShowCaptureSubtitle(action.text, shot.id);
+                actionCaptureFrame = Time.frameCount + Mathf.Max(1, action.framesAfter);
+                return;
+            }
+            if (action.type == "lethalHit")
+            {
+                PlayerHealth health = motor.GetComponent<PlayerHealth>();
+                if (health == null) throw new InvalidOperationException("Sahnede PlayerHealth bulunamadı: " + shot.id + ".");
+                health.TakeHit(new HitInfo(health.MaxHealth, Vector2.zero, 0f, motor.gameObject));
                 actionCaptureFrame = Time.frameCount + Mathf.Max(1, action.framesAfter);
                 return;
             }

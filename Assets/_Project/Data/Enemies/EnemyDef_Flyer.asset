@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7dbcb578d6f24fcca1998cbd5a45b4bb, type: 3}
   m_Name: EnemyDef_Flyer
   m_EditorClassIdentifier: Game.Runtime::Game.Enemies.EnemyDefinition
+  schemaVersion: 3
   visualSet: {fileID: 11400000, guid: 6b27856c149074899a1cd1e611c9b425, type: 2}
   telegraphTintStrength: 0
   deathHoldSeconds: 0.6
@@ -37,16 +38,22 @@ MonoBehaviour:
   detectionRadius: 7
   rearDetectionRadius: 2
   reactionDelay: 0.08
-  loseGrace: 0.5
+  loseGrace: 3
   memoryDuration: 3
-  leashDistance: 10
+  leashDistance: 14
   reengageCooldown: 0.75
-  stuckTime: 1
+  stuckTime: 3
   stuckMinProgress: 0.1
   attackTokenCost: 1
   turnAroundDelay: 0
   flyerCastSkin: 0.02
   flyerReturnBlockedTimeout: 0.75
+  flyerFollowSideOffset: 2
+  flyerFollowHeight: 2.5
+  flyerFollowArrivalTolerance: 0.3
+  flyerFollowSideHysteresis: 0.75
+  flyerFollowRetryInterval: 0.5
+  flyerFollowBlockedTimeout: 2
   groundLayers:
     serializedVersion: 2
     m_Bits: 64
@@ -84,6 +91,11 @@ MonoBehaviour:
   attackOvershoot: 0.25
   fleeRadius: 3
   retreatSpeed: 2
+  projectileCount: 3
+  projectileSpreadDegrees: 16
+  projectileSpawnOffset: 0.6
+  blinkLandingClearance: 0.03
+  pushVerticalBias: 0.25
   blinkDistance: 5
   blinkCooldown: 4
   blinkPreparationDuration: 0.25
