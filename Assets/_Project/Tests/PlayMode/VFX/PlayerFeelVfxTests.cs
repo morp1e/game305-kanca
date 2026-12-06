@@ -14,6 +14,31 @@ namespace Game.Tests.VFX
     public class PlayerFeelVfxTests
     {
         [UnityTest]
+        public IEnumerator ParticleBurstReusesReleasedParticleObjects()
+        {
+            var host = new GameObject("ParticleBurstTest");
+            var burst = host.AddComponent<ParticleBurst>();
+            var texture = new Texture2D(2, 2);
+            var sprite = Sprite.Create(texture, new Rect(0, 0, 2, 2), new Vector2(.5f, .5f), 16f);
+
+            burst.Emit(sprite, Vector2.zero, 3, .05f, 1f, Color.white, 1f, 1f, 0);
+            Assert.That(burst.ActiveParticleCount, Is.EqualTo(3));
+            yield return new WaitForSeconds(.1f);
+            Assert.That(burst.ActiveParticleCount, Is.Zero);
+            Assert.That(burst.PooledParticleCount, Is.EqualTo(3));
+
+            burst.Emit(sprite, Vector2.one, 3, .5f, 1f, Color.red, 1f, 1f, 2);
+            Assert.That(burst.ActiveParticleCount, Is.EqualTo(3));
+            Assert.That(burst.PooledParticleCount, Is.Zero);
+            Assert.That(burst.TotalEmittedCount, Is.EqualTo(6));
+
+            Object.Destroy(host);
+            Object.Destroy(sprite);
+            Object.Destroy(texture);
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator ActualPlayerPrefabKeepsPixelVisualAtUnitScaleDuringJumpFallLandingAndPull()
         {
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Player.prefab");
@@ -136,6 +161,7 @@ namespace Game.Tests.VFX
             out PlayerMotor motor, out Rigidbody2D body, out BoxCollider2D collider, out PlayerFeelVfx feel)
         {
             var root = new GameObject("VfxPlayerTest");
+            root.layer = LayerMask.NameToLayer("Player");
             root.SetActive(false);
             body = root.AddComponent<Rigidbody2D>();
             body.bodyType = RigidbodyType2D.Dynamic;

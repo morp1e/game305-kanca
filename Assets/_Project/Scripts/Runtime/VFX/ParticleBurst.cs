@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using UnityEngine.Pool;
 using UnityEngine;
 
 namespace Game.VFX
@@ -8,6 +9,7 @@ namespace Game.VFX
     {
         sealed class Particle
         {
+            public GameObject gameObject;
             public Transform transform;
             public SpriteRenderer renderer;
             public Vector2 velocity;
@@ -17,8 +19,43 @@ namespace Game.VFX
         }
 
         readonly List<Particle> activeParticles = new List<Particle>();
+        ObjectPool<Particle> particlePool;
         public int LastEmissionCount { get; private set; }
         public int TotalEmittedCount { get; private set; }
+        public int ActiveParticleCount => activeParticles.Count;
+        public int PooledParticleCount => particlePool != null ? particlePool.CountInactive : 0;
+
+        void Awake()
+        {
+            particlePool = new ObjectPool<Particle>(CreateParticle, OnGetParticle, OnReleaseParticle,
+                OnDestroyParticle, true, 16, 512);
+        }
+
+        Particle CreateParticle()
+        {
+            var particleObject = new GameObject("PixelVfxParticle");
+            var particle = new Particle
+            {
+                gameObject = particleObject,
+                transform = particleObject.transform,
+                renderer = particleObject.AddComponent<SpriteRenderer>()
+            };
+            particleObject.SetActive(false);
+            return particle;
+        }
+
+        static void OnGetParticle(Particle particle) => particle.gameObject.SetActive(true);
+
+        static void OnReleaseParticle(Particle particle)
+        {
+            particle.renderer.sprite = null;
+            particle.gameObject.SetActive(false);
+        }
+
+        static void OnDestroyParticle(Particle particle)
+        {
+            if (particle.gameObject != null) Destroy(particle.gameObject);
+        }
 
         public void Emit(Sprite sprite, Vector2 origin, int count, float lifetime, float speed, Color color,
             float sizeMin, float sizeMax, int sortingOrder)
@@ -31,23 +68,21 @@ namespace Game.VFX
             {
                 Vector2 direction = Random.insideUnitCircle.normalized;
                 if (direction.sqrMagnitude < 0.01f) direction = Vector2.up;
-                var particleObject = new GameObject("PixelVfxParticle");
+                Particle particle = particlePool.Get();
+                var particleObject = particle.gameObject;
+                particleObject.transform.SetParent(null);
                 particleObject.transform.position = origin;
                 float size = Random.Range(Mathf.Max(0.01f, sizeMin), Mathf.Max(sizeMin, sizeMax));
                 particleObject.transform.localScale = Vector3.one * size;
-                var renderer = particleObject.AddComponent<SpriteRenderer>();
+                var renderer = particle.renderer;
                 renderer.sprite = sprite;
                 renderer.color = color;
                 renderer.sortingOrder = sortingOrder;
-                activeParticles.Add(new Particle
-                {
-                    transform = particleObject.transform,
-                    renderer = renderer,
-                    velocity = direction * speed,
-                    remaining = duration,
-                    lifetime = duration,
-                    color = color
-                });
+                particle.velocity = direction * speed;
+                particle.remaining = duration;
+                particle.lifetime = duration;
+                particle.color = color;
+                activeParticles.Add(particle);
                 LastEmissionCount++;
                 TotalEmittedCount++;
             }
@@ -62,8 +97,8 @@ namespace Game.VFX
                 particle.remaining -= deltaTime;
                 if (particle.remaining <= 0f)
                 {
-                    Destroy(particle.transform.gameObject);
                     activeParticles.RemoveAt(i);
+                    particlePool.Release(particle);
                     continue;
                 }
 
@@ -77,8 +112,9 @@ namespace Game.VFX
         void OnDestroy()
         {
             foreach (Particle particle in activeParticles)
-                if (particle.transform != null) Destroy(particle.transform.gameObject);
+                OnDestroyParticle(particle);
             activeParticles.Clear();
+            particlePool?.Clear();
         }
     }
 }

@@ -21,7 +21,7 @@ Proje WebGL sıkıştırmasını Gzip, ilk belleği 64 MiB ve bellek büyüme ü
 
 `960×540` web tuvali 16:9'dur ve 16 PPU piksel art için 16 piksele tam sayı ölçekler (60×33,75 oyun birimi). 1920×1080 masaüstü çözünürlüğü de ayarlıdır. itch.io gömme görünümü farklı boyutlara uyarlanabilir; yayın sayfasında 16:9 yerleşim ve tam ekran davranışı gözle kontrol edilmelidir.
 
-WebGL build'i modül bulunmazsa başlamaz. Unity Hub'da `Installs > Unity 6000.3.26f1 > Add modules > Web Build Support` kurulmalıdır. Modül kurulunca `tools/build-mac.sh webgl` tekrar çalıştırılır. macOS modülü için Hub'da macOS Build Support gerekir.
+WebGL build'i modül bulunmazsa başlamaz. Unity Hub'da `Installs > Unity 6000.3.28f1 > Add modules > Web Build Support` kurulmalıdır. Modül kurulunca `tools/build-mac.sh webgl` tekrar çalıştırılır. macOS modülü için Hub'da macOS Build Support gerekir.
 
 itch.io yüklemesi için WebGL klasörünün içeriğini, en üst seviyede `index.html` bulunacak şekilde ZIP'leyin ve oyun türünü HTML Game seçin. Bu repo komutu yalnız build alır; ZIP veya yayın yüklemesi yapmaz.
 
@@ -31,4 +31,4 @@ itch.io yüklemesi için WebGL klasörünün içeriğini, en üst seviyede `inde
 
 ## Sürüm notu
 
-Build ortamındaki `ProjectSettings/ProjectVersion.txt` şu anda Unity `6000.3.28f1` bildiriyor. Ekip yönergesi `6000.3.26f1` sabitliyor. Bu değişiklik sürümü yükseltmez veya düşürmez. Script varsayılan olarak projede kayıtlı sürüm yolunu kullanır; 26f1 ile build için önce o editör ve macOS/WebGL modülleri Unity Hub üzerinden kurulmalı, proje de o editörle açılmalıdır.
+Build ortamındaki `ProjectSettings/ProjectVersion.txt` Unity `6000.3.28f1` bildiriyor ve ekip yönergesi de bu sürümü kullanıyor. Bu değişiklik sürümü yükseltmez veya düşürmez. Script varsayılan olarak projede kayıtlı sürüm yolunu kullanır; macOS/WebGL modülleri Unity Hub üzerinden kurulmalı, proje de bu editörle açılmalıdır.

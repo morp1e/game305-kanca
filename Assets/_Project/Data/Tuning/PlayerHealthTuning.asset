@@ -19,7 +19,7 @@ MonoBehaviour:
   heavyPullContactGrace: 0.3
   damageHitstop: 0.08
   traumaOnDamage: 0.35
-  blinkInterval: 0.08
+  blinkInterval: 0.25
   hazardPolicy: 1
   hazardDamage: 1
   hazardReturnDelay: 0.35

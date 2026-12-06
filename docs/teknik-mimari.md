@@ -10,7 +10,7 @@
 
 | Bileşen | Seçim | Gerekçe |
 |---|---|---|
-| Editör | **Unity 6000.3.26f1** (6.3 LTS) | Desteği Aralık 2027'ye kadar. 6.6 "Supported" sürüm, 6.7 çıkınca proje ortasında yükseltme gerektirir. Herkes **tam olarak bu yamayı** kullanır. |
+| Editör | **Unity 6000.3.28f1** (6.3 LTS) | Desteği Aralık 2027'ye kadar. 6.6 "Supported" sürüm, 6.7 çıkınca proje ortasında yükseltme gerektirir. Herkes **tam olarak bu yamayı** kullanır. |
 | Şablon | Universal 2D | URP 2D Renderer ve 2D paketleriyle gelir. Built-in render hattı Unity 6.5'te deprecated. |
 | Girdi | Input System 1.20.x | Eski Input Manager kullanılmaz. |
 | Kamera | Cinemachine 3.1.x | 2.x kullanılmaz. Namespace `Unity.Cinemachine`. |

@@ -1,8 +1,8 @@
 # game305-kanca: ajan talimatları
 
-GAME305 grup projesi, Unity 6000.3.26f1 (6.3 LTS), URP 2D. Kanonik tasarım `docs/` altındadır; bir kararı değiştirmeden önce ilgili belgeyi oku ve aynı değişiklikte güncelle.
+GAME305 grup projesi, Unity 6000.3.28f1 (6.3 LTS), URP 2D. Kanonik tasarım `docs/` altındadır; bir kararı değiştirmeden önce ilgili belgeyi oku ve aynı değişiklikte güncelle.
 
-- Editör sürümü sabittir: 6000.3.26f1. Paket veya editör yükseltmesi Özenç'in kararıdır.
+- Editör sürümü sabittir: 6000.3.28f1. Paket veya editör yükseltmesi Özenç'in kararıdır.
 - İlke: kod davranışı tanımlar, ayarlar ScriptableObject'te, içerik prefab/Tilemap/asset'tedir. Koda sayı gömme.
 - Proje kodu `Assets/_Project/` altında; namespace `Game.<Alan>`; dosya başına bir sınıf; dosya ve klasör adları ASCII, boşluksuz.
 - Girdi `Update`'te okunur, `FixedUpdate`'te tüketilir. Oyuncu Dynamic Rigidbody2D'dir: çarpışmayı fizik motoru çözer, kod yalnız hızı yazar (gravityScale 0, yerçekimi kodda).
