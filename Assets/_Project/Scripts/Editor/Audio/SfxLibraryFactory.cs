@@ -45,6 +45,22 @@ namespace Game.Editor.Audio
                 ConfigureImporters(folders[i]);
                 if (clips.Length == 0) Debug.LogWarning("[SfxLibraryFactory] Olayda ses yok: " + name);
             }
+            // Death reuses the hurt recordings, with a slower, less varied cue.
+            var hurtEntry = System.Array.Find(entries, entry => entry.eventName == "player_hurt");
+            if (hurtEntry != null)
+            {
+                System.Array.Resize(ref entries, entries.Length + 1);
+                entries[entries.Length - 1] = new SfxLibrary.Entry
+                {
+                    eventName = "player_death",
+                    clips = hurtEntry.clips,
+                    volume = 0.75f,
+                    pitchRandomness = 0.12f,
+                    minimumInterval = 0.1f,
+                    gain = 1f,
+                    maximumDuration = 0f
+                };
+            }
             var serialized = new SerializedObject(library);
             var array = serialized.FindProperty("entries");
             array.arraySize = entries.Length;
