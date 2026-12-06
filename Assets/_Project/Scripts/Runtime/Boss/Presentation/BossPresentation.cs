@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using TMPro;
 using Game.Audio;
 using Game.CameraRig;
 using Game.Core;
@@ -32,8 +33,8 @@ namespace Game.Boss.Presentation
         [SerializeField] float outroDuration = 1.5f;
 
         Canvas canvas;
-        Text title;
-        Text subtitle;
+        TextMeshProUGUI title;
+        TextMeshProUGUI subtitle;
         Image flash;
         Camera mainCamera;
         PlayerMotor playerMotor;
@@ -261,30 +262,28 @@ namespace Game.Boss.Presentation
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(480f, 270f);
             flash = AddPanel(root.transform, "Flash", new Color(0f, 0f, 0f, 0f));
-            title = AddText(root.transform, "Title", 42, new Vector2(0.5f, 0.56f), new Vector2(0.92f, 0.22f));
-            subtitle = AddText(root.transform, "Subtitle", 20, new Vector2(0.5f, 0.43f), new Vector2(0.85f, 0.1f));
+            title = AddText(root.transform, "Title", 43, new Vector2(0.5f, 0.56f), new Vector2(0.92f, 0.22f));
+            title.font = Resources.Load<TMP_FontAsset>("Fonts & Materials/Jacquard 24 Bitmap");
+            subtitle = AddText(root.transform, "Subtitle", 56f / 3f, new Vector2(0.5f, 0.43f), new Vector2(0.85f, 0.1f));
             SetCard(false);
         }
 
-        static Text AddText(Transform parent, string objectName, int size, Vector2 anchor, Vector2 dimensions)
+        static TextMeshProUGUI AddText(Transform parent, string objectName, float size, Vector2 anchor, Vector2 dimensions)
         {
-            var gameObject = new GameObject(objectName, typeof(RectTransform), typeof(Text));
+            var gameObject = new GameObject(objectName, typeof(RectTransform), typeof(TextMeshProUGUI));
             gameObject.transform.SetParent(parent, false);
             var rect = (RectTransform)gameObject.transform;
             rect.anchorMin = rect.anchorMax = anchor;
             rect.sizeDelta = new Vector2(480f * dimensions.x, 270f * dimensions.y);
             rect.anchoredPosition = Vector2.zero;
-            var text = gameObject.GetComponent<Text>();
-            text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            var text = gameObject.GetComponent<TextMeshProUGUI>();
+            text.font = TMP_Settings.defaultFontAsset;
             text.fontSize = size;
-            text.fontStyle = FontStyle.Bold;
-            text.alignment = TextAnchor.MiddleCenter;
+            text.alignment = TextAlignmentOptions.Center;
             text.color = Color.white;
-            text.horizontalOverflow = HorizontalWrapMode.Overflow;
-            text.verticalOverflow = VerticalWrapMode.Overflow;
-            var shadow = gameObject.AddComponent<Shadow>();
-            shadow.effectColor = Color.black;
-            shadow.effectDistance = new Vector2(3f, -3f);
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.outlineWidth = 0.2f;
+            text.outlineColor = Color.black;
             return text;
         }
 

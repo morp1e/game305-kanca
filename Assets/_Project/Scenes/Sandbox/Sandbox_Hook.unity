@@ -2358,7 +2358,7 @@ BoxCollider2D:
   m_Offset: {x: 0, y: 0}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0.5, y: 0.5}
+    pivot: {x: 0.5, y: 0}
     oldSize: {x: 1, y: 1}
     newSize: {x: 1, y: 1}
     adaptiveTilingThreshold: 0.5
@@ -3091,6 +3091,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game.Runtime::Game.CameraRig.ParallaxLayer
   factor: {x: 0.9, y: 0.9}
   targetCamera: {fileID: 0}
+  viewBottomAnchor: 0
+  bottomOffset: 0
+  pivotY: 0.5
+  renderedHeight: 0
+  tiledX: 0
+  sectionWidth: 0
 --- !u!212 &1812782563
 SpriteRenderer:
   serializedVersion: 2
@@ -3197,6 +3203,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game.Runtime::Game.CameraRig.ParallaxLayer
   factor: {x: 0.3, y: 0.3}
   targetCamera: {fileID: 0}
+  viewBottomAnchor: 0
+  bottomOffset: 0
+  pivotY: 0.5
+  renderedHeight: 0
+  tiledX: 0
+  sectionWidth: 0
 --- !u!212 &1833219350
 SpriteRenderer:
   serializedVersion: 2
@@ -3523,6 +3535,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game.Runtime::Game.CameraRig.ParallaxLayer
   factor: {x: 0.6, y: 0.6}
   targetCamera: {fileID: 0}
+  viewBottomAnchor: 0
+  bottomOffset: 0
+  pivotY: 0.5
+  renderedHeight: 0
+  tiledX: 0
+  sectionWidth: 0
 --- !u!212 &2070063066
 SpriteRenderer:
   serializedVersion: 2

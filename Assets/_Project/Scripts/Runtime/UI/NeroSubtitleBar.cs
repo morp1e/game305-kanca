@@ -35,15 +35,16 @@ namespace Game.UI
             label.fontSize = settings.fontSizeReferencePixels;
             label.textWrappingMode = TextWrappingModes.Normal;
             label.text = "<color=#E8B04A>Nero:</color> " + Escape(line);
-            var canvasWidth = transform.parent is RectTransform canvasRect ? canvasRect.rect.width : Screen.width;
+            const float canvasWidth = 480f;
             var maxWidth = Mathf.Max(1f, canvasWidth * settings.maximumWidthScreenFraction);
             var contentWidth = Mathf.Max(1f, maxWidth - settings.horizontalPaddingReferencePixels * 2f);
             var preferred = label.GetPreferredValues(label.text, contentWidth, 0f);
             var twoLines = preferred.y > settings.fontSizeReferencePixels * 1.5f;
             int height = twoLines ? settings.twoLineHeightReferencePixels : settings.singleLineHeightReferencePixels;
             var rect = BarRect;
-            rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, SnapToVirtualPixel(
-                Mathf.Min(maxWidth, Mathf.Max(preferred.x, settings.fontSizeReferencePixels * 4f) + settings.horizontalPaddingReferencePixels * 2f)));
+            // Ortadan çapalı plaka: çift genişlik kenarları tam piksele oturtur.
+            var plateWidth = Mathf.Min(maxWidth, Mathf.Max(preferred.x, settings.fontSizeReferencePixels * 4f) + settings.horizontalPaddingReferencePixels * 2f);
+            rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, Mathf.Ceil(plateWidth / 2f) * 2f);
             rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
             rect.anchoredPosition = new Vector2(SnapToVirtualPixel(rect.anchoredPosition.x), SnapToVirtualPixel(rect.anchoredPosition.y));
             label.rectTransform.anchorMin = Vector2.zero;
@@ -91,7 +92,7 @@ namespace Game.UI
 
         static string Escape(string value) => value.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;");
 
-        public static float SnapToVirtualPixel(float referenceValue) => Mathf.Round(referenceValue / 4f) * 4f;
+        public static float SnapToVirtualPixel(float referenceValue) => Mathf.Round(referenceValue);
 
         public static float GetDuration(SwordLineSet.SubtitleSettings settings, int characterCount) => Mathf.Clamp(
             settings.durationBaseSeconds + settings.durationPerCharacterSeconds * characterCount,

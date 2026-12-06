@@ -20,12 +20,12 @@ Story cue öncelikleri: boss yenilgisi 100, ikinci evre 90, boss girişi 80, Bru
 
 ## Fabrika ve bağlantı
 
-Unity menüsünden **Tools > Kanca > Anlati Verisini Kur** çalıştırılır. Fabrika `SwordLines.asset` ve `Resources/Story/ChurchStory.asset` dosyalarını Unity API ile oluşturur/günceller. Altyazı ve tabelalar ayrı 8 px Pixelify Sans hinted raster atlasını kullanır; altyazı 1920x1080 canvas'taki 32 referans biriminde, tabela 16 PPU'da 8 ekran pikseli üreten TMP dünya boyutunda çizilir. Her iki atlas Point filtrelidir ve mipmapsizdir. Ölçüler, süre ve grup beklemeleri `SwordLines.asset` içindeki ayarlardadır. İçerik hattında çağrı zaten kayıtlıdır:
+Unity menüsünden **Tools > Kanca > Anlati Verisini Kur** çalıştırılır. Fabrika `SwordLines.asset` ve `Resources/Story/ChurchStory.asset` dosyalarını Unity API ile oluşturur/günceller. Altyazı ve tabelalar Jersey 10 statik hinted raster atlasını, 480x270 sanal tasarım pikselinde 18,667 px font boyutunu kullanır. Atlas 56 px örnekleme boyutunda, Point filtreli ve mipmapsizdir. Ölçüler, süre ve grup beklemeleri `SwordLines.asset` içindeki ayarlardadır. İçerik hattında çağrı zaten kayıtlıdır:
 
 ```csharp
 Step("Anlatı verisi", StoryDataFactory.BuildStoryData);
 ```
 
-`ContentPipeline.cs` bu lane'de değiştirilmedi.
+`ContentPipeline.cs` sonunda TMP font rolleri ve 480x270 UI ölçeği sahne/prefab içeriklerine uygulanır.
 
 Kart canvas'ı StoryDirector tarafından runtime'da oluşturulur. Intro `Level_01` yüklendikten hemen sonra gösterilir, bu nedenle kartı atlamak bölümde kalır ve oyuncu doğrudan oynayabilir. QA ve ekran çekimi için `-qa*` komut satırı bayrakları veya `-runTests` kartı atlar; oyuncu sürümü normal giriş kartlarını gösterir. `story.introSeen` PlayerPrefs anahtarı sıfırdan farklıysa kart atlanır.

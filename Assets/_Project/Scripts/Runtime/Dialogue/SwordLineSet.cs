@@ -31,7 +31,7 @@ namespace Game.Dialogue
         public class SubtitleSettings
         {
             public TMP_FontAsset font;
-            [Min(1)] public int fontSizeReferencePixels = 48;
+            [Min(1)] public float fontSizeReferencePixels = 56f / 3f;
             [Min(1)] public int singleLineHeightReferencePixels = 64;
             [Min(1)] public int twoLineHeightReferencePixels = 112;
             [Min(0)] public int bottomOffsetReferencePixels = 32;

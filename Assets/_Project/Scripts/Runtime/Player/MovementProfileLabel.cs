@@ -33,7 +33,7 @@ namespace Game.Player
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 100;
             canvasObject.GetComponent<CanvasScaler>().uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            canvasObject.GetComponent<CanvasScaler>().referenceResolution = new Vector2(1920f, 1080f);
+            canvasObject.GetComponent<CanvasScaler>().referenceResolution = new Vector2(480f, 270f);
             canvasGroup = canvasObject.GetComponent<CanvasGroup>();
 
             var textObject = new GameObject("MovementProfileText", typeof(RectTransform), typeof(TextMeshProUGUI));
@@ -46,7 +46,7 @@ namespace Game.Player
             rect.sizeDelta = new Vector2(360f, 40f);
             label = textObject.GetComponent<TextMeshProUGUI>();
             label.font = TMP_Settings.defaultFontAsset;
-            label.fontSize = 24f;
+            label.fontSize = 56f / 3f;
             label.color = Color.white;
             label.outlineWidth = 0.18f;
             label.outlineColor = Color.black;

@@ -62,6 +62,7 @@ namespace Game.Editor.Build
             Step("Işıklandırma", Game.Editor.Lighting.LightingFactory.BuildAll);
             Step("Post FX profili", Game.Editor.Rendering.PostFxFactory.Build);
             Step("John v2 görsel setlerini oyuncu prefablarına geri bağla", JohnV2VisualSetFactory.AssignExisting);
+            Step("Piksel font rollerini ve 480x270 UI ölçeğini uygula", Game.Editor.UI.FontSceneMigration.Apply);
             AssetDatabase.SaveAssets();
             Debug.Log("[ContentPipeline] Tüm içerik kuruldu.");
         }

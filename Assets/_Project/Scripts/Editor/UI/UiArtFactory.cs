@@ -53,7 +53,7 @@ namespace Game.Editor.UI
             speaker.rectTransform.pivot = new Vector2(0f, 1f);
             speaker.rectTransform.offsetMin = new Vector2(250f, -82f);
             speaker.rectTransform.offsetMax = new Vector2(-48f, -28f);
-            speaker.characterSpacing = 5f;
+            speaker.characterSpacing = 0f;
             var line = MakeText(root.transform, "Line", "", 30f, UiPalette.Text);
             line.alignment = TextAlignmentOptions.TopLeft;
             line.textWrappingMode = TextWrappingModes.Normal;
@@ -98,8 +98,9 @@ namespace Game.Editor.UI
             var go = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI));
             go.transform.SetParent(parent, false);
             var text = go.GetComponent<TextMeshProUGUI>();
+            text.font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontAtlasFactory.BodyPath);
             text.text = value;
-            text.fontSize = size;
+            text.fontSize = 56f / 3f;
             text.color = color;
             text.alignment = TextAlignmentOptions.Left;
             text.textWrappingMode = TextWrappingModes.Normal;

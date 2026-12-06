@@ -64,7 +64,7 @@ namespace Game.Tests
                 .Where(label => label.GetComponentInParent<SwordVoice>() != null || label.name.Contains("SwordVoice"))
                 .ToArray();
             Assert.That(worldVoiceLabels, Is.Empty);
-            Assert.That(bar.Label.font.name, Does.Contain("Pixelify Sans Bitmap"));
+            Assert.That(bar.Label.font.name, Does.Contain("Jersey 10 Bitmap"));
         }
 
         [UnityTest]

@@ -34,13 +34,13 @@ namespace Game.Tests
             Assert.That(reloaded.GetCue(SwordCue.FirstLaunchSuccess).priority, Is.EqualTo(25));
             Assert.That(reloaded.GetCue(SwordCue.Launch).maxRepeats, Is.EqualTo(0));
             Assert.That(reloaded.Subtitles.font, Is.Not.Null);
-            Assert.That(AssetDatabase.GetAssetPath(reloaded.Subtitles.font), Is.EqualTo("Assets/TextMesh Pro/Resources/Fonts & Materials/Pixelify Sans Bitmap 8px.asset"));
-            Assert.That(reloaded.Subtitles.fontSizeReferencePixels, Is.EqualTo(32));
-            Assert.That(reloaded.Subtitles.singleLineHeightReferencePixels, Is.EqualTo(48));
-            Assert.That(reloaded.Subtitles.twoLineHeightReferencePixels, Is.EqualTo(80));
-            Assert.That(reloaded.Subtitles.bottomOffsetReferencePixels, Is.EqualTo(32));
-            Assert.That(reloaded.Subtitles.horizontalPaddingReferencePixels, Is.EqualTo(16));
-            Assert.That(reloaded.Subtitles.maximumWidthScreenFraction, Is.EqualTo(0.62f));
+            Assert.That(AssetDatabase.GetAssetPath(reloaded.Subtitles.font), Is.EqualTo("Assets/TextMesh Pro/Resources/Fonts & Materials/Jersey 10 Bitmap.asset"));
+                Assert.That(reloaded.Subtitles.fontSizeReferencePixels, Is.EqualTo(56f / 3f).Within(0.001f));
+            Assert.That(reloaded.Subtitles.singleLineHeightReferencePixels, Is.EqualTo(28));
+            Assert.That(reloaded.Subtitles.twoLineHeightReferencePixels, Is.EqualTo(48));
+            Assert.That(reloaded.Subtitles.bottomOffsetReferencePixels, Is.EqualTo(8));
+            Assert.That(reloaded.Subtitles.horizontalPaddingReferencePixels, Is.EqualTo(12));
+            Assert.That(reloaded.Subtitles.maximumWidthScreenFraction, Is.EqualTo(0.9f));
         }
 
         [Test]

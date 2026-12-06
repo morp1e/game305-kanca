@@ -1,0 +1,58 @@
+{
+  "shots": [
+    {
+      "id": "font_level01_start",
+      "scene": "Assets/_Project/Scenes/Levels/Level_01.unity",
+      "playerPos": [4.5, 12.0],
+      "cameraFollowsPlayer": true,
+      "steps": 0,
+      "notes": "Level_01 başlangıcı, HUD ve tabela.",
+      "includeOverlayCanvases": true,
+      "action": { "type": "subtitleText", "text": "ĞÜŞİÖÇ ğüşiöç. Türkçe harfler net olmalı.", "framesAfter": 12 }
+    },
+    {
+      "id": "font_level01_subtitle",
+      "scene": "Assets/_Project/Scenes/Levels/Level_01.unity",
+      "playerPos": [4.5, 12.0],
+      "cameraFollowsPlayer": true,
+      "steps": 0,
+      "notes": "Level_01 başlangıcında iki satır altyazı.",
+      "includeOverlayCanvases": true,
+      "action": { "type": "subtitleText", "text": "Bu kilisede ölüler bile uyumaz. Dikkatli ol, ğüşiöç.", "framesAfter": 12 }
+    },
+    {
+      "id": "font_boss_arena",
+      "scene": "Assets/_Project/Scenes/Levels/Level_01.unity",
+      "playerPos": [268.0, 31.0],
+      "cameraFollowsPlayer": true,
+      "steps": 0,
+      "notes": "Boss arenası ve boss adı.",
+      "includeOverlayCanvases": true,
+      "action": { "type": "bossFightStart", "framesAfter": 180 }
+    },
+    {
+      "id": "font_title_menu",
+      "scene": "Assets/_Project/Scenes/Menus/Title.unity",
+      "playerPos": [0.0, 0.0],
+      "steps": 0,
+      "notes": "Başlık menüsü.",
+      "menuState": "title"
+    },
+    {
+      "id": "font_pause_menu",
+      "scene": "Assets/_Project/Scenes/Levels/Level_01.unity",
+      "playerPos": [4.5, 12.0],
+      "steps": 0,
+      "notes": "Duraklatma menüsü.",
+      "menuState": "pause"
+    },
+    {
+      "id": "font_settings_menu",
+      "scene": "Assets/_Project/Scenes/Levels/Level_01.unity",
+      "playerPos": [4.5, 12.0],
+      "steps": 0,
+      "notes": "Ayarlar menüsü.",
+      "menuState": "settings"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 19f3f68ddc6e14c99bd1603e304c7e07
+guid: 103d6d4b5f6c849768a42022b88a3e74
 TrueTypeFontImporter:
   externalObjects: {}
   serializedVersion: 4
@@ -9,7 +9,7 @@ TrueTypeFontImporter:
   characterPadding: 1
   includeFontData: 1
   fontNames:
-  - Pixelify Sans
+  - Jersey 10
   fallbackFontReferences: []
   customCharacters: 
   fontRenderingMode: 0

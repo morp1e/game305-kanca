@@ -119,7 +119,7 @@ namespace Game.UI
                     CreateRow(Labels[a] + (binding.isPartOfComposite ? " " + binding.name : "") + (gamepad ? " (Gamepad)" : ""), action, i, gamepad);
                 }
             }
-            var reset = AddButton(content, "Varsayılana dön", 320f);
+            var reset = AddButton(content, "Varsayılana dön", 80f);
             reset.onClick.AddListener(ResetToDefaults);
         }
 
@@ -128,9 +128,9 @@ namespace Game.UI
             var row = new GameObject("Binding_" + action.name + "_" + index, typeof(RectTransform), typeof(HorizontalLayoutGroup));
             row.transform.SetParent(content, false);
             var layout = row.GetComponent<HorizontalLayoutGroup>();
-            layout.spacing = 12f; layout.childControlWidth = true; layout.childForceExpandWidth = true;
-            AddText(row.transform, title, 280f);
-            var button = AddButton(row.transform, action.GetBindingDisplayString(index), 240f);
+            layout.spacing = 3f; layout.childControlWidth = true; layout.childForceExpandWidth = true;
+            AddText(row.transform, title, 70f);
+            var button = AddButton(row.transform, action.GetBindingDisplayString(index), 60f);
             int capturedIndex = index;
             string path = gamepad ? "<Gamepad>" : action.bindings[index].effectivePath.StartsWith("<Mouse>") ? "<Mouse>" : "<Keyboard>";
             button.onClick.AddListener(() => StartRebind(action.name, capturedIndex, path));
@@ -161,7 +161,7 @@ namespace Game.UI
             var go = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI), typeof(LayoutElement));
             go.transform.SetParent(parent, false);
             var text = go.GetComponent<TextMeshProUGUI>();
-            text.text = value; text.fontSize = 23f; text.color = Color.white;
+            text.text = value; text.fontSize = 56f / 3f; text.color = Color.white;
             go.GetComponent<LayoutElement>().preferredWidth = width;
             return text;
         }
@@ -176,7 +176,7 @@ namespace Game.UI
             textGo.transform.SetParent(go.transform, false);
             var rect = (RectTransform)textGo.transform;
             rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one; rect.offsetMin = new Vector2(6f, 2f); rect.offsetMax = new Vector2(-6f, -2f);
-            var text = textGo.GetComponent<TextMeshProUGUI>(); text.text = value; text.fontSize = 23f; text.alignment = TextAlignmentOptions.Center; text.color = Color.white;
+            var text = textGo.GetComponent<TextMeshProUGUI>(); text.text = value; text.fontSize = 56f / 3f; text.alignment = TextAlignmentOptions.Center; text.color = Color.white;
             return go.GetComponent<Button>();
         }
     }

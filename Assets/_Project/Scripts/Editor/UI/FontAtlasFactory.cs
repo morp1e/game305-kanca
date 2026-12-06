@@ -6,95 +6,51 @@ using UnityEngine.TextCore.LowLevel;
 
 namespace Game.Editor.UI
 {
-    /// <summary>Pixelify Sans için piksel boyutuna göre örneklenmiş statik TMP atlasları üretir.</summary>
+    /// <summary>Jacquard and Jersey fonts, rasterized at clean integer multiples of their design grids.</summary>
     public static class FontAtlasFactory
     {
-        const string SourcePath = "Assets/TextMesh Pro/Fonts/PixelifySans.ttf";
-        const string UiFontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/Pixelify Sans Bitmap.asset";
-        const string SignFontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/Pixelify Sans Bitmap 8px.asset";
-        const int NativeRasterSize = 16;
-        const string Characters = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~" +
-                                  "ÇĞİÖŞÜçğıöşüâîûÂÎÛ€“”‘’…";
+        public const string HeadPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/Jacquard 24 Bitmap.asset";
+        public const string BodyPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/Jersey 10 Bitmap.asset";
+        const string HeadSource = "Assets/TextMesh Pro/Fonts/Jacquard24/Jacquard24-Regular.ttf";
+        const string BodySource = "Assets/TextMesh Pro/Fonts/Jersey10/Jersey10-Regular.ttf";
+        public const string Characters = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~" +
+            "ÇĞİÖŞÜçğıöşüâîûÂÎÛ€“”‘’…";
 
-        [MenuItem("Tools/Kanca/Turkce Piksel Font Atlaslarini Kur")]
+        [MenuItem("Tools/Kanca/Piksel Font Atlaslarini Kur")]
         public static void Build()
         {
             AssetDatabase.Refresh();
-            Font source = AssetDatabase.LoadAssetAtPath<Font>(SourcePath);
-            if (source == null)
-                throw new InvalidOperationException("Pixelify Sans kaynak fontu bulunamadı: " + SourcePath);
-
-            TMP_FontAsset uiFont = EnsureFontAsset(source, UiFontPath, NativeRasterSize, 1024);
-            EnsureFontAsset(source, SignFontPath, 8, 512);
-
-            TMP_Settings settings = TMP_Settings.instance;
-            if (settings == null)
-                throw new InvalidOperationException("TMP Settings asseti bulunamadı.");
-            TMP_Settings.defaultFontAsset = uiFont;
-            EditorUtility.SetDirty(settings);
+            var head = BuildFont(HeadSource, HeadPath, 129, 2048);
+            var body = BuildFont(BodySource, BodyPath, 56, 2048);
+            TMP_Settings.defaultFontAsset = body;
+            EditorUtility.SetDirty(TMP_Settings.instance);
             AssetDatabase.SaveAssets();
+            Debug.Log("Font atlasları hazır: Jacquard 24 @129 (43 px doğalın 3 katı), Jersey 10 @56 (18⅔ px doğalın 3 katı). " + head.name + ", " + body.name);
         }
 
-        static TMP_FontAsset EnsureFontAsset(Font source, string path, int pixelSize, int atlasSize)
+        static TMP_FontAsset BuildFont(string sourcePath, string path, int sampling, int atlasSize)
         {
-            TMP_FontAsset existing = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(path);
-            if (existing != null && IsCurrentRasterAsset(existing, pixelSize))
-            {
-                SetPointFiltering(existing);
-                return existing;
-            }
-            if (existing != null)
-            {
-                if (!AssetDatabase.DeleteAsset(path))
-                    throw new InvalidOperationException("Pixelify Sans atlası yenilenemedi: " + path);
-                AssetDatabase.Refresh();
-            }
-
-            TMP_FontAsset asset = TMP_FontAsset.CreateFontAsset(source, pixelSize, 2,
-                GlyphRenderMode.RASTER_HINTED, atlasSize, atlasSize, AtlasPopulationMode.Dynamic, false);
-            if (asset == null)
-                throw new InvalidOperationException("Pixelify Sans atlası üretilemedi: " + path);
-
+            var source = AssetDatabase.LoadAssetAtPath<Font>(sourcePath);
+            if (source == null) throw new InvalidOperationException("Kaynak font bulunamadı: " + sourcePath);
+            var current = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(path);
+            if (current != null) AssetDatabase.DeleteAsset(path);
+            var asset = TMP_FontAsset.CreateFontAsset(source, sampling, 2, GlyphRenderMode.RASTER_HINTED,
+                atlasSize, atlasSize, AtlasPopulationMode.Dynamic, false);
+            if (asset == null) throw new InvalidOperationException("Atlas üretilemedi: " + path);
             asset.name = System.IO.Path.GetFileNameWithoutExtension(path);
             if (!asset.TryAddCharacters(Characters, out string missing) || !string.IsNullOrEmpty(missing))
             {
                 UnityEngine.Object.DestroyImmediate(asset);
-                throw new InvalidOperationException("Pixelify Sans atlasında eksik glifler var: " + missing);
+                throw new InvalidOperationException("Atlas glifleri eksik: " + missing);
             }
             asset.atlasPopulationMode = AtlasPopulationMode.Static;
-            SetPointFiltering(asset);
-
+            foreach (var texture in asset.atlasTextures)
+                if (texture != null) { texture.filterMode = FilterMode.Point; texture.anisoLevel = 0; texture.mipMapBias = 0; }
             AssetDatabase.CreateAsset(asset, path);
-            foreach (Texture2D texture in asset.atlasTextures)
-                if (texture != null) AssetDatabase.AddObjectToAsset(texture, asset);
+            foreach (var texture in asset.atlasTextures) if (texture != null) AssetDatabase.AddObjectToAsset(texture, asset);
             if (asset.material != null) AssetDatabase.AddObjectToAsset(asset.material, asset);
             EditorUtility.SetDirty(asset);
             return asset;
-        }
-
-        static bool IsCurrentRasterAsset(TMP_FontAsset asset, int pixelSize)
-        {
-            if (asset.faceInfo.pointSize != pixelSize || asset.atlasRenderMode != GlyphRenderMode.RASTER_HINTED ||
-                asset.atlasPopulationMode != AtlasPopulationMode.Static)
-                return false;
-            foreach (char character in Characters)
-                if (!asset.characterLookupTable.ContainsKey(character)) return false;
-            foreach (Texture2D texture in asset.atlasTextures)
-                if (texture != null && (texture.filterMode != FilterMode.Point || texture.mipmapCount != 1)) return false;
-            return true;
-        }
-
-        static void SetPointFiltering(TMP_FontAsset asset)
-        {
-            foreach (Texture2D texture in asset.atlasTextures)
-            {
-                if (texture == null) continue;
-                texture.filterMode = FilterMode.Point;
-                texture.anisoLevel = 0;
-                texture.mipMapBias = 0f;
-                EditorUtility.SetDirty(texture);
-            }
-            EditorUtility.SetDirty(asset);
         }
     }
 }

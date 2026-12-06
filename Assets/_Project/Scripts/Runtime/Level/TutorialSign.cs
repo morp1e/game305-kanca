@@ -46,16 +46,9 @@ namespace Game.Level
 
         static float FitMessageFontSize(TextMeshPro text)
         {
-            float size = text.fontSize;
-            for (int scale = 0; scale < 3; scale++)
-            {
-                text.fontSize = size;
-                text.ForceMeshUpdate();
-                if (text.textInfo.lineCount <= 2) return size;
-                size *= 0.5f;
-            }
-            text.fontSize = size;
-            return size;
+            // Tabela tahtası en uzun ipucu satırına göre boyutlanır; Jersey 10 doğal
+            // örnekleme yüksekliğinde tam tasarım pikselleri kullanır.
+            return text.fontSize;
         }
 
         void Update()
