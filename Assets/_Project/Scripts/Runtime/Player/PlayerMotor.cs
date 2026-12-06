@@ -49,6 +49,7 @@ namespace Game.Player
 
         public bool IsGrounded { get; private set; }
         public bool IsWallSliding { get; private set; }
+        public int WallSlideDirection { get; private set; }
         public event Action Jumped;
         public event Action Landed;
         public Collider2D BodyCollider => bodyCollider != null ? bodyCollider : GetComponent<Collider2D>();
@@ -95,6 +96,7 @@ namespace Game.Player
             IsGrounded = CheckGrounded();
             if (!wasGrounded && IsGrounded) Landed?.Invoke();
             IsWallSliding = false;
+            WallSlideDirection = 0;
             if (IsGrounded) wallSlideRemaining = tuning.WallSlideTime;
             wallSpeedRemaining = Mathf.Max(0f, wallSpeedRemaining - dt);
             launchMomentumRemaining = Mathf.Max(0f, launchMomentumRemaining - dt);
@@ -184,6 +186,7 @@ namespace Game.Player
                     tuning.FastMaxAccel * dt);
                 bool sliding = moveX != 0f && IsWallInDirection(moveX) && velocity.y <= 0f && !(input != null && input.DownHeld);
                 IsWallSliding = sliding;
+                if (sliding) WallSlideDirection = moveX < 0f ? -1 : 1;
                 float cap = sliding ? MovementMath.WallSlideCap(tuning.MaxFallSpeed, tuning.WallSlideStartMax,
                     wallSlideRemaining, tuning.WallSlideTime) : fastFallCap;
                 velocity.y = MovementMath.StepGravity(velocity.y, dt, jumpHeld,
