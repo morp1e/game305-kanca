@@ -177,7 +177,7 @@ namespace Game.Editor.Level
             label.textWrappingMode = TextWrappingModes.Normal;
             label.overflowMode = TextOverflowModes.Overflow;
             label.color = new Color(0.22f, 0.16f, 0.15f);
-            label.text = "Sağ tık: kanca";
+            label.text = "Kanca: {ThrowHook}";
             label.sortingOrder = 3;
 
             // LevelBuilder replaces the prefab hint with any of nine tutorial messages.

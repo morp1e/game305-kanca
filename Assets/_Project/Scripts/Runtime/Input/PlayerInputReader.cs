@@ -13,7 +13,8 @@ namespace Game.Input
     [DefaultExecutionOrder(-100)]
     public sealed class PlayerInputReader : MonoBehaviour
     {
-        InputAction move, jump, down, throwHook, attack, point, look, mouseDelta, gamepadActivity;
+        InputAction move, jump, down, throwHook, attack, point, look, mouseDelta, gamepadActivity, keyboardActivity;
+        InputActionMap playerMap;
         HookAimTuning aimTuning;
 
         double jumpPressedAt = double.NegativeInfinity;
@@ -25,6 +26,8 @@ namespace Game.Input
         Vector2 gamepadLook;
         public enum AimDevice { Mouse, Gamepad }
         public AimDevice CurrentAimDevice { get; private set; } = AimDevice.Mouse;
+        public AimDevice CurrentControlDevice { get; private set; } = AimDevice.Mouse;
+        public static AimDevice LastUsedControlDevice { get; private set; } = AimDevice.Mouse;
 
         /// <summary>-1..1 yatay girdi.</summary>
         public float MoveX { get; private set; }
@@ -66,54 +69,58 @@ namespace Game.Input
         void Awake()
         {
             aimTuning = Resources.Load<HookAimTuning>("HookAimTuning");
-            move = new InputAction("Move", InputActionType.Value);
-            move.AddCompositeBinding("1DAxis").With("Negative", "<Keyboard>/a").With("Positive", "<Keyboard>/d");
-            move.AddCompositeBinding("1DAxis").With("Negative", "<Keyboard>/leftArrow").With("Positive", "<Keyboard>/rightArrow");
-
-            jump = new InputAction("Jump", InputActionType.Button);
-            jump.AddBinding("<Keyboard>/space");
-            jump.AddBinding("<Keyboard>/w");
-
-            down = new InputAction("Down", InputActionType.Button);
-            down.AddBinding("<Keyboard>/s");
-            down.AddBinding("<Keyboard>/downArrow");
-
-            throwHook = new InputAction("ThrowHook", InputActionType.Button, "<Mouse>/rightButton");
-            attack = new InputAction("Attack", InputActionType.Button, "<Mouse>/leftButton");
-            point = new InputAction("Point", InputActionType.Value, "<Pointer>/position");
-            look = new InputAction("Look", InputActionType.Value);
-            look.AddBinding("<Gamepad>/rightStick");
-            mouseDelta = new InputAction("MouseDelta", InputActionType.Value, "<Mouse>/delta");
-            gamepadActivity = new InputAction("GamepadActivity", InputActionType.Button, "<Gamepad>/button*");
+            playerMap = PlayerActions.PlayerMap;
+            move = playerMap.FindAction("Move", true);
+            jump = playerMap.FindAction("Jump", true);
+            down = playerMap.FindAction("Crouch", true);
+            throwHook = playerMap.FindAction("ThrowHook", true);
+            attack = playerMap.FindAction("Attack", true);
+            look = playerMap.FindAction("Look", true);
+            mouseDelta = playerMap.FindAction("MouseDelta", true);
+            gamepadActivity = playerMap.FindAction("GamepadActivity", true);
+            keyboardActivity = playerMap.FindAction("KeyboardActivity", true);
+            point = PlayerActions.UiMap.FindAction("Point", true);
             look.performed += OnGamepadLook;
             look.canceled += OnGamepadLook;
             mouseDelta.performed += OnMouseDelta;
             gamepadActivity.performed += OnGamepadButton;
-            attack.performed += OnMouseButton;
-            throwHook.performed += OnMouseButton;
+            keyboardActivity.performed += OnKeyboardInput;
+            attack.performed += OnControlInput;
+            throwHook.performed += OnControlInput;
+            jump.performed += OnControlInput;
+            down.performed += OnControlInput;
+            move.performed += OnControlInput;
         }
 
         void OnEnable()
         {
-            move.Enable(); jump.Enable(); down.Enable(); throwHook.Enable(); attack.Enable(); point.Enable();
-            look.Enable(); mouseDelta.Enable(); gamepadActivity.Enable();
+            playerMap.Enable();
+            PlayerActions.UiMap.Enable();
         }
 
         void OnDisable()
         {
-            move.Disable(); jump.Disable(); down.Disable(); throwHook.Disable(); attack.Disable(); point.Disable();
-            look.Disable(); mouseDelta.Disable(); gamepadActivity.Disable();
+            if (playerMap != null) playerMap.Disable();
+            if (PlayerActions.UiMap != null) PlayerActions.UiMap.Disable();
         }
 
         void OnDestroy()
         {
-            move.Dispose(); jump.Dispose(); down.Dispose(); throwHook.Dispose(); attack.Dispose(); point.Dispose();
-            look.Dispose(); mouseDelta.Dispose(); gamepadActivity.Dispose();
+            if (look != null) look.performed -= OnGamepadLook;
+            if (look != null) look.canceled -= OnGamepadLook;
+            if (mouseDelta != null) mouseDelta.performed -= OnMouseDelta;
+            if (gamepadActivity != null) gamepadActivity.performed -= OnGamepadButton;
+            if (keyboardActivity != null) keyboardActivity.performed -= OnKeyboardInput;
+            if (attack != null) attack.performed -= OnControlInput;
+            if (throwHook != null) throwHook.performed -= OnControlInput;
+            if (jump != null) jump.performed -= OnControlInput;
+            if (down != null) down.performed -= OnControlInput;
+            if (move != null) move.performed -= OnControlInput;
         }
 
         void Update()
         {
-            MoveX = Mathf.Clamp(moveXOverride ?? move.ReadValue<float>(), -1f, 1f);
+            MoveX = Mathf.Clamp(moveXOverride ?? move.ReadValue<Vector2>().x, -1f, 1f);
             JumpHeld = jumpHeldOverride ?? jump.IsPressed();
             DownHeld = downHeldOverride ?? down.IsPressed();
             PointerScreen = point.ReadValue<Vector2>();
@@ -144,13 +151,22 @@ namespace Game.Input
 
         void OnGamepadButton(InputAction.CallbackContext context)
         {
-            if (context.control.device is Gamepad) CurrentAimDevice = AimDevice.Gamepad;
+            if (context.control.device is Gamepad) { CurrentAimDevice = AimDevice.Gamepad; SetControlDevice(AimDevice.Gamepad); }
         }
 
-        void OnMouseButton(InputAction.CallbackContext context)
+        void OnControlInput(InputAction.CallbackContext context)
         {
-            if (context.control.device is Mouse) CurrentAimDevice = AimDevice.Mouse;
+            if (context.control.device is Gamepad) SetControlDevice(AimDevice.Gamepad);
+            else if (context.control.device is Keyboard || context.control.device is Mouse)
+            {
+                if (context.control.device is Mouse) CurrentAimDevice = AimDevice.Mouse;
+                SetControlDevice(AimDevice.Mouse);
+            }
         }
+
+        void OnKeyboardInput(InputAction.CallbackContext context) => SetControlDevice(AimDevice.Mouse);
+        void SetControlDevice(AimDevice device) { CurrentControlDevice = device; LastUsedControlDevice = device; }
+        public static void SetLastUsedControlDevice(AimDevice device) => LastUsedControlDevice = device;
 
         /// <summary>Son bufferSeconds içinde zıplamaya basıldıysa true döner ve basışı harcar.</summary>
         public bool ConsumeJump(float bufferSeconds) => Consume(ref jumpPressedAt, bufferSeconds);

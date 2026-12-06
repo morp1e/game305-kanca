@@ -23,7 +23,7 @@ namespace Game.UI
         [SerializeField] string subtitleText = "Konuşan bir kılıç, sol elde bir kanca, yolun sonunda bir bekçi.";
         [SerializeField] string startText = "Başla";
         [SerializeField] string quitText = "Çıkış";
-        [SerializeField, TextArea] string controlsText = "A / D  yürü     Space  zıpla     Sağ tık  kanca     Sol tık  kılıç     Esc  duraklat     Menü: oklar / D-pad, onay: Enter / A";
+        [SerializeField, TextArea] string controlsText = "";
 
         void Awake()
         {
@@ -32,6 +32,8 @@ namespace Game.UI
             SetLabel(startLabel, startText);
             SetLabel(quitLabel, quitText);
             SetLabel(controlsLabel, controlsText);
+            if (controlsLabel != null && controlsLabel.GetComponent<ControlPrompt>() == null)
+                controlsLabel.gameObject.AddComponent<ControlPrompt>();
             if (startButton != null) startButton.onClick.AddListener(StartGame);
             if (quitButton != null) quitButton.onClick.AddListener(Application.Quit);
             if (settingsButton != null) settingsButton.onClick.AddListener(() => settingsMenu?.Open());

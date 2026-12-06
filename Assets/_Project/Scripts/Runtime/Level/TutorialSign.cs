@@ -1,5 +1,7 @@
 using TMPro;
 using Game.Player;
+using Game.Input;
+using Game.UI;
 using UnityEngine;
 
 namespace Game.Level
@@ -7,7 +9,7 @@ namespace Game.Level
     /// <summary>Yakındaki oyuncuya dünya uzayında ipucu gösteren tabela.</summary>
     public sealed class TutorialSign : MonoBehaviour
     {
-        [SerializeField] string message = "Sag tik: kanca";
+        [SerializeField] string message = "Kanca: {ThrowHook}";
         [SerializeField] float radius = 3f;
         [SerializeField] float fadeSpeed = 3f;
         [SerializeField] TextMeshPro label;
@@ -20,6 +22,7 @@ namespace Game.Level
         Color fadeRendererColor;
         float searchRemaining;
         float alpha;
+        PlayerInputReader.AimDevice shownDevice;
 
         void Awake()
         {
@@ -27,13 +30,14 @@ namespace Game.Level
             if (label == null) label = GetComponentInChildren<TextMeshPro>();
             if (label != null)
             {
-                label.text = message;
+                shownDevice = PlayerInputReader.LastUsedControlDevice;
+                RefreshMessage();
                 label.fontSize = FitMessageFontSize(label);
                 labelColor = label.color;
             }
             if (labelShadow != null)
             {
-                labelShadow.text = message;
+                labelShadow.text = label != null ? label.text : message;
                 if (label != null) labelShadow.fontSize = label.fontSize;
                 shadowColor = labelShadow.color;
             }
@@ -56,6 +60,11 @@ namespace Game.Level
 
         void Update()
         {
+            if (shownDevice != PlayerInputReader.LastUsedControlDevice)
+            {
+                shownDevice = PlayerInputReader.LastUsedControlDevice;
+                RefreshMessage();
+            }
             if (player == null)
             {
                 searchRemaining -= Time.deltaTime;
@@ -69,6 +78,12 @@ namespace Game.Level
             bool inRange = player != null && TutorialSignVisibility.IsInRange(transform.position, player.Position, radius);
             alpha = TutorialSignVisibility.StepAlpha(alpha, inRange, fadeSpeed, Time.deltaTime);
             ApplyAlpha();
+        }
+
+        void RefreshMessage()
+        {
+            if (label != null) label.text = ControlPrompt.ReplaceKnownBindings(message, shownDevice);
+            if (labelShadow != null) labelShadow.text = label != null ? label.text : message;
         }
 
         void ApplyAlpha()

@@ -10,12 +10,12 @@ Duraklatma ekranı oyunu durdurur ve sahneyi bulanıklaştırmadan koyu bir katm
 
 - Başlık: Başla, Ayarlar, Çıkış. Seçim klavye okları/D-pad ile, onay Enter/gamepad A ile yapılır.
 - Duraklatma: Devam, Ayarlar, Bölümü yeniden başlat, Ana menü. Escape veya gamepad Start menüyü açıp kapatır.
-- Tuşlar Ayarlar sayfasında gösterilir. Oyuncu aksiyonları şu anda `PlayerInputReader` içinde doğrudan kodla tanımlı; Input System action asset'i olmadığı için yeniden eşleme sunulmaz.
+- Başlık ve tutorial kontrolleri son kullanılan klavye/fare veya gamepad'e ve güncel binding'lere göre gösterilir. Ayarlar'da hareket, zıplama, saldırı, kanca ve duraklat bağları yeniden atanabilir; Escape iptal eder, çakışma bildirilir, varsayılanlar geri yüklenebilir. Binding override'ları `input.bindingOverrides` PlayerPrefs anahtarında JSON olarak saklanır.
 - Ölümde mevcut `RespawnController` yaklaşık 0,6 saniye sonra checkpoint'te otomatik yeniden doğar.
 
 ## Ayar sözleşmesi
 
-Ses kaydırıcıları sırasıyla `audio.master`, `audio.music`, `audio.sfx` PlayerPrefs anahtarlarını 0-1 aralığında yazar. UI ses sistemine doğrudan bağlanmaz. Sarsıntı şiddeti `fx.shake` anahtarına 0-1 aralığında, azaltılmış efekt `fx.reduced` anahtarına 0/1 olarak yazılır. Kamera lane'i bu iki anahtarı okuyabilir. Tam ekran tercihi `display.fullscreen` olarak saklanır ve `Screen.fullScreen` ile uygulanır.
+Ses kaydırıcıları sırasıyla `audio.master`, `audio.music`, `audio.sfx` PlayerPrefs anahtarlarını 0-1 aralığında yazar. UI ses sistemine doğrudan bağlanmaz. Sarsıntı şiddeti `fx.shake` anahtarına 0-1 aralığında, azaltılmış efekt `fx.reduced` anahtarına 0/1 olarak yazılır. Kamera lane'i bu iki anahtarı okuyabilir. Yanıp sönmeyi azalt `a11y.reduceFlashing` anahtarını yazar. Tam ekran tercihi `display.fullscreen`, 480x270 görüntüye tam sayı ölçek tercihi `display.pixelScale` olarak saklanır. Ölçek listesi kullanılabilir ekrana sığan 1x, 2x ve sonraki tam sayı katlarıyla sınırlıdır; Upscale Render Texture ve letterbox korunur.
 
 ## Kurulum
 
