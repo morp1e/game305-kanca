@@ -13,6 +13,7 @@ namespace Game.Hook
     public class GrappleHook : MonoBehaviour
     {
         [SerializeField] GrappleHookTuning tuning;
+        [SerializeField] HookAimTuning aimTuning;
         [SerializeField] PlayerInputReader input;
         [SerializeField] PlayerMotor body;
         [SerializeField] PlayerArmRig armRig;
@@ -25,12 +26,14 @@ namespace Game.Hook
         public LayerMask HookableLayers => tuning != null ? tuning.hookableLayers : 0;
         public HookPullable ActivePullable => activePullable;
         public Transform HookVisual => hookVisual;
-        public Vector2 AimPoint => input != null && aimCamera != null ? input.PointerWorld(aimCamera) : (Vector2)transform.position;
+        public Vector2 AimPoint => input != null && aimCamera != null ? AimWorldPoint() : (Vector2)transform.position;
         public Transform AimReticle => reticle;
         /// <summary>İmlecin ekran konumu; nişan göstergesinin etkinlik algısı için.</summary>
         public Vector2 PointerScreen => input != null ? input.PointerScreen : Vector2.zero;
         public Vector2 ActivePoint { get; private set; }
         public GrappleHookTuning Tuning => tuning;
+        public HookAimTuning AimTuning => aimTuning;
+        public Vector2? AssistedTargetPoint { get; private set; }
         public Vector2 ActiveNormal { get; private set; }
         public float PullElapsed => pullElapsed;
         public float PullProgress => pullStartDistance <= Mathf.Epsilon
@@ -57,15 +60,14 @@ namespace Game.Hook
 
         void Awake()
         {
+            if (aimTuning == null) aimTuning = Resources.Load<HookAimTuning>("HookAimTuning");
             if (tuning == null || input == null || body == null || hookVisual == null || aimCamera == null)
                 Debug.LogError("[GrappleHook] tuning, input, body, hookVisual ve aimCamera atanmalı; kanca çalışmayacak.", this);
             groundFilter = new ContactFilter2D();
             groundFilter.SetLayerMask(LayerMask.GetMask("Ground"));
             groundFilter.useTriggers = false;
             // Proje ayarında queriesHitTriggers açık; kanca checkpoint ve dönüş bölgesi gibi görünmez trigger'lara çarpmasın.
-            throwFilter = new ContactFilter2D();
-            throwFilter.useTriggers = false;
-            if (tuning != null) throwFilter.SetLayerMask(tuning.hookableLayers | tuning.pullableLayers);
+            ConfigureThrowFilter();
             if (hookVisual != null) hookVisual.position = HandPosition();
         }
 
@@ -117,7 +119,7 @@ namespace Game.Hook
         void FireHook()
         {
             var origin = HandPosition();
-            var delta = input.PointerWorld(aimCamera) - origin;
+            var delta = AimDirection() * Vector2.Distance(ShoulderPosition(), AimPoint);
             if (delta.sqrMagnitude <= Mathf.Epsilon) delta = Vector2.right * bodyFacing();
             throwDirection = delta.normalized;
             flightDistance = 0f;
@@ -130,7 +132,7 @@ namespace Game.Hook
         void TickThrown(float dt)
         {
             var distance = Mathf.Min(tuning.throwSpeed * dt, Mathf.Max(0f, tuning.maxRange - flightDistance));
-            throwFilter.SetLayerMask(tuning.hookableLayers | tuning.pullableLayers);
+            ConfigureThrowFilter();
             var hit = HookAimQuery.FirstHit(hookVisual.position, throwDirection, distance, tuning.hookRadius, throwFilter, throwHits, body);
             if (hit.collider != null)
             {
@@ -155,11 +157,9 @@ namespace Game.Hook
         public HookAimResult GetAimResult()
         {
             if (tuning == null || body == null) return new HookAimResult { State = HookAimState.None };
-            throwFilter.SetLayerMask(tuning.hookableLayers | tuning.pullableLayers);
+            ConfigureThrowFilter();
             var origin = HandPosition();
-            var target = AimPoint;
-            if ((target - origin).sqrMagnitude <= Mathf.Epsilon)
-                target = origin + Vector2.right * bodyFacing();
+            var target = origin + AimDirection() * Vector2.Distance(ShoulderPosition(), AimPoint);
             return HookAimQuery.Query(
                 origin, target, tuning.maxRange, tuning.hookRadius, throwFilter, throwHits,
                 tuning.hookableLayers, tuning.pullableLayers, body);
@@ -363,7 +363,13 @@ namespace Game.Hook
         void UpdateReticle()
         {
             if (reticle == null || input == null || aimCamera == null) return;
-            reticle.position = AimPoint;
+            var screen = aimCamera.WorldToScreenPoint(AimPoint);
+            var inset = aimTuning != null ? aimTuning.screenInsetPixels : 0f;
+            var clamped = HookAimMath.ClampReticleScreenPoint(screen, new Vector2(Screen.width, Screen.height), inset);
+            screen.x = clamped.x;
+            screen.y = clamped.y;
+            screen.z = -aimCamera.transform.position.z;
+            reticle.position = aimCamera.ScreenToWorldPoint(screen);
         }
 
         Vector2 HandPosition()
@@ -372,6 +378,70 @@ namespace Game.Hook
             if (armRig != null && armRig.HookHandTip != null) return armRig.HookHandTip.position;
             return body.Position + new Vector2(tuning.throwOriginOffset.x * bodyFacing(), tuning.throwOriginOffset.y);
         }
+
+        Vector2 ShoulderPosition()
+        {
+            if (armRig == null) armRig = GetComponent<Game.Player.PlayerArmRig>();
+            if (armRig != null)
+            {
+                var shoulder = armRig.transform.Find("HookArm");
+                if (shoulder != null) return shoulder.position;
+            }
+            return body != null ? body.Position : (Vector2)transform.position;
+        }
+
+        Vector2 AimWorldPoint()
+        {
+            AssistedTargetPoint = null;
+            var shoulder = ShoulderPosition();
+            var raw = input.AimWorld(aimCamera, shoulder, aimTuning);
+            var delta = raw - shoulder;
+            if (delta.sqrMagnitude <= Mathf.Epsilon || aimTuning == null || aimTuning.aimAssistStrength <= 0f)
+                return raw;
+
+            var cone = input.CurrentAimDevice == PlayerInputReader.AimDevice.Gamepad
+                ? aimTuning.gamepadConeDegrees : aimTuning.mouseConeDegrees;
+            var candidates = Physics2D.OverlapCircleAll(shoulder, tuning.maxRange + aimTuning.targetSearchPadding);
+            var points = new System.Collections.Generic.List<Vector2>();
+            var visible = new System.Collections.Generic.List<bool>();
+            for (var i = 0; i < candidates.Length; i++)
+            {
+                var candidate = candidates[i];
+                if (candidate == null || (body != null && candidate.gameObject == body.gameObject)) continue;
+                var layerBit = 1 << candidate.gameObject.layer;
+                var pullable = candidate.GetComponentInParent<HookPullable>();
+                if ((tuning.hookableLayers.value & layerBit) == 0 &&
+                    ((tuning.pullableLayers.value & layerBit) == 0 || pullable == null || !pullable.isActiveAndEnabled || pullable.WeightClass != HookWeightClass.Light)) continue;
+                var point = candidate.ClosestPoint(raw);
+                var toPoint = point - shoulder;
+                if (toPoint.sqrMagnitude <= Mathf.Epsilon) continue;
+                var hits = Physics2D.RaycastAll(shoulder, toPoint.normalized, toPoint.magnitude);
+                var first = default(RaycastHit2D);
+                for (var hitIndex = 0; hitIndex < hits.Length; hitIndex++)
+                {
+                    if (body != null && body.BodyCollider != null && hits[hitIndex].collider != null &&
+                        hits[hitIndex].collider.attachedRigidbody == body.BodyCollider.attachedRigidbody) continue;
+                    if (first.collider == null || hits[hitIndex].distance < first.distance) first = hits[hitIndex];
+                }
+                points.Add(point);
+                visible.Add(first.collider == candidate);
+            }
+            var selected = HookAimMath.SelectAssistTarget(shoulder, delta.normalized, tuning.maxRange, cone,
+                aimTuning.angleWeight, aimTuning.distanceWeight, points.ToArray(), visible.ToArray());
+            if (selected < 0) return raw;
+            AssistedTargetPoint = points[selected];
+            var targetDirection = (points[selected] - shoulder).normalized;
+            var assisted = Vector2.Lerp(delta.normalized, targetDirection, aimTuning.aimAssistStrength).normalized;
+            return shoulder + assisted * delta.magnitude;
+        }
+
+        Vector2 AimDirection()
+        {
+            var direction = AimPoint - ShoulderPosition();
+            return direction.sqrMagnitude > Mathf.Epsilon ? direction.normalized : Vector2.right * bodyFacing();
+        }
+
+        void ConfigureThrowFilter() => throwFilter = HookAimQuery.CreateObstacleFilter(LayerMask.GetMask("Player"));
 
         int bodyFacing() => body != null ? body.Facing : 1;
 

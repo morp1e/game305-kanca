@@ -24,6 +24,14 @@ namespace Game.Hook
     /// <summary>Atış ve nişan için ortak kanca CircleCast sorgusu.</summary>
     public static class HookAimQuery
     {
+        public static ContactFilter2D CreateObstacleFilter(LayerMask ignoredLayers)
+        {
+            var filter = new ContactFilter2D();
+            filter.useTriggers = false;
+            filter.SetLayerMask(~ignoredLayers);
+            return filter;
+        }
+
         public static RaycastHit2D FirstHit(
             Vector2 origin,
             Vector2 direction,

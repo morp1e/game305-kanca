@@ -37,6 +37,9 @@ namespace Game.Feedback
         HookAimPattern currentPattern;
         SpriteRenderer reticleRenderer;
         SpriteRenderer lockFlashRenderer;
+        SpriteRenderer rangeMarkerRenderer;
+        SpriteRenderer assistHighlightRenderer;
+        Sprite reticleSprite;
         Vector2 lastPointerScreen;
         bool hasPointerSample;
         float lastPointerMoveTime = float.NegativeInfinity;
@@ -54,6 +57,8 @@ namespace Game.Feedback
                 && PlayerPrefs.GetInt(tuning.aimAlwaysPreferenceKey, 0) == 1;
             if (hook != null && hook.AimReticle != null)
                 reticleRenderer = hook.AimReticle.GetComponent<SpriteRenderer>();
+            reticleSprite = Resources.Load<Sprite>("HookReticle");
+            if (reticleRenderer != null && reticleSprite != null) reticleRenderer.sprite = reticleSprite;
             ConfigureAimLine();
             ConfigureTrail();
             ApplyTrailState();
@@ -311,6 +316,52 @@ namespace Game.Feedback
             aimLine.SetPosition(0, AimOrigin());
             aimLine.SetPosition(1, result.EndPoint);
             UpdateAimState(result.State);
+            UpdateRangeMarker(result);
+            UpdateAssistHighlight();
+        }
+
+        void UpdateRangeMarker(HookAimResult result)
+        {
+            if (result.State != HookAimState.OutOfRange || reticleRenderer == null)
+            {
+                if (rangeMarkerRenderer != null) rangeMarkerRenderer.enabled = false;
+                return;
+            }
+            if (rangeMarkerRenderer == null)
+            {
+                var marker = new GameObject("HookRangeEndMarker");
+                marker.transform.SetParent(transform, false);
+                rangeMarkerRenderer = marker.AddComponent<SpriteRenderer>();
+                rangeMarkerRenderer.sortingLayerName = "UI_World";
+                rangeMarkerRenderer.sortingOrder = 11;
+            }
+            rangeMarkerRenderer.enabled = true;
+            rangeMarkerRenderer.sprite = reticleRenderer.sprite;
+            rangeMarkerRenderer.color = reticleRenderer.color;
+            rangeMarkerRenderer.transform.position = result.EndPoint;
+            rangeMarkerRenderer.transform.localScale = Vector3.one * (hook != null && hook.AimTuning != null
+                ? hook.AimTuning.rangeEndMarkerSize : 0f);
+        }
+
+        void UpdateAssistHighlight()
+        {
+            if (hook == null || !hook.AssistedTargetPoint.HasValue || reticleRenderer == null)
+            {
+                if (assistHighlightRenderer != null) assistHighlightRenderer.enabled = false;
+                return;
+            }
+            if (assistHighlightRenderer == null)
+            {
+                var marker = new GameObject("HookAssistHighlight");
+                marker.transform.SetParent(transform, false);
+                assistHighlightRenderer = marker.AddComponent<SpriteRenderer>();
+                assistHighlightRenderer.sortingLayerName = "UI_World";
+                assistHighlightRenderer.sortingOrder = 9;
+            }
+            assistHighlightRenderer.enabled = true;
+            assistHighlightRenderer.sprite = reticleRenderer.sprite;
+            assistHighlightRenderer.color = new Color(0.35f, 1f, 0.55f, 0.75f);
+            assistHighlightRenderer.transform.position = hook.AssistedTargetPoint.Value;
         }
 
         Vector3 AimOrigin()
@@ -330,7 +381,8 @@ namespace Game.Feedback
             var index = HookFeedbackMath.Index(state);
             var color = HookFeedbackMath.ColorFor(tuning, state);
             reticleRenderer.color = color;
-            if (tuning != null && tuning.icons != null && index < tuning.icons.Length && tuning.icons[index] != null)
+            if (reticleSprite != null) reticleRenderer.sprite = reticleSprite;
+            else if (tuning != null && tuning.icons != null && index < tuning.icons.Length && tuning.icons[index] != null)
                 reticleRenderer.sprite = tuning.icons[index];
 
             var pattern = HookFeedbackMath.PatternFor(tuning, state);

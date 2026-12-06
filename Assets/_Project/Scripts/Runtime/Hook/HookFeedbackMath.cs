@@ -10,9 +10,11 @@ namespace Game.Feedback
         public static Color ColorFor(Game.Hook.HookFeedbackTuning tuning, Game.Hook.HookAimState state)
         {
             var index = Index(state);
-            return tuning != null && tuning.stateColors != null && index < tuning.stateColors.Length
+            var color = tuning != null && tuning.stateColors != null && index < tuning.stateColors.Length
                 ? tuning.stateColors[index]
                 : Color.white;
+            if (state == Game.Hook.HookAimState.OutOfRange) color.a *= 0.32f;
+            return color;
         }
 
         public static Game.Hook.HookAimPattern PatternFor(Game.Hook.HookFeedbackTuning tuning, Game.Hook.HookAimState state)

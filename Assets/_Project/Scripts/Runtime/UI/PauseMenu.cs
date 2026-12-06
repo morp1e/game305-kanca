@@ -45,6 +45,7 @@ namespace Game.UI
 
         void Awake()
         {
+            Cursor.visible = false;
             if (panel != null) panel.SetActive(false);
             SetLabel(headingLabel, headingText);
             SetLabel(resumeLabel, resumeText);
@@ -80,6 +81,7 @@ namespace Game.UI
         {
             if (IsPaused) return;
             IsPaused = true;
+            Cursor.visible = true;
             previousTimeScale = HitstopService.Instance != null ? HitstopService.Instance.ScaleForPauseResume : Time.timeScale;
             Time.timeScale = 0f;
             if (panel != null) panel.SetActive(true);
@@ -91,6 +93,7 @@ namespace Game.UI
         {
             if (!IsPaused) return;
             IsPaused = false;
+            Cursor.visible = false;
             Time.timeScale = previousTimeScale;
             if (transitionGroup != null && panel != null && panel.activeSelf) FadePanel(0f, true);
             else if (panel != null) panel.SetActive(false);
@@ -116,6 +119,7 @@ namespace Game.UI
 
         void OnDisable()
         {
+            Cursor.visible = true;
             if (!IsPaused) return;
             IsPaused = false;
             Time.timeScale = HitstopService.Instance != null

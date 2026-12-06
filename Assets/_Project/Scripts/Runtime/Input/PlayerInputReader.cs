@@ -11,13 +11,16 @@ namespace Game.Input
     [DefaultExecutionOrder(-100)]
     public sealed class PlayerInputReader : MonoBehaviour
     {
-        InputAction move, jump, down, throwHook, attack, point;
+        InputAction move, jump, down, throwHook, attack, point, look;
 
         double jumpPressedAt = double.NegativeInfinity;
         double jumpActionPressedAt = double.NegativeInfinity;
         double throwPressedAt = double.NegativeInfinity;
         double attackPressedAt = double.NegativeInfinity;
         bool throwTestTriggered;
+        Vector2 lastAimDirection = Vector2.right;
+        public enum AimDevice { Mouse, Gamepad }
+        public AimDevice CurrentAimDevice { get; private set; } = AimDevice.Mouse;
 
         /// <summary>-1..1 yatay girdi.</summary>
         public float MoveX { get; private set; }
@@ -25,6 +28,7 @@ namespace Game.Input
         public bool DownHeld { get; private set; }
         /// <summary>İmlecin ekran konumu (piksel).</summary>
         public Vector2 PointerScreen { get; private set; }
+        public Vector2 Look { get; private set; }
         Vector2? pointerWorldOverride;
         float? moveXOverride;
         bool? jumpHeldOverride;
@@ -72,21 +76,24 @@ namespace Game.Input
             throwHook = new InputAction("ThrowHook", InputActionType.Button, "<Mouse>/rightButton");
             attack = new InputAction("Attack", InputActionType.Button, "<Mouse>/leftButton");
             point = new InputAction("Point", InputActionType.Value, "<Pointer>/position");
+            look = new InputAction("Look", InputActionType.Value);
+            look.AddBinding("<Gamepad>/rightStick");
+            look.AddBinding("<Pointer>/delta");
         }
 
         void OnEnable()
         {
-            move.Enable(); jump.Enable(); down.Enable(); throwHook.Enable(); attack.Enable(); point.Enable();
+            move.Enable(); jump.Enable(); down.Enable(); throwHook.Enable(); attack.Enable(); point.Enable(); look.Enable();
         }
 
         void OnDisable()
         {
-            move.Disable(); jump.Disable(); down.Disable(); throwHook.Disable(); attack.Disable(); point.Disable();
+            move.Disable(); jump.Disable(); down.Disable(); throwHook.Disable(); attack.Disable(); point.Disable(); look.Disable();
         }
 
         void OnDestroy()
         {
-            move.Dispose(); jump.Dispose(); down.Dispose(); throwHook.Dispose(); attack.Dispose(); point.Dispose();
+            move.Dispose(); jump.Dispose(); down.Dispose(); throwHook.Dispose(); attack.Dispose(); point.Dispose(); look.Dispose();
         }
 
         void Update()
@@ -95,6 +102,10 @@ namespace Game.Input
             JumpHeld = jumpHeldOverride ?? jump.IsPressed();
             DownHeld = downHeldOverride ?? down.IsPressed();
             PointerScreen = point.ReadValue<Vector2>();
+            Look = look.ReadValue<Vector2>();
+            if (Gamepad.current != null && Look.sqrMagnitude > 0.015625f) CurrentAimDevice = AimDevice.Gamepad;
+            else if (Mouse.current != null && Mouse.current.delta.ReadValue().sqrMagnitude > 0.25f) CurrentAimDevice = AimDevice.Mouse;
+            if (CurrentAimDevice == AimDevice.Gamepad && Look.sqrMagnitude > 0.015625f) lastAimDirection = Look.normalized;
 
             if (jump.WasPressedThisFrame()) { jumpPressedAt = Now; jumpActionPressedAt = Now; }
             if (throwHook.WasPressedThisFrame()) throwPressedAt = Now;
@@ -130,6 +141,20 @@ namespace Game.Input
             if (cam == null) return Vector2.zero;
             var p = new Vector3(PointerScreen.x, PointerScreen.y, -cam.transform.position.z);
             return cam.ScreenToWorldPoint(p);
+        }
+
+        public Vector2 AimWorld(Camera cam, Vector2 shoulder, Game.Hook.HookAimTuning tuning)
+        {
+            if (pointerWorldOverride.HasValue) return pointerWorldOverride.Value;
+            if (tuning == null) return PointerWorld(cam);
+            if (CurrentAimDevice == AimDevice.Gamepad)
+            {
+                var stick = Game.Hook.HookAimMath.ScaleRadialDeadzone(Look,
+                    tuning.stickDeadzoneInner, tuning.stickDeadzoneOuter);
+                lastAimDirection = Game.Hook.HookAimMath.PreserveDirection(stick, lastAimDirection);
+                return Game.Hook.HookAimMath.GamepadAimPoint(shoulder, lastAimDirection, tuning.aimRadius);
+            }
+            return PointerWorld(cam);
         }
 
         static bool Consume(ref double pressedAt, float bufferSeconds)
