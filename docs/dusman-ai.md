@@ -26,6 +26,8 @@ Yer değiştirme tabanlı dönüş kilidi tamamen kaldırıldı. `minTravelBetwe
 
 `EnemyPerception` görüş hattı, serileştirilmiş `groundLayers`, öndeki `detectionRadius`, arkadaki `rearDetectionRadius`, `reactionDelay`, `loseTargetRadius`, `loseGrace` ve `memoryDuration` alanlarını kullanır. `EnemyDefinition.OnValidate` eşiklerin çapraz tutarlılığını sağlar. Sonda mesafeleri, segment eşiği ve varış toleransı aynı tanımdadır.
 
+Walker arkadan 4 birim içinde görüş hattı açık oyuncuyu fark eder; diğer düşmanların arka algı değeri kendi asset ayarında kalır. Düşman fabrikaları v2 alanlarını asset etiketiyle izlenen ilk göçte başlatır; göçten sonra bu alanların kaynağı asset'tir ve BuildAll elle ayarlanmış değerleri ezmez.
+
 `Tools/Kanca/Dusman AI v2 Ayarlarini Yaz` editör factory metodu tanımları serializer üzerinden günceller. `EnemyDebugSettings` Scene görünümündeki devriye segmenti, uçlar, sondalar, algı yarıçapı ve görüş hattı, hafıza konumu, Return hedefi ve durum etiketini açıp kapatır. Bu çizim kodunda statik önbellek yoktur.
 
 ## Korunan savaş sözleşmeleri

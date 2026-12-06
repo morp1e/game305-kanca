@@ -84,6 +84,11 @@ MonoBehaviour:
   attackOvershoot: 0.25
   fleeRadius: 3
   retreatSpeed: 2
+  projectileCount: 3
+  projectileSpreadDegrees: 16
+  projectileSpawnOffset: 0.6
+  blinkLandingClearance: 0.03
+  pushVerticalBias: 0.25
   blinkDistance: 5
   blinkCooldown: 4
   blinkPreparationDuration: 0.25

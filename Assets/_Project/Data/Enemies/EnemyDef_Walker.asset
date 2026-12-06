@@ -35,7 +35,7 @@ MonoBehaviour:
   probeHeight: 0.02
   reprobeInterval: 0.4
   detectionRadius: 6
-  rearDetectionRadius: 2
+  rearDetectionRadius: 4
   reactionDelay: 0.08
   loseGrace: 0.5
   memoryDuration: 3
@@ -84,6 +84,11 @@ MonoBehaviour:
   attackOvershoot: 0.25
   fleeRadius: 3
   retreatSpeed: 2
+  projectileCount: 3
+  projectileSpreadDegrees: 16
+  projectileSpawnOffset: 0.6
+  blinkLandingClearance: 0.03
+  pushVerticalBias: 0.25
   blinkDistance: 5
   blinkCooldown: 4
   blinkPreparationDuration: 0.25

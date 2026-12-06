@@ -1,5 +1,7 @@
 fileFormatVersion: 2
 guid: 88368eebff027f84b8bf378a4e0d1771
+labels:
+- game305.enemy-ai-v2.migrated.1
 NativeFormatImporter:
   externalObjects: {}
   mainObjectFileID: 11400000
