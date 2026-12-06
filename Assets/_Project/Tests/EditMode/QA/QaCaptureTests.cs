@@ -41,6 +41,22 @@ namespace Game.Tests.QA
         }
 
         [Test]
+        public void CaptureRenderTexture_UsesSrgbOutput()
+        {
+            RenderTexture texture = QaCaptureRunner.CreateCaptureRenderTexture(16, 16, "QA_Test_sRGB");
+            try
+            {
+                Assert.That(texture.sRGB, Is.True);
+                Assert.That(texture.format, Is.EqualTo(RenderTextureFormat.ARGB32));
+            }
+            finally
+            {
+                texture.Release();
+                UnityEngine.Object.DestroyImmediate(texture);
+            }
+        }
+
+        [Test]
         public void ParseShotsJson_OverlayCaptureOptionDefaultsOffForOlderManifests()
         {
             const string json = "{\"shots\":[{\"id\":\"legacy\",\"scene\":\"A.unity\",\"playerPos\":[0,0]}]}";
