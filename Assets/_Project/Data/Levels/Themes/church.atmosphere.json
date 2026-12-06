@@ -106,7 +106,7 @@
     }
   ],
   "torch": {
-    "sprite": "Assets/_Project/Art/Level/ChurchCandelabrum",
+    "sprite": "Assets/_Project/Art/Environment/Level/ChurchCandelabrum",
     "fps": 10,
     "color": "#FF9A3C",
     "radius": 5

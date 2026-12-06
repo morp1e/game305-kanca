@@ -617,7 +617,7 @@
     "clips": [
       {
         "name": "idle",
-        "source": "Assets/_Project/Art/Boss/KalkanliAgir/kalkanli-agir-sheet.png",
+        "source": "Assets/_Project/Art/Bosses/KalkanliAgir/kalkanli-agir-sheet.png",
         "fps": 2,
         "loop": true,
         "eventFrame": -1,
@@ -628,7 +628,7 @@
       },
       {
         "name": "walk",
-        "source": "Assets/_Project/Art/Boss/KalkanliAgir/kalkanli-agir-sheet.png",
+        "source": "Assets/_Project/Art/Bosses/KalkanliAgir/kalkanli-agir-sheet.png",
         "fps": 8,
         "loop": true,
         "eventFrame": -1,
@@ -639,7 +639,7 @@
       },
       {
         "name": "move",
-        "source": "Assets/_Project/Art/Boss/KalkanliAgir/kalkanli-agir-sheet.png",
+        "source": "Assets/_Project/Art/Bosses/KalkanliAgir/kalkanli-agir-sheet.png",
         "fps": 12,
         "loop": false,
         "eventFrame": -1,
@@ -650,7 +650,7 @@
       },
       {
         "name": "windup",
-        "source": "Assets/_Project/Art/Boss/KalkanliAgir/kalkanli-agir-sheet.png",
+        "source": "Assets/_Project/Art/Bosses/KalkanliAgir/kalkanli-agir-sheet.png",
         "fps": 12,
         "loop": false,
         "eventFrame": -1,
@@ -661,7 +661,7 @@
       },
       {
         "name": "attack",
-        "source": "Assets/_Project/Art/Boss/KalkanliAgir/kalkanli-agir-sheet.png",
+        "source": "Assets/_Project/Art/Bosses/KalkanliAgir/kalkanli-agir-sheet.png",
         "fps": 12,
         "loop": false,
         "eventFrame": -1,
@@ -672,7 +672,7 @@
       },
       {
         "name": "recover",
-        "source": "Assets/_Project/Art/Boss/KalkanliAgir/kalkanli-agir-sheet.png",
+        "source": "Assets/_Project/Art/Bosses/KalkanliAgir/kalkanli-agir-sheet.png",
         "fps": 12,
         "loop": false,
         "eventFrame": -1,
@@ -683,7 +683,7 @@
       },
       {
         "name": "stagger",
-        "source": "Assets/_Project/Art/Boss/KalkanliAgir/kalkanli-agir-sheet.png",
+        "source": "Assets/_Project/Art/Bosses/KalkanliAgir/kalkanli-agir-sheet.png",
         "fps": 12,
         "loop": false,
         "eventFrame": -1,
@@ -694,7 +694,7 @@
       },
       {
         "name": "hurt",
-        "source": "Assets/_Project/Art/Boss/KalkanliAgir/kalkanli-agir-sheet.png",
+        "source": "Assets/_Project/Art/Bosses/KalkanliAgir/kalkanli-agir-sheet.png",
         "fps": 12,
         "loop": false,
         "eventFrame": -1,
@@ -705,7 +705,7 @@
       },
       {
         "name": "death",
-        "source": "Assets/_Project/Art/Boss/KalkanliAgir/kalkanli-agir-sheet.png",
+        "source": "Assets/_Project/Art/Bosses/KalkanliAgir/kalkanli-agir-sheet.png",
         "fps": 12,
         "loop": false,
         "eventFrame": -1,
@@ -716,7 +716,7 @@
       },
       {
         "name": "bash_windup",
-        "source": "Assets/_Project/Art/Boss/KalkanliAgir/kalkanli-agir-sheet.png",
+        "source": "Assets/_Project/Art/Bosses/KalkanliAgir/kalkanli-agir-sheet.png",
         "fps": 12,
         "loop": false,
         "eventFrame": -1,
@@ -727,7 +727,7 @@
       },
       {
         "name": "bash_hit",
-        "source": "Assets/_Project/Art/Boss/KalkanliAgir/kalkanli-agir-sheet.png",
+        "source": "Assets/_Project/Art/Bosses/KalkanliAgir/kalkanli-agir-sheet.png",
         "fps": 12,
         "loop": false,
         "eventFrame": -1,
@@ -738,7 +738,7 @@
       },
       {
         "name": "slam_windup",
-        "source": "Assets/_Project/Art/Boss/KalkanliAgir/kalkanli-agir-sheet.png",
+        "source": "Assets/_Project/Art/Bosses/KalkanliAgir/kalkanli-agir-sheet.png",
         "fps": 12,
         "loop": false,
         "eventFrame": -1,
@@ -749,7 +749,7 @@
       },
       {
         "name": "slam_impact",
-        "source": "Assets/_Project/Art/Boss/KalkanliAgir/kalkanli-agir-sheet.png",
+        "source": "Assets/_Project/Art/Bosses/KalkanliAgir/kalkanli-agir-sheet.png",
         "fps": 12,
         "loop": false,
         "eventFrame": -1,
@@ -760,7 +760,7 @@
       },
       {
         "name": "charge",
-        "source": "Assets/_Project/Art/Boss/KalkanliAgir/kalkanli-agir-sheet.png",
+        "source": "Assets/_Project/Art/Bosses/KalkanliAgir/kalkanli-agir-sheet.png",
         "fps": 12,
         "loop": false,
         "eventFrame": -1,

@@ -64,12 +64,12 @@ namespace Game.Editor.QA
                 PrefabRoot + "/Enemies/Flyer.prefab",
                 PrefabRoot + "/Enemies/Spitter.prefab",
                 PrefabRoot + "/Enemies/Brute.prefab",
-                PrefabRoot + "/Boss/KalkanliAgir.prefab",
+                PrefabRoot + "/Bosses/KalkanliAgir.prefab",
                 PrefabRoot + "/TrainingDummy.prefab",
                 PrefabRoot + "/HeavyDummy.prefab",
                 PrefabRoot + "/Crate.prefab",
-                PrefabRoot + "/Level/BreakableWall.prefab",
-                PrefabRoot + "/Level/CrumbleBlock.prefab",
+                PrefabRoot + "/Environment/BreakableWall.prefab",
+                PrefabRoot + "/Environment/CrumbleBlock.prefab",
                 GreyboxRoot + "/greybox_square.png",
                 GreyboxRoot + "/Tiles/tile_ground.asset",
                 ChurchTiles + "/church_ground.asset",
@@ -131,7 +131,7 @@ namespace Game.Editor.QA
             CreatePrefab("Enemies/Flyer", "QA_Flyer", new Vector3(-11f, -5.1f, 0f));
             CreatePrefab("Enemies/Spitter", "QA_Spitter", new Vector3(-5f, -7.15f, 0f));
             CreatePrefab("Enemies/Brute", "QA_Brute", new Vector3(5f, -7.15f, 0f));
-            CreatePrefab("Boss/KalkanliAgir", "QA_KalkanliAgir", new Vector3(17f, -7.15f, 0f));
+            CreatePrefab("Bosses/KalkanliAgir", "QA_KalkanliAgir", new Vector3(17f, -7.15f, 0f));
             CreateLabel("Walker", new Vector3(-17f, -4.8f, 0f), 0.7f);
             CreateLabel("Flyer", new Vector3(-11f, -3.4f, 0f), 0.7f);
             CreateLabel("Spitter", new Vector3(-5f, -4.8f, 0f), 0.7f);
@@ -163,8 +163,8 @@ namespace Game.Editor.QA
 
         static void CreateLevelProps()
         {
-            CreatePrefab("Level/BreakableWall", "QA_BreakableWall", new Vector3(-2.5f, -2.4f, 0f));
-            CreatePrefab("Level/CrumbleBlock", "QA_CrumbleBlock", new Vector3(2f, -2.4f, 0f));
+            CreatePrefab("Environment/BreakableWall", "QA_BreakableWall", new Vector3(-2.5f, -2.4f, 0f));
+            CreatePrefab("Environment/CrumbleBlock", "QA_CrumbleBlock", new Vector3(2f, -2.4f, 0f));
             CreateLabel("Kırılabilir duvar", new Vector3(-2.5f, -0.8f, 0f), 0.6f);
             CreateLabel("Çöken blok", new Vector3(2f, -0.8f, 0f), 0.6f);
         }

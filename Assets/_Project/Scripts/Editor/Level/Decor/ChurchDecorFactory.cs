@@ -13,7 +13,7 @@ namespace Game.Editor.Level.Decor
     {
         const string ScenePath = "Assets/_Project/Scenes/Levels/Level_01.unity";
         const string MapPath = "Assets/_Project/Data/Levels/Level_01.txt";
-        const string ArtPath = "Assets/_Project/Art/Decor/";
+        const string ArtPath = "Assets/_Project/Art/Environment/Decor/";
 
         [MenuItem("Tools/Kanca/Kilise Dekorunu Kur")]
         public static void BuildLevel01()

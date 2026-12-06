@@ -8,7 +8,8 @@ import json
 import pathlib
 from PIL import Image
 
-ROOT = pathlib.Path(__file__).resolve().parent
+PROJECT = pathlib.Path(__file__).resolve().parents[2]
+ROOT = PROJECT / "Assets" / "_Project" / "Art" / "Characters" / "John"
 PNG = ROOT / "john-sheet.png"
 SOCKETS = ROOT / "sockets.json"
 

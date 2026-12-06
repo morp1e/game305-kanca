@@ -10,7 +10,7 @@ namespace Game.Editor.Level
 {
     public static class TorchPrefabFactory
     {
-        const string PrefabDirectory = "Assets/_Project/Prefabs/Level";
+        const string PrefabDirectory = "Assets/_Project/Prefabs/Environment";
         const string PrefabPath = PrefabDirectory + "/Torch.prefab";
         const string PlaceholderSpritePath = "Assets/_Project/Art/Pixel/_Greybox/greybox_square.png";
 

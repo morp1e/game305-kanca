@@ -21,7 +21,7 @@ namespace Game.Tests.Level
         [Test]
         public void RealPrefab_BoardClearsPlayerAndPostSupportsIt()
         {
-            const string prefabPath = "Assets/_Project/Prefabs/Level/TutorialSign.prefab";
+            const string prefabPath = "Assets/_Project/Prefabs/Environment/TutorialSign.prefab";
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
             Assert.That(prefab, Is.Not.Null, $"Tabela prefabı bulunamadı: {prefabPath}");
             GameObject sign = Object.Instantiate(prefab);
@@ -54,7 +54,7 @@ namespace Game.Tests.Level
         public void Level01_SignBoardsDoNotIntersectSolidTiles()
         {
             const string mapPath = "Assets/_Project/Data/Levels/Level_01.txt";
-            const string prefabPath = "Assets/_Project/Prefabs/Level/TutorialSign.prefab";
+            const string prefabPath = "Assets/_Project/Prefabs/Environment/TutorialSign.prefab";
             TextAsset mapAsset = AssetDatabase.LoadAssetAtPath<TextAsset>(mapPath);
             Assert.That(mapAsset, Is.Not.Null, $"Harita bulunamadı: {mapPath}");
             LevelMapData map = LevelMapParser.Parse(mapAsset.text);

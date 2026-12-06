@@ -13,8 +13,8 @@ namespace Game.Editor.Level
     public static class LevelPropFactory
     {
         const string ProjectRoot = "Assets/_Project";
-        const string PrefabDir = ProjectRoot + "/Prefabs/Level";
-        const string ArtDir = ProjectRoot + "/Art/Level";
+        const string PrefabDir = ProjectRoot + "/Prefabs/Environment";
+        const string ArtDir = ProjectRoot + "/Art/Environment/Level";
         const string FontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/Pixelify Sans Bitmap.asset";
         const string CratePrefabPath = ProjectRoot + "/Prefabs/Crate.prefab";
         const string SpikePrefabPath = ProjectRoot + "/Prefabs/Hazard_Spikes.prefab";

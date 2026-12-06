@@ -8,7 +8,7 @@ namespace Game.Tests
     public sealed class KalkanliAgirVisualSetTests
     {
         const string AnimSetsPath = "Assets/ThirdParty/GothicVania/anim-sets.json";
-        const string SheetPath = "Assets/_Project/Art/Boss/KalkanliAgir/kalkanli-agir-sheet.png";
+        const string SheetPath = "Assets/_Project/Art/Bosses/KalkanliAgir/kalkanli-agir-sheet.png";
         const string SetPath = "Assets/_Project/Data/Visual/KalkanliAgir.asset";
 
         [Test]

@@ -248,12 +248,12 @@ namespace Game.Editor.Level
             Add('k', LevelLegendKind.Prefab, "Crate", .57f);
             Add('d', LevelLegendKind.Prefab, "TrainingDummy", .82f);
             // Arena kökü zemin üst yüzünün ortasındadır; B iç alanın 15. sütununa (indeks 14) konur, hücre kenarına hizalanır.
-            Add('B', LevelLegendKind.Prefab, "Boss/BossArena", 0f, -.5f);
-            Add('E', LevelLegendKind.Exit, "Level/LevelExit");
-            Add('%', LevelLegendKind.Prefab, "Level/CrumbleBlock", .5f);
-            Add('W', LevelLegendKind.Prefab, "Level/BreakableWall", .5f);
-            for (char sign = '1'; sign <= '9'; sign++) Add(sign, LevelLegendKind.Prefab, "Level/TutorialSign");
-            Add('L', LevelLegendKind.Prefab, "Level/Torch");
+            Add('B', LevelLegendKind.Prefab, "Bosses/BossArena", 0f, -.5f);
+            Add('E', LevelLegendKind.Exit, "Environment/LevelExit");
+            Add('%', LevelLegendKind.Prefab, "Environment/CrumbleBlock", .5f);
+            Add('W', LevelLegendKind.Prefab, "Environment/BreakableWall", .5f);
+            for (char sign = '1'; sign <= '9'; sign++) Add(sign, LevelLegendKind.Prefab, "Environment/TutorialSign");
+            Add('L', LevelLegendKind.Prefab, "Environment/Torch");
             return entries;
         }
 

@@ -79,8 +79,8 @@ namespace Game.Editor.Sandbox
             RequirePrefab("TrainingDummy", missing);
             RequirePrefab("Checkpoint", missing);
             foreach (string name in EnemyNames) RequirePrefab("Enemies/" + name, missing);
-            RequirePrefab("Boss/BossArena", missing);
-            RequirePrefab("Boss/ChainedWarden", missing);
+            RequirePrefab("Bosses/BossArena", missing);
+            RequirePrefab("Bosses/ChainedWarden", missing);
             foreach (string name in GalleryNames)
                 if (AssetDatabase.LoadAssetAtPath<SpriteAnimSet>(VisualRoot + "/" + name + ".asset") == null)
                     missing.Add(VisualRoot + "/" + name + ".asset");
@@ -133,7 +133,7 @@ namespace Game.Editor.Sandbox
         static void CreateBossArena()
         {
             // BossArena prefabi giriş tetikleyicisini, kapıları, kirişi ve boss referanslarını kendi içinde kurar.
-            SharedSandboxSetup.InstantiatePrefab("Boss/BossArena", new Vector3(99f, 0f, 0f));
+            SharedSandboxSetup.InstantiatePrefab("Bosses/BossArena", new Vector3(99f, 0f, 0f));
         }
 
         static void CreateAnimationGallery()
@@ -206,7 +206,7 @@ namespace Game.Editor.Sandbox
                 prefabs.GetArrayElementAtIndex(i).objectReferenceValue =
                     AssetDatabase.LoadAssetAtPath<GameObject>(PrefabRoot + "/Enemies/" + EnemyNames[i] + ".prefab");
             prefabs.GetArrayElementAtIndex(4).objectReferenceValue =
-                AssetDatabase.LoadAssetAtPath<GameObject>(PrefabRoot + "/Boss/ChainedWarden.prefab");
+                AssetDatabase.LoadAssetAtPath<GameObject>(PrefabRoot + "/Bosses/ChainedWarden.prefab");
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
     }

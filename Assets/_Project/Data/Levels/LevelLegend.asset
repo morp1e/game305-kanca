@@ -67,57 +67,57 @@ MonoBehaviour:
     offset: {x: 0, y: 0.82}
   - character: B
     kind: 3
-    prefabPath: Boss/BossArena
+    prefabPath: Bosses/BossArena
     offset: {x: -0.5, y: 0}
   - character: E
     kind: 5
-    prefabPath: Level/LevelExit
+    prefabPath: Environment/LevelExit
     offset: {x: 0, y: 0}
   - character: '%'
     kind: 3
-    prefabPath: Level/CrumbleBlock
+    prefabPath: Environment/CrumbleBlock
     offset: {x: 0, y: 0.5}
   - character: W
     kind: 3
-    prefabPath: Level/BreakableWall
+    prefabPath: Environment/BreakableWall
     offset: {x: 0, y: 0.5}
   - character: 1
     kind: 3
-    prefabPath: Level/TutorialSign
+    prefabPath: Environment/TutorialSign
     offset: {x: 0, y: 0}
   - character: 2
     kind: 3
-    prefabPath: Level/TutorialSign
+    prefabPath: Environment/TutorialSign
     offset: {x: 0, y: 0}
   - character: 3
     kind: 3
-    prefabPath: Level/TutorialSign
+    prefabPath: Environment/TutorialSign
     offset: {x: 0, y: 0}
   - character: 4
     kind: 3
-    prefabPath: Level/TutorialSign
+    prefabPath: Environment/TutorialSign
     offset: {x: 0, y: 0}
   - character: 5
     kind: 3
-    prefabPath: Level/TutorialSign
+    prefabPath: Environment/TutorialSign
     offset: {x: 0, y: 0}
   - character: 6
     kind: 3
-    prefabPath: Level/TutorialSign
+    prefabPath: Environment/TutorialSign
     offset: {x: 0, y: 0}
   - character: 7
     kind: 3
-    prefabPath: Level/TutorialSign
+    prefabPath: Environment/TutorialSign
     offset: {x: 0, y: 0}
   - character: 8
     kind: 3
-    prefabPath: Level/TutorialSign
+    prefabPath: Environment/TutorialSign
     offset: {x: 0, y: 0}
   - character: 9
     kind: 3
-    prefabPath: Level/TutorialSign
+    prefabPath: Environment/TutorialSign
     offset: {x: 0, y: 0}
   - character: L
     kind: 3
-    prefabPath: Level/Torch
+    prefabPath: Environment/Torch
     offset: {x: 0, y: 0}

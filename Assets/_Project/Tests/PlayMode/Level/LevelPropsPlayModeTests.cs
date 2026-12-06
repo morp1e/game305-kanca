@@ -16,7 +16,7 @@ namespace Game.Tests.Level
         public IEnumerator SwordAttackHitsGroundLayerBreakableWallThroughPhysics()
         {
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
-                "Assets/_Project/Prefabs/Level/BreakableWall.prefab");
+                "Assets/_Project/Prefabs/Environment/BreakableWall.prefab");
             Assert.That(prefab, Is.Not.Null);
             GameObject wallObject = Object.Instantiate(prefab, new Vector3(1001.2f, 1000f, 0f), Quaternion.identity);
             GameObject player = new GameObject("SwordWallTestPlayer");

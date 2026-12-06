@@ -10,8 +10,8 @@ import subprocess
 import zlib
 
 
-ART = os.path.dirname(os.path.abspath(__file__))
-PROJECT = os.path.abspath(os.path.join(ART, "../../../../.."))
+PROJECT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
+ART = os.path.join(PROJECT, "Assets/_Project/Art/Enemies/Brute")
 SOURCE = os.path.join(ART, "source")
 FRAME = 64
 GRID = 8
@@ -246,7 +246,7 @@ def paste_rgba(source, source_width, source_height, dest, dest_width, dest_heigh
 def write_scale_preview(brute_frame):
     factor = 3
     john_path = os.path.join(PROJECT, "Assets/_Project/Art/Characters/John/john-sheet.png")
-    boss_path = os.path.join(PROJECT, "Assets/_Project/Art/Boss/KalkanliAgir/kalkanli-agir-sheet.png")
+    boss_path = os.path.join(PROJECT, "Assets/_Project/Art/Bosses/KalkanliAgir/kalkanli-agir-sheet.png")
     john_width, john_height, john_pixels = read_rgba(john_path)
     boss_width, boss_height, boss_pixels = read_rgba(boss_path)
     john_frame = crop_rgba(john_pixels, john_width, 0, 0, FRAME, FRAME)
