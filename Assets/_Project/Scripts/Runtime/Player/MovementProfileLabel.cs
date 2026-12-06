@@ -14,6 +14,18 @@ namespace Game.Player
 
         void Awake()
         {
+#if DEVELOPMENT_BUILD
+            const bool isDevelopmentBuild = true;
+#else
+            const bool isDevelopmentBuild = false;
+#endif
+            if (!MovementProfileSwitcher.IsEnabledForBuild(Application.isEditor,
+                Debug.isDebugBuild, isDevelopmentBuild))
+            {
+                enabled = false;
+                return;
+            }
+
             var canvasObject = new GameObject("MovementProfileCanvas", typeof(RectTransform), typeof(Canvas),
                 typeof(CanvasScaler), typeof(GraphicRaycaster), typeof(CanvasGroup));
             canvasObject.transform.SetParent(transform, false);

@@ -50,8 +50,9 @@ namespace Game.Tests
                 Assert.That(motor, Is.Not.Null);
                 Assert.That(input, Is.Not.Null);
                 Assert.That(switcher, Is.Not.Null);
-                Assert.That(MovementProfileSwitcher.EnableInReleaseBuilds, Is.False,
-                    "profile keyboard controls are disabled in release builds");
+                Assert.That(MovementProfileSwitcher.IsEnabledForBuild(Application.isEditor,
+                    Debug.isDebugBuild, Debug.isDebugBuild && !Application.isEditor), Is.True,
+                    "profile keyboard controls remain enabled in Editor and Development builds");
                 Assert.That(MovementProfileSwitcher.PlayerPrefsKey, Is.EqualTo("Kanca.MovementProfile.v2"));
 
                 yield return new WaitForFixedUpdate();

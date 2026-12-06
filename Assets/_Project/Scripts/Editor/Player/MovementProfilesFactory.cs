@@ -122,6 +122,7 @@ namespace Game.Editor.Player
                 if (switcher == null) switcher = player.AddComponent<MovementProfileSwitcher>();
                 var serialized = new SerializedObject(switcher);
                 serialized.FindProperty("profiles").arraySize = profiles.Length;
+                serialized.FindProperty("defaultProfile").objectReferenceValue = profiles[0];
                 for (int i = 0; i < profiles.Length; i++)
                     serialized.FindProperty("profiles").GetArrayElementAtIndex(i).objectReferenceValue = profiles[i];
                 serialized.FindProperty("profileNames").arraySize = 5;

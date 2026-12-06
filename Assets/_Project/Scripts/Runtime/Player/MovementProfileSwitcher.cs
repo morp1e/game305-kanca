@@ -9,9 +9,9 @@ namespace Game.Player
     public sealed class MovementProfileSwitcher : MonoBehaviour
     {
         public const string PlayerPrefsKey = "Kanca.MovementProfile.v2";
-        public static readonly bool EnableInReleaseBuilds = false;
 
         [SerializeField] PlayerMovementTuning[] profiles = new PlayerMovementTuning[5];
+        [SerializeField] PlayerMovementTuning defaultProfile;
         [SerializeField] string[] profileNames = { "Seçilen", "Ağır", "Orta", "Celeste oranı", "Mevcut" };
 
         PlayerMotor motor;
@@ -22,20 +22,47 @@ namespace Game.Player
 
         public int CurrentProfile => currentProfile;
         public PlayerMovementTuning[] Profiles => profiles;
+        public PlayerMovementTuning DefaultProfile => defaultProfile != null
+            ? defaultProfile
+            : profiles != null && profiles.Length > 0 ? profiles[0] : null;
+
+        public static bool IsEnabledForBuild(bool isEditor, bool isDebugBuild, bool isDevelopmentBuild) =>
+            isEditor || (isDebugBuild && isDevelopmentBuild);
+
+        public static int ResolveStartupProfileIndex(PlayerMovementTuning[] availableProfiles,
+            PlayerMovementTuning selectedDefault, int savedIndex, bool allowSavedSelection)
+        {
+            int profileCount = availableProfiles == null ? 0 : availableProfiles.Length;
+            if (profileCount == 0) return 0;
+            if (allowSavedSelection) return Mathf.Clamp(savedIndex, 0, profileCount - 1);
+
+            if (selectedDefault != null)
+            {
+                for (int i = 0; i < profileCount; i++)
+                    if (availableProfiles[i] == selectedDefault) return i;
+            }
+            return 0;
+        }
 
         void Awake()
         {
-#if !UNITY_EDITOR && !DEVELOPMENT_BUILD
-            if (!EnableInReleaseBuilds)
+#if DEVELOPMENT_BUILD
+            const bool isDevelopmentBuild = true;
+#else
+            const bool isDevelopmentBuild = false;
+#endif
+            if (!IsEnabledForBuild(Application.isEditor, Debug.isDebugBuild, isDevelopmentBuild))
             {
                 enabled = false;
                 return;
             }
-#endif
+
             motor = GetComponent<PlayerMotor>();
             label = gameObject.AddComponent<MovementProfileLabel>();
             int profileCount = profiles == null ? 0 : profiles.Length;
-            currentProfile = profileCount == 0 ? 0 : Mathf.Clamp(PlayerPrefs.GetInt(PlayerPrefsKey, 0), 0, profileCount - 1);
+            bool allowSavedSelection = Application.isEditor || isDevelopmentBuild;
+            currentProfile = ResolveStartupProfileIndex(profiles, DefaultProfile,
+                PlayerPrefs.GetInt(PlayerPrefsKey, 0), allowSavedSelection);
             pendingProfile = currentProfile;
             applyPending = true;
             label.Show(NameAt(currentProfile));
@@ -65,6 +92,7 @@ namespace Game.Player
 
         public void SelectProfile(int profileIndex)
         {
+            if (!enabled) return;
             if (profiles == null || profileIndex < 0 || profileIndex >= profiles.Length) return;
             pendingProfile = profileIndex;
             applyPending = true;

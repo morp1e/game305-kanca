@@ -43,6 +43,9 @@ namespace Game.Tests
                 MovementProfileSwitcher switcher = prefab.GetComponentInChildren<MovementProfileSwitcher>(true);
                 Assert.That(switcher, Is.Not.Null, path);
                 Assert.That(switcher.Profiles, Has.Length.EqualTo(Paths.Length), path);
+                PlayerMovementTuning selectedDefault = AssetDatabase.LoadAssetAtPath<PlayerMovementTuning>(
+                    Folder + Paths[0] + ".asset");
+                Assert.That(switcher.DefaultProfile, Is.SameAs(selectedDefault), path + " default profile asset");
                 for (int profileIndex = 0; profileIndex < Paths.Length; profileIndex++)
                 {
                     PlayerMovementTuning expected = AssetDatabase.LoadAssetAtPath<PlayerMovementTuning>(
@@ -51,6 +54,33 @@ namespace Game.Tests
                         path + " profile " + Paths[profileIndex]);
                 }
             }
+        }
+
+        [TestCase(false, false, false, false)]
+        [TestCase(false, true, false, false)]
+        [TestCase(false, true, true, true)]
+        [TestCase(true, false, false, true)]
+        public void SwitcherBuildPolicyKeepsEditorAndDevelopmentOnly(bool isEditor, bool isDebugBuild,
+            bool isDevelopmentBuild, bool expected)
+        {
+            Assert.That(MovementProfileSwitcher.IsEnabledForBuild(isEditor, isDebugBuild, isDevelopmentBuild),
+                Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void ReleaseStartupUsesSelectedProfileAssetInsteadOfSavedChoice()
+        {
+            var selected = AssetDatabase.LoadAssetAtPath<PlayerMovementTuning>(Folder + "Secilen.asset");
+            var heavy = AssetDatabase.LoadAssetAtPath<PlayerMovementTuning>(Folder + "Agir.asset");
+            var profiles = new[] { heavy, selected };
+
+            int releaseIndex = MovementProfileSwitcher.ResolveStartupProfileIndex(profiles, selected,
+                savedIndex: 0, allowSavedSelection: false);
+            int developmentIndex = MovementProfileSwitcher.ResolveStartupProfileIndex(profiles, selected,
+                savedIndex: 0, allowSavedSelection: true);
+
+            Assert.That(profiles[releaseIndex], Is.SameAs(selected));
+            Assert.That(profiles[developmentIndex], Is.SameAs(heavy));
         }
 
         [Test]
