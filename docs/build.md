@@ -13,6 +13,8 @@ Komut Unity batchmode çalıştırır. Build Settings listesinden yalnız etkin 
 
 macOS çıktısı yalnız Apple Silicon ARM64 olarak derlenir. Projede Development Build kapalıdır. Build sahneleri dışındaki sandbox sahneleri pakete girmez.
 
+Hareket profili seçicisi ve F1-F5 etiketi yalnız Editor veya Development Build'de etkinleşir. Release build'de seçici `Awake` sırasında kapanır ve etiket üretmez; başlangıç profili Player prefabındaki `Seçilen` tuning asset'inden gelir. Build komutunun `BuildOptions.None` ayarı release davranışını korur.
+
 ## WebGL ve itch.io
 
 Proje WebGL sıkıştırmasını Gzip, ilk belleği 64 MiB ve bellek büyüme üst sınırını 2048 MiB olarak ayarlar. Gzip, itch.io'nun [HTML5 sıkıştırma belgelerinde](https://itch.io/docs/creators/html5#compression) desteklenir. Brotli de `.br` dosya uzantısından tanınır ve `Content-Encoding: br` yanıt başlığıyla sunulur; Gzip daha geniş uyumluluk için seçilmiştir. itch.io, bazı sıkıştırılmamış dosya türlerini de CDN'de otomatik Gzip'ler.
