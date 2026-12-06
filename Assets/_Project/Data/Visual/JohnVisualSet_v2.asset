@@ -89,66 +89,82 @@ MonoBehaviour:
     - {fileID: -8452307618694018972, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
     - {fileID: -3831297475466045551, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
     - {fileID: 6804460533388408376, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
-    - {fileID: -5201452320348687596, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
     fps: 12
     loop: 0
     eventFrame: -1
   - name: attack_1
     frames:
-    - {fileID: 3924385476281341820, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
-    - {fileID: -9020385695120876135, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
-    - {fileID: -4102026000240282237, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
+    - {fileID: -5201452320348687596, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
+    - {fileID: -5273306535924314436, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
+    - {fileID: -245149669377828654, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
+    - {fileID: -555744836482023001, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
+    - {fileID: 2615955815588306340, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
+    - {fileID: 4868074615078032413, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
+    - {fileID: -6303281865653156154, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
     fps: 12
     loop: 0
-    eventFrame: -1
-  - name: attack_2
-    frames:
-    - {fileID: -257923811606259687, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
-    - {fileID: -2665342971534820422, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
-    - {fileID: -257287980300274042, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
-    fps: 12
-    loop: 0
-    eventFrame: -1
-  - name: attack_3
-    frames:
-    - {fileID: 7904449562277051219, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
-    - {fileID: 3222278031115619356, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
-    - {fileID: 8657277061808802107, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
-    fps: 12
-    loop: 0
-    eventFrame: -1
-  - name: air_attack
-    frames:
-    - {fileID: 6382829975751200938, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
-    - {fileID: -4555619619615119467, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
-    fps: 12
-    loop: 0
-    eventFrame: -1
+    eventFrame: 3
   - name: pull_hold
     frames:
-    - {fileID: 256860220552584056, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
+    - {fileID: -3162562548699850473, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
     fps: 12
-    loop: 0
+    loop: 1
     eventFrame: -1
   - name: pull
     frames:
-    - {fileID: -9075857008973453210, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
-    - {fileID: -8945207061691293269, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
+    - {fileID: 9022701367617115486, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
+    - {fileID: -101045993038872468, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
     fps: 12
     loop: 1
-    eventFrame: -1
-  - name: pull_release
-    frames:
-    - {fileID: 1931263271723022481, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
-    fps: 12
-    loop: 0
     eventFrame: -1
   - name: air
     frames:
-    - {fileID: 1601149178541522135, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
-    - {fileID: -7223830402123173691, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
+    - {fileID: 5606443017446102432, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
+    - {fileID: 771478393706340718, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
     fps: 12
     loop: 1
+    eventFrame: -1
+  - name: attack_2
+    frames:
+    - {fileID: -5201452320348687596, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
+    - {fileID: -5273306535924314436, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
+    - {fileID: -245149669377828654, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
+    - {fileID: -555744836482023001, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
+    - {fileID: 2615955815588306340, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
+    - {fileID: 4868074615078032413, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
+    - {fileID: -6303281865653156154, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
+    fps: 12
+    loop: 0
+    eventFrame: 3
+  - name: attack_3
+    frames:
+    - {fileID: -5201452320348687596, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
+    - {fileID: -5273306535924314436, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
+    - {fileID: -245149669377828654, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
+    - {fileID: -555744836482023001, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
+    - {fileID: 2615955815588306340, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
+    - {fileID: 4868074615078032413, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
+    - {fileID: -6303281865653156154, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
+    fps: 12
+    loop: 0
+    eventFrame: 3
+  - name: air_attack
+    frames:
+    - {fileID: -5201452320348687596, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
+    - {fileID: -5273306535924314436, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
+    - {fileID: -245149669377828654, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
+    - {fileID: -555744836482023001, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
+    - {fileID: 2615955815588306340, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
+    - {fileID: 4868074615078032413, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
+    - {fileID: -6303281865653156154, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
+    fps: 12
+    loop: 0
+    eventFrame: 3
+  - name: pull_release
+    frames:
+    - {fileID: 6382829975751200938, guid: 7ae8faf34576348488132bb74154e2ff, type: 3}
+    fps: 12
+    loop: 0
     eventFrame: -1
   visualOffset: {x: 0, y: 0}
   visualScale: 1

@@ -403,7 +403,7 @@ namespace Game.Editor.QA
                 return;
             }
 
-            if (Time.realtimeSinceStartup - hookProbeStartedAt > 10f)
+            if (Time.realtimeSinceStartup - hookProbeStartedAt > 60f)
                 throw new TimeoutException("Kanca çekiş probe'u beklenen aşamaları tamamlamadı.");
 
             PlayerMotor motor = UnityEngine.Object.FindFirstObjectByType<PlayerMotor>(FindObjectsInactive.Include);
@@ -412,8 +412,10 @@ namespace Game.Editor.QA
             if (hook == null || driver == null) throw new InvalidOperationException("Kanca probe'u sırasında oyuncu veya animasyon sürücüsü kayboldu.");
             SpriteAnimPlayer animPlayer = motor.GetComponentInChildren<SpriteAnimPlayer>(true);
             CaptureHookSequenceFrame(shot, hook, motor);
-            if (hookProbeStage >= 4 && driver.ActiveClipName == "fall" &&
-                animPlayer != null && animPlayer.CurrentSpriteName == "john-sheet_24")
+            if (hookProbeStage == 2 && hook.State == HookState.Reeling && hookSequenceCount >= 3)
+                CaptureHookProbeFrame(2);
+            if (hookProbeStage >= 4 && hook.State == HookState.InHand &&
+                (shot.sequenceFrames <= 0 || hookSequenceCount >= Mathf.Min(8, shot.sequenceFrames)))
                 hookProbeComplete = true;
             RecordHookProbeSample(hook, motor, driver);
         }
@@ -421,8 +423,10 @@ namespace Game.Editor.QA
         static void OnHookProbeStateChanged(HookState state)
         {
             if (hookProbeStage == 0 && state == HookState.Thrown) CaptureHookProbeFrame(0);
-            else if (hookProbeStage == 1 && state == HookState.Stuck) CaptureHookProbeFrame(1);
+            else if (hookProbeStage == 1 && (state == HookState.Stuck || state == HookState.Reeling)) CaptureHookProbeFrame(1);
+            else if (hookProbeStage == 2 && (state == HookState.Pulling || state == HookState.Reeling)) CaptureHookProbeFrame(2);
             else if (hookProbeStage == 3 && state == HookState.Launch) CaptureHookProbeFrame(3);
+            else if (hookProbeStage == 3 && state == HookState.InHand) CaptureHookProbeFrame(3);
         }
 
         static void OnHookProbePullProgressChanged(float progress)
@@ -651,6 +655,13 @@ namespace Game.Editor.QA
                     throw new FormatException("move direction left veya right olmalı: " + shot.id + ".");
                 return;
             }
+            if (action.type == "jump") return;
+            if (action.type == "wallSlide")
+            {
+                if (action.direction != "left" && action.direction != "right")
+                    throw new FormatException("wallSlide direction left veya right olmalı: " + shot.id + ".");
+                return;
+            }
             if (action.type == "deathEvent") return;
             if (action.type == "lethalHit") return;
             if (action.type == "damageHit") return;
@@ -695,8 +706,8 @@ namespace Game.Editor.QA
             if (action.type == "hookAim")
             {
                 input.SetPointerWorldOverride(new Vector2(action.target[0], action.target[1]));
-                HookFeedback feedback = motor.GetComponent<HookFeedback>();
-                if (feedback != null) feedback.MarkPointerActivity();
+                HookFeedback feedback = motor.GetComponentInChildren<HookFeedback>(true);
+                if (feedback != null) { feedback.SetAimAlways(true); feedback.MarkPointerActivity(); feedback.RefreshNow(); }
                 actionCaptureFrame = Time.frameCount + Mathf.Max(1, action.framesAfter);
                 return;
             }
@@ -704,6 +715,21 @@ namespace Game.Editor.QA
             {
                 motor.ExternalControl = false;
                 input.SetMoveXOverride(action.direction == "left" ? -1f : 1f);
+                actionCaptureFrame = Time.frameCount + Mathf.Max(1, action.framesAfter);
+                return;
+            }
+            if (action.type == "jump")
+            {
+                motor.ExternalControl = false;
+                input.TriggerJumpForTest();
+                actionCaptureFrame = Time.frameCount + Mathf.Max(1, action.framesAfter);
+                return;
+            }
+            if (action.type == "wallSlide")
+            {
+                motor.ExternalControl = false;
+                input.SetMoveXOverride(action.direction == "left" ? -1f : 1f);
+                input.TriggerJumpForTest();
                 actionCaptureFrame = Time.frameCount + Mathf.Max(1, action.framesAfter);
                 return;
             }

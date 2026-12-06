@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Game.Player;
 using Game.Visual;
 using UnityEditor;
 using UnityEngine;
@@ -17,6 +18,9 @@ namespace Game.Editor.Import
         const string SetPath = "Assets/_Project/Data/Visual/JohnVisualSet_v2.asset";
         const string LegacySetPath = "Assets/_Project/Data/Visual/Player.asset";
         const string LegacySheetPath = "Assets/_Project/Art/Characters/John/john-sheet.png";
+        const string RigPrefabPath = "Assets/_Project/Prefabs/PlayerRig.prefab";
+        const string PlayerPrefabPath = "Assets/_Project/Prefabs/Player.prefab";
+        const string SocketPath = "Assets/_Project/Data/Visual/JohnV2SpriteSockets.asset";
         const int Cell = 96;
         const int Columns = 8;
         const float PivotY = 0.5f / Cell;
@@ -27,6 +31,7 @@ namespace Game.Editor.Import
             public int[] frames;
             public float fps;
             public bool loop;
+            public int eventFrame = -1;
         }
 
         [MenuItem("Tools/Kanca/John v2 Görsel Setini Üret")]
@@ -35,14 +40,22 @@ namespace Game.Editor.Import
             var pixels = new List<Color32[]>();
             var clips = new List<ClipData>();
             AddSource(pixels, clips, "idle", "idle/john-idle-strip.png", 6, 8f, true);
-            AddSource(pixels, clips, "run_start", "run/john-run_start-strip.png", 2, 12f, false);
-            AddSource(pixels, clips, "run", "run/john-run-strip.png", 6, 12f, true);
-            AddSource(pixels, clips, "jump", "jump-fall-land/john-jump-strip.png", 3, 12f, false, 0);
-            AddSource(pixels, clips, "fall", "jump-fall-land/john-jump-strip.png", 2, 12f, true, 3);
-            AddSource(pixels, clips, "land", "jump-fall-land/john-jump-strip.png", 2, 12f, false, 5);
+            AddSource(pixels, clips, "run_start", "run/john-run-strip.png", 2, 12f, false, 0);
+            AddSource(pixels, clips, "run", "run/john-run-strip.png", 6, 12f, true, 2);
+            AddSource(pixels, clips, "jump", "jump-fall-land/john-jump-fall-land-strip.png", 3, 12f, false, 0);
+            AddSource(pixels, clips, "fall", "jump-fall-land/john-jump-fall-land-strip.png", 2, 12f, true, 3);
+            AddSource(pixels, clips, "land", "jump-fall-land/john-jump-fall-land-strip.png", 2, 12f, false, 5);
             AddSource(pixels, clips, "wall_slide", "wall_slide/john-wallslide-strip.png", 4, 12f, true);
             AddSource(pixels, clips, "hurt", "hurt/john-hurt-strip.png", 3, 12f, false);
-            AddSource(pixels, clips, "death", "death/john-death-strip.png", 7, 12f, false);
+            AddSource(pixels, clips, "death", "death/john-death-strip.png", 6, 12f, false);
+            AddSource(pixels, clips, "attack_1", "attack_1/john-attack_1-strip.png", 7, 12f, false);
+            clips.Single(clip => clip.name == "attack_1").eventFrame = 3;
+            AddSource(pixels, clips, "pull_hold", "kanca/john-kanca-strip.png", 1, 12f, true, 0);
+            AddSource(pixels, clips, "pull", "kanca/john-kanca-strip.png", 2, 12f, true, 1);
+            AddSource(pixels, clips, "air", "kanca/john-kanca-strip.png", 2, 12f, true, 3);
+            DuplicateClip(clips, "attack_1", "attack_2");
+            DuplicateClip(clips, "attack_1", "attack_3");
+            DuplicateClip(clips, "attack_1", "air_attack");
 
             Texture2D oldSheet = ReadPng(LegacySheetPath);
             try
@@ -69,8 +82,7 @@ namespace Game.Editor.Import
                 clips.Add(new ClipData { name = oldClip.name, frames = indexes.Select(i => legacyStart + i).ToArray(),
                     fps = oldClip.fps, loop = oldClip.loop });
             }
-            if (!clips.Any(c => c.name == "air"))
-                clips.Add(new ClipData { name = "air", frames = new[] { legacyStart + 12, legacyStart + 24 }, fps = 12f, loop = true });
+            BuildSocketSet();
 
             int rows = Mathf.CeilToInt(pixels.Count / (float)Columns);
             var atlas = new Texture2D(Columns * Cell, rows * Cell, TextureFormat.RGBA32, false);
@@ -107,13 +119,84 @@ namespace Game.Editor.Import
                 frames = clip.frames.Select(i => sprites[i]).ToArray(),
                 fps = clip.fps,
                 loop = clip.loop,
-                eventFrame = -1
+                eventFrame = clip.eventFrame
             }).ToArray();
             EditorUtility.SetDirty(set);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log($"John v2 visuals built: {sprites.Length} 96px cells, {set.clips.Length} clips. Assign {SetPath} on Player/SpriteAnimPlayer to switch; restore Player.asset to roll back.");
+            AssignPrefab(RigPrefabPath, set);
+            AssignPrefab(PlayerPrefabPath, set);
+            AssetDatabase.SaveAssets();
+            Debug.Log($"John v2 visuals built: {sprites.Length} 96px cells, {set.clips.Length} clips. Player and PlayerRig use v2; restore Player.asset on SpriteAnimPlayer to roll back.");
         }
+
+        static void DuplicateClip(List<ClipData> clips, string source, string destination)
+        {
+            ClipData original = clips.Single(clip => clip.name == source);
+            clips.Add(new ClipData { name = destination, frames = original.frames, fps = original.fps, loop = original.loop });
+            clips[clips.Count - 1].eventFrame = original.eventFrame;
+        }
+
+        static void AssignPrefab(string path, SpriteAnimSet set)
+        {
+            GameObject prefab = PrefabUtility.LoadPrefabContents(path);
+            try
+            {
+                SpriteAnimPlayer player = prefab.GetComponentInChildren<SpriteAnimPlayer>(true);
+                if (player == null) throw new InvalidOperationException("SpriteAnimPlayer missing in " + path);
+                SpriteSocketSet sockets = AssetDatabase.LoadAssetAtPath<SpriteSocketSet>(SocketPath);
+                if (sockets == null) throw new InvalidOperationException("John v2 socket asset did not load: " + SocketPath);
+                PlayerArmRig armRig = prefab.GetComponentInChildren<PlayerArmRig>(true);
+                PlayerAnimDriver driver = prefab.GetComponentInChildren<PlayerAnimDriver>(true);
+                var serialized = new SerializedObject(player);
+                serialized.FindProperty("set").objectReferenceValue = set;
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+                if (armRig != null) SetReference(armRig, "socketSet", sockets);
+                if (driver != null) SetReference(driver, "socketSet", sockets);
+                if (armRig == null || driver == null) throw new InvalidOperationException("PlayerArmRig/PlayerAnimDriver missing in " + path);
+                PrefabUtility.SaveAsPrefabAsset(prefab, path);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(prefab); }
+        }
+
+        static void SetReference(UnityEngine.Object target, string propertyName, UnityEngine.Object value)
+        {
+            var serialized = new SerializedObject(target);
+            SerializedProperty property = serialized.FindProperty(propertyName);
+            if (property == null) throw new InvalidOperationException("Missing property " + propertyName);
+            property.objectReferenceValue = value;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(target);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(target);
+        }
+
+        static void BuildSocketSet()
+        {
+            SpriteSocketSet set = AssetDatabase.LoadAssetAtPath<SpriteSocketSet>(SocketPath);
+            if (set == null) { set = ScriptableObject.CreateInstance<SpriteSocketSet>(); AssetDatabase.CreateAsset(set, SocketPath); }
+            var serialized = new SerializedObject(set);
+            SerializedProperty frames = serialized.FindProperty("frames");
+            // Socket measurements use atlas frame indices and top-left pixel-center coordinates.
+            // The authored frame records are generated alongside the source validation JSON.
+            string jsonPath = Root + "/sockets-v2.json";
+            TextAsset json = AssetDatabase.LoadAssetAtPath<TextAsset>(jsonPath);
+            if (json == null) throw new InvalidOperationException("Missing " + jsonPath);
+            SocketFile parsed = JsonUtility.FromJson<SocketFile>(json.text);
+            if (parsed?.frames == null || parsed.frames.Length != 46) throw new InvalidOperationException("Expected 46 v2 socket frames.");
+            frames.arraySize = parsed.frames.Length;
+            for (int i = 0; i < parsed.frames.Length; i++)
+            {
+                SerializedProperty target = frames.GetArrayElementAtIndex(i);
+                target.FindPropertyRelative("index").intValue = parsed.frames[i].frame;
+                target.FindPropertyRelative("shoulderPixel").vector2Value = parsed.frames[i].shoulder;
+                target.FindPropertyRelative("hookHandPixel").vector2Value = parsed.frames[i].hook_hand;
+                target.FindPropertyRelative("swordGripPixel").vector2Value = parsed.frames[i].sword_grip;
+            }
+            serialized.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(set); AssetDatabase.SaveAssets();
+        }
+
+        [Serializable] sealed class SocketFile { public SocketRecord[] frames; }
+        [Serializable] sealed class SocketRecord { public int frame; public Vector2 shoulder; public Vector2 hook_hand; public Vector2 sword_grip; }
 
         static void AddSource(List<Color32[]> atlas, List<ClipData> clips, string name, string relative, int count,
             float fps, bool loop, int start = 0)

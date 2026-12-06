@@ -5520,7 +5520,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Game.Runtime::Game.Visual.SpriteAnimPlayer
   spriteRenderer: {fileID: 4615984573184569554}
-  set: {fileID: 11400000, guid: b125fe5ebc21c4893a7a8106f75da7e8, type: 2}
+  set: {fileID: 11400000, guid: 1f7596de9f02d486e8f4b12209c346e0, type: 2}
 --- !u!114 &4473485851531422558
 MonoBehaviour:
   m_ObjectHideFlags: 0

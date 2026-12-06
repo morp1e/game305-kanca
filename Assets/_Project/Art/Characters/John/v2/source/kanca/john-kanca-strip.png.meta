@@ -1,28 +1,22 @@
 fileFormatVersion: 2
-guid: 66f1d8aed64504c1e9386d02247f5607
+guid: 9a4d0543841f34aad9cce2ab0d3b616d
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -1099042859851698872
-    second: john-jump-strip_0
+      213: 2643700481802228496
+    second: john-kanca-strip_0
   - first:
-      213: 7865966763113473115
-    second: john-jump-strip_1
+      213: 7527929381917936547
+    second: john-kanca-strip_1
   - first:
-      213: -6382011994956648886
-    second: john-jump-strip_2
+      213: 1921747385404704550
+    second: john-kanca-strip_2
   - first:
-      213: 2732217014179463328
-    second: john-jump-strip_3
+      213: -2679447772118711224
+    second: john-kanca-strip_3
   - first:
-      213: 5950060656907109451
-    second: john-jump-strip_4
-  - first:
-      213: -7835940075648050484
-    second: john-jump-strip_5
-  - first:
-      213: -1641227225648963975
-    second: john-jump-strip_6
+      213: 8775524504496851408
+    second: john-kanca-strip_4
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -90,7 +84,7 @@ TextureImporter:
   platformSettings:
   - serializedVersion: 4
     buildTarget: DefaultTexturePlatform
-    maxTextureSize: 1024
+    maxTextureSize: 512
     resizeAlgorithm: 0
     textureFormat: -1
     textureCompression: 0
@@ -118,13 +112,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: john-jump-strip_0
+      name: john-kanca-strip_0
       rect:
         serializedVersion: 2
-        x: 29
+        x: 33
         y: 0
-        width: 30
-        height: 32
+        width: 31
+        height: 47
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -133,20 +127,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 84d2c99875a6fb0f0800000000000000
-      internalID: -1099042859851698872
+      spriteID: 013d95ec49f40b420800000000000000
+      internalID: 2643700481802228496
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: john-jump-strip_1
+      name: john-kanca-strip_1
       rect:
         serializedVersion: 2
-        x: 131
+        x: 127
         y: 0
-        width: 25
-        height: 38
+        width: 33
+        height: 47
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -155,20 +149,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: b54686a6817892d60800000000000000
-      internalID: 7865966763113473115
+      spriteID: 3abc17f53e3987860800000000000000
+      internalID: 7527929381917936547
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: john-jump-strip_2
+      name: john-kanca-strip_2
       rect:
         serializedVersion: 2
-        x: 226
-        y: 3
-        width: 25
-        height: 33
+        x: 222
+        y: 0
+        width: 34
+        height: 47
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -177,20 +171,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: a4ea35867e98e67a0800000000000000
-      internalID: -6382011994956648886
+      spriteID: 627451fa01b6baa10800000000000000
+      internalID: 1921747385404704550
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: john-jump-strip_3
+      name: john-kanca-strip_3
       rect:
         serializedVersion: 2
-        x: 319
-        y: 1
+        x: 320
+        y: 2
         width: 28
-        height: 39
+        height: 45
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -199,20 +193,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 0a0027306e8cae520800000000000000
-      internalID: 2732217014179463328
+      spriteID: 84407a49270b0dad0800000000000000
+      internalID: -2679447772118711224
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: john-jump-strip_4
+      name: john-kanca-strip_4
       rect:
         serializedVersion: 2
-        x: 412
+        x: 415
         y: 1
         width: 29
-        height: 44
+        height: 46
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -221,52 +215,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: b44c9f684acd29250800000000000000
-      internalID: 5950060656907109451
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: john-jump-strip_5
-      rect:
-        serializedVersion: 2
-        x: 510
-        y: 0
-        width: 29
-        height: 32
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: cca10cd8406214390800000000000000
-      internalID: -7835940075648050484
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: john-jump-strip_6
-      rect:
-        serializedVersion: 2
-        x: 607
-        y: 0
-        width: 26
-        height: 36
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 97e5e7ba8803939e0800000000000000
-      internalID: -1641227225648963975
+      spriteID: 0d94548ca0de8c970800000000000000
+      internalID: 8775524504496851408
       vertices: []
       indices: 
       edges: []
