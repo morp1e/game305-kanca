@@ -154,7 +154,7 @@ namespace Game.Tests
         }
 
         [UnityTest]
-        public IEnumerator SpitterCanFleeWhileWaitingForAnAttackToken()
+        public IEnumerator SpitterDoesNotFleeWhileWaitingForAnAttackToken()
         {
             Time.timeScale = 1f;
             EnemyAttackCoordinator.Reset();
@@ -182,14 +182,16 @@ namespace Game.Tests
             Assert.That(spitter.CurrentState, Is.EqualTo(EnemyState.Wait));
 
             playerObject.transform.position = new Vector2(2f, 3f);
+            Vector2 start = spitter.transform.position;
             yield return new WaitForFixedUpdate();
 
             Assert.That(spitter.CurrentState, Is.EqualTo(EnemyState.Wait));
-            Assert.That(spitter.GetComponent<Rigidbody2D>().linearVelocity.x, Is.LessThan(0f));
+            Assert.That(spitter.GetComponent<Rigidbody2D>().linearVelocity.x, Is.EqualTo(0f).Within(.01f));
+            Assert.That(spitter.transform.position.x, Is.EqualTo(start.x).Within(.01f));
         }
 
         [UnityTest]
-        public IEnumerator SpitterRecoveryFinishesAndReleasesTokenWhileFleeing()
+        public IEnumerator SpitterRecoveryEntersFleeAndReleasesTokenWhileTargetIsClose()
         {
             Time.timeScale = 1f;
             EnemyAttackCoordinator.Reset();
@@ -216,7 +218,7 @@ namespace Game.Tests
             for (int i = 0; i < 12 && spitter.CurrentState == EnemyState.Recover; i++)
                 yield return new WaitForFixedUpdate();
 
-            Assert.That(spitter.CurrentState, Is.EqualTo(EnemyState.Notice));
+            Assert.That(spitter.CurrentState, Is.EqualTo(EnemyState.Flee));
             Assert.That(EnemyAttackCoordinator.ActiveCount, Is.EqualTo(0));
         }
 

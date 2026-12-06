@@ -4,7 +4,7 @@
 
 `EnemyBrain` tek durum sahibidir. Alt sınıflar yalnız `ChangeState(next, reason)` yolunu kullanır. `EnemyMath.CanTransition` arketip tablosunu uygular, reddedilen geçiş Editor'da hata verir. Hurt, Stunned, Pulled ve Dead her durumdan girilebilir. Geçiş tamponu son 16 kaydı durum, neden ve zamanla tutar. Durum giriş ve çıkış bildirimleri ortak geçiş kapısında çalışır.
 
-Walker, Brute ve Flyer ortak durum makinesi ile algıyı kullanır. Walker ve Brute ortak devriye, arama ve eve dönüş akışını kullanır; Flyer uçan hareket yolunu koruyarak ortak Search ve Return kancalarını collider Cast üzerinden uygular. Spitter ortak algıya ve FSM'ye sonraki pakette bağlanacaktır.
+Walker, Brute, Flyer ve Spitter ortak durum makinesi ile algıyı kullanır. Walker ve Brute ortak devriye, arama ve eve dönüş akışını kullanır; Flyer uçan hareket yolunu koruyarak ortak Search ve Return kancalarını collider Cast üzerinden uygular. Spitter ortak algıya ve FSM'ye sonraki pakette bağlanacaktır.
 
 ### Flyer
 
@@ -38,6 +38,14 @@ Yer değiştirme tabanlı dönüş kilidi tamamen kaldırıldı. `minTravelBetwe
 - Brute saldırı yönü Telegraph başında kilitlenir. Kare olayı ve yedek zamanlama tek isabet kilidini korur.
 - ShieldMath, Shield görsel çıpası, kanca Pull/Pulled ve yalnız aktif penceredeki temas hasarı korunur.
 - Duran düşman idle oynar.
+
+## Spitter
+
+Spitter ortak `EnemyPerception` görüş hattını kullanır. Hedef yakındaysa `Flee` durumuna geçer, oyuncuya bakmayı korur ve tanımdaki `retreatSpeed` hızıyla geriye yürür. Kenar veya duvar kaçışı kapatırsa tek saf karar güvenli Blink, itme+atış veya yerinde atış seçer. Blink yalnız güvenli iniş ve hazır soğuma varsa başlar. `Wait` sırasında kaçış hareketi yapılmaz.
+
+Patrol, Search ve Return ortak `PatrolController` segmentini kullanır. Telegraph 0,5 saniyedir; varsayılan saldırı üç mermi ve 16 derece yaydır. Atış sayısı, yay açısı, mermi çıkış uzaklığı, blink iniş boşluğu ve itme yön bileşeni `EnemyDef_Spitter` üzerinde ayarlanır. Projectile zemin katman maskesini kendi tanımında saklar; fabrika Spitter tanımındaki maskeyi aktarır. Her mermi kılıçtan sektirilebilir; saldırı aralığı `EnemyDef_Spitter.attackCooldown` alanındadır ve jeton maliyeti bir düşman sahibidir.
+
+PlayMode kapsamı gerçek `Spitter.prefab` örneğiyle düz zemin, duvar, kenar, dar platform, yakın hedef ve görüşü kesen duvar yerleşimlerini; yön kararlılığı, düşme, gömülme ve kalıcı kilit denetimlerini içerir.
 
 ## İçerik üretim hattı
 

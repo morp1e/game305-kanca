@@ -11,5 +11,6 @@ namespace Game.Enemies
         [Tooltip("Kılıçla sektirilebilir. Ö: oynayarak ayarlanacak.")] public bool deflectable = true;
         [Tooltip("Sektirme hız çarpanı. Ö: oynayarak ayarlanacak.")] public float reflectSpeedMult = 1.5f;
         [Tooltip("Çarpışma yarıçapı, u. Ö: oynayarak ayarlanacak.")] public float radius = .25f;
+        [Tooltip("Mermiyi yok edecek katmanlar.")] public LayerMask groundLayers;
     }
 }

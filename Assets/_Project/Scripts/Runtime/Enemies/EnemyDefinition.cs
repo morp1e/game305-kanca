@@ -76,6 +76,11 @@ namespace Game.Enemies
         [Tooltip("Walker saldırıda hedefi geçme payı, u.")] [Min(0f)] public float attackOvershoot = .25f;
         [Tooltip("Spitter oyuncu bu uzaklığın içinde kaçmaya başlar, u.")] [Min(0f)] public float fleeRadius = 3f;
         [Tooltip("Spitter kaçış hızı, u/s.")] [Min(0f)] public float retreatSpeed = 2f;
+        [Tooltip("Spitter atışındaki mermi sayısı.")] [Min(1)] public int projectileCount = 3;
+        [Tooltip("Spitter mermi yayının toplam açısı, derece.")] [Range(0f, 90f)] public float projectileSpreadDegrees = 16f;
+        [Tooltip("Spitter mermisinin çıkış noktasına uzaklığı, u.")] [Min(0f)] public float projectileSpawnOffset = .6f;
+        [Tooltip("Spitter blink inişinde zemin üstü boşluk, u.")] [Min(0f)] public float blinkLandingClearance = .03f;
+        [Tooltip("Spitter itmesinin yukarı yönlü bileşen katsayısı.")] [Min(0f)] public float pushVerticalBias = .25f;
         [Tooltip("Spitter blink uzaklığı, u.")] [Min(0f)] public float blinkDistance = 5f;
         [Tooltip("Spitter blink bekleme süresi, s.")] [Min(0f)] public float blinkCooldown = 4f;
         [Tooltip("Spitter blink hazırlık süresi, s.")] [Min(0f)] public float blinkPreparationDuration = .25f;
@@ -118,6 +123,11 @@ namespace Game.Enemies
             turnAroundDelay = Mathf.Max(0f, turnAroundDelay);
             flyerCastSkin = Mathf.Max(0f, flyerCastSkin);
             flyerReturnBlockedTimeout = Mathf.Max(0f, flyerReturnBlockedTimeout);
+            projectileCount = Mathf.Max(1, projectileCount);
+            projectileSpreadDegrees = Mathf.Clamp(projectileSpreadDegrees, 0f, 90f);
+            projectileSpawnOffset = Mathf.Max(0f, projectileSpawnOffset);
+            blinkLandingClearance = Mathf.Max(0f, blinkLandingClearance);
+            pushVerticalBias = Mathf.Max(0f, pushVerticalBias);
         }
     }
 }

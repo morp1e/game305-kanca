@@ -178,8 +178,6 @@ MonoBehaviour:
   bodyRenderer: {fileID: 0}
   visualPlayer: {fileID: 0}
   projectilePrefab: {fileID: 554040394082237422, guid: 1175c7da6bdd69b42a405694413f09d4, type: 3}
-  projectileCount: 3
-  projectileSpreadDegrees: 16
 --- !u!114 &5117919733129798519
 MonoBehaviour:
   m_ObjectHideFlags: 0

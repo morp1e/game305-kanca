@@ -44,7 +44,7 @@ namespace Game.Enemies
         void OnTriggerEnter2D(Collider2D other)
         {
             if (!initialized) return;
-            if (other.gameObject.layer == LayerMask.NameToLayer("Ground"))  {
+            if ((definition.groundLayers.value & (1 << other.gameObject.layer)) != 0)  {
                 Destroy(gameObject);
                 return;
             }

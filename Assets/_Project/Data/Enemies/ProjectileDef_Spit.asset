@@ -18,3 +18,6 @@ MonoBehaviour:
   deflectable: 1
   reflectSpeedMult: 1.5
   radius: 0.25
+  groundLayers:
+    serializedVersion: 2
+    m_Bits: 64

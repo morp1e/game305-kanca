@@ -8,6 +8,7 @@ namespace Game.Editor.Enemies
     public static class EnemyAiPolishFactory
     {
         const string SpitterPrefabPath = "Assets/_Project/Prefabs/Enemies/Spitter.prefab";
+        const string SpitterDefinitionPath = "Assets/_Project/Data/Enemies/EnemyDef_Spitter.asset";
         static readonly string[] NormalDefinitionPaths =
         {
             "Assets/_Project/Data/Enemies/EnemyDef_Walker.asset",
@@ -22,9 +23,33 @@ namespace Game.Editor.Enemies
             {
                 EnemyDefinition definition = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(NormalDefinitionPaths[i]);
                 if (definition == null) continue;
-                definition.telegraphDuration = Mathf.Max(.35f, definition.telegraphDuration);
-                EditorUtility.SetDirty(definition);
+                float telegraphDuration = Mathf.Max(.35f, definition.telegraphDuration);
+                if (!Mathf.Approximately(telegraphDuration, definition.telegraphDuration))
+                {
+                    definition.telegraphDuration = telegraphDuration;
+                    EditorUtility.SetDirty(definition);
+                }
             }
+            AssetDatabase.SaveAssets();
+
+            BuildSpitter();
+        }
+
+        public static void BuildSpitter()
+        {
+            EnemyDefinition definition = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(SpitterDefinitionPath);
+            if (definition == null)
+            {
+                Debug.LogError("Spitter tanımı bulunamadı.");
+                return;
+            }
+
+            if (definition.projectile != null)
+            {
+                definition.projectile.groundLayers = definition.groundLayers;
+                EditorUtility.SetDirty(definition.projectile);
+            }
+            EditorUtility.SetDirty(definition);
             AssetDatabase.SaveAssets();
 
             GameObject root = PrefabUtility.LoadPrefabContents(SpitterPrefabPath);
@@ -37,13 +62,9 @@ namespace Game.Editor.Enemies
                     return;
                 }
 
-                SerializedObject serialized = new SerializedObject(brain);
-                serialized.FindProperty("projectileCount").intValue = 3;
-                serialized.FindProperty("projectileSpreadDegrees").floatValue = 16f;
-                serialized.ApplyModifiedPropertiesWithoutUndo();
                 PrefabUtility.SaveAsPrefabAsset(root, SpitterPrefabPath);
                 AssetDatabase.SaveAssets();
-                Debug.Log("Spitter yay atışı ayarları prefab'a aktarıldı.");
+                Debug.Log("Spitter tanımı ve mermi katman maskesi kaydedildi.");
             }
             finally
             {

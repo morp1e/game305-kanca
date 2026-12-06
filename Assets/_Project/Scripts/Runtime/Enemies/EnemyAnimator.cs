@@ -50,7 +50,8 @@ namespace Game.Enemies
         void FixedUpdate()
         {
             if (brain == null || (brain.CurrentState != EnemyState.Wait && brain.CurrentState != EnemyState.Search &&
-                brain.CurrentState != EnemyState.Patrol && brain.CurrentState != EnemyState.Chase)) return;
+                brain.CurrentState != EnemyState.Patrol && brain.CurrentState != EnemyState.Chase &&
+                brain.CurrentState != EnemyState.Flee)) return;
             string desiredClip = ClipNameForBrain(brain.CurrentState);
             if (desiredClip != activeClipName) PlayForState(brain.CurrentState);
         }
@@ -149,6 +150,7 @@ namespace Game.Enemies
             {
                 case EnemyState.Patrol:
                 case EnemyState.Chase:
+                case EnemyState.Flee:
                     return moving ? (flyer ? "fly" : "walk") : "idle";
                 case EnemyState.Search:
                     return moving ? (flyer ? "fly" : "walk") : "idle";
@@ -158,6 +160,7 @@ namespace Game.Enemies
                 case EnemyState.Pulled:
                     return "idle";
                 case EnemyState.Telegraph:
+                case EnemyState.Blink:
                     return "windup";
                 case EnemyState.Attack:
                     return "attack";

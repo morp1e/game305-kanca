@@ -14,7 +14,8 @@ namespace Game.Enemies
             if (from == EnemyState.Dead) return to == EnemyState.Patrol;
             if (to == EnemyState.Wait) return true;
             if (from == EnemyState.Hurt || from == EnemyState.Stunned || from == EnemyState.Pulled)
-                return to == EnemyState.Patrol || to == EnemyState.Notice || to == EnemyState.Chase || to == EnemyState.Search || to == EnemyState.Return;
+                return to == EnemyState.Patrol || to == EnemyState.Notice || to == EnemyState.Chase || to == EnemyState.Search || to == EnemyState.Return ||
+                    (archetype == typeof(SpitterBrain) && (to == EnemyState.Flee || to == EnemyState.Blink));
             if (archetype == typeof(BruteBrain)) return AllowsBrute(from, to);
             if (archetype == typeof(SpitterBrain)) return AllowsSpitter(from, to);
             if (archetype == typeof(FlyerBrain)) return AllowsFlyer(from, to);
@@ -41,7 +42,12 @@ namespace Game.Enemies
         static bool AllowsSpitter(EnemyState from, EnemyState to) => AllowsWalker(from, to) || Pair(from, to,
             (EnemyState.Notice, EnemyState.Telegraph), (EnemyState.Telegraph, EnemyState.Attack),
             (EnemyState.Telegraph, EnemyState.Recover), (EnemyState.Attack, EnemyState.Recover),
-            (EnemyState.Recover, EnemyState.Notice));
+            (EnemyState.Recover, EnemyState.Notice),
+            (EnemyState.Notice, EnemyState.Flee), (EnemyState.Chase, EnemyState.Flee),
+            (EnemyState.Recover, EnemyState.Flee),
+            (EnemyState.Flee, EnemyState.Blink), (EnemyState.Flee, EnemyState.Telegraph),
+            (EnemyState.Flee, EnemyState.Notice), (EnemyState.Blink, EnemyState.Flee),
+            (EnemyState.Blink, EnemyState.Notice), (EnemyState.Blink, EnemyState.Telegraph));
 
         static bool Pair(EnemyState from, EnemyState to, params (EnemyState, EnemyState)[] pairs)
         {

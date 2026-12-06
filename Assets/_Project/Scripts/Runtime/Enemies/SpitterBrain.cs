@@ -3,19 +3,17 @@ using UnityEngine;
 
 namespace Game.Enemies
 {
-    /// <summary>Görüş hattındaki oyuncuya tek mermi atan ve yaklaşınca kaçan düşman.</summary>
+    /// <summary>Spitter algı, devriye, kaçış ve görüş hattı kontrollü yay atışını yönetir.</summary>
     public class SpitterBrain : EnemyBrain
     {
         [SerializeField] Projectile projectilePrefab;
-        [SerializeField, Range(1, 9)] int projectileCount = 3;
-        [SerializeField, Range(0f, 90f)] float projectileSpreadDegrees = 16f;
 
         SpriteRenderer preparationRenderer;
         Color preparationBaseColor;
         float blinkReadyTime;
-        float blinkPreparationRemaining;
-        float waitRetryRemaining;
-        bool preparingBlink;
+        float blinkRemaining;
+        float attackReadyTime;
+        bool pushedInCurrentFlee;
 
         public override float RecoveryDuration => Tuning != null ? Tuning.attackCooldown : 0f;
 
@@ -28,143 +26,184 @@ namespace Game.Enemies
 
         protected override void TickState()
         {
-            if (State == EnemyState.Recover && StateTime >= Tuning.attackCooldown)
-                ChangeState(CanSeePlayer() ? EnemyState.Notice : EnemyState.Patrol, "Recover complete");
-
-            if (ShouldFlee())
-            {
-                TickFlee();
-                return;
-            }
-
-            CancelBlinkPreparation();
             switch (State)
             {
                 case EnemyState.Patrol:
-                    StopHorizontal();
-                    if (CanSeePlayer()) ChangeState(EnemyState.Notice, "Subclass state action");
+                    if (CanSeePlayer()) ChangeState(EnemyState.Notice, "Player detected");
+                    else if (GroundOrWallAhead()) SetHorizontal(Tuning.moveSpeed);
+                    else SetHorizontal(0f);
                     break;
                 case EnemyState.Notice:
                     FaceTarget();
                     StopHorizontal();
-                    ChangeState(EnemyState.Telegraph, "Subclass state action");
+                    if (IsCloseVisible()) ChangeState(EnemyState.Flee, "Player entered flee radius");
+                    else if (CanSeePlayer() && SpitterMath.IsReady(Time.time, attackReadyTime))
+                        ChangeState(EnemyState.Telegraph, "Spitter sighted target");
                     break;
                 case EnemyState.Telegraph:
                     FaceTarget();
                     StopHorizontal();
                     if (StateTime >= Tuning.telegraphDuration)
                     {
-                        Fire();
-                        ChangeState(EnemyState.Recover, "Subclass state action");
+                        FireIfVisible();
+                        attackReadyTime = SpitterMath.NextReadyTime(Time.time, Tuning.attackCooldown);
+                        ChangeState(EnemyState.Recover, "Spitter fired");
                     }
                     break;
                 case EnemyState.Recover:
                     StopHorizontal();
-                    if (StateTime >= Tuning.attackCooldown)
-                        ChangeState(CanSeePlayer() ? EnemyState.Notice : EnemyState.Patrol, "Recover complete");
+                    if (IsCloseVisible()) ChangeState(EnemyState.Flee, "Recover interrupted by close target");
+                    else if (StateTime >= Tuning.attackCooldown)
+                        ChangeState(CanSeePlayer() ? EnemyState.Notice : EnemyState.Patrol, "Attack cooldown complete");
                     break;
                 case EnemyState.Chase:
                     StopHorizontal();
-                    ChangeState(EnemyState.Notice, "Subclass state action");
+                    ChangeState(EnemyState.Notice, "Spitter is stationary");
+                    break;
+                case EnemyState.Flee:
+                    TickFlee();
+                    break;
+                case EnemyState.Blink:
+                    TickBlink();
                     break;
             }
         }
 
         protected override bool TryTickWaitOrSearch()
         {
-            if (ShouldFlee())
-            {
-                TickFlee();
-                return true;
-            }
+            if (State != EnemyState.Wait) return false;
 
-            CancelBlinkPreparation();
-            if (State == EnemyState.Wait)
-            {
-                FaceTarget();
-                StopHorizontal();
-                waitRetryRemaining -= Time.fixedDeltaTime;
-                if (waitRetryRemaining <= 0f)
-                {
-                    waitRetryRemaining = Mathf.Max(.01f, Tuning.attackTokenRetryInterval);
-                    if (EnemyAttackCoordinator.TryAcquire(this)) ChangeState(EnemyState.Notice, "Subclass state action");
-                }
-                return true;
-            }
-            return false;
+            // Wait sırasında taban spacing davranışı da dahil hiçbir kaçış hareketi yapılmaz.
+            FaceTarget();
+            StopHorizontal();
+            if (StateTime >= Tuning.attackTokenRetryInterval && EnemyAttackCoordinator.TryAcquire(this))
+                ChangeState(EnemyState.Notice, "Attack token granted");
+            return true;
         }
 
-        bool ShouldFlee()
+        bool IsCloseVisible()
         {
-            if (!HasTarget || State == EnemyState.Telegraph || State == EnemyState.Attack) return false;
-            return SpitterMath.ShouldRetreat(Vector2.Distance(transform.position, TargetPosition), Tuning.fleeRadius);
+            return CanSeePlayer() && IsCloseTarget();
+        }
+
+        bool IsCloseTarget()
+        {
+            return HasTarget && SpitterMath.ShouldRetreat(
+                Vector2.Distance(transform.position, TargetPosition), Tuning.fleeRadius);
         }
 
         void TickFlee()
         {
-            int awayDirection = TargetPosition.x >= transform.position.x ? -1 : 1;
-            Facing = awayDirection;
-
-            if (preparingBlink)
-            {
-                blinkPreparationRemaining -= Time.fixedDeltaTime;
-                if (blinkPreparationRemaining <= 0f) CompleteBlink();
-                else StopHorizontal();
-                return;
-            }
-
-            if (IsRetreatPathCornered(awayDirection))
+            if (!IsCloseTarget())
             {
                 StopHorizontal();
-                if (SpitterMath.IsReady(Time.time, blinkReadyTime))
-                    BeginBlinkPreparation();
+                ChangeState(CanSeePlayer() ? EnemyState.Notice : EnemyState.Patrol, "Flee radius cleared");
                 return;
             }
 
-            SetHorizontal(Tuning.retreatSpeed);
+            Facing = TargetPosition.x >= transform.position.x ? 1 : -1;
+            int awayDirection = -Facing;
+            ProbeRetreatPath(awayDirection, out bool groundAhead, out bool wallAhead);
+            bool blinkReady = SpitterMath.IsReady(Time.time, blinkReadyTime);
+            bool safeBlinkLanding = blinkReady && TryFindBlinkPosition(out _);
+            SpitterMath.RetreatAction action = SpitterMath.ChooseRetreatAction(
+                groundAhead, wallAhead, blinkReady, safeBlinkLanding,
+                SpitterMath.IsReady(Time.time, attackReadyTime),
+                Target != null && Tuning.pushKnockback > 0f && !pushedInCurrentFlee);
+            switch (action)
+            {
+                case SpitterMath.RetreatAction.Move:
+                    Body.linearVelocity = new Vector2(-Facing * Tuning.retreatSpeed, Body.linearVelocity.y);
+                    break;
+                case SpitterMath.RetreatAction.Blink:
+                    StopHorizontal();
+                    ChangeState(EnemyState.Blink, "Retreat blocked, safe blink available");
+                    break;
+                case SpitterMath.RetreatAction.Push:
+                    StopHorizontal();
+                    PushPlayerAway();
+                    pushedInCurrentFlee = true;
+                    break;
+                case SpitterMath.RetreatAction.PushAndFire:
+                    StopHorizontal();
+                    PushPlayerAway();
+                    pushedInCurrentFlee = true;
+                    ChangeState(EnemyState.Telegraph, "Retreat blocked, push and fire");
+                    break;
+                case SpitterMath.RetreatAction.Fire:
+                    StopHorizontal();
+                    ChangeState(EnemyState.Telegraph, "Retreat blocked, fire in place");
+                    break;
+                case SpitterMath.RetreatAction.Hold:
+                    StopHorizontal();
+                    break;
+            }
         }
 
-        bool IsRetreatPathCornered(int direction)
+        void TickBlink()
         {
-            Collider2D bodyCollider = GetComponent<Collider2D>();
-            Bounds bounds = bodyCollider != null
-                ? bodyCollider.bounds
-                : new Bounds(transform.position, Vector3.one);
-            Vector2 wallOrigin = new Vector2(bounds.center.x, bounds.center.y);
-            Vector2 edgeOrigin = new Vector2(bounds.center.x + direction * (bounds.extents.x + .05f),
-                bounds.min.y + .05f);
-            int groundMask = LayerMask.GetMask("Ground");
-            float probeWidth = Mathf.Max(.08f, bounds.size.x * .2f);
-            Vector2 probeSize = new Vector2(probeWidth, .02f);
-            bool wallAhead = Physics2D.BoxCast(wallOrigin, probeSize, 0f,
-                Vector2.right * direction, .15f, groundMask).collider != null;
-            bool groundAhead = Physics2D.BoxCast(edgeOrigin, probeSize, 0f,
-                Vector2.down, .15f, groundMask).collider != null;
-            return SpitterMath.IsCornered(groundAhead, wallAhead);
-        }
+            StopHorizontal();
+            blinkRemaining -= Time.fixedDeltaTime;
+            if (blinkRemaining > 0f) return;
 
-        void BeginBlinkPreparation()
-        {
-            preparingBlink = true;
-            blinkPreparationRemaining = Tuning.blinkPreparationDuration;
-            if (preparationRenderer != null)
-                preparationRenderer.color = Tuning.blinkPreparationColor;
-        }
-
-        void CompleteBlink()
-        {
-            preparingBlink = false;
             RestorePreparationColor();
             blinkReadyTime = SpitterMath.NextReadyTime(Time.time, Tuning.blinkCooldown);
-
             if (TryFindBlinkPosition(out Vector2 destination))
             {
                 Body.position = destination;
                 Body.linearVelocity = Vector2.zero;
+                ChangeState(IsCloseTarget() ? EnemyState.Flee : CanSeePlayer() ? EnemyState.Notice : EnemyState.Patrol,
+                    "Blink moved to safe ground");
+            }
+            else
+            {
+                SpitterMath.RetreatAction action = SpitterMath.ChooseRetreatAction(false, true, false, false,
+                    SpitterMath.IsReady(Time.time, attackReadyTime),
+                    Target != null && Tuning.pushKnockback > 0f && !pushedInCurrentFlee);
+                ResolveBlockedAction(action, "No safe blink landing");
+            }
+        }
+
+        void ResolveBlockedAction(SpitterMath.RetreatAction action, string reason)
+        {
+            bool alreadyPushed = pushedInCurrentFlee;
+            if (action == SpitterMath.RetreatAction.Blink)
+            {
+                ChangeState(EnemyState.Blink, reason + ": safe blink available");
+                return;
+            }
+            if (action == SpitterMath.RetreatAction.Push || action == SpitterMath.RetreatAction.PushAndFire)
+                PushPlayerAway();
+
+            if (action == SpitterMath.RetreatAction.PushAndFire || action == SpitterMath.RetreatAction.Fire)
+            {
+                ChangeState(EnemyState.Telegraph, action == SpitterMath.RetreatAction.Fire
+                    ? reason + ": fire in place" : reason + ": push and fire");
                 return;
             }
 
-            PushPlayerAway();
+            ChangeState(EnemyState.Flee, reason + ": hold until attack is ready");
+            pushedInCurrentFlee = action == SpitterMath.RetreatAction.Push ||
+                (action == SpitterMath.RetreatAction.Hold && alreadyPushed);
+        }
+
+        void ProbeRetreatPath(int direction, out bool groundAhead, out bool wallAhead)
+        {
+            Collider2D bodyCollider = GetComponent<Collider2D>();
+            Bounds bounds = bodyCollider != null ? bodyCollider.bounds : new Bounds(transform.position, Vector3.one);
+            float lookAhead = Mathf.Max(Tuning.patrolWallProbeDistance,
+                Tuning.retreatSpeed * Time.fixedDeltaTime + Tuning.patrolWallInset);
+            Vector2 castSize = new Vector2(Mathf.Max(Tuning.probeMinWidth, bounds.size.x - Tuning.patrolWallInset),
+                Mathf.Max(Tuning.probeHeight, bounds.size.y - Tuning.patrolWallInset));
+            wallAhead = Physics2D.BoxCast(bounds.center, castSize, 0f,
+                Vector2.right * direction, lookAhead, Tuning.groundLayers).collider != null;
+
+            float edgeX = bounds.center.x + direction * (bounds.extents.x + Tuning.patrolGroundInset + lookAhead);
+            Vector2 groundOrigin = new Vector2(edgeX, bounds.min.y + Tuning.patrolGroundInset);
+            Vector2 groundSize = new Vector2(Mathf.Max(Tuning.probeMinWidth, bounds.size.x * Tuning.probeWidthRatio),
+                Tuning.probeHeight);
+            groundAhead = Physics2D.BoxCast(groundOrigin, groundSize, 0f, Vector2.down,
+                Tuning.patrolGroundProbeDistance, Tuning.groundLayers).collider != null;
         }
 
         bool TryFindBlinkPosition(out Vector2 destination)
@@ -173,51 +212,50 @@ namespace Game.Enemies
             Collider2D bodyCollider = GetComponent<Collider2D>();
             Vector2 colliderSize = bodyCollider != null ? bodyCollider.bounds.size : Vector2.one;
             int awayDirection = TargetPosition.x >= transform.position.x ? -1 : 1;
-            float farX = TargetPosition.x + awayDirection * Tuning.blinkDistance;
-            float otherSideX = TargetPosition.x - awayDirection * Tuning.blinkDistance;
+            float distance = Tuning.blinkDistance;
             Vector2[] candidates =
             {
-                new Vector2(transform.position.x + awayDirection * Tuning.blinkDistance, transform.position.y),
-                new Vector2(farX, transform.position.y),
-                new Vector2(otherSideX, transform.position.y)
+                new Vector2(transform.position.x + awayDirection * distance, transform.position.y),
+                new Vector2(TargetPosition.x + awayDirection * distance, transform.position.y),
+                new Vector2(TargetPosition.x - awayDirection * distance, transform.position.y)
             };
             bool[] safe = new bool[candidates.Length];
-            Vector2[] groundedCandidates = new Vector2[candidates.Length];
-            int groundMask = LayerMask.GetMask("Ground");
-
+            Vector2[] grounded = new Vector2[candidates.Length];
             for (int i = 0; i < candidates.Length; i++)
             {
                 Vector2 rayOrigin = candidates[i] + Vector2.up * Tuning.blinkGroundSearchHeight;
                 RaycastHit2D ground = Physics2D.Raycast(rayOrigin, Vector2.down,
-                    Tuning.blinkGroundSearchDepth, groundMask);
+                    Tuning.blinkGroundSearchDepth, Tuning.groundLayers);
                 if (ground.collider == null) continue;
 
-                groundedCandidates[i] = new Vector2(candidates[i].x,
-                    ground.point.y + colliderSize.y * .5f + .03f);
-                Collider2D overlap = Physics2D.OverlapBox(groundedCandidates[i], colliderSize,
-                    0f, ~0);
-                safe[i] = overlap == null;
+                grounded[i] = new Vector2(candidates[i].x,
+                    ground.point.y + colliderSize.y * .5f + Tuning.blinkLandingClearance);
+                safe[i] = Physics2D.OverlapBox(grounded[i], colliderSize, 0f, ~Tuning.groundLayers) == null;
             }
 
-            return SpitterMath.TryChooseBlinkTarget(transform.position, TargetPosition,
-                groundedCandidates, safe, out destination);
+            return SpitterMath.TryChooseBlinkTarget(transform.position, TargetPosition, grounded, safe, out destination);
         }
 
         void PushPlayerAway()
         {
             if (Target == null) return;
             Vector2 direction = (TargetPosition - (Vector2)transform.position).normalized;
-            direction.x = Mathf.Abs(direction.x) > Mathf.Epsilon ? Mathf.Sign(direction.x) * -1f : Facing;
-            direction = new Vector2(direction.x, .25f).normalized;
-            Target.ApplyKnockback(direction * Tuning.pushKnockback);
+            direction.x = Mathf.Abs(direction.x) > Mathf.Epsilon ? -Mathf.Sign(direction.x) : Facing;
+            Target.ApplyKnockback(new Vector2(direction.x, Tuning.pushVerticalBias).normalized * Tuning.pushKnockback);
         }
 
-        void CancelBlinkPreparation()
+        protected override void OnStateEnter(EnemyState state, EnemyState previous)
         {
-            if (!preparingBlink) return;
-            preparingBlink = false;
-            blinkPreparationRemaining = 0f;
-            RestorePreparationColor();
+            base.OnStateEnter(state, previous);
+            if (state == EnemyState.Flee) pushedInCurrentFlee = false;
+            if (state != EnemyState.Blink) return;
+            blinkRemaining = Tuning.blinkPreparationDuration;
+            if (preparationRenderer != null) preparationRenderer.color = Tuning.blinkPreparationColor;
+        }
+
+        protected override void OnStateExit(EnemyState previous, EnemyState next)
+        {
+            if (previous == EnemyState.Blink) RestorePreparationColor();
         }
 
         void RestorePreparationColor()
@@ -225,23 +263,22 @@ namespace Game.Enemies
             if (preparationRenderer != null) preparationRenderer.color = preparationBaseColor;
         }
 
-        void StopHorizontal()
-        {
-            Body.linearVelocity = new Vector2(0f, Body.linearVelocity.y);
-        }
+        void StopHorizontal() => Body.linearVelocity = new Vector2(0f, Body.linearVelocity.y);
 
-        void Fire()
+        void FireIfVisible()
         {
-            if (projectilePrefab == null || Tuning.projectile == null || !HasTarget) return;
+            if (projectilePrefab == null || Tuning.projectile == null || !CanSeePlayer()) return;
             Vector2 origin = transform.position;
-            Vector2 aimDirection = (TargetPosition - origin).normalized;
-            Vector2[] directions = SpitterMath.CreateShotDirections(
-                aimDirection, projectileCount, projectileSpreadDegrees);
+            Vector2 delta = TargetPosition - origin;
+            if (Physics2D.Raycast(origin, delta.normalized, delta.magnitude, Tuning.groundLayers).collider != null) return;
+
+            Vector2[] directions = SpitterMath.CreateShotDirections(delta.normalized,
+                Tuning.projectileCount, Tuning.projectileSpreadDegrees);
             for (int i = 0; i < directions.Length; i++)
             {
                 Vector2 direction = directions[i];
                 Projectile projectile = Instantiate(projectilePrefab,
-                    origin + direction * .6f, Quaternion.identity);
+                    origin + direction * Tuning.projectileSpawnOffset, Quaternion.identity);
                 projectile.Initialize(Tuning.projectile, direction, this);
             }
         }

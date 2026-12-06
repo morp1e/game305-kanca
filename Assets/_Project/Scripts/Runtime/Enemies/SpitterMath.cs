@@ -5,6 +5,8 @@ namespace Game.Enemies
     /// <summary>Spitter kaçış ve blink kararları için saf yardımcılar.</summary>
     public static class SpitterMath
     {
+        public enum RetreatAction { Move, Blink, Push, PushAndFire, Fire, Hold }
+
         public static Vector2[] CreateShotDirections(Vector2 aimDirection, int count, float spreadDegrees)
         {
             int safeCount = Mathf.Clamp(count, 1, 9);
@@ -32,6 +34,15 @@ namespace Game.Enemies
         public static bool IsCornered(bool groundAhead, bool wallAhead)
         {
             return !groundAhead || wallAhead;
+        }
+
+        public static RetreatAction ChooseRetreatAction(bool groundAhead, bool wallAhead,
+            bool blinkReady, bool safeBlinkLanding, bool attackReady, bool pushAvailable)
+        {
+            if (!IsCornered(groundAhead, wallAhead)) return RetreatAction.Move;
+            if (blinkReady && safeBlinkLanding) return RetreatAction.Blink;
+            if (pushAvailable) return attackReady ? RetreatAction.PushAndFire : RetreatAction.Push;
+            return attackReady ? RetreatAction.Fire : RetreatAction.Hold;
         }
 
         public static bool TryChooseBlinkTarget(Vector2 currentPosition, Vector2 playerPosition,
