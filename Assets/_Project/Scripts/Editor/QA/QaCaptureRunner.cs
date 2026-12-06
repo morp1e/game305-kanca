@@ -1155,6 +1155,7 @@ namespace Game.Editor.QA
         {
             RenderTexture previousTarget = camera.targetTexture;
             RenderTexture previousActive = RenderTexture.active;
+            Rect previousRect = camera.rect;
             RenderTexture reference = CreateCaptureRenderTexture(ReferenceWidth, ReferenceHeight, "QA_Reference_480x270");
             reference.filterMode = FilterMode.Point;
             RenderTexture enlarged = CreateCaptureRenderTexture(ReferenceWidth * ScaleFactor, ReferenceHeight * ScaleFactor, "QA_Upscale_4x");
@@ -1167,6 +1168,10 @@ namespace Game.Editor.QA
                 reference.Create();
                 enlarged.Create();
                 camera.targetTexture = reference;
+                Debug.Log($"[QaCaptureRunner] Kamera görüntü alanı: rect={camera.rect} pixelRect={camera.pixelRect} ekran={Screen.width}x{Screen.height}");
+                // PixelPerfectCamera'nın Windowbox kırpması, batchmode ekranına (ör. 640x480) göre camera.rect'i daraltır.
+                // Overlay kanvasları ScreenSpaceCamera'ya çevrilince bu daralmış alana oturup büyüyordu; çekim karesi tam alanı kullanır.
+                camera.rect = new Rect(0f, 0f, 1f, 1f);
                 if (includeOverlayCanvases)
                 {
                     var canvases = UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
@@ -1209,6 +1214,9 @@ namespace Game.Editor.QA
                         canvas.planeDistance = planeDistance;
                     }
                     Canvas.ForceUpdateCanvases();
+                    // Kanvas 480x270'e çekildikten sonra metin ağları yeniden üretilir (TextPixelSnap yeni ızgaraya oturur).
+                    foreach (var label in UnityEngine.Object.FindObjectsByType<TMPro.TMP_Text>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+                        label.ForceMeshUpdate();
                 }
                 camera.Render();
 
@@ -1280,6 +1288,7 @@ namespace Game.Editor.QA
                 }
                 if (overlayStates.Count > 0) Canvas.ForceUpdateCanvases();
                 camera.targetTexture = previousTarget;
+                camera.rect = previousRect;
                 RenderTexture.active = previousActive;
                 if (referencePixels != null) UnityEngine.Object.DestroyImmediate(referencePixels);
                 if (enlargedPixels != null) UnityEngine.Object.DestroyImmediate(enlargedPixels);

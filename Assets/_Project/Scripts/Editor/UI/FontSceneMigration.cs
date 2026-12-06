@@ -73,35 +73,16 @@ namespace Game.Editor.UI
             foreach (var text in root.GetComponentsInChildren<TMP_Text>(true))
             {
                 var n = text.gameObject.name;
-                bool isHead = n.IndexOf("title", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    n.IndexOf("bossname", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    (text.text != null && text.text.IndexOf("NECROSWORD", StringComparison.OrdinalIgnoreCase) >= 0);
+                bool isHead = Game.UI.TextRoles.IsHeading(n, text.text);
                 text.font = isHead ? head : body;
                 bool worldText = text is TextMeshPro;
-                bool bossName = n.IndexOf("bossname", StringComparison.OrdinalIgnoreCase) >= 0;
                 text.fontSize = isHead ? 43f : 56f / 3f;
                 if (worldText && !isHead) text.transform.localScale = Vector3.one;
                 text.enableAutoSizing = false;
                 var rect = text.transform as RectTransform;
                 if (rect != null)
                 {
-                    if (bossName)
-                    {
-                        rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 480f);
-                        rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 48f);
-                        text.characterSpacing = 0f;
-                        for (Transform ancestor = rect.parent; ancestor != null; ancestor = ancestor.parent)
-                            if (ancestor.name == "BossHealth")
-                            {
-                                var bossRoot = ancestor as RectTransform;
-                                if (bossRoot != null)
-                                {
-                                    bossRoot.anchoredPosition = new Vector2(bossRoot.anchoredPosition.x, -25f);
-                                    bossRoot.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 55f);
-                                }
-                                break;
-                            }
-                    }
+                    // Boss adı yerleşimi UiFactory'nindir (464x48 px kök, 48 px ad kutusu); burada ezilmez.
                     var p = rect.anchoredPosition;
                     rect.anchoredPosition = new Vector2(Mathf.Round(p.x), Mathf.Round(p.y));
                 }

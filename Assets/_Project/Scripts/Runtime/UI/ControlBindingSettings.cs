@@ -162,6 +162,7 @@ namespace Game.UI
             go.transform.SetParent(parent, false);
             var text = go.GetComponent<TextMeshProUGUI>();
             text.text = value; text.fontSize = 56f / 3f; text.color = Color.white;
+            go.AddComponent<TextPixelSnap>();
             go.GetComponent<LayoutElement>().preferredWidth = width;
             return text;
         }
@@ -177,6 +178,7 @@ namespace Game.UI
             var rect = (RectTransform)textGo.transform;
             rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one; rect.offsetMin = new Vector2(6f, 2f); rect.offsetMax = new Vector2(-6f, -2f);
             var text = textGo.GetComponent<TextMeshProUGUI>(); text.text = value; text.fontSize = 56f / 3f; text.alignment = TextAlignmentOptions.Center; text.color = Color.white;
+            textGo.AddComponent<TextPixelSnap>();
             return go.GetComponent<Button>();
         }
     }
