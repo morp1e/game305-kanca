@@ -130,6 +130,15 @@ namespace Game.Editor.Import
             Debug.Log($"John v2 visuals built: {sprites.Length} 96px cells, {set.clips.Length} clips. Player and PlayerRig use v2; restore Player.asset on SpriteAnimPlayer to roll back.");
         }
 
+        /// <summary>Rebinds the generated v2 assets after content builders recreate the player prefabs.</summary>
+        public static void AssignExisting()
+        {
+            SpriteAnimSet set = AssetDatabase.LoadAssetAtPath<SpriteAnimSet>(SetPath);
+            if (set == null) throw new InvalidOperationException("John v2 visual set is missing: " + SetPath);
+            AssignPrefab(RigPrefabPath, set);
+            AssignPrefab(PlayerPrefabPath, set);
+        }
+
         static void DuplicateClip(List<ClipData> clips, string source, string destination)
         {
             ClipData original = clips.Single(clip => clip.name == source);
@@ -146,14 +155,15 @@ namespace Game.Editor.Import
                 if (player == null) throw new InvalidOperationException("SpriteAnimPlayer missing in " + path);
                 SpriteSocketSet sockets = AssetDatabase.LoadAssetAtPath<SpriteSocketSet>(SocketPath);
                 if (sockets == null) throw new InvalidOperationException("John v2 socket asset did not load: " + SocketPath);
-                PlayerArmRig armRig = prefab.GetComponentInChildren<PlayerArmRig>(true);
-                PlayerAnimDriver driver = prefab.GetComponentInChildren<PlayerAnimDriver>(true);
                 var serialized = new SerializedObject(player);
                 serialized.FindProperty("set").objectReferenceValue = set;
                 serialized.ApplyModifiedPropertiesWithoutUndo();
-                if (armRig != null) SetReference(armRig, "socketSet", sockets);
-                if (driver != null) SetReference(driver, "socketSet", sockets);
-                if (armRig == null || driver == null) throw new InvalidOperationException("PlayerArmRig/PlayerAnimDriver missing in " + path);
+                PlayerArmRig[] armRigs = prefab.GetComponentsInChildren<PlayerArmRig>(true);
+                PlayerAnimDriver[] drivers = prefab.GetComponentsInChildren<PlayerAnimDriver>(true);
+                if (armRigs.Length == 0 || drivers.Length == 0)
+                    throw new InvalidOperationException("PlayerArmRig/PlayerAnimDriver missing in " + path);
+                foreach (PlayerArmRig armRig in armRigs) SetReference(armRig, "socketSet", sockets);
+                foreach (PlayerAnimDriver driver in drivers) SetReference(driver, "socketSet", sockets);
                 PrefabUtility.SaveAsPrefabAsset(prefab, path);
             }
             finally { PrefabUtility.UnloadPrefabContents(prefab); }

@@ -1,5 +1,6 @@
 using System.IO;
 using System.Linq;
+using Game.Player;
 using Game.Visual;
 using NUnit.Framework;
 using UnityEditor;
@@ -11,6 +12,34 @@ namespace Game.Tests.Visual
     {
         const string SheetPath = "Assets/_Project/Art/Characters/John/v2/john-v2-sheet.png";
         const string SetPath = "Assets/_Project/Data/Visual/JohnVisualSet_v2.asset";
+        const string SocketPath = "Assets/_Project/Data/Visual/JohnV2SpriteSockets.asset";
+
+        [TestCase("Assets/_Project/Prefabs/Player.prefab")]
+        [TestCase("Assets/_Project/Prefabs/PlayerRig.prefab")]
+        public void PlayerPrefabsKeepV2AnimationAndSocketAssets(string prefabPath)
+        {
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
+            SpriteAnimSet expectedSet = AssetDatabase.LoadAssetAtPath<SpriteAnimSet>(SetPath);
+            SpriteSocketSet expectedSockets = AssetDatabase.LoadAssetAtPath<SpriteSocketSet>(SocketPath);
+            Assert.That(prefab, Is.Not.Null);
+            Assert.That(expectedSet, Is.Not.Null);
+            Assert.That(expectedSockets, Is.Not.Null);
+
+            SpriteAnimPlayer[] animPlayers = prefab.GetComponentsInChildren<SpriteAnimPlayer>(true);
+            PlayerArmRig[] armRigs = prefab.GetComponentsInChildren<PlayerArmRig>(true);
+            PlayerAnimDriver[] drivers = prefab.GetComponentsInChildren<PlayerAnimDriver>(true);
+            Assert.That(animPlayers, Is.Not.Empty, prefabPath + " animation players");
+            Assert.That(armRigs, Is.Not.Empty, prefabPath + " arm rigs");
+            Assert.That(drivers, Is.Not.Empty, prefabPath + " animation drivers");
+            foreach (SpriteAnimPlayer anim in animPlayers)
+                Assert.That(new SerializedObject(anim).FindProperty("set").objectReferenceValue, Is.SameAs(expectedSet), prefabPath + " animation set");
+            foreach (PlayerArmRig rig in armRigs)
+                Assert.That(rig.SocketSet, Is.SameAs(expectedSockets), prefabPath + " arm rig sockets");
+            foreach (PlayerAnimDriver driver in drivers)
+                Assert.That(new SerializedObject(driver).FindProperty("socketSet").objectReferenceValue, Is.SameAs(expectedSockets), prefabPath + " animation driver sockets");
+
+            Assert.That(expectedSet.Find("run_start"), Is.Not.Null, prefabPath + " run_start clip");
+        }
 
         [Test]
         public void SetHasAuthoredClipCountsAndNativePixelImportSettings()

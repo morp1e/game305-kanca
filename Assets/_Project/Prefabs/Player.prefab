@@ -315,7 +315,7 @@ MonoBehaviour:
   swordArmPivot: {fileID: 1404240640866349465}
   input: {fileID: 2938551226492974067}
   aimCamera: {fileID: 0}
-  socketSet: {fileID: 11400000, guid: 24699dad3ecc4458d91f7cb956bd1483, type: 2}
+  socketSet: {fileID: 11400000, guid: 4b918eaff88f648c5b7b0ab3439d59d7, type: 2}
   shoulderAimSocket: {fileID: 2793245436396636426}
   useHookHandOffset: 1
 --- !u!114 &2025851805073151378
@@ -5541,7 +5541,7 @@ MonoBehaviour:
   swordVisual: {fileID: 0}
   swordAttack: {fileID: 0}
   runSpeedThreshold: 0.1
-  socketSet: {fileID: 11400000, guid: 24699dad3ecc4458d91f7cb956bd1483, type: 2}
+  socketSet: {fileID: 11400000, guid: 4b918eaff88f648c5b7b0ab3439d59d7, type: 2}
 --- !u!1 &3133410564399612828
 GameObject:
   m_ObjectHideFlags: 0

@@ -6,6 +6,8 @@ Bağlayıcı kaynak standardı `docs/sanat-standartlari.md` v0.7 ve 48 px teslim
 
 Fabrika, `Player` ve `PlayerRig` prefablarındaki `SpriteAnimPlayer.set` alanını `JohnVisualSet_v2` yapar, yeni soket setini animasyon/kol rig'ine bağlar. Geri dönüş için aynı prefab alanlarına `Assets/_Project/Data/Visual/Player.asset` atanır. Prefab yazımı Unity Prefab API üzerinden yapılır.
 
+Tam içerik hattı oyuncu prefablarını ve eski soket asset'ini yeniden ürettiği için, hattın son adımı mevcut `JohnVisualSet_v2` ve `JohnV2SpriteSockets` asset'lerini `Player` ve `PlayerRig` prefablarına tekrar bağlar. Böylece CI içerik üretiminden sonra da 48 px John animasyonları ve soketleri çalışır.
+
 ## Klipler
 
 | Klip | Kare | Süre | Döngü | Kaynak |
