@@ -170,10 +170,10 @@ MonoBehaviour:
     hookHandPixel: {x: 17, y: 57}
     swordGripPixel: {x: 44, y: 48}
   - index: 39
-    shoulderPixel: {x: 30, y: 33}
-    hookHandPixel: {x: 11, y: 56}
-    swordGripPixel: {x: 49, y: 56}
+    shoulderPixel: {x: 30, y: 42}
+    hookHandPixel: {x: 19, y: 57}
+    swordGripPixel: {x: 36, y: 48}
   - index: 40
-    shoulderPixel: {x: 30, y: 32}
-    hookHandPixel: {x: 13, y: 56}
-    swordGripPixel: {x: 48, y: 53}
+    shoulderPixel: {x: 29, y: 42}
+    hookHandPixel: {x: 20, y: 58}
+    swordGripPixel: {x: 35, y: 50}
