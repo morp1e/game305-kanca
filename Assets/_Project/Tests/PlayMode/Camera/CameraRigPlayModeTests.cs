@@ -1,6 +1,7 @@
 using System.Collections;
 using Game.CameraRig;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.TestTools;
 
@@ -92,6 +93,16 @@ namespace Game.Tests.PlayMode.Camera
                 PlayerPrefs.GetInt(ShakePreferenceMath.ReducedKey, 0) == 1);
 
             Assert.That(amplitude, Is.Zero);
+        }
+
+        [Test]
+        public void ProjectCameraTuningCapsShakeAtQuarterUnitAndOnePointFiveDegrees()
+        {
+            CameraTuning projectTuning = AssetDatabase.LoadAssetAtPath<CameraTuning>(
+                "Assets/_Project/Data/Tuning/CameraTuning.asset");
+            Assert.That(projectTuning, Is.Not.Null);
+            Assert.That(projectTuning.MaxShakeOffset, Is.EqualTo(.25f).Within(.0001f));
+            Assert.That(projectTuning.MaxShakeAngle, Is.EqualTo(1.5f).Within(.0001f));
         }
 
         static void RestorePreference(string key, bool existed, float value)

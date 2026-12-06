@@ -25,6 +25,7 @@ namespace Game.Combat
         [SerializeField] SwordVoiceEvents voiceEvents;
         readonly HashSet<int> hitIds = new HashSet<int>();
         readonly Collider2D[] hits = new Collider2D[32];
+        readonly List<MonoBehaviour> componentBuffer = new List<MonoBehaviour>(16);
         readonly List<PendingKnockback> pending = new List<PendingKnockback>(4);
         readonly ComboSequence combo = new ComboSequence();
         ContactFilter2D hitFilter;
@@ -156,9 +157,10 @@ namespace Game.Combat
             for (int i = 0; i < count; i++)
             {
                 Collider2D collider = hits[i]; if (collider == null) continue;
-                MonoBehaviour[] behaviours = collider.GetComponentsInParent<MonoBehaviour>();
+                componentBuffer.Clear();
+                collider.GetComponentsInParent(false, componentBuffer);
                 MonoBehaviour target = null; IDamageable damageable = null;
-                for (int b = 0; b < behaviours.Length; b++) if (behaviours[b] is IDamageable found) { target = behaviours[b]; damageable = found; break; }
+                for (int b = 0; b < componentBuffer.Count; b++) if (componentBuffer[b] is IDamageable found) { target = componentBuffer[b]; damageable = found; break; }
                 if (target == null || !hitIds.Add(target.GetInstanceID())) continue;
                 Vector2 hitPoint = collider.ClosestPoint(tip);
                 Vector2 direction = (new Vector2(Mathf.Cos(aimAngle * Mathf.Deg2Rad), Mathf.Sin(aimAngle * Mathf.Deg2Rad)) + Vector2.up * step.knockbackUpBias).normalized;

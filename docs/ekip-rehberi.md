@@ -20,7 +20,7 @@ Rolleri ilk toplantıda tamamlayın.
 
 ## 2. Kurulum (Unity kullananlar için)
 
-1. **Unity Hub** ve **Unity 6000.3.26f1**. Sürüm **tam olarak** bu olmalı. Farklı bir yama sürümüyle açılan proje dosyaları yeniden yazar ve gereksiz değişiklik üretir. Hub'da Installs > Install Editor > Archive yolundan bu sürümü seçin, modüllerden **Web Build Support**'u işaretleyin.
+1. **Unity Hub** ve **Unity 6000.3.28f1**. Sürüm **tam olarak** bu olmalı. Farklı bir yama sürümüyle açılan proje dosyaları yeniden yazar ve gereksiz değişiklik üretir. Hub'da Installs > Install Editor > Archive yolundan bu sürümü seçin, modüllerden **Web Build Support**'u işaretleyin.
 2. **Visual Studio 2022 Community**, "Game development with Unity" iş yüküyle.
 3. **Git** ve **Git LFS.** Kurduktan sonra bir kez: `git lfs install`
 4. Repoyu klonlayın. GitHub Desktop da olur.
@@ -31,7 +31,7 @@ Rolleri ilk toplantıda tamamlayın.
     tool = unityyamlmerge
 [mergetool "unityyamlmerge"]
     trustExitCode = false
-    cmd = 'C:/Program Files/Unity/Hub/Editor/6000.3.26f1/Editor/Data/Tools/UnityYAMLMerge.exe' merge -p "$BASE" "$REMOTE" "$LOCAL" "$MERGED"
+    cmd = 'C:/Program Files/Unity/Hub/Editor/6000.3.28f1/Editor/Data/Tools/UnityYAMLMerge.exe' merge -p "$BASE" "$REMOTE" "$LOCAL" "$MERGED"
 ```
 
 Çakışma çıkarsa `git mergetool` çalıştırın. Yol sizde farklıysa Hub > Installs içinden editörün klasörünü bulun.

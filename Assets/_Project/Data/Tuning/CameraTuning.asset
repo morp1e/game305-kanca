@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game.Runtime::Game.CameraRig.CameraTuning
   traumaDecay: 1
   shakeExponent: 2
-  maxShakeOffset: 0.5
-  maxShakeAngle: 3
+  maxShakeOffset: 0.25
+  maxShakeAngle: 1.5
   noiseFrequency: 25
   directionalKickDuration: 0.2
   directionalKickStrength: 0.15

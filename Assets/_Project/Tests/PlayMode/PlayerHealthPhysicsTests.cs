@@ -28,6 +28,8 @@ namespace Game.Tests
         Sprite deathSprite;
         Sprite idleSprite;
         PlayerAnimDriver animDriver;
+        bool hadReduceFlashingPreference;
+        int oldReduceFlashingPreference;
 
         static void SetField(object target, string name, object value) => target.GetType().GetField(name, Private).SetValue(target, value);
 
@@ -80,6 +82,8 @@ namespace Game.Tests
         [TearDown]
         public void Clean()
         {
+            if (hadReduceFlashingPreference) PlayerPrefs.SetInt("a11y.reduceFlashing", oldReduceFlashingPreference);
+            else PlayerPrefs.DeleteKey("a11y.reduceFlashing");
             if (player != null) Object.Destroy(player);
             if (tuning != null) Object.Destroy(tuning);
             if (healthEvent != null) Object.Destroy(healthEvent);
@@ -129,6 +133,26 @@ namespace Game.Tests
 
             yield return new WaitForSeconds(.2f);
             Assert.That(hiddenRenderer.enabled, Is.False, "yanıp sönme bitince renderer önceki durumuna dönmeli");
+        }
+
+        [UnityTest]
+        public IEnumerator ReducedFlashingUsesStableHalfTransparencyDuringInvulnerability()
+        {
+            hadReduceFlashingPreference = PlayerPrefs.HasKey("a11y.reduceFlashing");
+            oldReduceFlashingPreference = PlayerPrefs.GetInt("a11y.reduceFlashing", 0);
+            PlayerPrefs.SetInt("a11y.reduceFlashing", 1);
+            BuildPlayer(Vector2.zero);
+            tuning.invulnerabilitySeconds = .8f;
+            SpriteRenderer renderer = visual.GetComponent<SpriteRenderer>();
+
+            health.TakeHit(new HitInfo(1f, Vector2.right, 0f, player));
+            yield return new WaitForSeconds(.3f);
+
+            Assert.That(renderer.enabled, Is.True);
+            Assert.That(renderer.color.a, Is.EqualTo(.5f).Within(.001f));
+            yield return new WaitForSeconds(.1f);
+            Assert.That(renderer.enabled, Is.True);
+            Assert.That(renderer.color.a, Is.EqualTo(.5f).Within(.001f));
         }
 
         [UnityTest]

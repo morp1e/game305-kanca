@@ -38,6 +38,8 @@ namespace Game.Player
         Coroutine blinkRoutine;
         SpriteRenderer[] blinkRenderers = Array.Empty<SpriteRenderer>();
         bool[] blinkRendererWasEnabled = Array.Empty<bool>();
+        Color[] blinkRendererColors = Array.Empty<Color>();
+        const string ReduceFlashingPreference = "a11y.reduceFlashing";
         Coroutine deathRoutine;
         Transform heavyPullTarget;
         float heavyPullGraceUntil;
@@ -300,9 +302,15 @@ namespace Game.Player
             bool visible = true;
             while (IsInvulnerable)
             {
-                visible = !visible;
-                SetVisualVisible(visible);
-                yield return new WaitForSeconds(Mathf.Max(0.01f, tuning != null ? tuning.blinkInterval : 0.08f));
+                if (PlayerPrefs.GetInt(ReduceFlashingPreference, 0) == 1)
+                    SetVisualReducedFlashing();
+                else
+                {
+                    RestoreBlinkRendererColors();
+                    visible = !visible;
+                    SetVisualVisible(visible);
+                }
+                yield return new WaitForSeconds(Mathf.Max(0.01f, tuning != null ? tuning.blinkInterval : 0.25f));
             }
             RestoreVisualVisibility();
             blinkRoutine = null;
@@ -314,13 +322,38 @@ namespace Game.Player
             {
                 blinkRenderers = Array.Empty<SpriteRenderer>();
                 blinkRendererWasEnabled = Array.Empty<bool>();
+                blinkRendererColors = Array.Empty<Color>();
                 return;
             }
 
             blinkRenderers = visual.GetComponentsInChildren<SpriteRenderer>(true);
             blinkRendererWasEnabled = new bool[blinkRenderers.Length];
+            blinkRendererColors = new Color[blinkRenderers.Length];
             for (int i = 0; i < blinkRenderers.Length; i++)
+            {
                 blinkRendererWasEnabled[i] = blinkRenderers[i] != null && blinkRenderers[i].enabled;
+                if (blinkRenderers[i] != null) blinkRendererColors[i] = blinkRenderers[i].color;
+            }
+        }
+
+        void SetVisualReducedFlashing()
+        {
+            for (int i = 0; i < blinkRenderers.Length; i++)
+            {
+                SpriteRenderer renderer = blinkRenderers[i];
+                if (renderer == null || !blinkRendererWasEnabled[i]) continue;
+                Color reduced = blinkRendererColors[i];
+                reduced.a *= 0.5f;
+                renderer.color = reduced;
+                renderer.enabled = true;
+            }
+        }
+
+        void RestoreBlinkRendererColors()
+        {
+            for (int i = 0; i < blinkRenderers.Length; i++)
+                if (blinkRenderers[i] != null)
+                    blinkRenderers[i].color = blinkRendererColors[i];
         }
 
         void SetVisualVisible(bool visible)
@@ -334,7 +367,10 @@ namespace Game.Player
         {
             for (int i = 0; i < blinkRenderers.Length; i++)
                 if (blinkRenderers[i] != null)
+                {
+                    blinkRenderers[i].color = blinkRendererColors[i];
                     blinkRenderers[i].enabled = blinkRendererWasEnabled[i];
+                }
         }
     }
 }
