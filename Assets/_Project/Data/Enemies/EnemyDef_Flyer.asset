@@ -37,16 +37,22 @@ MonoBehaviour:
   detectionRadius: 7
   rearDetectionRadius: 2
   reactionDelay: 0.08
-  loseGrace: 0.5
+  loseGrace: 3
   memoryDuration: 3
-  leashDistance: 10
+  leashDistance: 14
   reengageCooldown: 0.75
-  stuckTime: 1
+  stuckTime: 3
   stuckMinProgress: 0.1
   attackTokenCost: 1
   turnAroundDelay: 0
   flyerCastSkin: 0.02
   flyerReturnBlockedTimeout: 0.75
+  flyerFollowSideOffset: 2
+  flyerFollowHeight: 2.5
+  flyerFollowArrivalTolerance: 0.3
+  flyerFollowSideHysteresis: 0.75
+  flyerFollowRetryInterval: 0.5
+  flyerFollowBlockedTimeout: 2
   groundLayers:
     serializedVersion: 2
     m_Bits: 64

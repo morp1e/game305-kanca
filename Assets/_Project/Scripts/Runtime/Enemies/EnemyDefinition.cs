@@ -41,6 +41,12 @@ namespace Game.Enemies
         [Tooltip("Brute oyuncu arkasına geçtiğinde dönüş gecikmesi, s.")] [Min(0f)] public float turnAroundDelay = .35f;
         [Tooltip("Flyer collider cast temas payı, u.")] [Min(0f)] public float flyerCastSkin = .02f;
         [Tooltip("Flyer Return hareketi bu süre ilerleyemezse home'a ulaşıldı sayılır, s.")] [Min(0f)] public float flyerReturnBlockedTimeout = .75f;
+        [Tooltip("Flyer oyuncunun üst yanında tutacağı yatay uzaklık, u.")] [Min(0f)] public float flyerFollowSideOffset;
+        [Tooltip("Flyer oyuncunun üstünde tutacağı yükseklik, u.")] [Min(0f)] public float flyerFollowHeight;
+        [Tooltip("Flyer takip noktasına varış payı, u.")] [Min(0f)] public float flyerFollowArrivalTolerance;
+        [Tooltip("Flyer takip yönünü değiştirmeden önce gereken oyuncu geçiş payı, u.")] [Min(0f)] public float flyerFollowSideHysteresis;
+        [Tooltip("Flyer engelli takip noktasını değiştirme aralığı, s.")] [Min(0f)] public float flyerFollowRetryInterval;
+        [Tooltip("Flyer takip engelinde Search'e geçme süresi, s.")] [Min(0f)] public float flyerFollowBlockedTimeout;
         [Tooltip("Algı ve zemin sorgularında kullanılacak katmanlar.")] public LayerMask groundLayers;
         [Tooltip("Hedefi bırakma uzaklığı, u. Ö: oynayarak ayarlanacak.")] public float loseTargetRadius = 9f;
         [Tooltip("Son görülen konuma varınca etrafa bakınma süresi, s. Ö: oynayarak ayarlanacak.")] [Min(0f)] public float searchDuration = 2f;
@@ -123,6 +129,12 @@ namespace Game.Enemies
             turnAroundDelay = Mathf.Max(0f, turnAroundDelay);
             flyerCastSkin = Mathf.Max(0f, flyerCastSkin);
             flyerReturnBlockedTimeout = Mathf.Max(0f, flyerReturnBlockedTimeout);
+            flyerFollowSideOffset = Mathf.Max(0f, flyerFollowSideOffset);
+            flyerFollowHeight = Mathf.Max(0f, flyerFollowHeight);
+            flyerFollowArrivalTolerance = Mathf.Max(0f, flyerFollowArrivalTolerance);
+            flyerFollowSideHysteresis = Mathf.Max(0f, flyerFollowSideHysteresis);
+            flyerFollowRetryInterval = Mathf.Max(0f, flyerFollowRetryInterval);
+            flyerFollowBlockedTimeout = Mathf.Max(0f, flyerFollowBlockedTimeout);
             projectileCount = Mathf.Max(1, projectileCount);
             projectileSpreadDegrees = Mathf.Clamp(projectileSpreadDegrees, 0f, 90f);
             projectileSpawnOffset = Mathf.Max(0f, projectileSpawnOffset);

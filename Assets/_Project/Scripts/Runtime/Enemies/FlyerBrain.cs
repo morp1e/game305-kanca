@@ -10,11 +10,18 @@ namespace Game.Enemies
         Vector2 diveTarget;
         Vector2 lastReturnPosition;
         float returnBlockedTime;
+        float searchBlockedTime;
         bool returnStoppedAtBlockage;
+        int followSide = 1;
+        int followAlternative;
+        float followBlockedTime;
+        float nextFollowRetry;
+        float nextSideChange;
+        float nextFacingChange;
+        float nextAttackAllowed;
+        bool followWasBlocked;
 
-        public override float RecoveryDuration => Tuning != null
-            ? Vector2.Distance(transform.position, Home) / Mathf.Max(.01f, Tuning.moveSpeed)
-            : 0f;
+        public override float RecoveryDuration => base.RecoveryDuration;
 
         protected override Vector2 ReturnTarget() => Home;
 
@@ -41,6 +48,24 @@ namespace Game.Enemies
                 returnStoppedAtBlockage = false;
                 lastReturnPosition = transform.position;
             }
+            else if (state == EnemyState.Chase)
+            {
+                followSide = transform.position.x >= TargetPosition.x ? 1 : -1;
+                followAlternative = 0;
+                followBlockedTime = 0f;
+                followWasBlocked = false;
+                nextFollowRetry = Time.time + Tuning.flyerFollowRetryInterval;
+                nextSideChange = Time.time + 1f;
+                nextFacingChange = Time.time + 1f;
+            }
+            else if (state == EnemyState.Attack)
+            {
+                nextAttackAllowed = Time.time + Tuning.attackCooldown;
+            }
+            else if (state == EnemyState.Search)
+            {
+                searchBlockedTime = 0f;
+            }
         }
 
         protected override void OnStateChanged(EnemyState state)
@@ -52,7 +77,34 @@ namespace Game.Enemies
         {
             returnBlockedTime = 0f;
             returnStoppedAtBlockage = false;
+            followBlockedTime = 0f;
+            followAlternative = 0;
+            followWasBlocked = false;
             if (Contact != null) Contact.Suppressed = true;
+        }
+
+        protected override void FixedUpdate()
+        {
+            if (State == EnemyState.Search && Tuning != null && bodyCollider != null)
+            {
+                Vector2 delta = LastSeenPosition - (Vector2)transform.position;
+                if (delta.magnitude > Tuning.searchArrivalTolerance)
+                {
+                    Vector2 desired = delta.normalized * Tuning.moveSpeed;
+                    Vector2 safe = CastVelocity(desired);
+                    if (safe.sqrMagnitude + .0001f < desired.sqrMagnitude)
+                    {
+                        searchBlockedTime += Time.fixedDeltaTime;
+                        if (searchBlockedTime >= Tuning.flyerReturnBlockedTimeout)
+                            ChangeState(EnemyState.Return, "Flyer search path blocked");
+                    }
+                    else searchBlockedTime = 0f;
+                }
+                else searchBlockedTime = 0f;
+            }
+            else searchBlockedTime = 0f;
+
+            base.FixedUpdate();
         }
 
         protected override void TickState()
@@ -93,16 +145,14 @@ namespace Game.Enemies
                     FaceVelocity();
                     break;
                 case EnemyState.Recover:
-                    MoveSafelyToward(Home, Tuning.moveSpeed);
-                    FaceVelocity();
-                    if (Vector2.Distance(transform.position, Home) < Tuning.searchArrivalTolerance)
+                    ApplyLocomotion(Vector2.zero);
+                    if (StateTime >= Tuning.recoverDuration)
                     {
-                        ApplyLocomotion(Vector2.zero);
-                        ChangeState(EnemyState.Patrol, "Subclass state action");
+                        ChangeState(EnemyState.Chase, "Flyer recover completed; follow target");
                     }
                     break;
                 case EnemyState.Chase:
-                    ChangeState(EnemyState.Patrol, "Subclass state action");
+                    TickFollow();
                     break;
             }
         }
@@ -155,6 +205,60 @@ namespace Game.Enemies
                 return;
             }
             ApplyLocomotion(delta.normalized * speed);
+        }
+
+        void TickFollow()
+        {
+            Vector2 playerPosition = TargetPosition;
+            followSide = FlyerMath.SelectFollowSide(transform.position.x, playerPosition.x,
+                followSide, Tuning.flyerFollowSideHysteresis, Time.time >= nextSideChange);
+            if (Time.time >= nextSideChange) nextSideChange = Time.time + 1f;
+
+            Vector2 destination = playerPosition + FlyerMath.FollowOffset(followSide,
+                followAlternative, Tuning.flyerFollowSideOffset, Tuning.flyerFollowHeight);
+            Vector2 delta = destination - (Vector2)transform.position;
+            if (delta.sqrMagnitude > .0001f)
+            {
+                Vector2 desired = delta.normalized * Tuning.moveSpeed;
+                Vector2 safe = CastVelocity(desired);
+                ApplyLocomotion(safe);
+                if (safe.sqrMagnitude + .0001f < desired.sqrMagnitude)
+                {
+                    followWasBlocked = true;
+                    followBlockedTime += Time.fixedDeltaTime;
+                    if (Time.time >= nextFollowRetry)
+                    {
+                        followAlternative++;
+                        nextFollowRetry = Time.time + Tuning.flyerFollowRetryInterval;
+                    }
+                    if (followAlternative >= 4 && followBlockedTime >= Tuning.flyerFollowBlockedTimeout)
+                        ChangeState(EnemyState.Search, "Flyer follow alternatives blocked");
+                }
+                else
+                {
+                    followWasBlocked = false;
+                    followBlockedTime = 0f;
+                    followAlternative = 0;
+                }
+            }
+            else
+            {
+                ApplyLocomotion(Vector2.zero);
+                followWasBlocked = false;
+                followBlockedTime = 0f;
+                followAlternative = 0;
+            }
+
+            if (Mathf.Abs(delta.x) > .1f && Time.time >= nextFacingChange)
+            {
+                Facing = delta.x > 0f ? 1 : -1;
+                nextFacingChange = Time.time + 1f;
+            }
+            if (!followWasBlocked && delta.magnitude <= Tuning.flyerFollowArrivalTolerance &&
+                Time.time >= nextAttackAllowed)
+            {
+                ChangeState(EnemyState.Telegraph, "Flyer reached follow position; attack ready");
+            }
         }
 
         Vector2 CastVelocity(Vector2 desiredVelocity)

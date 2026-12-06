@@ -8,9 +8,9 @@ Walker, Brute, Flyer ve Spitter ortak durum makinesi ile algıyı kullanır. Wal
 
 ### Flyer
 
-Flyer ortak `EnemyPerception` görüş hattı ve durum makinesini kullanır. Telegraph başladığında görülen oyuncu konumunu kilitler, 0,35 saniye hazırlıkta kalır ve dalış sırasında hedefi güncellemez. Temas hasarı yalnız Attack durumunda açıktır; bu hafif düşman bir saldırı jetonu kullanır.
+Flyer ortak `EnemyPerception` görüş hattı ve durum makinesini kullanır. Telegraph başladığında görülen oyuncu konumunu kilitler, 0,35 saniye hazırlıkta kalır ve dalış sırasında hedefi güncellemez. Temas hasarı yalnız Attack durumunda açıktır; bu hafif düşman bir saldırı jetonu kullanır. Dalış sonrası Recover süresi bitince Home'a değil Chase durumuna geçer. Chase oyuncunun üst yanındaki tanımlı noktaya yumuşak hareket eder, orada saldırı jetonu ve cooldown hazırsa yeniden Telegraph başlatır.
 
-Süzülme, dalış, Recover, Search ve Return hareketi Flyer collider'ının `groundLayers` üzerindeki Cast sonucu ile sınırlandırılır. Flyer Return hedefi patrol segmenti değil, Home noktasının X ve Y koordinatlarıdır. Nöbetçi Flyer yerinde kalır, varsayılan yöne bakar ve animasyon setindeki idle klibini, yoksa fly klibini kullanır. Home yolu kapalıysa Recover takılma gözcüsü Return'a geçirir; Return gözcüsü süre dolunca Return durumunda hızı sıfırlar ve Flyer engelin önünde yerinde süzülür.
+Süzülme, dalış, Recover, takip, Search ve Return hareketi Flyer collider'ının `groundLayers` üzerindeki Cast sonucu ile sınırlandırılır. Engelli takip hedefinde Flyer tanımlı yan ve üst alternatifleri dener, hepsi engelliyse takılma süresinden sonra Search'e geçer. Search son konuma Cast ile ulaşamıyorsa Flyer engel gözcüsü süre dolunca Return'a geçirir. Takip noktası tarafı bir saniyeden sık değişmez ve oyuncu geçişinde histerezis kullanır. Görüş `memoryDuration` süresince kaybolursa son görülen konumda Search başlar, arama bitince Return/Home gelir; oyuncu `leashDistance` dışına çıkarsa Return başlar. Bu iki durum dışında Flyer Home'a dönmez. Flyer Return hedefi patrol segmenti değil, Home noktasının X ve Y koordinatlarıdır. Nöbetçi Flyer yerinde kalır, varsayılan yöne bakar ve animasyon setindeki idle klibini, yoksa fly klibini kullanır. Return gözcüsü süre dolunca Return durumunda hızı sıfırlar ve Flyer engelin önünde yerinde süzülür.
 
 ## Devriye ve eve dönüş
 
