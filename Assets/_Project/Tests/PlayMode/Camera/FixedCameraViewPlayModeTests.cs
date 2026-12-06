@@ -88,7 +88,6 @@ namespace Game.Tests.PlayMode.Camera
             Assert.That(cinemachinePixelPerfect, Is.Not.Null);
 
             var presentationObject = new GameObject("BossPresentationCameraTest");
-            LogAssert.Expect(LogType.Exception, new Regex("Arial\\.ttf is no longer a valid built in font"));
             BossPresentation presentation = presentationObject.AddComponent<BossPresentation>();
             typeof(BossPresentation).GetField("arenaCamera", BindingFlags.Instance | BindingFlags.NonPublic)
                 .SetValue(presentation, arenaCamera);

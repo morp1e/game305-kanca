@@ -13,7 +13,6 @@ namespace Game.Tests
         [UnityTest]
         public IEnumerator PlayerEnteringRealBossArenaStartsTheFight()
         {
-            LogAssert.Expect(LogType.Exception, new Regex("Arial\\.ttf is no longer a valid built in font.*"));
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Bosses/BossArena_KalkanliAgir.prefab");
             Assert.That(prefab, Is.Not.Null, "Real Kalkanli Agir arena prefab is missing");
             GameObject arenaRoot = Object.Instantiate(prefab);
