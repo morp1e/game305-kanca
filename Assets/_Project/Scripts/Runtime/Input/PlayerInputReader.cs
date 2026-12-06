@@ -1,5 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
+using Game.Hook;
 
 namespace Game.Input
 {
@@ -11,7 +13,8 @@ namespace Game.Input
     [DefaultExecutionOrder(-100)]
     public sealed class PlayerInputReader : MonoBehaviour
     {
-        InputAction move, jump, down, throwHook, attack, point, look;
+        InputAction move, jump, down, throwHook, attack, point, look, mouseDelta, gamepadActivity;
+        HookAimTuning aimTuning;
 
         double jumpPressedAt = double.NegativeInfinity;
         double jumpActionPressedAt = double.NegativeInfinity;
@@ -19,6 +22,7 @@ namespace Game.Input
         double attackPressedAt = double.NegativeInfinity;
         bool throwTestTriggered;
         Vector2 lastAimDirection = Vector2.right;
+        Vector2 gamepadLook;
         public enum AimDevice { Mouse, Gamepad }
         public AimDevice CurrentAimDevice { get; private set; } = AimDevice.Mouse;
 
@@ -61,6 +65,7 @@ namespace Game.Input
 
         void Awake()
         {
+            aimTuning = Resources.Load<HookAimTuning>("HookAimTuning");
             move = new InputAction("Move", InputActionType.Value);
             move.AddCompositeBinding("1DAxis").With("Negative", "<Keyboard>/a").With("Positive", "<Keyboard>/d");
             move.AddCompositeBinding("1DAxis").With("Negative", "<Keyboard>/leftArrow").With("Positive", "<Keyboard>/rightArrow");
@@ -78,22 +83,32 @@ namespace Game.Input
             point = new InputAction("Point", InputActionType.Value, "<Pointer>/position");
             look = new InputAction("Look", InputActionType.Value);
             look.AddBinding("<Gamepad>/rightStick");
-            look.AddBinding("<Pointer>/delta");
+            mouseDelta = new InputAction("MouseDelta", InputActionType.Value, "<Mouse>/delta");
+            gamepadActivity = new InputAction("GamepadActivity", InputActionType.Button, "<Gamepad>/button*");
+            look.performed += OnGamepadLook;
+            look.canceled += OnGamepadLook;
+            mouseDelta.performed += OnMouseDelta;
+            gamepadActivity.performed += OnGamepadButton;
+            attack.performed += OnMouseButton;
+            throwHook.performed += OnMouseButton;
         }
 
         void OnEnable()
         {
-            move.Enable(); jump.Enable(); down.Enable(); throwHook.Enable(); attack.Enable(); point.Enable(); look.Enable();
+            move.Enable(); jump.Enable(); down.Enable(); throwHook.Enable(); attack.Enable(); point.Enable();
+            look.Enable(); mouseDelta.Enable(); gamepadActivity.Enable();
         }
 
         void OnDisable()
         {
-            move.Disable(); jump.Disable(); down.Disable(); throwHook.Disable(); attack.Disable(); point.Disable(); look.Disable();
+            move.Disable(); jump.Disable(); down.Disable(); throwHook.Disable(); attack.Disable(); point.Disable();
+            look.Disable(); mouseDelta.Disable(); gamepadActivity.Disable();
         }
 
         void OnDestroy()
         {
-            move.Dispose(); jump.Dispose(); down.Dispose(); throwHook.Dispose(); attack.Dispose(); point.Dispose(); look.Dispose();
+            move.Dispose(); jump.Dispose(); down.Dispose(); throwHook.Dispose(); attack.Dispose(); point.Dispose();
+            look.Dispose(); mouseDelta.Dispose(); gamepadActivity.Dispose();
         }
 
         void Update()
@@ -102,14 +117,39 @@ namespace Game.Input
             JumpHeld = jumpHeldOverride ?? jump.IsPressed();
             DownHeld = downHeldOverride ?? down.IsPressed();
             PointerScreen = point.ReadValue<Vector2>();
-            Look = look.ReadValue<Vector2>();
-            if (Gamepad.current != null && Look.sqrMagnitude > 0.015625f) CurrentAimDevice = AimDevice.Gamepad;
-            else if (Mouse.current != null && Mouse.current.delta.ReadValue().sqrMagnitude > 0.25f) CurrentAimDevice = AimDevice.Mouse;
-            if (CurrentAimDevice == AimDevice.Gamepad && Look.sqrMagnitude > 0.015625f) lastAimDirection = Look.normalized;
+            Look = CurrentAimDevice == AimDevice.Gamepad ? gamepadLook : Vector2.zero;
 
             if (jump.WasPressedThisFrame()) { jumpPressedAt = Now; jumpActionPressedAt = Now; }
             if (throwHook.WasPressedThisFrame()) throwPressedAt = Now;
             if (attack.WasPressedThisFrame()) attackPressedAt = Now;
+        }
+
+        void OnGamepadLook(InputAction.CallbackContext context)
+        {
+            if (!(context.control.device is Gamepad) || aimTuning == null) return;
+            if (!(context.control is Vector2Control stick)) return;
+            var value = stick.ReadUnprocessedValue();
+            gamepadLook = value;
+            if (value.magnitude <= aimTuning.stickDeadzoneInner) return;
+            CurrentAimDevice = AimDevice.Gamepad;
+            lastAimDirection = value.normalized;
+        }
+
+        void OnMouseDelta(InputAction.CallbackContext context)
+        {
+            if (!(context.control.device is Mouse) || aimTuning == null) return;
+            if (context.ReadValue<Vector2>().sqrMagnitude <= aimTuning.mouseDeltaSwitchThresholdSqr) return;
+            CurrentAimDevice = AimDevice.Mouse;
+        }
+
+        void OnGamepadButton(InputAction.CallbackContext context)
+        {
+            if (context.control.device is Gamepad) CurrentAimDevice = AimDevice.Gamepad;
+        }
+
+        void OnMouseButton(InputAction.CallbackContext context)
+        {
+            if (context.control.device is Mouse) CurrentAimDevice = AimDevice.Mouse;
         }
 
         /// <summary>Son bufferSeconds içinde zıplamaya basıldıysa true döner ve basışı harcar.</summary>
