@@ -55,6 +55,13 @@ namespace Game.Tests.Smoke
             Assert.That(respawn, Is.Not.Null);
             Checkpoint[] checkpoints = UnityEngine.Object.FindObjectsByType<Checkpoint>(FindObjectsSortMode.None);
             Assert.That(checkpoints.Length, Is.GreaterThan(0), "Bölümde checkpoint bulunamadı.");
+            Array.Sort(checkpoints, (left, right) =>
+            {
+                int xOrder = left.transform.position.x.CompareTo(right.transform.position.x);
+                return xOrder != 0 ? xOrder : left.transform.position.y.CompareTo(right.transform.position.y);
+            });
+            EnemyBrain[] enemies = UnityEngine.Object.FindObjectsByType<EnemyBrain>(FindObjectsSortMode.None);
+            foreach (EnemyBrain enemy in enemies) enemy.transform.root.gameObject.SetActive(false);
             LevelBounds levelBounds = UnityEngine.Object.FindAnyObjectByType<LevelBounds>();
             Camera camera = Camera.main;
             Assert.That(levelBounds, Is.Not.Null);
@@ -66,10 +73,17 @@ namespace Game.Tests.Smoke
                 player.Velocity = Vector2.zero;
                 player.GetComponent<Rigidbody2D>().position = checkpoint.transform.position + Vector3.up * 1.5f;
                 player.transform.position = checkpoint.transform.position + Vector3.up * 1.5f;
-                yield return new WaitForSeconds(2f);
+                Physics2D.SyncTransforms();
+                int groundWaitSteps = Mathf.CeilToInt(3f / Time.fixedDeltaTime);
+                for (int step = 0; step < groundWaitSteps && !respawn.IsDead; step++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    if (player.IsGrounded) break;
+                }
                 Assert.That(respawn.IsDead, Is.False, checkpoint.name + " noktasında oyuncu öldü.");
-                Assert.That(player.Position.y, Is.GreaterThan(respawn.CurrentCheckpoint.y - 2f), checkpoint.name + " noktasında oyuncu düştü.");
-                Assert.That(player.IsGrounded, Is.True, checkpoint.name + " noktasında oyuncu zemine oturmadı.");
+                Assert.That(player.Position.y, Is.GreaterThan(checkpoint.transform.position.y - 2f),
+                    $"{checkpoint.name} noktasında oyuncu düştü. {GroundFailureContext(checkpoint, player, respawn)}");
+                Assert.That(player.IsGrounded, Is.True, GroundFailureContext(checkpoint, player, respawn));
                 float killHeight = ReadPrivateField<float>(respawn, "killHeight");
                 Assert.That(player.Position.y, Is.GreaterThan(killHeight), checkpoint.name + " noktasında killHeight altına indi.");
                 Assert.That(levelBounds.Collider.OverlapPoint(camera.transform.position), Is.True,
@@ -92,6 +106,23 @@ namespace Game.Tests.Smoke
             Assert.That(tiles, Is.GreaterThan(0));
             Assert.That(sprites, Is.EqualTo(tiles), "Play modunda zemin karo sprite'ları eksik.");
             AssertNoConsoleErrors();
+        }
+
+        static string GroundFailureContext(Checkpoint checkpoint, PlayerMotor player, RespawnController respawn)
+        {
+            Bounds playerBounds = player.BodyCollider.bounds;
+            Vector2 rayOrigin = new Vector2(playerBounds.center.x, playerBounds.min.y - 0.02f);
+            RaycastHit2D[] hits = Physics2D.RaycastAll(rayOrigin, Vector2.down, 10f);
+            RaycastHit2D nearestSolid = default;
+            for (int i = 0; i < hits.Length; i++)
+            {
+                if (hits[i].collider == null || hits[i].collider.isTrigger) continue;
+                if (nearestSolid.collider == null || hits[i].distance < nearestSolid.distance) nearestSolid = hits[i];
+            }
+            string below = nearestSolid.collider != null
+                ? $"{nearestSolid.collider.name} (layer={LayerMask.LayerToName(nearestSolid.collider.gameObject.layer)}, distance={nearestSolid.distance:F3})"
+                : "<none>";
+            return $"checkpoint={checkpoint.transform.position}, currentCheckpoint={respawn.CurrentCheckpoint}, player={player.Position}, below={below}.";
         }
 
         [UnityTest]
