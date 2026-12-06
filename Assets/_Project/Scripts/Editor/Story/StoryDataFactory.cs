@@ -12,7 +12,7 @@ namespace Game.Editor.Story
         const string ResourceFolder = "Assets/_Project/Resources/Story";
         const string SequencePath = ResourceFolder + "/ChurchStory.asset";
         const string LinesPath = "Assets/_Project/Data/Dialogue/SwordLines.asset";
-        const string SubtitleFontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/Pixelify Sans Bitmap.asset";
+        const string SubtitleFontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/Pixelify Sans Bitmap 8px.asset";
 
         [MenuItem("Tools/Kanca/Anlati Verisini Kur")]
         public static void BuildStoryData()
@@ -30,13 +30,13 @@ namespace Game.Editor.Story
             if (lines.Subtitles != null)
             {
                 lines.Subtitles.font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(SubtitleFontPath);
-                lines.Subtitles.fontSizeReferencePixels = 48;
-                lines.Subtitles.singleLineHeightReferencePixels = 64;
-                lines.Subtitles.twoLineHeightReferencePixels = 112;
+                lines.Subtitles.fontSizeReferencePixels = 32;
+                lines.Subtitles.singleLineHeightReferencePixels = 48;
+                lines.Subtitles.twoLineHeightReferencePixels = 80;
                 lines.Subtitles.bottomOffsetReferencePixels = 32;
                 lines.Subtitles.maximumWidthScreenFraction = 0.62f;
-                lines.Subtitles.horizontalPaddingReferencePixels = 24;
-                lines.Subtitles.backgroundAlpha = 0.55f;
+                lines.Subtitles.horizontalPaddingReferencePixels = 16;
+                lines.Subtitles.backgroundAlpha = 0.68f;
             }
             EditorUtility.SetDirty(lines);
 

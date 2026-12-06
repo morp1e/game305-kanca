@@ -42,12 +42,16 @@ namespace Game.UI
             var twoLines = preferred.y > settings.fontSizeReferencePixels * 1.5f;
             int height = twoLines ? settings.twoLineHeightReferencePixels : settings.singleLineHeightReferencePixels;
             var rect = BarRect;
-            rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, Mathf.Min(maxWidth, Mathf.Max(preferred.x, settings.fontSizeReferencePixels * 4f) + settings.horizontalPaddingReferencePixels * 2f));
+            rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, SnapToVirtualPixel(
+                Mathf.Min(maxWidth, Mathf.Max(preferred.x, settings.fontSizeReferencePixels * 4f) + settings.horizontalPaddingReferencePixels * 2f)));
             rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+            rect.anchoredPosition = new Vector2(SnapToVirtualPixel(rect.anchoredPosition.x), SnapToVirtualPixel(rect.anchoredPosition.y));
             label.rectTransform.anchorMin = Vector2.zero;
             label.rectTransform.anchorMax = Vector2.one;
             label.rectTransform.offsetMin = new Vector2(settings.horizontalPaddingReferencePixels, 0f);
             label.rectTransform.offsetMax = new Vector2(-settings.horizontalPaddingReferencePixels, 0f);
+            label.rectTransform.offsetMin = new Vector2(SnapToVirtualPixel(label.rectTransform.offsetMin.x), SnapToVirtualPixel(label.rectTransform.offsetMin.y));
+            label.rectTransform.offsetMax = new Vector2(SnapToVirtualPixel(label.rectTransform.offsetMax.x), SnapToVirtualPixel(label.rectTransform.offsetMax.y));
             label.overflowMode = TextOverflowModes.Truncate;
             label.alignment = TextAlignmentOptions.Center;
             remaining = GetDuration(settings, line.Length);
@@ -86,6 +90,8 @@ namespace Game.UI
         }
 
         static string Escape(string value) => value.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;");
+
+        public static float SnapToVirtualPixel(float referenceValue) => Mathf.Round(referenceValue / 4f) * 4f;
 
         public static float GetDuration(SwordLineSet.SubtitleSettings settings, int characterCount) => Mathf.Clamp(
             settings.durationBaseSeconds + settings.durationPerCharacterSeconds * characterCount,

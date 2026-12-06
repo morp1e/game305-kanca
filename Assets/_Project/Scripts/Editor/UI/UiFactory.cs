@@ -59,6 +59,25 @@ namespace Game.Editor.UI
             Debug.Log("[UiFactory] Arayüz, sahne akışı, Title ve End sahneleri kuruldu.");
         }
 
+        public static void RebuildSubtitleBarOnly()
+        {
+            string path = UiPrefabDir + "/GameHud.prefab";
+            var root = PrefabUtility.LoadPrefabContents(path);
+            try
+            {
+                var existing = root.GetComponentInChildren<NeroSubtitleBar>(true);
+                Transform canvas = existing != null ? existing.transform.parent : root.GetComponentInChildren<Canvas>(true).transform;
+                if (existing != null) UnityEngine.Object.DestroyImmediate(existing.gameObject);
+                BuildNeroSubtitleBar(canvas);
+                PrefabUtility.SaveAsPrefabAsset(root, path);
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+            AssetDatabase.SaveAssets();
+        }
+
         // ---------- Prefab'lar ----------
 
         static void BuildSceneFlowPrefab(SceneCatalog catalog, GameEvent gameWon, GameEvent playerDeath)
@@ -140,21 +159,26 @@ namespace Game.Editor.UI
             var lineSet = AssetDatabase.LoadAssetAtPath<Game.Dialogue.SwordLineSet>(lineSetPath);
             var settings = lineSet != null ? lineSet.Subtitles : null;
             var font = settings != null && settings.font != null ? settings.font :
-                AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/Pixelify Sans Bitmap.asset");
+                AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/Pixelify Sans Bitmap 8px.asset");
             var root = CreateRect("NeroSubtitleBar", canvas);
             int bottom = settings != null ? settings.bottomOffsetReferencePixels : 0;
             int singleHeight = settings != null ? settings.singleLineHeightReferencePixels : 64;
             int horizontalPadding = settings != null ? settings.horizontalPaddingReferencePixels : 0;
             float initialWidth = settings != null ? Reference.x * settings.maximumWidthScreenFraction : 1f;
+            initialWidth = Mathf.Round(initialWidth / 4f) * 4f;
             Anchor(root, new Vector2(0.5f, 0f), new Vector2(0f, bottom), new Vector2(initialWidth, singleHeight));
             var background = root.gameObject.AddComponent<Image>();
+            background.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Background.psd");
+            if (background.sprite == null)
+                throw new System.InvalidOperationException("Unity yerleşik UI sprite'ı altyazı plakası için bulunamadı.");
             background.color = new Color(0f, 0f, 0f, settings != null ? settings.backgroundAlpha : 0f);
+            background.type = Image.Type.Sliced;
             background.raycastTarget = false;
             var group = root.gameObject.AddComponent<CanvasGroup>();
             group.alpha = 0f;
             group.interactable = false;
             group.blocksRaycasts = false;
-            var label = CreateText("Text", root, string.Empty, settings != null ? settings.fontSizeReferencePixels : 48, UiPalette.Text, TextAlignmentOptions.Center);
+            var label = CreateText("Text", root, string.Empty, settings != null ? settings.fontSizeReferencePixels : 32, UiPalette.Text, TextAlignmentOptions.Center);
             var outline = label.GetComponent<Outline>();
             if (outline != null) UnityEngine.Object.DestroyImmediate(outline);
             label.font = font;
@@ -165,6 +189,9 @@ namespace Game.Editor.UI
             label.rectTransform.anchorMax = Vector2.one;
             label.rectTransform.offsetMin = new Vector2(horizontalPadding, 0f);
             label.rectTransform.offsetMax = new Vector2(-horizontalPadding, 0f);
+            // 1920x1080 canvas units map to the 480x270 virtual game view at four-to-one.
+            root.anchoredPosition = new Vector2(Mathf.Round(root.anchoredPosition.x / 4f) * 4f,
+                Mathf.Round(root.anchoredPosition.y / 4f) * 4f);
             var bar = root.gameObject.AddComponent<NeroSubtitleBar>();
             Set(bar, ("lineSet", lineSet), ("group", group), ("background", background), ("label", label));
         }
