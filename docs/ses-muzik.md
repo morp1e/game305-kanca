@@ -26,15 +26,15 @@ Crossfade 1,5 saniyedir. Giriş/çıkış eğrileri sinüs/kosinüs eş güç e�
 
 ## Ses seviyesi ayar sözleşmesi
 
-PlayerPrefs anahtarları 0 ile 1 arasında çarpan saklar; bulunmayan anahtar 1 kabul edilir.
+PlayerPrefs anahtarları 0 ile 1 arasında doğrusal seviye saklar; bulunmayan anahtar 1 kabul edilir. `GameAudioMixer` master, music, SFX ve UI gruplarını içerir. Master ve music/SFX grup seviyeleri `20 × log10(seviye)` ile dB'ye çevrilir; sıfır, -80 dB olarak sessize alınır. Oynatıcı mevcut kayıt anahtarlarını her kare mixer parametrelerine uygular.
 
 | Anahtar | Anlam | Bu lane'in tüketimi |
 |---|---|---|
-| `audio.master` | Tüm seslerin ortak seviyesi | Müzik ve ambiyans için uygulanır. Ayarlar UI'si bunu ayrıca SFX kütüphanesinin `masterVolume` alanına da yazar. |
-| `audio.music` | Müzik/ambiyans seviyesi | Müzik ve ambiyansın kendi kanal seviyesine çarpılır. |
-| `audio.sfx` | Efekt seviyesi | SFX ayar UI'si bunu `SfxLibrary.effectsVolume` alanına yazar. Bu değişiklik `SfxPlayer` koduna dokunmaz. |
+| `audio.master` | Tüm seslerin ortak seviyesi | AudioMixer Master grubunun `MasterVolume` parametresi. |
+| `audio.music` | Müzik/ambiyans seviyesi | AudioMixer Music grubunun `MusicVolume` parametresi. |
+| `audio.sfx` | Efekt seviyesi | AudioMixer SFX grubunun `SfxVolume` parametresi. |
 
-Müzik `master × music × MusicSettings kanal seviyesi`, SFX ise `master × sfx × SfxLibrary olay kazancı` ile karıştırılır. Bu lane yalnız ilk iki anahtarı tüketir; SFX oynatıcısının mevcut davranışı korunmuştur.
+Müzik/ambiyans Music grubuna, bütün efektler havuzlu `SfxPlayer` üzerinden SFX grubuna yönelir. Kılıç savuruşunda yalnız `sword_swing` olayı çalınır; hasar sesleri de aynı havuzu kullanır. Ölüm olayı, yeni dosya eklemeden mevcut üç `player_hurt` klibini daha geniş perde varyasyonuyla `player_death` olarak kullanır.
 
 ## Doğrulama ve mimari
 

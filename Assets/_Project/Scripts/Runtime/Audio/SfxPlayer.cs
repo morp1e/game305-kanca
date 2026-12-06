@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using Game.Settings;
 using UnityEngine;
+using UnityEngine.Audio;
 
 namespace Game.Audio
 {
@@ -12,6 +14,7 @@ namespace Game.Audio
         readonly Dictionary<string, int> previousVariant = new Dictionary<string, int>();
         System.Random random = new System.Random();
         SfxLibrary library;
+        AudioMixer mixer;
         public SfxLibrary Library => library;
         public static float HeavyLandingSpeed => instance != null && instance.library != null ? instance.library.heavyLandingSpeed : float.MaxValue;
         public static event Action<string> EventRequested;
@@ -30,6 +33,7 @@ namespace Game.Audio
             if (instance != null && instance != this) { Destroy(gameObject); return; }
             instance = this;
             library = Resources.Load<SfxLibrary>("Audio/SfxLibrary");
+            mixer = Resources.Load<AudioMixer>("Audio/GameAudioMixer");
             int count = library != null ? Mathf.Max(1, library.simultaneousLimit) : 12;
             for (int i = 0; i < count; i++)
             {
@@ -38,8 +42,33 @@ namespace Game.Audio
                 var source = sourceObject.AddComponent<AudioSource>();
                 source.playOnAwake = false;
                 source.spatialBlend = 0f;
+                AudioMixerGroup[] groups = mixer != null ? mixer.FindMatchingGroups("SFX") : System.Array.Empty<AudioMixerGroup>();
+                source.outputAudioMixerGroup = groups.Length > 0 ? groups[0] : null;
                 sources.Add(source);
             }
+        }
+
+        void Start() => ApplySavedVolumes();
+        void Update() => ApplySavedVolumes();
+
+        public static void ApplySavedVolumes()
+        {
+            AudioMixer audioMixer = instance != null ? instance.mixer : Resources.Load<AudioMixer>("Audio/GameAudioMixer");
+            if (audioMixer == null) return;
+            SetMixerVolume(audioMixer, "MasterVolume", PlayerPrefs.GetFloat(SettingsLogic.MasterKey, 1f));
+            SetMixerVolume(audioMixer, "MusicVolume", PlayerPrefs.GetFloat(SettingsLogic.MusicKey, 1f));
+            SetMixerVolume(audioMixer, "SfxVolume", PlayerPrefs.GetFloat(SettingsLogic.SfxKey, 1f));
+        }
+
+        public static float VolumeToDecibels(float value)
+        {
+            value = Mathf.Clamp01(value);
+            return value <= 0f ? -80f : Mathf.Max(-80f, 20f * Mathf.Log10(value));
+        }
+
+        static void SetMixerVolume(AudioMixer audioMixer, string parameter, float value)
+        {
+            audioMixer.SetFloat(parameter, VolumeToDecibels(value));
         }
 
         public static void Play(string eventName)

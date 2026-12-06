@@ -232,6 +232,16 @@ MonoBehaviour:
     minimumInterval: 0.04
     gain: 1
     maximumDuration: 0
+  - eventName: player_death
+    clips:
+    - {fileID: 8300000, guid: 6cb8c19744f9049ea9077c7d29858b07, type: 3}
+    - {fileID: 8300000, guid: d9a1465a8ec59447b9a078f48a342e99, type: 3}
+    - {fileID: 8300000, guid: ce7799b88283249aeb477cc90c010579, type: 3}
+    volume: 0.75
+    pitchRandomness: 0.12
+    minimumInterval: 0.1
+    gain: 1
+    maximumDuration: 0
   masterVolume: 1
   effectsVolume: 1
   simultaneousLimit: 12

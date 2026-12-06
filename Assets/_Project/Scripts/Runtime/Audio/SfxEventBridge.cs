@@ -35,7 +35,7 @@ namespace Game.Audio
             if (hook != null) hook.NonHookableHit += OnNonHookableHit;
             if (sword != null) { sword.SlashStarted += OnSlashStarted; sword.HitOccurred += OnHit; sword.LaunchStrikeHitOccurred += OnLaunchStrikeHit; sword.BlockedHitOccurred += OnBlocked; }
             if (motor != null) { motor.Jumped += OnJump; motor.Landed += OnLand; }
-            if (playerHealth != null) playerHealth.Damaged += OnPlayerHurt;
+            if (playerHealth != null) { playerHealth.Damaged += OnPlayerHurt; playerHealth.Died += OnPlayerDeath; }
             if (enemy != null) enemy.StateChanged += OnEnemyState;
             if (boss != null)
             {
@@ -53,7 +53,7 @@ namespace Game.Audio
             if (hook != null) hook.NonHookableHit -= OnNonHookableHit;
             if (sword != null) { sword.SlashStarted -= OnSlashStarted; sword.HitOccurred -= OnHit; sword.LaunchStrikeHitOccurred -= OnLaunchStrikeHit; sword.BlockedHitOccurred -= OnBlocked; }
             if (motor != null) { motor.Jumped -= OnJump; motor.Landed -= OnLand; }
-            if (playerHealth != null) playerHealth.Damaged -= OnPlayerHurt;
+            if (playerHealth != null) { playerHealth.Damaged -= OnPlayerHurt; playerHealth.Died -= OnPlayerDeath; }
             if (enemy != null) enemy.StateChanged -= OnEnemyState;
             if (boss != null)
             {
@@ -103,6 +103,7 @@ namespace Game.Audio
         void OnBossCharge() => SfxPlayer.Play("shield_bash");
         void OnJump() => SfxPlayer.Play("jump");
         void OnPlayerHurt() => SfxPlayer.Play("player_hurt");
+        void OnPlayerDeath() => SfxPlayer.Play("player_death");
         void OnButtonClick()
         {
             string name = gameObject.name.ToLowerInvariant();

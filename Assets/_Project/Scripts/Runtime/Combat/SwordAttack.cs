@@ -129,7 +129,6 @@ namespace Game.Combat
                 : 0.12f * tuning.bladeLength;
             SlashStarted?.Invoke(step, pivot, aimAngle, settings.arcDegrees, settings.windup,
                 settings.active, handTipDistance);
-            PlaySlashAudio(step);
         }
 
         void EndSwing()
@@ -221,7 +220,7 @@ namespace Game.Combat
                 else ApplyPendingKnockback();
                 traumaEvent?.Raise(finisherHit ? bonus.Trauma : tuning.traumaOnHit);
                 kickEvent?.Raise(direction * (finisherHit ? bonus.CameraKick : tuning.cameraKick));
-                voiceEvents?.Hit(); PlayHitAudio(stepIndex, killed, finisherHit);
+                voiceEvents?.Hit();
                 HitOccurred?.Invoke(hitPoint, direction, killed);
                 if (finisherHit) LaunchStrikeHitOccurred?.Invoke(hitPoint, direction, killed);
             }
@@ -249,17 +248,6 @@ namespace Game.Combat
             var boss = target.GetComponentInParent<Game.Boss.BossBrain>();
             if (boss != null) return boss.State == Game.Boss.BossState.Dead;
             float after = GetHealth(target); return !float.IsNaN(before) && before > 0f && after <= 0f;
-        }
-
-        void PlaySlashAudio(int step)
-        {
-            AudioClip clip = step == 0 ? tuning.slash1Audio : step == 1 ? tuning.slash2Audio : tuning.slash3Audio;
-            if (clip != null) AudioSource.PlayClipAtPoint(clip, transform.position);
-        }
-        void PlayHitAudio(int step, bool killed, bool launchStrikeHit)
-        {
-            AudioClip clip = killed ? tuning.killAudio : launchStrikeHit || step == 2 ? tuning.finisherHitAudio : tuning.hitAudio;
-            if (clip != null) AudioSource.PlayClipAtPoint(clip, transform.position);
         }
 
         Vector2 PivotPosition() => armRig != null && armRig.SwordArmPivot != null ? (Vector2)armRig.SwordArmPivot.position : body.Position;

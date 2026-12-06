@@ -41,13 +41,21 @@ namespace Game.Tests.Audio
         {
             var library = UnityEngine.Resources.Load<SfxLibrary>("Audio/SfxLibrary");
             Assert.That(library, Is.Not.Null, "Tools/Kanca/Tum Icerigi Kur kutuphaneyi olusturur.");
-            string[] expected = { "hook_throw", "hook_stick_stone", "hook_deflect_metal", "hook_deflect_wood", "hook_pull", "hook_retract", "sword_swing", "sword_hit_flesh", "sword_hit_shield", "sword_hit_stone", "footstep_stone", "jump", "land_soft", "land_heavy", "player_hurt", "enemy_hurt", "brute_telegraph", "boss_slam", "shockwave_rumble", "shield_bash", "ui_select", "ui_back" };
+            string[] expected = { "hook_throw", "hook_stick_stone", "hook_deflect_metal", "hook_deflect_wood", "hook_pull", "hook_retract", "sword_swing", "sword_hit_flesh", "sword_hit_shield", "sword_hit_stone", "footstep_stone", "jump", "land_soft", "land_heavy", "player_hurt", "player_death", "enemy_hurt", "brute_telegraph", "boss_slam", "shockwave_rumble", "shield_bash", "ui_select", "ui_back" };
             foreach (string eventName in expected)
             {
                 var entry = library.Find(eventName);
                 Assert.That(entry, Is.Not.Null, eventName);
                 Assert.That(entry.clips, Is.Not.Empty, eventName);
             }
+        }
+
+        [TestCase(1f, 0f)]
+        [TestCase(0.5f, -6.0206f)]
+        [TestCase(0f, -80f)]
+        public void VolumeConvertsLinearSliderToMixerDecibels(float value, float expected)
+        {
+            Assert.That(SfxPlayer.VolumeToDecibels(value), Is.EqualTo(expected).Within(0.001f));
         }
     }
 }

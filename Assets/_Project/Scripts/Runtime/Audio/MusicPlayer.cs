@@ -3,6 +3,7 @@ using System.Collections;
 using Game.Core;
 using Game.Player;
 using UnityEngine;
+using UnityEngine.Audio;
 using UnityEngine.SceneManagement;
 
 namespace Game.Audio
@@ -59,6 +60,9 @@ namespace Game.Audio
                 sources[i].playOnAwake = false;
                 sources[i].loop = true;
                 sources[i].spatialBlend = 0f;
+                AudioMixer mixer = Resources.Load<AudioMixer>("Audio/GameAudioMixer");
+                AudioMixerGroup[] groups = mixer != null ? mixer.FindMatchingGroups("Music") : Array.Empty<AudioMixerGroup>();
+                sources[i].outputAudioMixerGroup = groups.Length > 0 ? groups[0] : null;
             }
             lowPass = gameObject.AddComponent<AudioLowPassFilter>();
             lowPass.cutoffFrequency = 22000f;
@@ -119,10 +123,8 @@ namespace Game.Audio
 
         void Update()
         {
-            float volume = Mathf.Clamp01(PlayerPrefs.GetFloat("audio.master", 1f))
-                * Mathf.Clamp01(PlayerPrefs.GetFloat("audio.music", 1f));
-            sources[0].volume = mixVolumes[0] * volume * duckEnvelope;
-            sources[1].volume = mixVolumes[1] * volume * duckEnvelope;
+            sources[0].volume = mixVolumes[0] * duckEnvelope;
+            sources[1].volume = mixVolumes[1] * duckEnvelope;
         }
 
         void PlayInitialTrack()
