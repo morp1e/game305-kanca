@@ -6,6 +6,7 @@ namespace Game.Enemies
     [CreateAssetMenu(menuName = "Kanca/Dusman/Enemy Definition", fileName = "EnemyDef_")]
     public class EnemyDefinition : ScriptableObject
     {
+        [HideInInspector] public int schemaVersion;
         [Tooltip("Bu düşmanın animasyon seti. Boşsa gri kutu görünümü kullanılır.")] public SpriteAnimSet visualSet;
         [Tooltip("Set varken Telegraph sırasında uygulanacak renk etkisi. Sıfır kapatır.")] [Range(0f, 1f)] public float telegraphTintStrength;
         [Tooltip("Ölüm klibi yoksa veya bitmezse görselin açık kalacağı süre, s.")] [Min(0f)] public float deathHoldSeconds = .6f;

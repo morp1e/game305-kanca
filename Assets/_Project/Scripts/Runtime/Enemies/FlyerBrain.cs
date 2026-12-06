@@ -24,6 +24,9 @@ namespace Game.Enemies
         public override float RecoveryDuration => base.RecoveryDuration;
 
         protected override Vector2 ReturnTarget() => Home;
+        protected override bool HasExceededLeash => HasTarget
+            ? Vector2.Distance(TargetPosition, Home) > Tuning.leashDistance
+            : base.HasExceededLeash;
 
         protected override bool HasReachedReturnTarget() =>
             Vector2.Distance(transform.position, Home) <= Tuning.searchArrivalTolerance;

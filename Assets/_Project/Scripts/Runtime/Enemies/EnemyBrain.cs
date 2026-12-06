@@ -170,12 +170,11 @@ namespace Game.Enemies
                 }
                 return;
             }
-            if ((State == EnemyState.Chase || State == EnemyState.Notice) &&
-                Vector2.Distance(transform.position, Home) > Tuning.leashDistance)
+            if ((State == EnemyState.Chase || State == EnemyState.Notice) && HasExceededLeash)
                 ChangeState(EnemyState.Return, "Leash exceeded");
             if (State == EnemyState.Return)
             {
-                if (seesPlayer)
+                if (seesPlayer && !HasExceededLeash)
                 {
                     if (Time.time >= returnReengageUntil) ChangeState(EnemyState.Chase, "Return reengage cooldown elapsed");
                     else
@@ -235,7 +234,7 @@ namespace Game.Enemies
             if (!seesPlayer && (State == EnemyState.Chase || State == EnemyState.Notice))
             {
                 SetHorizontal(0f);
-                if (Vector2.Distance(transform.position, Home) > Tuning.leashDistance)
+                if (HasExceededLeash)
                     ChangeState(EnemyState.Return, "Leash exceeded");
                 UpdateVisual();
                 return;
@@ -251,6 +250,7 @@ namespace Game.Enemies
             Body.linearVelocity = desiredVelocity;
         }
         protected virtual Vector2 ReturnTarget() => new Vector2(returnTargetX, Home.y);
+        protected virtual bool HasExceededLeash => Vector2.Distance(transform.position, Home) > Tuning.leashDistance;
         protected virtual bool HasReachedReturnTarget() => Tuning.gravityScale <= 0f
             ? Vector2.Distance(transform.position, ReturnTarget()) <= Tuning.searchArrivalTolerance
             : Mathf.Abs(returnTargetX - transform.position.x) <= Tuning.patrolArrivalEpsilon;
