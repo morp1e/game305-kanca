@@ -15,6 +15,9 @@ namespace Game.Enemies
         [Tooltip("Devriye merkezinden uzaklık, u. Ö: oynayarak ayarlanacak.")] public float patrolRange = 2f;
         [Tooltip("Devriye yönü değiştikten sonra beklenecek süre, s.")] [Min(0f)] public float turnPause = .35f;
         [Tooltip("En kısa hareketli devriye segmenti, u.")] [Min(0.01f)] public float minPatrolSegment = 1f;
+        [Tooltip("Segment ucunda yön değiştirince beklenecek en kısa süre, s.")] [Min(0f)] public float patrolEndDwell = .6f;
+        [Tooltip("Devriye yön değişimleri arasındaki en kısa süre, s.")] [Min(0.01f)] public float minTurnInterval = 1f;
+        [Tooltip("Sıfır ve çok kısa devriye menzillerini nöbetçi sayma eşiği, u.")] [Min(0f)] public float stationaryPatrolRangeThreshold = .05f;
         [Tooltip("Zemin ve duvar ölçüm adımı, u.")] [Min(0.01f)] public float patrolProbeStep = .2f;
         [Tooltip("Devriye uç noktasına varış payı, u.")] [Min(0.001f)] public float patrolArrivalEpsilon = .06f;
         [Tooltip("Sonda zeminin düşey mesafesi, u.")] [Min(0.01f)] public float patrolGroundProbeDistance = .5f;
@@ -36,6 +39,8 @@ namespace Game.Enemies
         [Tooltip("StuckTime içinde gereken en küçük yatay ilerleme, u.")] [Min(0f)] public float stuckMinProgress = .1f;
         [Tooltip("Saldırı havuzundan kullanılacak jeton ağırlığı.")] [Min(1)] public int attackTokenCost = 1;
         [Tooltip("Brute oyuncu arkasına geçtiğinde dönüş gecikmesi, s.")] [Min(0f)] public float turnAroundDelay = .35f;
+        [Tooltip("Flyer collider cast temas payı, u.")] [Min(0f)] public float flyerCastSkin = .02f;
+        [Tooltip("Flyer Return hareketi bu süre ilerleyemezse home'a ulaşıldı sayılır, s.")] [Min(0f)] public float flyerReturnBlockedTimeout = .75f;
         [Tooltip("Algı ve zemin sorgularında kullanılacak katmanlar.")] public LayerMask groundLayers;
         [Tooltip("Hedefi bırakma uzaklığı, u. Ö: oynayarak ayarlanacak.")] public float loseTargetRadius = 9f;
         [Tooltip("Son görülen konuma varınca etrafa bakınma süresi, s. Ö: oynayarak ayarlanacak.")] [Min(0f)] public float searchDuration = 2f;
@@ -89,6 +94,9 @@ namespace Game.Enemies
             rearDetectionRadius = Mathf.Clamp(rearDetectionRadius, 0f, detectionRadius);
             loseTargetRadius = Mathf.Max(detectionRadius, loseTargetRadius);
             minPatrolSegment = Mathf.Max(.01f, minPatrolSegment);
+            patrolEndDwell = Mathf.Max(0f, patrolEndDwell);
+            minTurnInterval = Mathf.Max(.01f, minTurnInterval);
+            stationaryPatrolRangeThreshold = Mathf.Max(0f, stationaryPatrolRangeThreshold);
             patrolProbeStep = Mathf.Max(.01f, patrolProbeStep);
             patrolArrivalEpsilon = Mathf.Max(.001f, patrolArrivalEpsilon);
             patrolGroundProbeDistance = Mathf.Max(.01f, patrolGroundProbeDistance);
@@ -108,6 +116,8 @@ namespace Game.Enemies
             stuckMinProgress = Mathf.Max(0f, stuckMinProgress);
             attackTokenCost = Mathf.Max(1, attackTokenCost);
             turnAroundDelay = Mathf.Max(0f, turnAroundDelay);
+            flyerCastSkin = Mathf.Max(0f, flyerCastSkin);
+            flyerReturnBlockedTimeout = Mathf.Max(0f, flyerReturnBlockedTimeout);
         }
     }
 }

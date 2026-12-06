@@ -16,6 +16,9 @@ namespace Game.Editor.Enemies
                 EnemyDefinition definition = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(path);
                 if (definition == null) continue;
                 definition.minPatrolSegment = 1f;
+                definition.patrolEndDwell = .6f;
+                definition.minTurnInterval = 1f;
+                definition.stationaryPatrolRangeThreshold = .05f;
                 definition.patrolProbeStep = .2f;
                 definition.patrolArrivalEpsilon = .06f;
                 definition.patrolGroundProbeDistance = .5f;
@@ -36,6 +39,8 @@ namespace Game.Editor.Enemies
                 definition.stuckMinProgress = .1f;
                 definition.attackTokenCost = name == "Brute" ? 2 : 1;
                 definition.turnAroundDelay = name == "Brute" ? .35f : 0f;
+                definition.flyerCastSkin = .02f;
+                definition.flyerReturnBlockedTimeout = .75f;
                 definition.groundLayers = LayerMask.GetMask("Ground");
                 EditorUtility.SetDirty(definition);
             }

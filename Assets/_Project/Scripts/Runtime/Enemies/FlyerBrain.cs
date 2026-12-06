@@ -5,8 +5,6 @@ namespace Game.Enemies
     /// <summary>Ev noktasında süzülen ve oyuncuya güvenli biçimde dalan düşman.</summary>
     public class FlyerBrain : EnemyBrain
     {
-        const float CastSkin = .02f;
-        const float ReturnBlockedTimeout = .75f;
         readonly RaycastHit2D[] castHits = new RaycastHit2D[16];
         Collider2D bodyCollider;
         Vector2 diveTarget;
@@ -62,7 +60,7 @@ namespace Game.Enemies
             switch (State)
             {
                 case EnemyState.Patrol:
-                    if (Tuning.patrolRange <= StationaryPatrolRangeThreshold)
+                    if (Tuning.patrolRange <= Tuning.stationaryPatrolRangeThreshold)
                     {
                         ApplyLocomotion(Vector2.zero);
                         break;
@@ -123,7 +121,7 @@ namespace Game.Enemies
                 else if (safeVelocity.sqrMagnitude < .0001f)
                 {
                     returnBlockedTime += Time.fixedDeltaTime;
-                    if (returnBlockedTime >= ReturnBlockedTimeout)
+                    if (returnBlockedTime >= Tuning.flyerReturnBlockedTimeout)
                     {
                         if (State == EnemyState.Recover)
                             ChangeState(EnemyState.Return, "Flyer recover path blocked");
@@ -168,13 +166,13 @@ namespace Game.Enemies
             ContactFilter2D filter = new ContactFilter2D();
             filter.SetLayerMask(Tuning.groundLayers);
             filter.useTriggers = false;
-            int hitCount = bodyCollider.Cast(desiredVelocity.normalized, filter, castHits, stepDistance + CastSkin);
+            int hitCount = bodyCollider.Cast(desiredVelocity.normalized, filter, castHits, stepDistance + Tuning.flyerCastSkin);
             float allowedDistance = stepDistance;
             for (int i = 0; i < hitCount; i++)
             {
                 RaycastHit2D hit = castHits[i];
                 if (hit.collider == null || Vector2.Dot(desiredVelocity, hit.normal) >= 0f) continue;
-                allowedDistance = Mathf.Min(allowedDistance, Mathf.Max(0f, hit.distance - CastSkin));
+                allowedDistance = Mathf.Min(allowedDistance, Mathf.Max(0f, hit.distance - Tuning.flyerCastSkin));
             }
 
             return allowedDistance <= 0f

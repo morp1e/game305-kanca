@@ -304,7 +304,10 @@ namespace Game.Tests
             Assert.That(previousFacing, Is.EqualTo(1), "test sağa bakan devriye ile başlamalı");
             int changes = 0;
             float startX = patrolObject.transform.position.x;
-            int sampleSteps = Mathf.CeilToInt(4f / Time.fixedDeltaTime);
+            float segmentLength = patrolBrain.PatrolSegment.y - patrolBrain.PatrolSegment.x;
+            float observationDuration = segmentLength * 1.5f / patrolBrain.Definition.moveSpeed +
+                patrolBrain.Definition.minTurnInterval * 2f + 1f;
+            int sampleSteps = Mathf.CeilToInt(observationDuration / Time.fixedDeltaTime);
             for (int step = 0; step < sampleSteps; step++)
             {
                 yield return new WaitForFixedUpdate();
@@ -402,41 +405,58 @@ namespace Game.Tests
         public IEnumerator RealWalkerAndBruteVisitBothMeasuredPatrolEndsWithoutRapidTurns()
         {
             foreach (string enemyName in new[] { "Walker", "Brute" })
+            foreach (float speed in new[] { 1f, 2f, 5f, 8f })
+            foreach (float requestedSegment in new[] { 1f, 1.4f, 4f })
             {
                 BuildBoxFloor(0f, 60f);
                 EnemyBrain patrolBrain = BuildFactoryPatrolEnemy(enemyName, true);
                 SetField(patrolBrain, "player", null);
-                patrolBrain.Definition.patrolRange = 1.5f;
+                patrolBrain.Definition.moveSpeed = speed;
+                patrolBrain.Definition.patrolProbeStep = .02f;
+                patrolBrain.Definition.patrolRange = requestedSegment * .5f + .02f;
+                patrolBrain.Definition.patrolEndDwell = .6f;
+                patrolBrain.Definition.minTurnInterval = 1f;
                 patrolBrain.ResetBrain();
                 Physics2D.SyncTransforms();
                 Vector2 segment = patrolBrain.PatrolSegment;
-                Assert.That(segment.y - segment.x, Is.GreaterThanOrEqualTo(patrolBrain.Definition.minPatrolSegment));
+                float segmentLength = segment.y - segment.x;
+                Assert.That(segmentLength, Is.GreaterThanOrEqualTo(patrolBrain.Definition.minPatrolSegment),
+                    $"{enemyName}, speed {speed}, requested segment {requestedSegment}");
+                Assert.That(segmentLength, Is.EqualTo(requestedSegment).Within(.08f),
+                    $"{enemyName}, speed {speed}, requested segment {requestedSegment}");
 
                 var positionLog = new System.Collections.Generic.List<Vector2>();
-                var facingLog = new System.Collections.Generic.List<int>();
-                float startTime = Time.time;
-                int steps = Mathf.CeilToInt(4f / Time.fixedDeltaTime);
+                var turnTimes = new System.Collections.Generic.List<float>();
+                int previousFacing = patrolBrain.DebugFacing;
+                float duration = segmentLength * 2f / speed + 2.5f;
+                int steps = Mathf.CeilToInt(duration / Time.fixedDeltaTime);
                 for (int step = 0; step < steps; step++)
                 {
                     yield return new WaitForFixedUpdate();
-                    positionLog.Add(patrolObject.transform.position);
-                    facingLog.Add(patrolBrain.DebugFacing);
+                    Vector2 position = patrolObject.transform.position;
+                    positionLog.Add(position);
+                    int facing = patrolBrain.DebugFacing;
+                    if (facing != previousFacing) turnTimes.Add(Time.time);
+                    previousFacing = facing;
                 }
 
-                for (int first = 0; first + 1 < facingLog.Count; first++)
-                {
-                    int changes = 0;
-                    float windowStart = startTime + first * Time.fixedDeltaTime;
-                    float windowEnd = windowStart + 1f;
-                    for (int i = first + 1; i < facingLog.Count && startTime + i * Time.fixedDeltaTime < windowEnd; i++)
-                        if (facingLog[i] != facingLog[i - 1]) changes++;
-                    Assert.That(changes, Is.LessThanOrEqualTo(1), $"{enemyName}, 1 saniyelik pencere {first}");
-                }
+                float minimumTurnInterval = float.PositiveInfinity;
+                for (int i = 1; i < turnTimes.Count; i++)
+                    minimumTurnInterval = Mathf.Min(minimumTurnInterval, turnTimes[i] - turnTimes[i - 1]);
+                bool visitedLeft = positionLog.Exists(point => Mathf.Abs(point.x - segment.x) < .3f);
+                bool visitedRight = positionLog.Exists(point => Mathf.Abs(point.x - segment.y) < .3f);
+                string sweepResult = $"PATROL_SWEEP enemy={enemyName} speed={speed:F1} segment={segmentLength:F2} minTurnInterval={(float.IsPositiveInfinity(minimumTurnInterval) ? -1f : minimumTurnInterval):F3}s turns={turnTimes.Count} left={visitedLeft} right={visitedRight}";
+                TestContext.Progress.WriteLine(sweepResult);
+                Debug.Log(sweepResult);
+                Assert.That(turnTimes.Count, Is.GreaterThanOrEqualTo(2),
+                    $"{enemyName}, speed {speed}, segment {segmentLength}: iki dönüş ölçülebilmeli");
+                Assert.That(minimumTurnInterval + .001f, Is.GreaterThanOrEqualTo(patrolBrain.Definition.minTurnInterval),
+                    $"{enemyName}, speed {speed}, segment {segmentLength}: en küçük dönüş aralığı {minimumTurnInterval:F4}s");
 
-                Assert.That(positionLog.Exists(point => Mathf.Abs(point.x - segment.x) < .3f), Is.True,
-                    $"{enemyName} dört saniyede sol segment ucuna ulaşmalı");
-                Assert.That(positionLog.Exists(point => Mathf.Abs(point.x - segment.y) < .3f), Is.True,
-                    $"{enemyName} dört saniyede sağ segment ucuna ulaşmalı");
+                Assert.That(visitedLeft, Is.True,
+                    $"{enemyName} sol segment ucuna ulaşmalı, speed {speed}, segment {segmentLength}");
+                Assert.That(visitedRight, Is.True,
+                    $"{enemyName} sağ segment ucuna ulaşmalı, speed {speed}, segment {segmentLength}");
                 for (int i = 0; i < positionLog.Count; i++)
                     Assert.That(positionLog[i].y, Is.GreaterThan(.7f), $"{enemyName} zeminden düşmemeli, örnek {i}");
 
@@ -500,7 +520,9 @@ namespace Game.Tests
                 Vector2 segment = patrolBrain.PatrolSegment;
                 Assert.That(segment.y - segment.x, Is.GreaterThanOrEqualTo(patrolBrain.Definition.minPatrolSegment));
                 var visited = new System.Collections.Generic.List<Vector2>();
-                for (int step = 0; step < Mathf.CeilToInt(4f / Time.fixedDeltaTime); step++)
+                float observationDuration = (segment.y - segment.x) * 1.5f / patrolBrain.Definition.moveSpeed +
+                    patrolBrain.Definition.minTurnInterval * 2f + 1f;
+                for (int step = 0; step < Mathf.CeilToInt(observationDuration / Time.fixedDeltaTime); step++)
                 {
                     yield return new WaitForFixedUpdate();
                     visited.Add(patrolObject.transform.position);

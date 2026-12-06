@@ -11,7 +11,6 @@ namespace Game.Enemies
     [RequireComponent(typeof(ContactDamage))]
     public abstract class EnemyBrain : MonoBehaviour
     {
-        protected const float StationaryPatrolRangeThreshold = .05f;
         [SerializeField] EnemyDefinition definition;
         [SerializeField] PlayerHealth player;
         [SerializeField] SpriteRenderer bodyRenderer;
@@ -84,6 +83,10 @@ namespace Game.Enemies
         int searchStartingFacing = 1;
         float waitNextTokenAttempt;
         float patrolTurnPauseRemaining;
+        float patrolEndDwellRemaining;
+        float lastPatrolTurnTime;
+        bool hasPatrolTurn;
+        bool patrolTurnPending;
         float reprobeRemaining;
         float returnTargetX;
         float returnReengageUntil;
@@ -138,6 +141,7 @@ namespace Game.Enemies
         protected virtual void FixedUpdate()
         {
             patrolTurnPauseRemaining = Mathf.Max(0f, patrolTurnPauseRemaining - Time.fixedDeltaTime);
+            patrolEndDwellRemaining = Mathf.Max(0f, patrolEndDwellRemaining - Time.fixedDeltaTime);
             if (State == EnemyState.Dead) return;
             if (Pullable.IsHooked && Pullable.WeightClass == HookWeightClass.Light)  {
                 ChangeState(EnemyState.Pulled, "Hook attached");
@@ -384,7 +388,9 @@ namespace Game.Enemies
             Home = transform.position;
             Facing = 1;
             patrolTurnPauseRemaining = 0f;
-            patrolTurnPauseRemaining = 0f;
+            patrolEndDwellRemaining = 0f;
+            hasPatrolTurn = false;
+            patrolTurnPending = false;
             hurtRemaining = 0f;
             hasSeenPlayer = false;
             searchReachedPosition = false;
@@ -428,43 +434,68 @@ namespace Game.Enemies
         bool TickPatrolSegment()
         {
             reprobeRemaining -= Time.fixedDeltaTime;
-            if (reprobeRemaining <= 0f) MeasurePatrol();
+            if (reprobeRemaining <= 0f) MeasurePatrol(false);
             if (patrol.IsSentinel)
             {
                 return false;
             }
             bool outsideLeft = transform.position.x < patrol.Left - Tuning.patrolArrivalEpsilon;
             bool outsideRight = transform.position.x > patrol.Right + Tuning.patrolArrivalEpsilon;
-            if (outsideLeft) Facing = 1;
-            else if (outsideRight) Facing = -1;
             float targetX = outsideLeft ? patrol.Left : outsideRight ? patrol.Right : patrol.Target(Facing);
             float epsilon = Tuning.patrolArrivalEpsilon;
-            if (Mathf.Abs(transform.position.x - targetX) <= epsilon)
+            if (patrolTurnPending)
             {
-                if (outsideLeft || outsideRight) return false;
+                if (patrolEndDwellRemaining > 0f) return false;
                 Facing *= -1;
+                lastPatrolTurnTime = Time.time;
+                hasPatrolTurn = true;
+                patrolTurnPending = false;
                 patrolTurnPauseRemaining = Tuning.turnPause;
                 return false;
             }
-            if (patrolTurnPauseRemaining > 0f) return false;
+            if ((outsideLeft && Facing < 0) || (outsideRight && Facing > 0))
+            {
+                BeginPatrolTurnWait();
+                return false;
+            }
+            if (patrolTurnPauseRemaining > 0f || patrolEndDwellRemaining > 0f) return false;
+            if (Mathf.Abs(transform.position.x - targetX) <= epsilon)
+            {
+                if (outsideLeft || outsideRight) return false;
+                BeginPatrolTurnWait();
+                return false;
+            }
             Collider2D collider = GetComponent<Collider2D>();
             Bounds bounds = collider != null ? collider.bounds : new Bounds(transform.position, Vector3.one);
             if (!HasGroundAhead(bounds, Facing) || HasWallAhead(bounds, Facing))
             {
                 patrol.ShortenAt(transform.position.x, Facing, epsilon);
-                Facing *= -1;
-                patrolTurnPauseRemaining = Tuning.turnPause;
+                BeginPatrolTurnWait();
                 return false;
             }
             return true;
         }
-        void MeasurePatrol()
+        void BeginPatrolTurnWait()
+        {
+            float sinceLastTurn = hasPatrolTurn ? Time.time - lastPatrolTurnTime : Tuning.minTurnInterval;
+            float intervalWait = Mathf.Max(0f, Tuning.minTurnInterval - sinceLastTurn);
+            patrolEndDwellRemaining = Mathf.Max(Tuning.patrolEndDwell, intervalWait);
+            patrolTurnPending = true;
+        }
+        void MeasurePatrol(bool resetTurnClock = true)
         {
             if (Tuning == null) return;
             Collider2D collider = GetComponent<Collider2D>();
             Bounds bounds = collider != null ? collider.bounds : new Bounds(transform.position, Vector3.one);
             patrol.Measure(Home, bounds, Tuning);
             if (patrol.IsSentinel) Facing = 1;
+            if (resetTurnClock)
+            {
+                hasPatrolTurn = false;
+                patrolTurnPending = false;
+                patrolEndDwellRemaining = 0f;
+                patrolTurnPauseRemaining = 0f;
+            }
             reprobeRemaining = Tuning.reprobeInterval;
         }
         bool HasWallAhead(Bounds bounds, int direction)
@@ -613,7 +644,7 @@ namespace Game.Enemies
         }
         protected void SetHorizontal(float speed)  {
             if (State == EnemyState.Patrol && Tuning != null &&
-                (patrol.IsSentinel || patrolTurnPauseRemaining > 0f))
+                (patrol.IsSentinel || patrolTurnPauseRemaining > 0f || patrolEndDwellRemaining > 0f))
                 speed = 0f;
             Body.linearVelocity = new Vector2(Facing * speed, Body.linearVelocity.y);
         }

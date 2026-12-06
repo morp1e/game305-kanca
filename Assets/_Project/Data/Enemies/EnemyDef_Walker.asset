@@ -21,6 +21,9 @@ MonoBehaviour:
   patrolRange: 2
   turnPause: 0.35
   minPatrolSegment: 1
+  patrolEndDwell: 0.6
+  minTurnInterval: 1
+  stationaryPatrolRangeThreshold: 0.05
   patrolProbeStep: 0.2
   patrolArrivalEpsilon: 0.06
   patrolGroundProbeDistance: 0.5
@@ -42,6 +45,8 @@ MonoBehaviour:
   stuckMinProgress: 0.1
   attackTokenCost: 1
   turnAroundDelay: 0
+  flyerCastSkin: 0.02
+  flyerReturnBlockedTimeout: 0.75
   groundLayers:
     serializedVersion: 2
     m_Bits: 64

@@ -46,6 +46,11 @@ namespace Game.Tests
                 definition.detectionRadius = 7f;
                 definition.loseTargetRadius = 12f;
                 definition.minPatrolSegment = 1.4f;
+                definition.patrolEndDwell = .8f;
+                definition.minTurnInterval = 1.2f;
+                definition.stationaryPatrolRangeThreshold = .07f;
+                definition.flyerCastSkin = .03f;
+                definition.flyerReturnBlockedTimeout = .9f;
                 definition.groundLayers = LayerMask.GetMask("Ground");
                 definition.reengageCooldown = .9f;
                 definition.stuckTime = 1.2f;
@@ -59,6 +64,11 @@ namespace Game.Tests
                 EnemyDefinition loaded = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(path);
                 Assert.That(loaded, Is.Not.Null);
                 Assert.That(loaded.minPatrolSegment, Is.EqualTo(1.4f));
+                Assert.That(loaded.patrolEndDwell, Is.EqualTo(.8f));
+                Assert.That(loaded.minTurnInterval, Is.EqualTo(1.2f));
+                Assert.That(loaded.stationaryPatrolRangeThreshold, Is.EqualTo(.07f));
+                Assert.That(loaded.flyerCastSkin, Is.EqualTo(.03f));
+                Assert.That(loaded.flyerReturnBlockedTimeout, Is.EqualTo(.9f));
                 Assert.That(loaded.groundLayers.value, Is.EqualTo(LayerMask.GetMask("Ground")));
                 Assert.That(loaded.loseTargetRadius, Is.EqualTo(12f));
                 Assert.That(loaded.reengageCooldown, Is.EqualTo(.9f));
@@ -75,6 +85,25 @@ namespace Game.Tests
 #else
             Assert.Ignore("Asset round-trip testi Editor gerektirir.");
 #endif
+        }
+
+        [Test]
+        public void PatrolAndFlyerBehaviorTuningIsClampedByOnValidate()
+        {
+            EnemyDefinition definition = ScriptableObject.CreateInstance<EnemyDefinition>();
+            var validate = typeof(EnemyDefinition).GetMethod("OnValidate", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            definition.patrolEndDwell = -1f;
+            definition.minTurnInterval = 0f;
+            definition.stationaryPatrolRangeThreshold = -1f;
+            definition.flyerCastSkin = -1f;
+            definition.flyerReturnBlockedTimeout = -1f;
+            validate.Invoke(definition, null);
+            Assert.That(definition.patrolEndDwell, Is.Zero);
+            Assert.That(definition.minTurnInterval, Is.EqualTo(.01f));
+            Assert.That(definition.stationaryPatrolRangeThreshold, Is.Zero);
+            Assert.That(definition.flyerCastSkin, Is.Zero);
+            Assert.That(definition.flyerReturnBlockedTimeout, Is.Zero);
+            Object.DestroyImmediate(definition);
         }
     }
 }

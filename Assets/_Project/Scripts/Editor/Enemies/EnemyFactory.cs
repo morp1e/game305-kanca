@@ -101,6 +101,11 @@ namespace Game.Editor.Enemies
                 definition.turnPause = .35f;
             }
             definition.minPatrolSegment = 1f;
+            definition.patrolEndDwell = .6f;
+            definition.minTurnInterval = 1f;
+            definition.stationaryPatrolRangeThreshold = .05f;
+            definition.flyerCastSkin = .02f;
+            definition.flyerReturnBlockedTimeout = .75f;
             definition.patrolProbeStep = .2f;
             definition.patrolArrivalEpsilon = .06f;
                 definition.patrolGroundProbeDistance = .5f;
