@@ -28,8 +28,6 @@ namespace Game.CameraRig
 
         static readonly Vector2 XSeed = new Vector2(13.17f, 71.31f);
         static readonly Vector2 YSeed = new Vector2(47.73f, 19.91f);
-        static readonly Vector2 AngleSeed = new Vector2(83.29f, 37.61f);
-
         Vector2 kickDirection;
         float kickStartedAt;
         float kickDuration;
@@ -92,8 +90,6 @@ namespace Game.CameraRig
                 offset = new Vector2(SnapMath.Snap(offset.x, 1f / 16f), SnapMath.Snap(offset.y, 1f / 16f));
 
             state.PositionCorrection += new Vector3(offset.x, offset.y, 0f);
-            float angle = Noise(now * frequency, AngleSeed) * TraumaMath.ShakeAmount(Trauma, tuning.ShakeExponent) * tuning.MaxShakeAngle * shakeScale;
-            state.OrientationCorrection *= Quaternion.AngleAxis(angle, Vector3.forward);
             if (tuning.SnapShakeToPixels && tuning.PixelsPerUnit > 0)
             {
                 Vector3 finalPosition = state.GetFinalPosition();

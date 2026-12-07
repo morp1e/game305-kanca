@@ -182,7 +182,8 @@ namespace Game.Editor.Level
             var player = rig.transform.Find("Player").gameObject;
             var respawn = player.GetComponent<RespawnController>();
             SharedSandboxSetup.Set(respawn, ("killHeight", float.IsNaN(map.KillHeight) ? -6f : map.KillHeight));
-            var camera = SharedSandboxSetup.CreateCamera(player.transform, SharedSandboxSetup.GetCameraTuning(), SharedSandboxSetup.GetTraumaEvent());
+            var cameraTuning = SharedSandboxSetup.GetCameraTuning();
+            var camera = SharedSandboxSetup.CreateCamera(player.transform, cameraTuning, SharedSandboxSetup.GetTraumaEvent(), cameraTuning.HorizontalDeadZone);
             SharedSandboxSetup.Set(player.GetComponent<GrappleHook>(), ("aimCamera", camera));
             SharedSandboxSetup.Set(player.GetComponent<SwordAttack>(), ("aimCamera", camera));
             SharedSandboxSetup.Set(player.GetComponent<PlayerArmRig>(), ("aimCamera", camera));

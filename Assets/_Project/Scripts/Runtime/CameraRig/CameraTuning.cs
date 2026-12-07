@@ -39,6 +39,8 @@ namespace Game.CameraRig
         [SerializeField, Min(0f)] float hookLookAheadDistance = 0.5f;
         [Tooltip("Boss arena kamerasına geçiş süresi, saniye.")]
         [SerializeField, Min(0f)] float arenaBlendDuration = 0.65f;
+        [Tooltip("Yatay kamera ölü bölgesinin ekran genişliğine oranı.")]
+        [SerializeField, Range(0f, 1f)] float horizontalDeadZone = 0.15f;
         [Tooltip("Takip merkezi ve sarsıntı için piksel başına unit.")]
         [SerializeField, Min(1)] int pixelsPerUnit = 16;
 
@@ -58,6 +60,7 @@ namespace Game.CameraRig
         public float FallLookFullSpeed => fallLookFullSpeed;
         public float HookLookAheadDistance => hookLookAheadDistance;
         public float ArenaBlendDuration => arenaBlendDuration;
+        public float HorizontalDeadZone => horizontalDeadZone;
         public int PixelsPerUnit => pixelsPerUnit;
     }
 }

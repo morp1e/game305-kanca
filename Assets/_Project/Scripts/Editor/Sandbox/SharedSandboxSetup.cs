@@ -45,7 +45,7 @@ namespace Game.Editor.Sandbox
             return instance;
         }
 
-        internal static Camera CreateCamera(Transform player, CameraTuning tuning, FloatEvent trauma)
+        internal static Camera CreateCamera(Transform player, CameraTuning tuning, FloatEvent trauma, float horizontalDeadZone = .08f)
         {
             var cameraObject = new GameObject("Main Camera") { tag = "MainCamera" };
             var camera = cameraObject.AddComponent<Camera>(); camera.orthographic = true; camera.orthographicSize = 8.4375f; camera.backgroundColor = new Color(.035f, .04f, .08f); camera.clearFlags = CameraClearFlags.SolidColor;
@@ -54,7 +54,7 @@ namespace Game.Editor.Sandbox
             cameraObject.AddComponent<CinemachineBrain>();
             var cmObject = new GameObject("CM_Follow"); var cm = cmObject.AddComponent<CinemachineCamera>(); cm.Follow = player; cm.Lens.OrthographicSize = 8.4375f;
             var composer = cmObject.AddComponent<CinemachinePositionComposer>(); composer.Damping = new Vector3(.25f, .25f, 0);
-            composer.Composition.DeadZone = new ScreenComposerSettings.DeadZoneSettings { Enabled = true, Size = new Vector2(.08f, .08f) };
+            composer.Composition.DeadZone = new ScreenComposerSettings.DeadZoneSettings { Enabled = true, Size = new Vector2(horizontalDeadZone, .08f) };
             cmObject.AddComponent<CinemachinePixelPerfect>();
             var shake = cmObject.AddComponent<CameraShake>();
             Set(shake, ("tuning", tuning), ("traumaEvent", trauma), ("kickEvent", AssetDatabase.LoadAssetAtPath<Vector2Event>(EventDir + "/Event_CameraKick.asset")));

@@ -97,6 +97,11 @@ namespace Game.VFX.PlayerAura
                     float expand = 1f + (2f * tuning.outlinePixels / minDimension);
                     auraRenderer.transform.localScale = Vector3.one * expand;
                 }
+                if (lastSprite != null && auraMaterial != null && lastSprite.texture != null)
+                {
+                    Texture texture = lastSprite.texture;
+                    auraMaterial.SetVector("_AuraTexelSize", new Vector4(1f / texture.width, 1f / texture.height, 0f, 0f));
+                }
             }
             auraRenderer.flipX = source.flipX;
             auraRenderer.flipY = source.flipY;
