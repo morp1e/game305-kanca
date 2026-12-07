@@ -835,7 +835,7 @@ GameObject:
   - component: {fileID: 4631603362899206320}
   - component: {fileID: 5593091056246554148}
   - component: {fileID: 6149731131186350298}
-  - component: {fileID: 5069287178790462623}
+  - component: {fileID: 8377752445959064674}
   m_Layer: 0
   m_Name: BossArena_ShieldedHeavy
   m_TagString: Untagged
@@ -921,7 +921,7 @@ MonoBehaviour:
   - {fileID: 3439741406392047084}
   - {fileID: 4125427432822310872}
   arenaCamera: {fileID: 9162775475476687388}
---- !u!114 &5069287178790462623
+--- !u!114 &8377752445959064674
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
