@@ -12,10 +12,10 @@ namespace Game.Editor.Level
         const string ThemeDirectory = "Assets/_Project/Data/Levels/Themes/";
         const string TileDirectory = ThemeDirectory + "Tiles/";
 
-        [MenuItem("Tools/Kanca/Tema Karolarini Kur", true)]
+        [MenuItem("Tools/Necrosword/Content/Tema Karolarini Kur", true)]
         static bool CanBuildSelected() => Selection.activeObject is TextAsset;
 
-        [MenuItem("Tools/Kanca/Tema Karolarini Kur")]
+        [MenuItem("Tools/Necrosword/Content/Tema Karolarini Kur")]
         static void BuildSelected()
         {
             string path = AssetDatabase.GetAssetPath(Selection.activeObject);

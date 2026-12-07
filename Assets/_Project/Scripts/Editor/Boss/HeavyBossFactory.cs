@@ -17,15 +17,15 @@ namespace Game.Editor.Boss
     {
         const string Data = "Assets/_Project/Data/Bosses";
         const string Prefabs = "Assets/_Project/Prefabs/Bosses";
-        const string Art = "Assets/_Project/Art/Placeholder/BossKalkanliAgir";
-        const string VisualSheet = "Assets/_Project/Art/Bosses/KalkanliAgir/kalkanli-agir-sheet.png";
-        const string VisualSet = "Assets/_Project/Data/Visual/KalkanliAgir.asset";
-        const string BossPath = Prefabs + "/KalkanliAgir.prefab";
-        const string ArenaPath = Prefabs + "/BossArena_KalkanliAgir.prefab";
+        const string Art = "Assets/_Project/Art/Placeholder/ShieldedHeavy";
+        const string VisualSheet = "Assets/_Project/Art/Bosses/ShieldedHeavy/ShieldedHeavySheet.png";
+        const string VisualSet = "Assets/_Project/Data/Visual/ShieldedHeavy.asset";
+        const string BossPath = Prefabs + "/ShieldedHeavy.prefab";
+        const string ArenaPath = Prefabs + "/BossArena_ShieldedHeavy.prefab";
         const string MainArenaPath = Prefabs + "/BossArena.prefab";
         const string WardenArenaPath = Prefabs + "/BossArena_ChainedWarden.prefab";
 
-        [MenuItem("Tools/Kanca/Kalkanli Agir'i Kur")]
+        [MenuItem("Tools/Necrosword/Content/Shielded Heavy'i Kur")]
         public static void BuildAll()
         {
             Directory.CreateDirectory(Data);
@@ -46,15 +46,15 @@ namespace Game.Editor.Boss
             ConfigureProjectile(slamOne, 8f);
             ConfigureProjectile(slamTwo, 10f);
 
-            BossPhase phaseOne = GetOrCreate<BossPhase>(Data + "/BossPhase_KalkanliAgir_I.asset");
+            BossPhase phaseOne = GetOrCreate<BossPhase>(Data + "/BossPhase_ShieldedHeavy_I.asset");
             ConfigurePhase(phaseOne, 12f, 1.2f, .65f, 1.5f, 2f, new[] { Entry(bash, 2f), Entry(slamOne, 2f) });
-            BossPhase phaseTwo = GetOrCreate<BossPhase>(Data + "/BossPhase_KalkanliAgir_II.asset");
+            BossPhase phaseTwo = GetOrCreate<BossPhase>(Data + "/BossPhase_ShieldedHeavy_II.asset");
             ConfigurePhase(phaseTwo, 0f, 1.2f, .65f, 1.8f, 2.4f, new[] { Entry(bash, 2f), Entry(slamTwo, 2f), Entry(charge, 2f) });
-            BossDefinition definition = GetOrCreate<BossDefinition>(Data + "/BossDefinition_KalkanliAgir.asset");
+            BossDefinition definition = GetOrCreate<BossDefinition>(Data + "/BossDefinition_ShieldedHeavy.asset");
             ConfigureDefinition(definition, phaseOne, phaseTwo);
 
             GameObject warden = AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs + "/ChainedWarden.prefab");
-            if (warden == null) { Debug.LogError("Önce Tools/Kanca/Boss'u Kur çalıştırılmalı."); return; }
+            if (warden == null) { Debug.LogError("Önce Tools/Necrosword/Content/Boss'u Kur çalıştırılmalı."); return; }
             GameObject bossPrefab = BuildBoss(warden, definition, visualSet);
             BuildArena(bossPrefab, definition);
             AssetDatabase.SaveAssets();
@@ -65,9 +65,9 @@ namespace Game.Editor.Boss
         {
             var sprites = new[]
             {
-                new { Path = Art + "/kalkanli-agir-placeholder.png", Pivot = new Vector2(.5f, 0f) },
-                new { Path = Art + "/kalkan-placeholder.png", Pivot = new Vector2(.5f, .5f) },
-                new { Path = Art + "/dalga-placeholder.png", Pivot = new Vector2(.5f, .5f) }
+                new { Path = Art + "/ShieldedHeavy.png", Pivot = new Vector2(.5f, 0f) },
+                new { Path = Art + "/Shield.png", Pivot = new Vector2(.5f, .5f) },
+                new { Path = Art + "/Shockwave.png", Pivot = new Vector2(.5f, .5f) }
             };
             foreach (var sprite in sprites)
             {
@@ -198,14 +198,14 @@ namespace Game.Editor.Boss
 
         static GameObject ProjectilePrefab()
         {
-            const string path = Prefabs + "/Shockwave_KalkanliAgir.prefab";
+            const string path = Prefabs + "/Shockwave_ShieldedHeavy.prefab";
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
             if (prefab != null) return prefab;
-            var root = new GameObject("Shockwave_KalkanliAgir") { layer = LayerMask.NameToLayer("Enemy") };
+            var root = new GameObject("Shockwave_ShieldedHeavy") { layer = LayerMask.NameToLayer("Enemy") };
             var body = root.AddComponent<Rigidbody2D>(); body.bodyType = RigidbodyType2D.Kinematic;
             var collider = root.AddComponent<BoxCollider2D>(); collider.size = new Vector2(1.1f, .8f);
             var renderer = root.AddComponent<SpriteRenderer>();
-            renderer.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(Art + "/dalga-placeholder.png");
+            renderer.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(Art + "/Shockwave.png");
             renderer.color = new Color(.55f, .24f, .13f, 1f);
             renderer.drawMode = SpriteDrawMode.Sliced; renderer.size = collider.size;
             root.AddComponent<BossProjectile>();
@@ -243,7 +243,7 @@ namespace Game.Editor.Boss
             GameObject root = PrefabUtility.LoadPrefabContents(AssetDatabase.GetAssetPath(source));
             try
             {
-                root.name = "KalkanliAgir";
+                root.name = "ShieldedHeavy";
                 var brain = root.GetComponent<BossBrain>();
                 Assign(brain, "definition", definition);
                 var collider = root.GetComponent<BoxCollider2D>(); collider.size = definition.bodySize;
@@ -255,7 +255,7 @@ namespace Game.Editor.Boss
                 var visualPlayer = visualTransform.GetComponent<SpriteAnimPlayer>();
                 if (visualPlayer == null) visualSet = null;
                 Assign(visualPlayer, "set", visualSet);
-                visual.sprite = visualSet != null ? null : AssetDatabase.LoadAssetAtPath<Sprite>(Art + "/kalkanli-agir-placeholder.png");
+                visual.sprite = visualSet != null ? null : AssetDatabase.LoadAssetAtPath<Sprite>(Art + "/ShieldedHeavy.png");
                 visual.color = Color.white;
                 visual.drawMode = SpriteDrawMode.Simple; visual.size = Vector2.zero;
                 var shieldTransform = root.transform.Find("Shield");
@@ -263,7 +263,7 @@ namespace Game.Editor.Boss
                 var shieldRenderer = shieldTransform.GetComponent<SpriteRenderer>();
                 shieldRenderer.sprite = visualSet != null
                     ? null
-                    : AssetDatabase.LoadAssetAtPath<Sprite>(Art + "/kalkan-placeholder.png");
+                    : AssetDatabase.LoadAssetAtPath<Sprite>(Art + "/Shield.png");
                 shieldRenderer.color = Color.white; shieldRenderer.drawMode = SpriteDrawMode.Simple;
                 var shieldBody = shieldTransform.GetComponent<Rigidbody2D>();
                 Assign(shield, "socketOffset", new Vector2(1.2f, .15f));

@@ -16,7 +16,7 @@ namespace Game.Editor.Player
         const float CelesteScale = 5f / 3f;
         const float SelectedScale = 11f / 9f;
 
-        [MenuItem("Tools/Kanca/Hareket Profillerini Kur")]
+        [MenuItem("Tools/Necrosword/Tuning/Hareket Profillerini Kur")]
         public static void Build()
         {
             if (!AssetDatabase.IsValidFolder(ProfileFolder))

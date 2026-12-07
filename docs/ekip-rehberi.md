@@ -60,10 +60,10 @@ Unity'de en çok iş, iki kişinin aynı sahneyi aynı anda değiştirmesiyle ka
 |---|---|
 | `Title`, `End` | Özenç (koddan üretilir: `UiFactory`) |
 | `Levels/Level_01` | Özenç (koddan üretilir: `Level_01.txt` haritası; elle düzenleme yeniden kurulumda kaybolur) |
-| `Sandbox/Sandbox_Ozenc` | Özenç |
+| `Sandbox/Sandbox_Playground` | Özenç |
 | `Sandbox/Sandbox_Efe` | Efe |
 
-`Sandbox_Ozenc` sahnesi elle Tile Palette ile düzenlenen kişisel test bölümüdür; `Sandbox_Hook` otomatik üretilir.
+`Sandbox_Playground` sahnesi elle Tile Palette ile düzenlenen kişisel test bölümüdür; `Sandbox_Hook` otomatik üretilir.
 
 Sahibi olmadığın bir sahneyi değiştireceksen önce sahibine yaz. Denemeleri kendi Sandbox sahnende yap. Prefab ve ayar dosyalarını (SO) değiştirmek serbesttir, ama aynı prefab üzerinde aynı anda iki kişi çalışmıyorsa.
 

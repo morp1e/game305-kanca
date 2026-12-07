@@ -22,11 +22,11 @@ namespace Game.Editor.Sandbox
         const string Root = "Assets/ThirdParty/Kenney_PixelPlatformer";
         const string TilesDir = Root + "/Tiles";
         const string PalettePath = Root + "/Palette_Kenney.prefab";
-        const string ScenePath = "Assets/_Project/Scenes/Sandbox/Sandbox_Ozenc.unity";
+        const string ScenePath = "Assets/_Project/Scenes/Sandbox/Sandbox_Playground.unity";
         const string PrefabDir = "Assets/_Project/Prefabs";
         const int TilePixels = 18;
 
-        [MenuItem("Tools/Kanca/Ozenc Sandbox Kur")]
+        [MenuItem("Tools/Necrosword/Content/Ozenc Sandbox Kur")]
         public static void Setup()
         {
             EnsureSheetImported(Root + "/tilemap_packed.png", "tilemap_packed", 18, 20, 9);
@@ -37,14 +37,14 @@ namespace Game.Editor.Sandbox
             var palette = EnsurePalette(opaque);
             if (File.Exists(ScenePath))
             {
-                Debug.Log("[OzencSandboxSetup] Sandbox_Ozenc mevcut. Sahne korunarak kurulum durduruldu.");
+                Debug.Log("[OzencSandboxSetup] Sandbox_Playground mevcut. Sahne korunarak kurulum durduruldu.");
                 return;
             }
 
             CreateScene();
             SharedSandboxSetup.EnsureBuildScene(ScenePath);
             AssetDatabase.SaveAssets();
-            Debug.Log("[OzencSandboxSetup] Sandbox_Ozenc oluşturuldu. Tile Palette: " + palette);
+            Debug.Log("[OzencSandboxSetup] Sandbox_Playground oluşturuldu. Tile Palette: " + palette);
         }
 
         public static Rect[] GetGridRects(int width, int height, int cellSize)
@@ -213,7 +213,7 @@ namespace Game.Editor.Sandbox
             if (collider)
             {
                 // Karo başına kutu, SandboxBuilder ile aynı. CompositeCollider2D (Merge) Unity 6.3'te burada da
-                // sıfır şekil üretti (Sandbox_Ozenc, 2026-10-23); oyuncu zeminden düşüyordu.
+                // sıfır şekil üretti (Sandbox_Playground, 2026-10-23); oyuncu zeminden düşüyordu.
                 go.AddComponent<TilemapCollider2D>();
             }
             if (noHook) go.AddComponent<NonHookable>();

@@ -6,7 +6,7 @@ namespace Game.Editor.Physics
     /// <summary>Kancanın 2D etkileşim çiftlerini Unity fizik matrisi üzerinden kurar.</summary>
     public static class PhysicsLayerSetup
     {
-        [MenuItem("Tools/Kanca/Fizik Katmanlarini Duzelt")]
+        [MenuItem("Tools/Necrosword/Setup/Fizik Katmanlarini Duzelt")]
         public static void ConfigurePlayerTriggerCollision()
         {
             int ignoreRaycast = LayerMask.NameToLayer("Ignore Raycast");

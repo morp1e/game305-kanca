@@ -8,7 +8,7 @@ namespace Game.Editor.Audio
 {
     public static class AudioSceneBridgeFactory
     {
-        [MenuItem("Tools/Kanca/Acik Sahneye Ses Koprulerini Ekle")]
+        [MenuItem("Tools/Necrosword/Content/Acik Sahneye Ses Koprulerini Ekle")]
         public static void AttachToOpenScene()
         {
             Scene scene = SceneManager.GetActiveScene();

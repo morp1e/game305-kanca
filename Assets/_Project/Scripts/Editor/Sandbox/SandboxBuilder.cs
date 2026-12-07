@@ -52,7 +52,7 @@ namespace Game.Editor.Sandbox
             new Block("Wall_End", 79, 2, 1, 10)
         };
 
-        [MenuItem("Tools/Kanca/Gri Kutu Sahnesini Kur")]
+        [MenuItem("Tools/Necrosword/Content/Gri Kutu Sahnesini Kur")]
         public static void Build()
         {
             // Yeni sahne açılışı mevcut sahneyi kapatır; kaydedilmemiş iş varsa önce sor.

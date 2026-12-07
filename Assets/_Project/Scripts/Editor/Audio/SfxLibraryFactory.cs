@@ -10,7 +10,7 @@ namespace Game.Editor.Audio
         const string Root = "Assets/_Project/Audio/SFX";
         const string LibraryPath = "Assets/_Project/Resources/Audio/SfxLibrary.asset";
 
-        [MenuItem("Tools/Kanca/Ses Kutuphanesini Kur")]
+        [MenuItem("Tools/Necrosword/Content/Ses Kutuphanesini Kur")]
         public static void Build()
         {
             if (!AssetDatabase.IsValidFolder("Assets/_Project/Resources")) AssetDatabase.CreateFolder("Assets/_Project", "Resources");

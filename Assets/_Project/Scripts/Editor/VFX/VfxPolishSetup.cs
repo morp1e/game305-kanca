@@ -9,7 +9,7 @@ namespace Game.Editor.VFX
     /// <summary>Applies presentation tuning through Unity's serialized asset and prefab APIs.</summary>
     public static class VfxPolishSetup
     {
-        [MenuItem("Tools/Kanca/VFX Sunum Ayarlarini Uygula")]
+        [MenuItem("Tools/Necrosword/Content/VFX Sunum Ayarlarini Uygula")]
         public static void Apply()
         {
             ConfigureFeelTuning();

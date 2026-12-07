@@ -18,7 +18,7 @@ namespace Game.Editor
         const string PaintedDir = Root + "/Art/Painted";
         const string TilesDir = Root + "/Art/Tiles";
 
-        [MenuItem("Tools/Kanca/Projeyi Kur")]
+        [MenuItem("Tools/Necrosword/Setup/Projeyi Kur")]
         public static void Run()
         {
             PlayerSettings.companyName = "Morp1e";

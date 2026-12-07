@@ -13,7 +13,7 @@ namespace Game.Editor.Inspector
         Vector2 listScroll;
         Vector2 inspectorScroll;
 
-        [MenuItem("Kanca/Ayar Paneli")]
+        [MenuItem("Tools/Necrosword/Tuning/Panel")]
         static void Open() => GetWindow<TuningPanelWindow>("Ayar Paneli");
 
         void OnEnable() => Refresh();

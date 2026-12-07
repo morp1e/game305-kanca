@@ -18,7 +18,7 @@ namespace Game.Editor.Tests.Smoke
         const string EndPath = "Assets/_Project/Scenes/Menus/End.unity";
         const string CatalogPath = "Assets/_Project/Data/Flow/SceneCatalog.asset";
 
-        [MenuItem("Tools/Kanca/QA/Duman Testi Girdilerini Denetle")]
+        [MenuItem("Tools/Necrosword/QA/Duman Testi Girdilerini Denetle")]
         public static void BuildAll()
         {
             ValidateInputs();

@@ -14,7 +14,7 @@ namespace Game.Editor.Story
         const string LinesPath = "Assets/_Project/Data/Dialogue/SwordLines.asset";
         const string SubtitleFontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/Jersey 10 Bitmap.asset";
 
-        [MenuItem("Tools/Kanca/Anlati Verisini Kur")]
+        [MenuItem("Tools/Necrosword/Content/Anlati Verisini Kur")]
         public static void BuildStoryData()
         {
             EnsureFolder("Assets/_Project/Resources", "Story");

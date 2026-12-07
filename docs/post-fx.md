@@ -1,6 +1,6 @@
 # Post FX ve renk
 
-`Tools/Kanca/Post FX Profilini Kur` menüsü `Assets/_Project/Data/Rendering/Resources` altında tuning asset'i ve URP `VolumeProfile` üretir. `PostFxRuntimeInstaller`, sahne açılınca `MainCamera` nesnesine global `Volume` ekler ve bu profile bağlar. Böylece mevcut kamera üreten fabrikalar ve sahneler değişmeden kalır.
+`Tools/Necrosword/Content/Post FX Profilini Kur` menüsü `Assets/_Project/Data/Rendering/Resources` altında tuning asset'i ve URP `VolumeProfile` üretir. `PostFxRuntimeInstaller`, sahne açılınca `MainCamera` nesnesine global `Volume` ekler ve bu profile bağlar. Böylece mevcut kamera üreten fabrikalar ve sahneler değişmeden kalır.
 
 ## Görsel ayarlar
 

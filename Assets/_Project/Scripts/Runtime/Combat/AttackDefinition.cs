@@ -5,7 +5,7 @@ namespace Game.Combat
 {
     public enum AttackDirection { Side, Up, Down }
 
-    [CreateAssetMenu(menuName = "Kanca/Combat/Attack Definition", fileName = "AttackDefinition")]
+    [CreateAssetMenu(menuName = "Tools/Necrosword/Content/Combat/Attack Definition", fileName = "AttackDefinition")]
     public sealed class AttackDefinition : ScriptableObject
     {
         [Header("Art and timing")]

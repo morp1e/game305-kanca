@@ -70,7 +70,7 @@ Unity'de `Level_01.txt` seçiliyken **Tools > Kanca > Bolumu Haritadan Kur** men
 
 ## Elle test bölümü
 
-`Tools/Kanca/Ozenc Sandbox Kur` menüsü `Sandbox_Ozenc` kişisel sahnesini ve Kenney Tile Palette'ini kurar. Sahneyi açın, ardından **Window > 2D > Tile Palette** penceresini açın ve `Palette_Kenney` paletini seçin. Palette'te `Ground`, `NonHookable` veya `Decor` Tilemap'i aktif hedef olarak seçip boyayın. `NonHookable` katmanına boyanan karolar kancayı geri döndürür. Kenney karoları geçici CC0 yer tutuculardır: 18 px hücrelidir, son oyunda kendi 16 px çizimlerimizle değiştirilecektir.
+`Tools/Necrosword/Content/Ozenc Sandbox Kur` menüsü `Sandbox_Playground` kişisel sahnesini ve Kenney Tile Palette'ini kurar. Sahneyi açın, ardından **Window > 2D > Tile Palette** penceresini açın ve `Palette_Kenney` paletini seçin. Palette'te `Ground`, `NonHookable` veya `Decor` Tilemap'i aktif hedef olarak seçip boyayın. `NonHookable` katmanına boyanan karolar kancayı geri döndürür. Kenney karoları geçici CC0 yer tutuculardır: 18 px hücrelidir, son oyunda kendi 16 px çizimlerimizle değiştirilecektir.
 
 
 Düşman lejantı: `Walker` kenarda dönen yakın dövüş devriyesidir; telegraph sırasında kancayla kesilebilir. `Flyer` havada süzülür ve oyuncunun konumuna dalar. `Spitter` görüş hattında mermi atar; mermisi kılıçla sektirilebilir. `Brute` ağırdır, önündeki kalkan kılıcı engeller ve arkadan ya da toparlanırken vurulabilir.

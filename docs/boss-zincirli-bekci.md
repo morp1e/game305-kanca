@@ -77,7 +77,7 @@ Kesenler: Staggered → ShieldRewind → Idle;  PhaseTransition → Idle;  Dead
 - Mantık kodda (`BossBrain`, enum + switch), süreler SO'da (`BossDefinition`, `BossPhase`, `BossAttack`). Görsel yalnız duruma tepki verir; animasyon klibinin uzunluğu mantığı belirlemez.
 - Kalkan kendi Kinematic Rigidbody2D'si olan hafif `HookPullable`'dır. Kanca takılınca (`Hooked`) yuvayı izlemeyi bırakır; kanca bırakınca (`Released`) söküldü sayılır ve yere düşer.
 - Şok dalgası ve moloz her fizik adımında kendi kutusunu Ground ve Player'a karşı sorgular; Kinematic gövde ile statik zemin arasında trigger olayı üretilmediği için olaya güvenilmez.
-- Kurulum: `Tools/Kanca/Boss'u Kur` (`Game.Editor.Boss.BossFactory.BuildAll`) ya da hepsi birden `Tools/Kanca/Tum Icerigi Kur`.
+- Kurulum: `Tools/Necrosword/Content/Boss'u Kur` (`Game.Editor.Boss.BossFactory.BuildAll`) ya da hepsi birden `Tools/Necrosword/Content/Build All Content`.
 
 ## Üretim planı
 

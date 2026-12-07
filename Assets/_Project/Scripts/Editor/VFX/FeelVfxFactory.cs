@@ -11,7 +11,7 @@ namespace Game.Editor.VFX
         const string DustPath = "Assets/_Project/Art/VFX/pixel-dust.png";
         const string DeathPath = "Assets/_Project/Art/VFX/pixel-shard.png";
 
-        [MenuItem("Tools/Kanca/VFX Ayarini Kur")]
+        [MenuItem("Tools/Necrosword/Content/VFX Ayarini Kur")]
         public static void CreateTuning()
         {
             FeelVfxTuning tuning = AssetDatabase.LoadAssetAtPath<FeelVfxTuning>(TuningPath);
@@ -41,7 +41,7 @@ namespace Game.Editor.VFX
             importer.SaveAndReimport();
         }
 
-        [MenuItem("Tools/Kanca/Secili Nesneye Oyuncu VFX Ekle")]
+        [MenuItem("Tools/Necrosword/Content/Secili Nesneye Oyuncu VFX Ekle")]
         public static void AddPlayerVfx()
         {
             if (Selection.activeGameObject == null) return;
@@ -49,7 +49,7 @@ namespace Game.Editor.VFX
             AddAndAssign<PlayerFeelVfx>(Selection.activeGameObject);
         }
 
-        [MenuItem("Tools/Kanca/Secili Nesneye Dusman Olum VFX Ekle")]
+        [MenuItem("Tools/Necrosword/Content/Secili Nesneye Dusman Olum VFX Ekle")]
         public static void AddEnemyVfx()
         {
             if (Selection.activeGameObject == null) return;

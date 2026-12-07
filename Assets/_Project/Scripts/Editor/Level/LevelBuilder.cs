@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
+using Game.Boss;
 using Game.CameraRig;
 using Game.Combat;
 using Game.Core;
@@ -14,6 +16,7 @@ using Unity.Cinemachine;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 using UnityEngine.Tilemaps;
@@ -29,7 +32,7 @@ namespace Game.Editor.Level
 
         static partial void DressLevel(Transform root, string themeId, RectInt cells);
 
-        [MenuItem("Tools/Kanca/Bolumu Haritadan Kur")]
+        [MenuItem("Tools/Necrosword/Content/Bolumu Haritadan Kur")]
         public static void BuildSelected()
         {
             var asset = Selection.activeObject as TextAsset;
@@ -194,12 +197,68 @@ namespace Game.Editor.Level
             SpawnOptional("UI/EventSystem", entities.transform, Vector3.zero);
             if (saveScene)
             {
+                OrganizeLevelHierarchy(scene, entities, grid.gameObject);
                 EditorSceneManager.SaveScene(scene, scenePath);
                 SharedSandboxSetup.EnsureBuildScene(scenePath);
                 AssetDatabase.SaveAssets();
                 OrderBuildScenes(scenePath);
                 Debug.Log($"Bölüm kuruldu: {scenePath} ({map.Width}x{map.Height}).");
             }
+        }
+
+        static void OrganizeLevelHierarchy(Scene scene, GameObject entities, GameObject grid)
+        {
+            Transform managers = NewSceneGroup("_Managers");
+            Transform environment = NewSceneGroup("_Environment");
+            Transform gameplay = NewSceneGroup("_Gameplay");
+            Transform ui = NewSceneGroup("_UI");
+            Transform lighting = NewSceneGroup("_Lighting");
+            Transform camera = NewSceneGroup("_Camera");
+            Transform debug = NewSceneGroup("_Debug");
+            Transform player = NewSceneGroup("Player", gameplay);
+            Transform enemies = NewSceneGroup("Enemies", gameplay);
+            Transform bosses = NewSceneGroup("Bosses", gameplay);
+            Transform triggers = NewSceneGroup("Triggers", gameplay);
+            Transform checkpoints = NewSceneGroup("Checkpoints", gameplay);
+
+            grid.transform.SetParent(environment, true);
+            Transform entityRoot = entities.transform;
+            while (entityRoot.childCount > 0)
+            {
+                Transform child = entityRoot.GetChild(0);
+                Transform target = child.GetComponentInChildren<PlayerMotor>(true) != null ? player
+                    : child.GetComponentInChildren<BossBrain>(true) != null || child.GetComponentInChildren<BossArena>(true) != null ? bosses
+                    : child.GetComponentInChildren<Checkpoint>(true) != null ? checkpoints
+                    : child.GetComponentInChildren<HazardRespawnZone>(true) != null || child.GetComponentInChildren<LevelExit>(true) != null ? triggers
+                    : child.GetComponentInChildren<Canvas>(true) != null || child.GetComponentInChildren<EventSystem>(true) != null ? ui
+                    : child.name.IndexOf("Debug", StringComparison.OrdinalIgnoreCase) >= 0 ? debug
+                    : child.GetComponentsInChildren<MonoBehaviour>(true).Any(component => component != null && component.GetType().Namespace != null && component.GetType().Namespace.StartsWith("Game.Enemies", StringComparison.Ordinal)) ? enemies
+                    : environment;
+                child.SetParent(target, true);
+            }
+            UnityEngine.Object.DestroyImmediate(entities);
+
+            foreach (GameObject root in scene.GetRootGameObjects())
+            {
+                if (root.transform.parent != null || root.name.StartsWith("_", StringComparison.Ordinal)) continue;
+                Transform target = root.GetComponentInChildren<Light2D>(true) != null ? lighting
+                    : root.GetComponentInChildren<Camera>(true) != null || root.name.StartsWith("CM_", StringComparison.Ordinal) ? camera
+                    : root.GetComponentInChildren<DebugHud>(true) != null ? debug
+                    : root.GetComponentInChildren<Canvas>(true) != null || root.GetComponentInChildren<EventSystem>(true) != null ? ui
+                    : root.GetComponentInChildren<MonoBehaviour>(true) != null && root.name.IndexOf("Manager", StringComparison.OrdinalIgnoreCase) >= 0 ? managers
+                    : root.name == "LevelBounds" ? environment
+                    : root.name.IndexOf("Ambient VFX", StringComparison.OrdinalIgnoreCase) >= 0 ? environment
+                    : root.name.IndexOf("Lighting", StringComparison.OrdinalIgnoreCase) >= 0 ? lighting
+                    : environment;
+                root.transform.SetParent(target, true);
+            }
+        }
+
+        static Transform NewSceneGroup(string name, Transform parent = null)
+        {
+            var group = new GameObject(name);
+            group.transform.SetParent(parent, false);
+            return group.transform;
         }
 
         static IEnumerable<char> GetKnown(LevelLegend legend) { foreach (var entry in legend.entries) if (!string.IsNullOrEmpty(entry.character)) yield return entry.character[0]; }

@@ -12,7 +12,7 @@ namespace Game.Editor.Enemies
         const string TuningFolder = "Assets/_Project/Data/Tuning";
         const string TuningPath = TuningFolder + "/EnemyVisualFeedbackTuning.asset";
 
-        [MenuItem("Tools/Kanca/Dusman Vurus Hissi Kur")]
+        [MenuItem("Tools/Necrosword/Content/Dusman Vurus Hissi Kur")]
         public static void BuildAll()
         {
             EnemyVisualFeedbackTuning tuning = AssetDatabase.LoadAssetAtPath<EnemyVisualFeedbackTuning>(TuningPath);

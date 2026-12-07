@@ -26,14 +26,14 @@ namespace Game.Editor.Sandbox
         static readonly string[] EnemyNames = { "Walker", "Flyer", "Spitter", "Brute" };
         static readonly string[] GalleryNames = { "Player", "Walker", "Flyer", "Spitter", "Brute", "Boss" };
 
-        [MenuItem("Tools/Kanca/Dev Sandbox Kur")]
+        [MenuItem("Tools/Necrosword/Content/Dev Sandbox Kur")]
         public static void Build()
         {
             List<string> missing = FindMissingInputs();
             if (missing.Count > 0)
             {
                 Debug.LogError("[DevSandboxSetup] Gerekli prefab veya animasyon setleri bulunamadı: " +
-                    string.Join(", ", missing) + ". Önce Tools/Kanca/Tum Icerigi Kur çalıştırılmalı.");
+                    string.Join(", ", missing) + ". Önce Tools/Necrosword/Content/Build All Content çalıştırılmalı.");
                 return;
             }
 

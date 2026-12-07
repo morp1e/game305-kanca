@@ -29,7 +29,7 @@ namespace Game.Editor.Lighting
         const float PlayerRimRadius = 1.3f;
         static readonly Vector2 PlayerRimOffset = new Vector2(-0.45f, 2.0f);
 
-        [MenuItem("Tools/Kanca/Kilise Isiklarini Kur")]
+        [MenuItem("Tools/Necrosword/Content/Kilise Isiklarini Kur")]
         public static void BuildAll()
         {
             AssetDatabase.DeleteAsset("Assets/_Project/Art/VFX/Ambient/torch-light-pool.png");

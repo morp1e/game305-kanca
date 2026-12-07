@@ -1,6 +1,6 @@
 # Oyun hissi ve VFX
 
-Bu lane, hareket geri bildirimini `Game.VFX` altındaki bileşenlerle ekler. Eşikler, süreler, sayılar, hızlar, sprite ve azaltılmış efekt seçeneği `FeelVfxTuning` ScriptableObject'inde tutulur. `Tools/Kanca/VFX Ayarini Kur` ayar asset'ini oluşturur. Oyuncu ve düşman bileşenleri seçili nesneye ayrı menü komutlarıyla eklenir.
+Bu lane, hareket geri bildirimini `Game.VFX` altındaki bileşenlerle ekler. Eşikler, süreler, sayılar, hızlar, sprite ve azaltılmış efekt seçeneği `FeelVfxTuning` ScriptableObject'inde tutulur. `Tools/Necrosword/Content/VFX Ayarini Kur` ayar asset'ini oluşturur. Oyuncu ve düşman bileşenleri seçili nesneye ayrı menü komutlarıyla eklenir.
 
 ## Efektler
 

@@ -19,7 +19,7 @@ namespace Game.Editor.VFX
             "Assets/_Project/Prefabs/PlayerRig.prefab"
         };
 
-        [MenuItem("Tools/Kanca/Oyuncu Aurasini Kur")]
+        [MenuItem("Tools/Necrosword/Content/Oyuncu Aurasini Kur")]
         public static void Build()
         {
             EnsureFolder("Assets/_Project/Art/VFX/Aura");

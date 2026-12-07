@@ -26,7 +26,7 @@ Ses kaydırıcıları sırasıyla `audio.master`, `audio.music`, `audio.sfx` Pla
 
 ## Kurulum
 
-`Tools/Kanca/Arayuzu Kur` menüsü Title/End sahnelerini, oyun HUD prefab'ını (NeroSubtitleBar dahil) ve akış verisini yeniden üretir. `SwordLines.asset` subtitle ayarları fontu, ölçüleri, ekran genişliği sınırını ve zamanlamayı taşır.
+`Tools/Necrosword/Content/Arayuzu Kur` menüsü Title/End sahnelerini, oyun HUD prefab'ını (NeroSubtitleBar dahil) ve akış verisini yeniden üretir. `SwordLines.asset` subtitle ayarları fontu, ölçüleri, ekran genişliği sınırını ve zamanlamayı taşır.
 
 ## Test kapsamı
 

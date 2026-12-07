@@ -17,13 +17,13 @@ namespace Game.Editor.Build
             "Assets/_Project/Scenes/Menus/End.unity"
         };
 
-        [MenuItem("Tools/Kanca/Build/Mac Apple Silicon")]
+        [MenuItem("Tools/Necrosword/Build/Mac Apple Silicon")]
         public static void BuildMacFromMenu()
         {
             Build(BuildTarget.StandaloneOSX, DefaultOutput("mac"));
         }
 
-        [MenuItem("Tools/Kanca/Build/WebGL itch.io")]
+        [MenuItem("Tools/Necrosword/Build/WebGL itch.io")]
         public static void BuildWebGLFromMenu()
         {
             Build(BuildTarget.WebGL, DefaultOutput("webgl"));

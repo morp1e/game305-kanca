@@ -16,7 +16,7 @@ namespace Game.Editor.Enemies
             "Assets/_Project/Data/Enemies/EnemyDef_Spitter.asset"
         };
 
-        [MenuItem("Tools/Kanca/Dusman AI Cilasi")]
+        [MenuItem("Tools/Necrosword/Content/Dusman AI Cilasi")]
         public static void BuildAll()
         {
             for (int i = 0; i < NormalDefinitionPaths.Length; i++)

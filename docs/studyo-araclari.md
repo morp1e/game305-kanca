@@ -39,7 +39,7 @@ Eylemsiz çekimler statik yerleşim ve görünürlük kontrolü içindir. `actio
 
 ## Sandbox_QA
 
-`Tools/QA/Sandbox QA Kur` menüsü `Sandbox_QA` sahnesini editör koduyla üretir. Oyuncu merkezde, düşmanlar ve Kalkanlı Ağır aynı zeminde; taş, demir, ahşap, Heavy ve Light hedefleri; iki manken; kırılabilir duvar; çöken blok; kilise karo örnekleri ve üç arka plan katmanı birlikte yer alır. Üretim mevcut prefab, tema karosu ve arka plan dosyalarını kullanır, yeni prefab veya ScriptableObject yazmaz.
+`Tools/Necrosword/QA/Sandbox QA Kur` menüsü `Sandbox_QA` sahnesini editör koduyla üretir. Oyuncu merkezde, düşmanlar ve Kalkanlı Ağır aynı zeminde; taş, demir, ahşap, Heavy ve Light hedefleri; iki manken; kırılabilir duvar; çöken blok; kilise karo örnekleri ve üç arka plan katmanı birlikte yer alır. Üretim mevcut prefab, tema karosu ve arka plan dosyalarını kullanır, yeni prefab veya ScriptableObject yazmaz.
 
 Varsayılan çekim listesi `Level_01` başlangıç, nef, kripta, kule üst geçidi, Kalkanlı Ağır'ın görünür olduğu boss alanı, Brute karşılaşması, `Sandbox_Dev` genel görünümü, `Sandbox_QA` genel görünümü, dört yakın plan ve altı kılıç saldırı kanıtı içerir.
 

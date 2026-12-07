@@ -35,7 +35,7 @@ namespace Game.Editor.UI
         const string HookCursorSprite = "Assets/_Project/Art/UI/Menu/hook-cursor.png";
         const string PanelSprite = "Assets/_Project/Art/UI/Menu/stone-tablet.png";
 
-        [MenuItem("Tools/Kanca/Arayuzu Kur")]
+        [MenuItem("Tools/Necrosword/Content/Arayuzu Kur")]
         public static void BuildAll()
         {
             foreach (var folder in new[] { EventDir, FlowDir, UiPrefabDir, ResourcesFlowDir, SceneDir, MenuSceneDir }) EnsureFolder(folder);
@@ -304,6 +304,7 @@ namespace Game.Editor.UI
                 ("settingsButton", settingsButton.button), ("settingsMenu", settings),
                 ("quitButton", quit.button), ("quitLabel", quit.label));
             NormalizeCanvasToVirtualPixels(canvas);
+            OrganizeMenuScene(scene);
             EditorSceneManager.SaveScene(scene, MenuSceneDir + "/Title.unity");
         }
 
@@ -470,7 +471,33 @@ namespace Game.Editor.UI
             var end = canvas.gameObject.AddComponent<EndScreen>();
             Set(end, ("headingLabel", heading), ("summaryLabel", summary), ("titleButton", back.button), ("buttonLabel", back.label));
             NormalizeCanvasToVirtualPixels(canvas);
+            OrganizeMenuScene(scene);
             EditorSceneManager.SaveScene(scene, MenuSceneDir + "/End.unity");
+        }
+
+        static void OrganizeMenuScene(UnityEngine.SceneManagement.Scene scene)
+        {
+            Transform managers = NewSceneGroup("_Managers");
+            NewSceneGroup("_Environment");
+            NewSceneGroup("_Gameplay");
+            Transform ui = NewSceneGroup("_UI");
+            NewSceneGroup("_Lighting");
+            Transform cameraGroup = NewSceneGroup("_Camera");
+            NewSceneGroup("_Debug");
+            foreach (GameObject root in scene.GetRootGameObjects())
+            {
+                if (root.transform.parent != null || root.name.StartsWith("_", System.StringComparison.Ordinal)) continue;
+                Transform target = root.GetComponentInChildren<Camera>(true) != null ? cameraGroup
+                    : root.GetComponentInChildren<Canvas>(true) != null || root.GetComponentInChildren<EventSystem>(true) != null ? ui
+                    : managers;
+                root.transform.SetParent(target, true);
+            }
+        }
+
+        static Transform NewSceneGroup(string name)
+        {
+            var group = new GameObject(name);
+            return group.transform;
         }
 
         static UnityEngine.SceneManagement.Scene NewMenuScene(out RectTransform canvas)

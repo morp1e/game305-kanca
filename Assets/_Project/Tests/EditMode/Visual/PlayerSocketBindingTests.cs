@@ -21,7 +21,7 @@ namespace Game.Tests.Visual
         [TearDown]
         public void RestoreV2PrefabBindingsAfterLegacySocketTest()
         {
-            JohnV2VisualSetFactory.AssignExisting();
+            JohnVisualSetFactory.AssignExisting();
             AssetDatabase.SaveAssets();
         }
 

@@ -12,7 +12,7 @@ namespace Game.Editor.Audio
         const string ResourcesFolder = Music + "/Resources/Music";
         const string PrefabPath = ResourcesFolder + "/MusicPlayer.prefab";
 
-        [MenuItem("Tools/Kanca/Muzik ve Ambiyans Kur")]
+        [MenuItem("Tools/Necrosword/Content/Muzik ve Ambiyans Kur")]
         public static void BuildMusicRuntime()
         {
             EnsureFolder(ResourcesFolder);

@@ -246,7 +246,7 @@ def paste_rgba(source, source_width, source_height, dest, dest_width, dest_heigh
 def write_scale_preview(brute_frame):
     factor = 3
     john_path = os.path.join(PROJECT, "Assets/_Project/Art/Characters/John/john-sheet.png")
-    boss_path = os.path.join(PROJECT, "Assets/_Project/Art/Bosses/KalkanliAgir/kalkanli-agir-sheet.png")
+    boss_path = os.path.join(PROJECT, "Assets/_Project/Art/Bosses/ShieldedHeavy/ShieldedHeavySheet.png")
     john_width, john_height, john_pixels = read_rgba(john_path)
     boss_width, boss_height, boss_pixels = read_rgba(boss_path)
     john_frame = crop_rgba(john_pixels, john_width, 0, 0, FRAME, FRAME)
@@ -333,7 +333,7 @@ def main():
     print("clips=idle:0-3,walk:4-9,windup:10-11,attack:12-14,recover:15-16,hurt:17-18,death:19-22")
     print("palette=%d idle_height=%d animation_scale=%.4f model_scale=%.4f model_views=%d" % (
         len(palette), BODY_HEIGHT, scale, model_scale, len(model_frames)))
-    print("preview=brute-scale-preview.png order=Brute,John,KalkanliAgir at shared 16 PPU")
+    print("preview=brute-scale-preview.png order=Brute,John,ShieldedHeavy at shared 16 PPU")
 
 
 if __name__ == "__main__":

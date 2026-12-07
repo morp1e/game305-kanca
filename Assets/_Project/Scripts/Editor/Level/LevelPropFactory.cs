@@ -22,7 +22,7 @@ namespace Game.Editor.Level
         static readonly Vector3Int ChasmLeftLipCell = new Vector3Int(79, 11, 0);
         static readonly Vector3Int ChasmRightLipCell = new Vector3Int(88, 11, 0);
 
-        [MenuItem("Tools/Kanca/Bolum Ogelerini Kur")]
+        [MenuItem("Tools/Necrosword/Content/Bolum Ogelerini Kur")]
         public static void BuildMenu()
         {
             EnsureFolder(ProjectRoot + "/Prefabs");
@@ -161,7 +161,7 @@ namespace Game.Editor.Level
             }
         }
 
-        [MenuItem("Tools/Kanca/Kilise Gorsellerini Kur")]
+        [MenuItem("Tools/Necrosword/Content/Kilise Gorsellerini Kur")]
         public static void BuildChurchVisuals()
         {
             BuildMenu();
@@ -169,7 +169,7 @@ namespace Game.Editor.Level
             AssetDatabase.SaveAssets();
         }
 
-        [MenuItem("Tools/Kanca/Tehlike ve Kule Gorsellerini Kur")]
+        [MenuItem("Tools/Necrosword/Content/Tehlike ve Kule Gorsellerini Kur")]
         public static void BuildGameplayVisuals()
         {
             const string levelScene = ProjectRoot + "/Scenes/Levels/Level_01.unity";

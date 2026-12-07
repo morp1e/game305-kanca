@@ -2,7 +2,7 @@
 
 ## Tepkiler
 
-`EnemyVisualFeedback`, `EnemyAnimator` ile aynı düşman kökünde çalışır ve SpriteAnimPlayer'ın görsel child'ını kullanır. Süre, mesafe, can eşiği ve kıvılcım ayarları `EnemyVisualFeedbackTuning` ScriptableObject'inde tutulur. `Tools/Kanca/Dusman Vurus Hissi Kur` prefab fabrikası ayar asset'ini üretip bileşeni düşman prefab'larına bağlar; `EnemyAnimator` da içerik oluşturulmamış çalışma zamanında eksik bileşeni ekler. Başarılı isabette sprite kısa süre beyaza yaklaşır ve saldırı yönünün tersine sınırlı bir görsel kayma yapar. Düşman ölümünde aynı görsel child son vuruştan geriye doğru kısa bir mesafe gider. Fizik kökü, Rigidbody2D ve collider konumları değiştirilmez.
+`EnemyVisualFeedback`, `EnemyAnimator` ile aynı düşman kökünde çalışır ve SpriteAnimPlayer'ın görsel child'ını kullanır. Süre, mesafe, can eşiği ve kıvılcım ayarları `EnemyVisualFeedbackTuning` ScriptableObject'inde tutulur. `Tools/Necrosword/Content/Dusman Vurus Hissi Kur` prefab fabrikası ayar asset'ini üretip bileşeni düşman prefab'larına bağlar; `EnemyAnimator` da içerik oluşturulmamış çalışma zamanında eksik bileşeni ekler. Başarılı isabette sprite kısa süre beyaza yaklaşır ve saldırı yönünün tersine sınırlı bir görsel kayma yapar. Düşman ölümünde aynı görsel child son vuruştan geriye doğru kısa bir mesafe gider. Fizik kökü, Rigidbody2D ve collider konumları değiştirilmez.
 
 Kalkan bloklamasında kalkan child'ı kısa ve ayrı bir yönde sarsılır; temas noktasında birkaç beyaz parçacık çıkar. Düşük can sarsıntısı, can maksimumun ayarlanabilir oranının altına indiğinde sprite üzerinde hafif kalır. Efekt şiddetleri `EnemyVisualFeedback` bileşeninin Inspector alanlarından ayarlanır: süre, mesafe, düşük can eşiği ve kıvılcım ömrü/hızı.
 

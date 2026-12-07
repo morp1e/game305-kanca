@@ -22,7 +22,7 @@ namespace Game.Editor.Enemies
         const string ProjectileVisualSetPath = VisualDataPath + "/SpitterProjectile.asset";
         const string ProjectileAnimationPath = VisualDataPath + "/SpitterProjectile.anim";
         const string ProjectileControllerPath = VisualDataPath + "/SpitterProjectile.controller";
-        [MenuItem("Tools/Kanca/Dusmanlari Kur")]
+        [MenuItem("Tools/Necrosword/Content/Dusmanlari Kur")]
         public static void BuildAll()
         {
             PrefabFactory.PrepareTeamVisualSheets();

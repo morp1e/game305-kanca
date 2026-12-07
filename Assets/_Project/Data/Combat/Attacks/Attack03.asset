@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c070ab8b9fabc4449a63ac0b1a341fc1, type: 3}
+  m_Name: Attack03
+  m_EditorClassIdentifier: Game.Runtime::Game.Combat.AttackDefinition
+  clipKey: attack_3
+  frameDurationsMs: 280000002800000028000000280000005000000046000000500000005a000000
+  hitFrame: 4
+  visualArcDegrees: 145
+  aimCenterAngleDegrees: 0
+  aimConeDegrees: 40
+  placeholderArt: 0
+  sourceNote: "Geni\u015F bitiri\u015F kutusu; HIT 5."
+  pivotOffset: {x: 0, y: 0.9}
+  aimRadius: 1.15
+  hitboxSize: {x: 2.2, y: 1.6}
+  damage: 2
+  knockback: {x: 11, y: 0.55}
+  hitstopFrames: 6
+  stun: 0.15

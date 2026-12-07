@@ -16,7 +16,7 @@ namespace Game.Editor.Enemies
             "game305.enemy-ai-v2.flyer-leash.1"
         };
 
-        [MenuItem("Tools/Kanca/Dusman AI v2 Ayarlarini Yaz")]
+        [MenuItem("Tools/Necrosword/Content/Dusman AI v2 Ayarlarini Yaz")]
         public static void ConfigureDefinitions()
         {
             foreach (string name in new[] { "Walker", "Brute", "Flyer", "Spitter" })

@@ -14,7 +14,7 @@ namespace Game.Editor.Player
             "Assets/_Project/Prefabs/PlayerRig.prefab"
         };
 
-        [MenuItem("Tools/Kanca/Oyuncu v0.7 Collider'ını Kur")]
+        [MenuItem("Tools/Necrosword/Content/Oyuncu v0.7 Collider'ını Kur")]
         public static void Build()
         {
             foreach (string path in PrefabPaths)

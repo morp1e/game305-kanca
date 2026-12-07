@@ -11,12 +11,12 @@ namespace Game.Editor.UI
     {
         public static void BuildAndApply() { FontAtlasFactory.Build(); Apply(); }
 
-        [MenuItem("Tools/Kanca/Metinleri Yeni Fontlara Bagla")]
+        [MenuItem("Tools/Necrosword/Content/Metinleri Yeni Fontlara Bagla")]
         public static void Apply()
         {
             var body = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontAtlasFactory.BodyPath);
             var head = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontAtlasFactory.HeadPath);
-            if (body == null || head == null) throw new InvalidOperationException("Önce Tools/Kanca/Piksel Font Atlaslarini Kur çalıştırılmalı.");
+            if (body == null || head == null) throw new InvalidOperationException("Önce Tools/Necrosword/Content/Piksel Font Atlaslarini Kur çalıştırılmalı.");
             string[] prefabs = AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/_Project" });
             foreach (var id in prefabs)
             {

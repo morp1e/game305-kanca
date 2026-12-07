@@ -23,7 +23,7 @@ namespace Game.Editor.QA
         const string BackgroundRoot = "Assets/_Project/Art/Painted/_Greybox";
         const string FontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset";
 
-        [MenuItem("Tools/QA/Sandbox QA Kur")]
+        [MenuItem("Tools/Necrosword/QA/Sandbox QA Kur")]
         public static void Build()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
@@ -64,7 +64,7 @@ namespace Game.Editor.QA
                 PrefabRoot + "/Enemies/Flyer.prefab",
                 PrefabRoot + "/Enemies/Spitter.prefab",
                 PrefabRoot + "/Enemies/Brute.prefab",
-                PrefabRoot + "/Bosses/KalkanliAgir.prefab",
+                PrefabRoot + "/Bosses/ShieldedHeavy.prefab",
                 PrefabRoot + "/TrainingDummy.prefab",
                 PrefabRoot + "/HeavyDummy.prefab",
                 PrefabRoot + "/Crate.prefab",
@@ -131,7 +131,7 @@ namespace Game.Editor.QA
             CreatePrefab("Enemies/Flyer", "QA_Flyer", new Vector3(-11f, -5.1f, 0f));
             CreatePrefab("Enemies/Spitter", "QA_Spitter", new Vector3(-5f, -7.15f, 0f));
             CreatePrefab("Enemies/Brute", "QA_Brute", new Vector3(5f, -7.15f, 0f));
-            CreatePrefab("Bosses/KalkanliAgir", "QA_KalkanliAgir", new Vector3(17f, -7.15f, 0f));
+            CreatePrefab("Bosses/ShieldedHeavy", "QA_ShieldedHeavy", new Vector3(17f, -7.15f, 0f));
             CreateLabel("Walker", new Vector3(-17f, -4.8f, 0f), 0.7f);
             CreateLabel("Flyer", new Vector3(-11f, -3.4f, 0f), 0.7f);
             CreateLabel("Spitter", new Vector3(-5f, -4.8f, 0f), 0.7f);

@@ -16,7 +16,7 @@ namespace Game.Editor.UI
         public const string Characters = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~" +
             "ÇĞİÖŞÜçğıöşüâîûÂÎÛ€“”‘’…";
 
-        [MenuItem("Tools/Kanca/Piksel Font Atlaslarini Kur")]
+        [MenuItem("Tools/Necrosword/Content/Piksel Font Atlaslarini Kur")]
         public static void Build()
         {
             AssetDatabase.Refresh();

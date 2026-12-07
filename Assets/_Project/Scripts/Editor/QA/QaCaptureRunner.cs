@@ -33,7 +33,7 @@ namespace Game.Editor.QA
         public const int ReferenceWidth = 480;
         public const int ReferenceHeight = 270;
         public const int ScaleFactor = 4;
-        const string HeavyBossPrefabPath = "Assets/_Project/Prefabs/Bosses/KalkanliAgir.prefab";
+        const string HeavyBossPrefabPath = "Assets/_Project/Prefabs/Bosses/ShieldedHeavy.prefab";
         const string SessionActiveKey = "Game.Editor.QA.Capture.Active";
         const string SessionShotsKey = "Game.Editor.QA.Capture.Shots";
         const string SessionOutputKey = "Game.Editor.QA.Capture.Output";
@@ -119,7 +119,7 @@ namespace Game.Editor.QA
             EditorApplication.playModeStateChanged += OnPlayModeStateChanged;
         }
 
-        [MenuItem("Tools/QA/Çekim Listesini Çalıştır")]
+        [MenuItem("Tools/Necrosword/QA/Çekim Listesini Çalıştır")]
         public static void CaptureFromCommandLine()
         {
             try
@@ -1054,7 +1054,7 @@ namespace Game.Editor.QA
             if (bosses.Length > 0) return;
 
             GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
-            instance.name = "QA_Preview_KalkanliAgir";
+            instance.name = "QA_Preview_ShieldedHeavy";
             instance.transform.position = new Vector3(playerPosition[0] + 6f, playerPosition[1], 0f);
             Debug.Log("[QaCaptureRunner] Kalkanlı Ağır yalnızca bu önizleme belleğine eklendi; sahne kaydedilmeyecek.");
         }

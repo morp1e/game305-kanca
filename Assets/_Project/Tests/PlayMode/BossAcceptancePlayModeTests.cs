@@ -221,7 +221,7 @@ namespace Game.Tests
             var definition = NewAsset<BossDefinition>();
             definition.phases = new[] { phase, nextPhase }; definition.maxHealth = 24f;
             definition.shieldPolicy = BossShieldPolicy.AttachedGuard; definition.guardArcDegrees = 120f;
-            var bossObject = NewObject("KalkanliAgir", LayerMask.NameToLayer("Enemy")); bossObject.transform.position = new Vector2(5f, 1f);
+            var bossObject = NewObject("ShieldedHeavy", LayerMask.NameToLayer("Enemy")); bossObject.transform.position = new Vector2(5f, 1f);
             var bossBody = bossObject.AddComponent<Rigidbody2D>(); bossBody.bodyType = RigidbodyType2D.Kinematic;
             bossBody.gravityScale = 0f; bossObject.AddComponent<BoxCollider2D>().size = new Vector2(1f, 2f);
             var brain = bossObject.AddComponent<BossBrain>(); Set(brain, "definition", definition); Set(brain, "body", bossBody);

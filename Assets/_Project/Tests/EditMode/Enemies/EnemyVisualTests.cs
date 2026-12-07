@@ -1,7 +1,6 @@
 using System;
 using System.Reflection;
 using Game.Combat;
-using Game.Editor.Brute;
 using Game.Editor.Enemies;
 using Game.Enemies;
 using Game.Hook;

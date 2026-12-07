@@ -13,7 +13,7 @@ namespace Game.Editor.UI
         const string PanelPath = "Assets/_Project/Art/UI/Menu/stone-tablet.png";
         const string PortraitPath = "Assets/_Project/Art/UI/Portraits/nero_eye_32.png";
 
-        [MenuItem("Tools/Kanca/Nero Diyalog Arayuzunu Kur")]
+        [MenuItem("Tools/Necrosword/Content/Nero Diyalog Arayuzunu Kur")]
         public static void BuildAll()
         {
             PrepareSprite(PanelPath, 6);

@@ -22,7 +22,7 @@ namespace Game.Editor.Boss
         const string BossVisualPath = "Assets/_Project/Data/Visual/Boss.asset";
         const string ChurchGroundTilePath = "Assets/_Project/Data/Levels/Themes/Tiles/church/church_ground.asset";
 
-        [MenuItem("Tools/Kanca/Boss'u Kur")]
+        [MenuItem("Tools/Necrosword/Content/Boss'u Kur")]
         public static void BuildAll()
         {
             Directory.CreateDirectory(DataPath);
@@ -89,7 +89,7 @@ namespace Game.Editor.Boss
             string[] arenaPaths =
             {
                 PrefabPath + "/BossArena.prefab",
-                PrefabPath + "/BossArena_KalkanliAgir.prefab",
+                PrefabPath + "/BossArena_ShieldedHeavy.prefab",
                 PrefabPath + "/BossArena_ChainedWarden.prefab"
             };
             ThemeTile groundTile = AssetDatabase.LoadAssetAtPath<ThemeTile>(ChurchGroundTilePath);

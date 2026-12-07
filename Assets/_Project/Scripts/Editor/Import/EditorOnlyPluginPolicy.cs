@@ -43,7 +43,7 @@ namespace Game.Editor.Import
         }
 
         /// <summary>İçerik kurucusu adımı: klasördeki her DLL'i yalnız Editor yapar ve .meta'yı kaydeder.</summary>
-        [MenuItem("Tools/Kanca/Roslyn Yalniz Editor")]
+        [MenuItem("Tools/Necrosword/Setup/Roslyn Yalniz Editor")]
         public static void ApplyAll()
         {
             if (!AssetDatabase.IsValidFolder(Folder)) return;

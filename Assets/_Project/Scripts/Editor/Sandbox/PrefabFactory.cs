@@ -37,7 +37,7 @@ namespace Game.Editor.Sandbox
             Root + "/Art/Enemies/KanMuridi/kan-kuresi-sheet.png"
         };
 
-        [MenuItem("Tools/Kanca/Prefabları Üret")]
+        [MenuItem("Tools/Necrosword/Content/Prefabları Üret")]
         public static void BuildMenu()
         {
             PrepareTeamVisualSheets();

@@ -5,13 +5,13 @@ using UnityEditor;
 using UnityEditor.U2D.Sprites;
 using UnityEngine;
 
-namespace Game.Editor.Art.Walker
+namespace Game.Editor.Enemies
 {
     public static class WalkerVisualFactory
     {
         const string SheetPath = "Assets/_Project/Art/Enemies/Walker/walker-sheet.png";
 
-        [MenuItem("Tools/Visuals/Import Walker Art")]
+        [MenuItem("Tools/Necrosword/Content/Visuals/Import Walker Art")]
         public static void Build()
         {
             string sidecarPath = SpriteSheetSidecar.ResolvePath(SheetPath);

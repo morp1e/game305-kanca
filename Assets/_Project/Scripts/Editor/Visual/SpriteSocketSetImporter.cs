@@ -21,7 +21,7 @@ namespace Game.Editor.Visual
             public Vector2 sword_grip;
         }
 
-        [MenuItem("Tools/Kanca/John Soketlerini Aktar ve Prefaba Bağla")]
+        [MenuItem("Tools/Necrosword/Content/John Soketlerini Aktar ve Prefaba Bağla")]
         public static void ImportAndAssignJohn()
         {
             ImportJsonToAsset();

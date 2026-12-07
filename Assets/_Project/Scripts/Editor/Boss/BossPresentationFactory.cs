@@ -12,9 +12,9 @@ namespace Game.Editor.Boss
     public static class BossPresentationFactory
     {
         const string EventPath = "Assets/_Project/Data/Events";
-        const string ArenaPath = "Assets/_Project/Prefabs/Bosses/BossArena_KalkanliAgir.prefab";
+        const string ArenaPath = "Assets/_Project/Prefabs/Bosses/BossArena_ShieldedHeavy.prefab";
 
-        [MenuItem("Tools/Kanca/Boss Sunumunu Kur")]
+        [MenuItem("Tools/Necrosword/Content/Boss Sunumunu Kur")]
         public static void BuildAll()
         {
             Directory.CreateDirectory(EventPath);
@@ -24,7 +24,7 @@ namespace Game.Editor.Boss
 
             if (!File.Exists(ArenaPath))
             {
-                Debug.LogError("Önce Tools/Kanca/Kalkanli Agir'i Kur çalıştırılmalı.");
+                Debug.LogError("Önce Tools/Necrosword/Content/Shielded Heavy'i Kur çalıştırılmalı.");
                 return;
             }
 

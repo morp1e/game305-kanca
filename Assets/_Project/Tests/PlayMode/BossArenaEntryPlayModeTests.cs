@@ -13,7 +13,7 @@ namespace Game.Tests
         [UnityTest]
         public IEnumerator PlayerEnteringRealBossArenaStartsTheFight()
         {
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Bosses/BossArena_KalkanliAgir.prefab");
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Bosses/BossArena_ShieldedHeavy.prefab");
             Assert.That(prefab, Is.Not.Null, "Real Kalkanli Agir arena prefab is missing");
             GameObject arenaRoot = Object.Instantiate(prefab);
             GameObject player = null;

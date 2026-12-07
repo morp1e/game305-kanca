@@ -31,7 +31,7 @@ namespace Game.Tests
         [UnityTest]
         public IEnumerator SandboxScene_PlayerStandsAndRespawns()
         {
-            if (!File.Exists(ScenePath)) Assert.Ignore("Sandbox_Hook sahnesi yok; önce Tools/Kanca/Gri Kutu Sahnesini Kur.");
+            if (!File.Exists(ScenePath)) Assert.Ignore("Sandbox_Hook sahnesi yok; önce Tools/Necrosword/Content/Gri Kutu Sahnesini Kur.");
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
             for (int i = 0; i < 100; i++) yield return new WaitForFixedUpdate();
 

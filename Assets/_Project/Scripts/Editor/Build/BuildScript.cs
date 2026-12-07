@@ -9,10 +9,10 @@ namespace Game.Editor.Build
 {
     public static class BuildScript
     {
-        [MenuItem("Tools/Kanca/Build/Windows")]
+        [MenuItem("Tools/Necrosword/Build/Windows")]
         public static void BuildWindows() => Build(BuildTarget.StandaloneWindows64, "Builds/Windows/Kanca.exe");
 
-        [MenuItem("Tools/Kanca/Build/WebGL")]
+        [MenuItem("Tools/Necrosword/Build/WebGL")]
         public static void BuildWebGL() => Build(BuildTarget.WebGL, "Builds/WebGL");
 
         static void Build(BuildTarget target, string output)

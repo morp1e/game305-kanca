@@ -254,7 +254,7 @@ namespace Game.Editor.Import
 
         static bool HasAuthoredPivotSidecar(string path)
         {
-            if (!path.StartsWith(ProjectJohnArtRoot + "v2/", StringComparison.OrdinalIgnoreCase)) return false;
+            if (!path.StartsWith(ProjectJohnArtRoot + "Current/", StringComparison.OrdinalIgnoreCase)) return false;
             string sidecarPath = SpriteSheetSidecar.ResolvePath(path);
             return File.Exists(sidecarPath)
                 && SpriteSheetSidecar.TryParse(File.ReadAllText(sidecarPath), out SpriteSheetSidecar sidecar)

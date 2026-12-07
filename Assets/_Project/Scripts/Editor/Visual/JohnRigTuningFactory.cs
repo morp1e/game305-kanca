@@ -13,7 +13,7 @@ namespace Game.Editor.Visual
         const string JohnSheetPath = "Assets/_Project/Art/Characters/John/john-sheet.png";
         const string TuningPath = "Assets/_Project/Data/Tuning/PlayerRigTuning.asset";
 
-        [MenuItem("Tools/Kanca/John Rig Ofsetlerini Ölç ve Kaydet")]
+        [MenuItem("Tools/Necrosword/Tuning/John Rig Ofsetlerini Ölç ve Kaydet")]
         public static void ApplyMeasuredOffsets()
         {
             Vector2 baseSize = IdleOpaqueSize(BaseSheetPath);

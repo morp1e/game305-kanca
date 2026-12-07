@@ -11,7 +11,7 @@ namespace Game.Editor.CameraRig
     {
         const string TuningPath = "Assets/_Project/Data/Tuning/CameraTuning.asset";
 
-        [MenuItem("Tools/Kanca/Kamera Rig Kur")]
+        [MenuItem("Tools/Necrosword/Tuning/Kamera Rig Kur")]
         static void ConfigureSelectedPlayer()
         {
             GameObject selected = Selection.activeGameObject;

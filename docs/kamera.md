@@ -16,7 +16,7 @@ Takip hedefi `pixelsPerUnit` ızgarasına oturtulur. Cinemachine son kamera konu
 
 ## Mevcut rig'e bağlama
 
-`Tools/Kanca/Kamera Rig Kur` menüsü seçili oyuncuyu aynı sahnedeki onu izleyen Cinemachine kamerasına bağlar. Menü, `CameraTuning.asset` ayarını ve oyuncudaki `Rigidbody2D` ile `GrappleHook` bileşenlerini kullanır.
+`Tools/Necrosword/Content/Kamera Rig Kur` menüsü seçili oyuncuyu aynı sahnedeki onu izleyen Cinemachine kamerasına bağlar. Menü, `CameraTuning.asset` ayarını ve oyuncudaki `Rigidbody2D` ile `GrappleHook` bileşenlerini kullanır.
 
 İçerik üretim hattına bağlanacak tek çağrı:
 

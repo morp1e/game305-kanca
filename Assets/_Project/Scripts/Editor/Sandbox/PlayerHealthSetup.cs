@@ -15,7 +15,7 @@ namespace Game.Editor.Sandbox
         const string HealthEventPath = Root + "/Data/Events/Event_PlayerHealth.asset";
         const string DamagedEventPath = Root + "/Data/Events/Event_PlayerDamaged.asset";
 
-        [MenuItem("Tools/Kanca/Oyuncu Canini Kur")]
+        [MenuItem("Tools/Necrosword/Content/Oyuncu Canini Kur")]
         public static void Apply()
         {
             EnsureFolder(Root + "/Data/Tuning");

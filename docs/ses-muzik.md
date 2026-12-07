@@ -14,7 +14,7 @@ Lisans URL'leri ve kaynak sayfasından alınan lisans metni `docs/teslim-ve-yasa
 
 ## Çalışma zamanı
 
-`MusicFactory.BuildMusicRuntime()` editör menüsü `Tools/Kanca/Muzik ve Ambiyans Kur` ile `Assets/_Project/Audio/Music/Resources/Music/MusicPlayer.prefab` üretir. Kanonik `ContentPipeline` dosyasına çağrıyı lane lideri ekleyecek:
+`MusicFactory.BuildMusicRuntime()` editör menüsü `Tools/Necrosword/Content/Muzik ve Ambiyans Kur` ile `Assets/_Project/Audio/Music/Resources/Music/MusicPlayer.prefab` üretir. Kanonik `ContentPipeline` dosyasına çağrıyı lane lideri ekleyecek:
 
 ```csharp
 MusicFactory.BuildMusicRuntime();

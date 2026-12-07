@@ -1,6 +1,6 @@
 # Kilise dekoru
 
-`Assets/_Project/Scripts/Editor/Level/Decor/ChurchDecorFactory.cs`, Level_01 sahnesine tekrar çalıştırılabilir dekor kurulum adımıdır. Menü yolu `Tools/Kanca/Kilise Dekorunu Kur`; `LevelBuilder.BuildLevel01` sonrasında `ChurchDecorFactory.BuildActiveLevel01` çağrısı da kullanılabilir.
+`Assets/_Project/Scripts/Editor/Level/Decor/ChurchDecorFactory.cs`, Level_01 sahnesine tekrar çalıştırılabilir dekor kurulum adımıdır. Menü yolu `Tools/Necrosword/Content/Kilise Dekorunu Kur`; `LevelBuilder.BuildLevel01` sonrasında `ChurchDecorFactory.BuildActiveLevel01` çağrısı da kullanılabilir.
 
 Yerleşim `Level_01.txt` hücrelerinden `ChurchDecorPlacementPlanner` ile deterministik çıkarılır. Sancak, heykel ve haç kabartmaları yüksek duvar yüzlerine; moloz ve mum kalıntıları zemin üstüne; kısa zincirler yüksek tavan altına yerleşir. Haritadaki işaretli öğelerden güvenli açıklık bırakılır. Her dekor GameObject'inde yalnız Transform ve SpriteRenderer bulunur, collider veya kanca bileşeni eklenmez. Fabrika önceki `ChurchDecor` kökünü silip aynı yerleşimi kurar.
 

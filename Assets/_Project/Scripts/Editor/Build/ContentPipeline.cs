@@ -21,17 +21,17 @@ namespace Game.Editor.Build
     /// </summary>
     public static class ContentPipeline
     {
-        [MenuItem("Tools/Kanca/Tum Icerigi Kur")]
+        [MenuItem("Tools/Necrosword/Content/Build All Content")]
         public static void BuildAllContent()
         {
             Step("Roslyn yalnız Editor", EditorOnlyPluginPolicy.ApplyAll);
             Step("Türkçe piksel font atlası", Game.Editor.UI.FontAtlasFactory.Build);
             Step("Kanca çekişi görsel ayarları", ConfigurePullVisualTuning);
             Step("Ekip karakter sprite sheetleri", PrefabFactory.PrepareTeamVisualSheets);
-            Step("Brute görsel sheetleri", Game.Editor.Brute.BruteArtFactory.Build);
-            Step("Walker visuals", Game.Editor.Art.Walker.WalkerVisualFactory.Build);
+            Step("Brute görsel sheetleri", Game.Editor.Enemies.BruteArtFactory.Build);
+            Step("Walker visuals", Game.Editor.Enemies.WalkerVisualFactory.Build);
             Step("Animasyon setleri", SpriteAnimSetBuilder.BuildFromMenu);
-            Step("John v2 saldırı klipleri ve soketleri", JohnV2VisualSetFactory.Build);
+            Step("John attack clips and sockets", JohnVisualSetFactory.Build);
             Step("Saldırı tanımları", Game.Editor.Combat.AttackDefinitionFactory.BuildPlayerAttacks);
             Step("Oyun hissi VFX ayarı", Game.Editor.VFX.FeelVfxFactory.CreateTuning);
             Step("Oyuncu ve savaş prefabları", PrefabFactory.BuildMenu);
@@ -63,7 +63,7 @@ namespace Game.Editor.Build
             Step("QA Sandbox", Game.Editor.QA.SandboxQaFactory.Build);
             Step("Işıklandırma", Game.Editor.Lighting.LightingFactory.BuildAll);
             Step("Post FX profili", Game.Editor.Rendering.PostFxFactory.Build);
-            Step("John v2 görsel setlerini oyuncu prefablarına geri bağla", JohnV2VisualSetFactory.AssignExisting);
+            Step("Rebind John visual assets to player prefabs", JohnVisualSetFactory.AssignExisting);
             Step("Piksel font rollerini ve 480x270 UI ölçeğini uygula", Game.Editor.UI.FontSceneMigration.Apply);
             AssetDatabase.SaveAssets();
             Debug.Log("[ContentPipeline] Tüm içerik kuruldu.");

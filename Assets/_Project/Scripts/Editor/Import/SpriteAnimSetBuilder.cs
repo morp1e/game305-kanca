@@ -55,7 +55,7 @@ namespace Game.Editor.Import
     {
         const string TablePath = "Assets/ThirdParty/GothicVania/anim-sets.json";
 
-        [MenuItem("Tools/Kanca/Animasyon Setlerini Kur")]
+        [MenuItem("Tools/Necrosword/Content/Animasyon Setlerini Kur")]
         public static void BuildFromMenu()
         {
             if (!File.Exists(TablePath)) File.WriteAllText(TablePath, "[]\n");

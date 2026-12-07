@@ -56,7 +56,7 @@ MonoBehaviour:
     hitstop: 0.1
     stun: 0.32
   groundAttacks:
-  - {fileID: 11400000, guid: cd1e80f6bc8af421db7909329fa7ba93, type: 2}
+  - {fileID: 11400000, guid: b895606236ad6436dbec39b5c56467b1, type: 2}
   - {fileID: 11400000, guid: c6daa4c2bee1b4e28b6b5a03f4d6e7d0, type: 2}
   - {fileID: 11400000, guid: 40e35e51de96243c1aca99cdd19e4f74, type: 2}
   directionalAttacks:

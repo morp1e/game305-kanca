@@ -9,14 +9,14 @@ namespace Game.Editor.Combat
     {
         const string Root = "Assets/_Project/Data/Combat/Attacks";
         const string TuningPath = "Assets/_Project/Data/Tuning/SwordTuning.asset";
-        [MenuItem("Kanca/Combat/Build All Player Combat Data")]
+        [MenuItem("Tools/Necrosword/Content/Combat/Build All Player Combat Data")]
         public static void BuildAllPlayerCombatData()
         {
             BuildPlayerAttacks();
             BuildCombatHurtboxes();
         }
 
-        [MenuItem("Kanca/Combat/Build Player Attack Definitions")]
+        [MenuItem("Tools/Necrosword/Content/Combat/Build Player Attack Definitions")]
         public static void BuildPlayerAttacks()
         {
             if (!AssetDatabase.IsValidFolder("Assets/_Project/Data/Combat"))
@@ -47,13 +47,13 @@ namespace Game.Editor.Combat
             AssetDatabase.Refresh();
         }
 
-        [MenuItem("Kanca/Combat/Build Hurtboxes For Combat Prefabs")]
+        [MenuItem("Tools/Necrosword/Content/Combat/Build Hurtboxes For Combat Prefabs")]
         public static void BuildCombatHurtboxes()
         {
             string[] paths = {
                 "Assets/_Project/Prefabs/Enemies/Walker.prefab",
                 "Assets/_Project/Prefabs/Enemies/Brute.prefab",
-                "Assets/_Project/Prefabs/Bosses/KalkanliAgir.prefab",
+                "Assets/_Project/Prefabs/Bosses/ShieldedHeavy.prefab",
                 "Assets/_Project/Prefabs/Bosses/ChainedWarden.prefab",
                 "Assets/_Project/Prefabs/Player.prefab"
             };
@@ -113,9 +113,17 @@ namespace Game.Editor.Combat
             float aimRadius, Vector2 hitboxSize, float aimCenterAngleDegrees, float aimConeDegrees,
             string note, bool placeholder = false)
         {
-            string path = Root + "/" + id + ".asset";
+            string assetName = id == "attack_1" ? "Attack01"
+                : id == "attack_2" ? "Attack02"
+                : id == "attack_3" ? "Attack03"
+                : id == "attack_up" ? "AttackUp"
+                : id == "attack_pogo" ? "AttackPogo"
+                : id == "attack_air" ? "AttackAir"
+                : id;
+            string path = Root + "/" + assetName + ".asset";
             var asset = AssetDatabase.LoadAssetAtPath<AttackDefinition>(path);
             if (asset == null) { asset = ScriptableObject.CreateInstance<AttackDefinition>(); AssetDatabase.CreateAsset(asset, path); }
+            asset.name = assetName;
             asset.clipKey = clip; asset.frameDurationsMs = frameDurationsMs; asset.hitFrame = hitFrame; asset.placeholderArt = placeholder;
             asset.damage = damage; asset.knockback = new Vector2(knockbackX, knockbackY);
             asset.hitstopFrames = hitstop; asset.stun = 0.15f;

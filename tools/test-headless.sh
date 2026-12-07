@@ -6,7 +6,7 @@ set -euo pipefail
 PLATFORM="${1:-PlayMode}"
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 COPY="${2:-$REPO/../game305-kanca-headless}"
-UNITY="${UNITY:-/c/Program Files/Unity/Hub/Editor/6000.3.26f1/Editor/Unity.exe}"
+UNITY="${UNITY:-/c/Program Files/Unity/Hub/Editor/6000.3.28f1/Editor/Unity.exe}"
 
 if [ ! -d "$COPY" ]; then
   git -C "$REPO" worktree add -q --detach "$COPY" HEAD

@@ -42,14 +42,14 @@ namespace Game.Editor.VFX
             new Placement(AmbientVfxKind.ArenaAsh, 276f, 30f, "Boss arena ember foreground")
         };
 
-        [MenuItem("Tools/Kanca/VFX/Kilise Ortam VFX Ayarlarini Kur")]
+        [MenuItem("Tools/Necrosword/Content/VFX/Kilise Ortam VFX Ayarlarini Kur")]
         public static void CreateAssets()
         {
             EnsureAssets();
             Debug.Log("[AmbientVfxFactory] Piksel sprite'ı ve altı ortam VFX profili hazır.");
         }
 
-        [MenuItem("Tools/Kanca/VFX/Kilise Ortam Efektlerini Kur")]
+        [MenuItem("Tools/Necrosword/Content/VFX/Kilise Ortam Efektlerini Kur")]
         public static void BuildLevel01()
         {
             EnsureAssets();

@@ -14,7 +14,7 @@ namespace Game.Editor.Level
         const string PrefabPath = PrefabDirectory + "/Torch.prefab";
         const string PlaceholderSpritePath = "Assets/_Project/Art/Pixel/_Greybox/greybox_square.png";
 
-        [MenuItem("Tools/Kanca/Mesale Prefabi Kur")]
+        [MenuItem("Tools/Necrosword/Content/Mesale Prefabi Kur")]
         public static void BuildFromAvailableTheme()
         {
             string[] files = Directory.Exists("Assets/_Project/Data/Levels/Themes")

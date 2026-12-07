@@ -35,6 +35,7 @@ MonoBehaviour:
     body: "Lazzaro h\xE2l\xE2 d\u0131\u015Far\u0131da. Kan m\xFCritleri de onun pe\u015Finde."
   pixelFont: {fileID: 11400000, guid: 61fa14511d5f64d25907a7109854c60f, type: 2}
   charactersPerSecond: 28
+  advanceRepeatLockSeconds: 0.12
   bossFightStarted: {fileID: 11400000, guid: bb7af12e64f1ae943835af85f0b18239, type: 2}
   bossHealth: {fileID: 11400000, guid: 4cfd5ae583792ce45ae37b6145424d49, type: 2}
   bossDefeated: {fileID: 11400000, guid: ea646301286d8774e8ef80af3cef9bf0, type: 2}

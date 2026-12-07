@@ -28,7 +28,7 @@ Yer değiştirme tabanlı dönüş kilidi tamamen kaldırıldı. `minTravelBetwe
 
 Walker arkadan 4 birim içinde görüş hattı açık oyuncuyu fark eder; diğer düşmanların arka algı değeri kendi asset ayarında kalır. `EnemyDefinition.schemaVersion` asset içinde şema sürümünü tutar. Editör factory'si v0->v1 ortak AI başlangıç alanlarını ve Flyer'ın 14 birim leash varsayılanını, v1->v2 Flyer takip alanlarını, v2->v3 Flyer Cast ve Return güvenlik alanlarını taşır. Her adım yalnız kendi eklediği alanları başlatır; ayarlanmış asset değerlerini korur. Göç etiketleri durum kaynağı değildir ve factory eski göç etiketlerini temizler.
 
-`Tools/Kanca/Dusman AI v2 Ayarlarini Yaz` editör factory metodu tanımları serializer üzerinden günceller. `EnemyDebugSettings` Scene görünümündeki devriye segmenti, uçlar, sondalar, algı yarıçapı ve görüş hattı, hafıza konumu, Return hedefi ve durum etiketini açıp kapatır. Bu çizim kodunda statik önbellek yoktur.
+`Tools/Necrosword/Content/Dusman AI v2 Ayarlarini Yaz` editör factory metodu tanımları serializer üzerinden günceller. `EnemyDebugSettings` Scene görünümündeki devriye segmenti, uçlar, sondalar, algı yarıçapı ve görüş hattı, hafıza konumu, Return hedefi ve durum etiketini açıp kapatır. Bu çizim kodunda statik önbellek yoktur.
 
 ## Korunan savaş sözleşmeleri
 

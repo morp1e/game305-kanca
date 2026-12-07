@@ -15,7 +15,7 @@ namespace Game.Editor.Rendering
         const string ProfilePath = ResourcesDirectory + "/NecroswordPostFx.asset";
         const string TuningPath = ResourcesDirectory + "/NecroswordPostFxTuning.asset";
 
-        [MenuItem("Tools/Kanca/Post FX Profilini Kur")]
+        [MenuItem("Tools/Necrosword/Content/Post FX Profilini Kur")]
         public static void Build()
         {
             EnsureFolder(DataDirectory);

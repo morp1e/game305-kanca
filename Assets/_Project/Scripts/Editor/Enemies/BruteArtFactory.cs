@@ -7,7 +7,7 @@ using UnityEditor;
 using UnityEditor.U2D.Sprites;
 using UnityEngine;
 
-namespace Game.Editor.Brute
+namespace Game.Editor.Enemies
 {
     public static class BruteArtFactory
     {
@@ -26,7 +26,7 @@ namespace Game.Editor.Brute
             new ClipDefinition("death", 8, 12f, false, -1)
         };
 
-        [MenuItem("Tools/Kanca/Brute/Görsel Setini Kur")]
+        [MenuItem("Tools/Necrosword/Content/Enemies/Brute/Görsel Setini Kur")]
         public static void Build()
         {
             foreach (ClipDefinition clip in Clips)

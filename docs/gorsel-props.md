@@ -36,7 +36,7 @@ Tek kılıç dokusu 48 px referans bıçak uzunluğuna göre çizildi. `PropsVis
 
 ## Bağlama sonucu
 
-`Game.Editor.Visual.PropsVisualFactory.Build`, `Player.prefab` üzerinde props görsellerini kurar. Menü yolu `Tools/Kanca/Kanca ve Kılıç Görsellerini Bağla`'dır. Fabrika içerik varlıklarını önce yeniden içe aktarır, prefab içeriğini yükler, bağları kurar ve prefab'ı editör API'siyle kaydeder. `PrefabFactory`, kanca görseli ve nişangâhı Player nesnesinin altına koyar; bu çocuklar Player prefab'ı kaydedilirken dış referans olarak kaybolmaz.
+`Game.Editor.Visual.PropsVisualFactory.Build`, `Player.prefab` üzerinde props görsellerini kurar. Menü yolu `Tools/Necrosword/Content/Kanca ve Kılıç Görsellerini Bağla`'dır. Fabrika içerik varlıklarını önce yeniden içe aktarır, prefab içeriğini yükler, bağları kurar ve prefab'ı editör API'siyle kaydeder. `PrefabFactory`, kanca görseli ve nişangâhı Player nesnesinin altına koyar; bu çocuklar Player prefab'ı kaydedilirken dış referans olarak kaybolmaz.
 
 - `GrappleHook.hookVisual` altındaki SpriteRenderer `hook_head` kullanır. Kaynak +X yönlü çizildiği için kanca uçuş ve geri dönüş kodunun `Transform.right` dönüşü sprite'ı hareket yönüne çevirir.
 - `GrappleChainVisual.linkSprite`, `chain_link` sprite'ını kullanır. SpriteRenderer Tiled/Continuous modunda ve 6/16 birim genişlikte kalır. Importer bu dokuya Repeat sarma uygular.

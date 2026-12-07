@@ -19,7 +19,7 @@ namespace Game.Editor.Visual
         const string SwordPath = "Assets/_Project/Art/Props/Sword/nero_sword.png";
         const string SlashPath = "Assets/_Project/Art/Props/Sword/slash_arc.png";
 
-        [MenuItem("Tools/Kanca/Kanca ve Kılıç Görsellerini Bağla")]
+        [MenuItem("Tools/Necrosword/Content/Kanca ve Kılıç Görsellerini Bağla")]
         public static void Build()
         {
             ImportProps();

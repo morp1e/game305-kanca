@@ -1,6 +1,6 @@
 # Kilise ışıklandırması
 
-URP 2D Renderer'ın `Light2D` bileşeni sahne aydınlatmasının temelidir. Ayar profili `Data/Lighting/ChurchLightingProfile.asset` dosyasında durur; `Tools/Kanca/Kilise Isiklarini Kur` fabrikası bu profili ve iki sahnenin ışıklarını üretir.
+URP 2D Renderer'ın `Light2D` bileşeni sahne aydınlatmasının temelidir. Ayar profili `Data/Lighting/ChurchLightingProfile.asset` dosyasında durur; `Tools/Necrosword/Content/Kilise Isiklarini Kur` fabrikası bu profili ve iki sahnenin ışıklarını üretir.
 
 ## Bölgeler
 

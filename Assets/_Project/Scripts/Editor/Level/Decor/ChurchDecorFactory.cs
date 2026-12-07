@@ -15,7 +15,7 @@ namespace Game.Editor.Level.Decor
         const string MapPath = "Assets/_Project/Data/Levels/Level_01.txt";
         const string ArtPath = "Assets/_Project/Art/Environment/Decor/";
 
-        [MenuItem("Tools/Kanca/Kilise Dekorunu Kur")]
+        [MenuItem("Tools/Necrosword/Content/Kilise Dekorunu Kur")]
         public static void BuildLevel01()
         {
             Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);

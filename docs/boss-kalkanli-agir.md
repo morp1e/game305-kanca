@@ -91,7 +91,7 @@ Bu tasarım, Özenç'in 2026-11-27 tarihli boss kararı ile `docs/bolum-01-kilis
 ## Uygulama durumu
 
 - Ortak BossBrain, faz, saldırı seçimi, arena ve projectile altyapısına `PatrolNoticeChase` ve `AttachedGuard` politikaları eklendi. Zincirli Bekçi'nin `IdleSelect` ve sökülebilir kalkan ayarları mevcut tanımında korunur.
-- `Tools/Kanca/Kalkanli Agir'i Kur` üretim adımı Kalkanlı Ağır'ın ayrı BossDefinition, faz, saldırı ve prefab varlıklarını üretir. Bölümün `BossArena` prefabı bu boss'u kullanır; ayrıca `BossArena_ChainedWarden` korunur.
+- `Tools/Necrosword/Content/Shielded Heavy'i Kur` üretim adımı Kalkanlı Ağır'ın ayrı BossDefinition, faz, saldırı ve prefab varlıklarını üretir. Bölümün `BossArena` prefabı bu boss'u kullanır; ayrıca `BossArena_ChainedWarden` korunur.
 - Yere Vuruş için I/II evre dalgaları sırasıyla 8 ve 10 u/s, 2,1 s ömür, 1,1×0,8 u hitbox ile kurulur. Dalga tabanı zeminden 0,1 u yüksekte başlar ve Ground temasında yok olur.
-- Görseller `Art/Placeholder/BossKalkanliAgir` altındaki düz renk PNG placeholder’lardır; Unity fabrikası içe alırken 16 PPU, Point filtre ve sıkıştırmasız ayar yapar.
+- Görseller `Art/Placeholder/ShieldedHeavy` altındaki düz renk PNG placeholder’lardır; Unity fabrikası içe alırken 16 PPU, Point filtre ve sıkıştırmasız ayar yapar.
 - EditMode ve PlayMode testleri eklendi. Unity EditMode/PlayMode testleri bu çalışma ortamında çalıştırılmadı; QA bunları editörde çalıştırmalıdır.
