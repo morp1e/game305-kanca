@@ -45,6 +45,7 @@ namespace Game.Tests.PlayMode.Story
         [UnityTest]
         public IEnumerator EscapeClosesStoryWithoutOpeningPauseOrLeakingOnRelease()
         {
+            ResetSharedStoryAndPauseState();
             var keyboard = InputSystem.AddDevice<Keyboard>();
             var setup = CreateStory("Atlanacak giriş");
             PlayerActions.PlayerMap.Disable();
@@ -66,6 +67,7 @@ namespace Game.Tests.PlayMode.Story
         [UnityTest]
         public IEnumerator EscapeWithoutStoryStillOpensPauseMenu()
         {
+            ResetSharedStoryAndPauseState();
             var keyboard = InputSystem.AddDevice<Keyboard>();
             var pauseObject = new GameObject("PauseMenuOutsideStoryTest");
             var pause = pauseObject.AddComponent<PauseMenu>();
@@ -85,6 +87,7 @@ namespace Game.Tests.PlayMode.Story
         [UnityTest]
         public IEnumerator SpaceCompletesThenAdvancesWithoutGameplayJumpAndDoesNotLeakOnClose()
         {
+            ResetSharedStoryAndPauseState();
             var keyboard = InputSystem.AddDevice<Keyboard>();
             var setup = CreateStory("Satır bir|Satır iki");
             var body = GetBody(setup.director);
@@ -126,6 +129,7 @@ namespace Game.Tests.PlayMode.Story
         [UnityTest]
         public IEnumerator GamepadSouthAdvancesAndEastOrStartSkipsImmediately()
         {
+            ResetSharedStoryAndPauseState();
             var gamepad = InputSystem.AddDevice<Gamepad>();
             var setup = CreateStory("Gamepad bir|Gamepad iki");
             yield return null;
@@ -186,6 +190,26 @@ namespace Game.Tests.PlayMode.Story
         static TMPro.TMP_Text GetBody(StoryDirector director) =>
             (TMPro.TMP_Text)typeof(StoryDirector).GetField("body", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
                 .GetValue(director);
+
+        static void ResetSharedStoryAndPauseState()
+        {
+            Time.timeScale = 1f;
+            foreach (StoryDirector director in Object.FindObjectsByType<StoryDirector>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (director == null) continue;
+                if (director.IsShowing) director.SkipCards();
+                if (director.gameObject.name == "StoryDirectorInputTest" || director.gameObject.name == "StoryDirectorTest")
+                    Object.DestroyImmediate(director.gameObject);
+            }
+            foreach (PauseMenu pause in Object.FindObjectsByType<PauseMenu>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (pause == null) continue;
+                if (pause.IsPaused) pause.Resume();
+                if (pause.gameObject.name.StartsWith("PauseMenu", System.StringComparison.Ordinal))
+                    Object.DestroyImmediate(pause.gameObject);
+            }
+            PlayerActions.Asset.Disable();
+        }
 
         static void DestroyStory((StoryDirector director, PauseMenu pause, GameObject directorObject, GameObject pauseObject, StorySequence sequence) setup)
         {

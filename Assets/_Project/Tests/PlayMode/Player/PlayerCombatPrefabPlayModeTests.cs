@@ -19,6 +19,7 @@ namespace Game.Tests.Player
         GameObject rearWalker;
         GameObject floor;
         GameObject brute;
+        GameObject aimCameraObject;
 
         [UnityTearDown]
         public IEnumerator TearDown()
@@ -28,6 +29,7 @@ namespace Game.Tests.Player
             if (rearWalker != null) Object.Destroy(rearWalker);
             if (floor != null) Object.Destroy(floor);
             if (brute != null) Object.Destroy(brute);
+            if (aimCameraObject != null) Object.Destroy(aimCameraObject);
             yield return null;
         }
 
@@ -47,6 +49,7 @@ namespace Game.Tests.Player
         {
             LogAssert.Expect(LogType.Error, "[GrappleHook] tuning, input, body, hookVisual ve aimCamera atanmalı; kanca çalışmayacak.");
             player = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Player.prefab"));
+            ConfigureAimCamera();
             player.transform.position = Vector2.zero;
             player.GetComponent<PlayerMotor>().ExternalControl = true;
             Collider2D playerCollider = player.GetComponent<Collider2D>();
@@ -88,6 +91,7 @@ namespace Game.Tests.Player
         {
             LogAssert.Expect(LogType.Error, "[GrappleHook] tuning, input, body, hookVisual ve aimCamera atanmalı; kanca çalışmayacak.");
             player = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Player.prefab"));
+            ConfigureAimCamera();
             player.transform.position = Vector2.zero;
             player.GetComponent<PlayerMotor>().ExternalControl = true;
             Collider2D playerCollider = player.GetComponent<Collider2D>();
@@ -119,11 +123,27 @@ namespace Game.Tests.Player
             Assert.That(service == null || service.IsActive, Is.False, "a blocked hit must not request hitstop");
         }
 
+        void ConfigureAimCamera()
+        {
+            aimCameraObject = new GameObject("CombatTestCamera");
+            aimCameraObject.transform.position = new Vector3(0f, 0f, -10f);
+            Camera camera = aimCameraObject.AddComponent<Camera>();
+            camera.orthographic = true;
+            foreach (MonoBehaviour component in player.GetComponents<MonoBehaviour>())
+            {
+                FieldInfo field = null;
+                for (var type = component.GetType(); type != null && field == null; type = type.BaseType)
+                    field = type.GetField("aimCamera", BindingFlags.Instance | BindingFlags.NonPublic);
+                if (field != null) field.SetValue(component, camera);
+            }
+        }
+
         [UnityTest]
         public IEnumerator RealPogoHitBouncesPlayerWithConfiguredJumpSpeed()
         {
             LogAssert.Expect(LogType.Error, "[GrappleHook] tuning, input, body, hookVisual ve aimCamera atanmalı; kanca çalışmayacak.");
             player = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Player.prefab"));
+            ConfigureAimCamera();
             player.transform.position = new Vector2(0f, 2f);
             player.GetComponent<PlayerMotor>().ExternalControl = true;
             floor = new GameObject("PogoFloor") { layer = LayerMask.NameToLayer("Ground") };

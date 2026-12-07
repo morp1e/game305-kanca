@@ -89,11 +89,17 @@ namespace Game.Tests
             swordTuning = ScriptableObject.CreateInstance<SwordTuning>();
             swordTuning.lingerWindow = 0f;
             swordTuning.aimAssistDegrees = 0f;
-            swordTuning.comboSteps[0].windup = 0f;
-            swordTuning.comboSteps[0].active = .18f;
-            swordTuning.comboSteps[0].recovery = .08f;
-            swordTuning.comboSteps[0].hitstop = 0f;
-            swordTuning.comboSteps[0].stun = .1f;
+            swordTuning.groundAttacks = new[]
+            {
+                PlayModeAttackFactory.Create("LaunchStrikeFirst", 1, 180, 80),
+                PlayModeAttackFactory.Create("LaunchStrikeSecond", 1, 180, 80),
+                PlayModeAttackFactory.Create("LaunchStrikeThird", 1, 180, 80)
+            };
+            foreach (AttackDefinition definition in swordTuning.groundAttacks)
+            {
+                definition.hitstopFrames = 0;
+                definition.stun = .1f;
+            }
             dummyTuning = ScriptableObject.CreateInstance<TrainingDummyTuning>();
 
             SetField(motor, "tuning", movementTuning);
@@ -121,6 +127,9 @@ namespace Game.Tests
                 if (go != null) Object.DestroyImmediate(go);
             foreach (HitstopService service in Object.FindObjectsByType<HitstopService>(FindObjectsSortMode.None))
                 Object.DestroyImmediate(service.gameObject);
+            if (swordTuning != null && swordTuning.groundAttacks != null)
+                foreach (AttackDefinition definition in swordTuning.groundAttacks)
+                    if (definition != null) Object.DestroyImmediate(definition);
             foreach (ScriptableObject asset in new ScriptableObject[] { movementTuning, hookTuning, swordTuning, dummyTuning, enemyDefinition })
                 if (asset != null) Object.DestroyImmediate(asset);
             Time.timeScale = 1f;
@@ -156,7 +165,7 @@ namespace Game.Tests
             float initialHealth = dummy.Health;
             int hitCount = 0;
             int finisherFeedbackCount = 0;
-            float baseDamage = swordTuning.comboSteps[0].damage;
+            float baseDamage = swordTuning.groundAttacks[0].damage;
             attack.HitOccurred += (_, _, _) => hitCount++;
             attack.LaunchStrikeHitOccurred += (_, _, _) => finisherFeedbackCount++;
             Debug.Log($"[LaunchStrike probe] test=stone initialHealth={initialHealth} baseDamage={baseDamage} position={motor.Position} window={window.Remaining}");
@@ -197,7 +206,7 @@ namespace Game.Tests
             yield return null;
             float initialHealth = dummy.Health;
             int hitCount = 0;
-            float baseDamage = swordTuning.comboSteps[0].damage;
+            float baseDamage = swordTuning.groundAttacks[0].damage;
             attack.HitOccurred += (_, _, _) => hitCount++;
             Debug.Log($"[LaunchStrike probe] test=expired initialHealth={initialHealth} baseDamage={baseDamage} position={motor.Position} window={window.Remaining}");
             input.TriggerAttackForTest();
@@ -232,7 +241,7 @@ namespace Game.Tests
             float firstInitialHealth = first.Health;
             int firstHitCount = 0;
             attack.HitOccurred += (_, _, _) => firstHitCount++;
-            Debug.Log($"[LaunchStrike probe] test=two-hit-first initialHealth={firstInitialHealth} baseDamage={swordTuning.comboSteps[0].damage} position={motor.Position} window={window.Remaining}");
+            Debug.Log($"[LaunchStrike probe] test=two-hit-first initialHealth={firstInitialHealth} baseDamage={swordTuning.groundAttacks[0].damage} position={motor.Position} window={window.Remaining}");
             input.TriggerAttackForTest();
             for (int i = 0; i < 40 && firstHitCount == 0; i++) yield return new WaitForFixedUpdate();
             Debug.Log($"[LaunchStrike probe] test=two-hit-first finalHealth={first.Health} hitCount={firstHitCount} lastLaunch={attack.LastHitWasLaunchStrike}");
@@ -247,7 +256,7 @@ namespace Game.Tests
             float secondInitialHealth = second.Health;
             int secondHitCount = 0;
             attack.HitOccurred += (_, _, _) => secondHitCount++;
-            Debug.Log($"[LaunchStrike probe] test=two-hit-second initialHealth={secondInitialHealth} baseDamage={swordTuning.comboSteps[1].damage} position={motor.Position} window={window.Remaining}");
+            Debug.Log($"[LaunchStrike probe] test=two-hit-second initialHealth={secondInitialHealth} baseDamage={swordTuning.groundAttacks[1].damage} position={motor.Position} window={window.Remaining}");
             input.TriggerAttackForTest();
             for (int i = 0; i < 40 && secondHitCount == 0; i++) yield return new WaitForFixedUpdate();
             Debug.Log($"[LaunchStrike probe] test=two-hit-second finalHealth={second.Health} hitCount={secondHitCount} lastLaunch={attack.LastHitWasLaunchStrike}");

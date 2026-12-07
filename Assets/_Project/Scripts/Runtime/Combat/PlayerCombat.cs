@@ -521,10 +521,11 @@ namespace Game.Combat
 
         public static int PhaseFromTime(float time, float windup, float active, float recovery) =>
             time < windup ? 0 : time < windup + active ? 1 : time < windup + active + recovery ? 2 : 3;
-        /// <summary>Savuruş yönü: ikinci vuruş ters yay; aim açısı tüm yayı döndürür.</summary>
+        /// <summary>İlk ve üçüncü yay yönü bakış yönünü izler; ikinci vuruş ters yaydır.</summary>
         public static int SwingDirectionFor(int step, float aimAngle)
         {
-            return step == 1 ? -1 : 1;
+            int facing = Mathf.Cos(aimAngle * Mathf.Deg2Rad) < 0f ? -1 : 1;
+            return step == 1 ? -facing : facing;
         }
 
         public static float SwingAngle(float aimAngle, float arcDegrees, float progress, int direction)

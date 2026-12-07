@@ -24,7 +24,7 @@ namespace Game.Tests.Audio
             {
                 var sword = host.AddComponent<SwordAttack>();
                 host.AddComponent<SfxEventBridge>();
-                var field = typeof(SwordAttack).GetField("SlashStarted", BindingFlags.Instance | BindingFlags.NonPublic);
+                var field = typeof(PlayerCombat).GetField("SlashStarted", BindingFlags.Instance | BindingFlags.NonPublic);
                 var handler = (Action<int, Vector2, float, float, float, float, float>)field.GetValue(sword);
                 handler.Invoke(0, Vector2.zero, 0f, 0f, 0f, 0f, 0f);
                 yield return null;

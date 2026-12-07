@@ -13,7 +13,7 @@ namespace Game.Tests
     public class SwordAndPullablePhysicsTests
     {
         const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
-        GameObject player, visual, target, hookVisual, cameraObject, swordVisualObject;
+        GameObject player, visual, target, hookVisual, cameraObject, swordVisualObject, floor;
         PlayerInputReader input;
         PlayerMotor motor;
         GrappleHook hook;
@@ -21,9 +21,21 @@ namespace Game.Tests
         SwordAttack attack;
         SwordVisual swordVisual;
         SwordTuning swordTuning;
+        AttackDefinition[] attackDefinitions;
+        AttackDefinition[] airAttackDefinitions;
         TrainingDummyTuning dummyTuning;
 
-        static void SetField(object target, string name, object value) => target.GetType().GetField(name, Private).SetValue(target, value);
+        static void SetField(object target, string name, object value)
+        {
+            for (var type = target.GetType(); type != null; type = type.BaseType)
+            {
+                var field = type.GetField(name, Private);
+                if (field == null) continue;
+                field.SetValue(target, value);
+                return;
+            }
+            throw new System.MissingFieldException(target.GetType().Name, name);
+        }
 
         [SetUp]
         public void BuildPlayer()
@@ -40,6 +52,24 @@ namespace Game.Tests
             var movement = ScriptableObject.CreateInstance<PlayerMovementTuning>();
             hookTuning = ScriptableObject.CreateInstance<GrappleHookTuning>(); hookTuning.throwSpeed = 30f; hookTuning.maxRange = 15f;
             swordTuning = ScriptableObject.CreateInstance<SwordTuning>();
+            attackDefinitions = new[]
+            {
+                PlayModeAttackFactory.Create("TestAttack1"),
+                PlayModeAttackFactory.Create("TestAttack2"),
+                PlayModeAttackFactory.Create("TestAttack3")
+            };
+            swordTuning.groundAttacks = attackDefinitions;
+            airAttackDefinitions = new[]
+            {
+                PlayModeAttackFactory.Create("TestAttackUp"),
+                PlayModeAttackFactory.Create("TestAttackPogo"),
+                PlayModeAttackFactory.Create("TestAttackAirSide")
+            };
+            airAttackDefinitions[0].aimCenterAngleDegrees = 90f;
+            airAttackDefinitions[0].pivotOffset = new Vector2(0f, 0.9f);
+            airAttackDefinitions[1].aimCenterAngleDegrees = -90f;
+            airAttackDefinitions[1].pivotOffset = Vector2.zero;
+            swordTuning.directionalAttacks = airAttackDefinitions;
             dummyTuning = ScriptableObject.CreateInstance<TrainingDummyTuning>();
             attack = player.AddComponent<SwordAttack>();
             swordVisualObject = new GameObject("SwordVisual");
@@ -57,12 +87,34 @@ namespace Game.Tests
         [TearDown]
         public void Cleanup()
         {
-            foreach (var go in new[] { player, target, visual, hookVisual, cameraObject }) if (go != null) Object.Destroy(go);
+            foreach (var go in new[] { player, target, visual, hookVisual, cameraObject, floor }) if (go != null) Object.Destroy(go);
             foreach (var service in Object.FindObjectsByType<HitstopService>(FindObjectsSortMode.None)) Object.DestroyImmediate(service);
             Time.timeScale = 1f;
             if (hookTuning != null) Object.Destroy(hookTuning);
+            if (attackDefinitions != null)
+                foreach (AttackDefinition definition in attackDefinitions)
+                    if (definition != null) Object.Destroy(definition);
+            if (airAttackDefinitions != null)
+                foreach (AttackDefinition definition in airAttackDefinitions)
+                    if (definition != null) Object.Destroy(definition);
             if (swordTuning != null) Object.Destroy(swordTuning);
             if (dummyTuning != null) Object.Destroy(dummyTuning);
+        }
+
+        IEnumerator PlacePlayerOnGround()
+        {
+            floor = new GameObject("CombatTestGround") { layer = LayerMask.NameToLayer("Ground") };
+            floor.transform.position = new Vector2(0f, -1.05f);
+            floor.AddComponent<BoxCollider2D>().size = new Vector2(30f, 0.2f);
+            Physics2D.SyncTransforms();
+            for (int i = 0; i < 10 && !motor.IsGrounded; i++) yield return new WaitForFixedUpdate();
+            Assert.That(motor.IsGrounded, Is.True, "ground-combo test setup must start grounded");
+        }
+
+        void SetFirstAttackDurations(int startupMs, int activeMs, int recoveryMs)
+        {
+            PlayModeAttackFactory.SetDurations(attackDefinitions[0], startupMs, activeMs, recoveryMs);
+            PlayModeAttackFactory.SetDurations(airAttackDefinitions[2], startupMs, activeMs, recoveryMs);
         }
 
         [UnityTest]
@@ -94,10 +146,10 @@ namespace Game.Tests
         [UnityTest]
         public IEnumerator SwordHitBeforeFirstUpdateHasSmearGeometry()
         {
-            var swingStarted = (System.Delegate)typeof(SwordAttack).GetField("SlashStarted", Private)
+            var swingStarted = (System.Delegate)typeof(PlayerCombat).GetField("SlashStarted", Private)
                 .GetValue(attack);
             swingStarted.DynamicInvoke(0, Vector2.zero, 35f, 110f, 0.04f, 0.16f, 0.7f);
-            var hitOccurred = (System.Delegate)typeof(SwordAttack).GetField("HitOccurred", Private)
+            var hitOccurred = (System.Delegate)typeof(PlayerCombat).GetField("HitOccurred", Private)
                 .GetValue(attack);
             hitOccurred.DynamicInvoke(Vector2.right, Vector2.right, false);
 
@@ -122,15 +174,14 @@ namespace Game.Tests
         [UnityTest]
         public IEnumerator BufferedAttacksAdvanceAllThreeStepsAndCancelRecovery()
         {
+            yield return PlacePlayerOnGround();
             motor.ExternalControl = true;
             input.SetPointerWorldOverride(new Vector2(5f, 0f));
             swordTuning.inputBuffer = 0.5f;
             swordTuning.lingerWindow = 0.35f;
-            for (int i = 0; i < swordTuning.comboSteps.Length; i++)
+            for (int i = 0; i < attackDefinitions.Length; i++)
             {
-                swordTuning.comboSteps[i].windup = 0.02f;
-                swordTuning.comboSteps[i].active = 0.04f;
-                swordTuning.comboSteps[i].recovery = 0.25f;
+                PlayModeAttackFactory.SetDurations(attackDefinitions[i], 20, 40, 250);
             }
             var started = new System.Collections.Generic.List<int>();
             attack.SlashStarted += (step, origin, aim, arc, windup, active, tip) => started.Add(step);
@@ -138,11 +189,11 @@ namespace Game.Tests
             input.TriggerAttackForTest();
             yield return new WaitForFixedUpdate();
             input.TriggerAttackForTest(); // windup press is buffered until recovery cancel point
-            for (int i = 0; i < 50 && attack.CurrentStep != 1; i++) yield return new WaitForFixedUpdate();
+            for (int i = 0; i < 50 && started.Count < 2; i++) yield return new WaitForFixedUpdate();
             Assert.AreEqual(1, attack.CurrentStep, "queued windup press should start step 2");
 
             input.TriggerAttackForTest(); // early active press is also retained
-            for (int i = 0; i < 50 && attack.CurrentStep != 2; i++) yield return new WaitForFixedUpdate();
+            for (int i = 0; i < 50 && started.Count < 3; i++) yield return new WaitForFixedUpdate();
             CollectionAssert.AreEqual(new[] { 0, 1, 2 }, started, "steps must start in order");
         }
 
@@ -150,9 +201,8 @@ namespace Game.Tests
         public IEnumerator HitstopPreservesVelocityChangedByAnotherSystem()
         {
             target = MakeDummy(new Vector2(1.5f, 0f));
-            swordTuning.comboSteps[0].windup = 0f;
-            swordTuning.comboSteps[0].active = 0.12f;
-            swordTuning.comboSteps[0].hitstop = 0.12f;
+            SetFirstAttackDurations(1, 120, 100);
+            airAttackDefinitions[2].hitstopFrames = 7;
             motor.ExternalControl = true;
             Vector2 changedVelocity = new Vector2(-4f, 2.5f);
             bool hitDuringStop = false;
@@ -173,9 +223,8 @@ namespace Game.Tests
         [UnityTest]
         public IEnumerator JumpCancelsSwordRecovery()
         {
-            swordTuning.comboSteps[0].windup = 0f;
-            swordTuning.comboSteps[0].active = 0.01f;
-            swordTuning.comboSteps[0].recovery = 1f;
+            yield return PlacePlayerOnGround();
+            SetFirstAttackDurations(1, 10, 1000);
             swordTuning.lingerWindow = 0f;
             input.TriggerAttackForTest();
             yield return new WaitForFixedUpdate();
@@ -189,9 +238,7 @@ namespace Game.Tests
         [UnityTest]
         public IEnumerator HookThrowCancelsSwordRecovery()
         {
-            swordTuning.comboSteps[0].windup = 0f;
-            swordTuning.comboSteps[0].active = 0.01f;
-            swordTuning.comboSteps[0].recovery = 1f;
+            SetFirstAttackDurations(1, 10, 1000);
             swordTuning.lingerWindow = 0f;
             input.TriggerAttackForTest();
             yield return new WaitForFixedUpdate();
@@ -217,8 +264,7 @@ namespace Game.Tests
         public IEnumerator SwordHitsDamageableDefaultLayerTarget()
         {
             target = MakeDummy(new Vector2(1.5f, 0f), LayerMask.NameToLayer("Default"));
-            swordTuning.comboSteps[0].windup = 0f;
-            swordTuning.comboSteps[0].active = 0.02f;
+            SetFirstAttackDurations(1, 20, 100);
             input.SetPointerWorldOverride(new Vector2(5f, 0f));
             yield return new WaitForFixedUpdate();
             var dummy = target.GetComponent<TrainingDummy>();
@@ -261,14 +307,13 @@ namespace Game.Tests
         [UnityTest]
         public IEnumerator SwordHitsTargetNearEndOfVisibleSweep()
         {
-            float angle = -46f * Mathf.Deg2Rad;
-            target = MakeDummy(new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * 1.05f);
+            target = MakeDummy(new Vector2(1.5f, 0.3f));
             input.SetPointerWorldOverride(new Vector2(5f, 0f));
             yield return new WaitForFixedUpdate();
             var dummy = target.GetComponent<TrainingDummy>();
             input.TriggerAttackForTest();
             for (int i = 0; i < 40; i++) yield return new WaitForFixedUpdate();
-            Assert.That(dummy.Health, Is.EqualTo(2f).Within(.01f), "görünen yay sonundaki hedef vurulmadı");
+            Assert.That(dummy.Health, Is.EqualTo(2f).Within(.01f), "AttackDefinition hitbox kenarındaki hedef vurulmadı");
         }
 
         [UnityTest]

@@ -20,12 +20,21 @@ namespace Game.Tests.Level
             Assert.That(prefab, Is.Not.Null);
             GameObject wallObject = Object.Instantiate(prefab, new Vector3(1001.2f, 1000f, 0f), Quaternion.identity);
             GameObject player = new GameObject("SwordWallTestPlayer");
+            GameObject floor = new GameObject("SwordWallTestFloor") { layer = LayerMask.NameToLayer("Ground") };
+            floor.transform.position = new Vector2(1000f, 998.95f);
+            floor.AddComponent<BoxCollider2D>().size = new Vector2(30f, 0.2f);
             player.SetActive(false);
             player.transform.position = new Vector3(1000f, 1000f, 0f);
             var movement = ScriptableObject.CreateInstance<PlayerMovementTuning>();
             var swordTuning = ScriptableObject.CreateInstance<SwordTuning>();
             swordTuning.hitLayers = LayerMask.GetMask("Default", "Enemy");
-            foreach (ComboStep step in swordTuning.comboSteps) step.hitstop = 0f;
+            swordTuning.groundAttacks = new[]
+            {
+                Game.Tests.PlayModeAttackFactory.Create("WallAttack1", 1, 100, 100),
+                Game.Tests.PlayModeAttackFactory.Create("WallAttack2", 1, 100, 100),
+                Game.Tests.PlayModeAttackFactory.Create("WallAttack3", 1, 100, 100)
+            };
+            foreach (AttackDefinition definition in swordTuning.groundAttacks) definition.hitstopFrames = 0;
             try
             {
                 player.AddComponent<Rigidbody2D>();
@@ -42,6 +51,9 @@ namespace Game.Tests.Level
                 motor.ExternalControl = true;
                 input.SetPointerWorldOverride(wallObject.transform.position);
                 Physics2D.SyncTransforms();
+                for (int frame = 0; frame < 10 && !motor.IsGrounded; frame++)
+                    yield return new WaitForFixedUpdate();
+                Assert.That(motor.IsGrounded, Is.True, "duvar testi gerçek yer saldırısı kullanmalı");
 
                 BreakableWall wall = wallObject.GetComponent<BreakableWall>();
                 Assert.That(wall, Is.Not.Null);
@@ -62,7 +74,10 @@ namespace Game.Tests.Level
             {
                 Object.Destroy(player);
                 Object.Destroy(wallObject);
+                Object.Destroy(floor);
                 Object.Destroy(movement);
+                foreach (AttackDefinition definition in swordTuning.groundAttacks)
+                    if (definition != null) Object.Destroy(definition);
                 Object.Destroy(swordTuning);
             }
         }
@@ -115,7 +130,10 @@ namespace Game.Tests.Level
 
         static void SetReference(Object target, string name, Object value)
         {
-            var field = target.GetType().GetField(name, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            System.Reflection.FieldInfo field = null;
+            for (var type = target.GetType(); type != null && field == null; type = type.BaseType)
+                field = type.GetField(name, flags);
             Assert.That(field, Is.Not.Null, name);
             field.SetValue(target, value);
         }

@@ -54,6 +54,7 @@ namespace Game.Tests.Audio
             PlayerPrefs.SetFloat("audio.master", 0.25f);
             PlayerPrefs.SetFloat("audio.music", 0.5f);
             PlayerPrefs.SetFloat("audio.sfx", 0f);
+            SfxPlayer.ApplySavedVolumes();
             yield return null;
 
             Assert.That(mixer.GetFloat("MasterVolume", out float master), Is.True);
@@ -73,7 +74,7 @@ namespace Game.Tests.Audio
             host.AddComponent<SfxEventBridge>();
             yield return null;
 
-            FieldInfo slashEvent = typeof(SwordAttack).GetField("SlashStarted", BindingFlags.Instance | BindingFlags.NonPublic);
+            FieldInfo slashEvent = typeof(PlayerCombat).GetField("SlashStarted", BindingFlags.Instance | BindingFlags.NonPublic);
             var callback = (Action<int, Vector2, float, float, float, float, float>)slashEvent.GetValue(sword);
             callback(0, Vector2.zero, 0f, 90f, 0.1f, 0.2f, 1f);
 

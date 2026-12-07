@@ -83,7 +83,7 @@ namespace Game.Tests
         }
 
         [UnityTest]
-        public IEnumerator HookStartsAtHandAndUsesHookArmShoulderForAimDirection()
+        public IEnumerator HookStartsAtHandAndUsesHandForAimDirection()
         {
             Build("empty");
             var rig = playerObject.AddComponent<PlayerArmRig>();
@@ -105,8 +105,8 @@ namespace Game.Tests
             var lineStart = line != null ? (Vector2)line.GetPosition(0) : Vector2.negativeInfinity;
             var result = hook.GetAimResult();
             var aimOrigin = (Vector2)hand.position;
-            var aimDirection = (hook.AimPoint - (Vector2)shoulder.position).normalized;
-            var expectedEnd = aimOrigin + aimDirection * Mathf.Min(Vector2.Distance(shoulder.position, cursorWorld), tuning.maxRange);
+            var aimDirection = (cursorWorld - aimOrigin).normalized;
+            var expectedEnd = aimOrigin + aimDirection * Mathf.Min(Vector2.Distance(aimOrigin, cursorWorld), tuning.maxRange);
             Debug.Log("L2 aim diagnosis frame=" + sampleFrame + " read=" + (Time.inFixedTimeStep ? "FixedUpdate" : "test coroutine after Update phase") +
                 " hand=" + hand.position + " shoulder=" + shoulder.position + " lineStart=" + lineStart +
                 " aimOrigin=" + aimOrigin + " cursorWorld=" + cursorWorld + " expectedEnd=" + expectedEnd +
@@ -119,7 +119,7 @@ namespace Game.Tests
                 " shotOrigin=" + shotOrigin + " hookHandTip=" + hand.position + " hookArm=" + shoulder.position +
                 " cursorWorld=" + cursorWorld + " hookRight=" + hookVisual.transform.right);
             Assert.That(Vector2.Distance(shotOrigin, hand.position), Is.LessThan(0.001f));
-            Assert.That(Vector2.Angle(hookVisual.transform.right, Vector2.right), Is.LessThan(0.01f));
+            Assert.That(Vector2.Angle(hookVisual.transform.right, aimDirection), Is.LessThan(0.01f));
             Object.Destroy(shoulder.gameObject);
             yield return null;
         }

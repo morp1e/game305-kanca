@@ -76,7 +76,7 @@ namespace Game.Tests
                 "sağa nişanlanan sprite dünya uzayında sağa bakmalı");
             Assert.IsTrue(renderer.flipY, "ikinci vuruş ilk vuruşun ters yönünde çizilmeli");
 
-            visual.BeginSlash(2, Vector2.zero, 0f, tuning.comboSteps[2].arcDegrees, 0f, 0.5f, 0.1f);
+            visual.BeginSlash(2, Vector2.zero, 0f, 145f, 0f, 0.5f, 0.1f);
             Assert.That(visualObject.transform.localScale.x, Is.GreaterThan(1f),
                 "üçüncü vuruşun sprite yayı tuning'deki geniş bitiriş yayıyla büyümeli");
 

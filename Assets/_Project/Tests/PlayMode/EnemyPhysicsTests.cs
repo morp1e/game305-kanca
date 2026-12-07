@@ -152,44 +152,17 @@ namespace Game.Tests
             playerObject.SetActive(true);
             var input = playerObject.GetComponent<PlayerInputReader>();
             input.SetPointerWorldOverride(enemy.transform.position);
-            float bladeLength = swordTuning.BladeHitboxLength(swordTuning.bladeRadius);
             swordTuning.aimAssistDegrees = 0f;
-            swordTuning.comboSteps = new[]
-            {
-                new ComboStep
-                {
-                    windup = 0f,
-                    active = 0.2f,
-                    recovery = 0.1f,
-                    arcDegrees = 30f,
-                    hitstop = 0f
-                }
-            };
+            swordTuning.groundAttacks = new[] { PlayModeAttackFactory.Create("WalkerKnockback", 1, 200, 100) };
+            swordTuning.groundAttacks[0].pivotOffset = Vector2.zero;
+            swordTuning.groundAttacks[0].hitstopFrames = 0;
+            swordTuning.groundAttacks[0].visualArcDegrees = 30f;
             bool slashStarted = false;
             bool hitOccurred = false;
             swordAttack.SlashStarted += (_, _, _, _, _, _, _) => slashStarted = true;
             swordAttack.HitOccurred += (_, _, _) => hitOccurred = true;
             Physics2D.SyncTransforms();
             yield return new WaitForFixedUpdate();
-            Vector2 pivot = playerObject.GetComponent<Rigidbody2D>().position;
-            Vector2 targetDelta = (Vector2)enemy.transform.position - pivot;
-            float aimAngle = Mathf.Atan2(targetDelta.y, targetDelta.x) * Mathf.Rad2Deg;
-            float firstSweepAngle = SwordAttack.SwingAngle(aimAngle, 30f, 0f, 1);
-            SwordAttack.BladeEndpoints(pivot, firstSweepAngle, bladeLength,
-                out Vector2 bladeStart, out Vector2 bladeTip);
-            ContactFilter2D hitFilter = new ContactFilter2D();
-            hitFilter.SetLayerMask(swordTuning.hitLayers.value);
-            hitFilter.useTriggers = true;
-            Collider2D[] overlapHits = new Collider2D[8];
-            int overlapCount = Physics2D.OverlapCapsule((bladeStart + bladeTip) * 0.5f,
-                new Vector2(bladeLength + swordTuning.bladeRadius * 2f,
-                    swordTuning.bladeRadius * 2f), CapsuleDirection2D.Horizontal,
-                firstSweepAngle, hitFilter, overlapHits);
-            Assert.That(overlapCount, Is.GreaterThan(0),
-                $"Testin ilk OverlapCapsule sorgusu isabet etmedi. layer={enemy.layer}, " +
-                $"mask={swordTuning.hitLayers.value}, pivot={pivot}, target={enemy.transform.position}, " +
-                $"angle={firstSweepAngle}, queriesStartInColliders={Physics2D.queriesStartInColliders}; " +
-                "Physics2D.SyncTransforms sorgudan önce çağrıldı.");
             input.TriggerAttackForTest();
             for (int i = 0; i < 30 && health.Health == definition.maxHealth; i++) yield return new WaitForFixedUpdate();
             Assert.That(slashStarted, Is.True, "test girdisi kılıç savuruşunu başlatmadı");
