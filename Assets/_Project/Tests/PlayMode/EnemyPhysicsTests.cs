@@ -36,6 +36,8 @@ namespace Game.Tests
         SpriteAnimSet playerAnimationSet;
         Texture2D playerAnimationTexture;
         Sprite playerAnimationSprite;
+        Texture2D testSwordTexture;
+        Sprite testSwordSprite;
         // Alan temel sınıfta private olabilir (EnemyBrain.definition); GetField türetilmiş türde onu görmez, zinciri yürü.
         static void SetField(object target, string name, object value)
         {
@@ -47,6 +49,17 @@ namespace Game.Tests
                 return;
             }
             throw new System.MissingFieldException(target.GetType().Name, name);
+        }
+        void SetTestSword(SwordTuning tuning)
+        {
+            testSwordTexture = new Texture2D(64, 4, TextureFormat.RGBA32, false);
+            var pixels = new Color32[64 * 4];
+            for (int i = 0; i < pixels.Length; i++) pixels[i] = Color.white;
+            testSwordTexture.SetPixels32(pixels);
+            testSwordTexture.Apply();
+            testSwordSprite = Sprite.Create(testSwordTexture, new Rect(0f, 0f, 64f, 4f), new Vector2(26.4f / 64f, 0.5f), 16f);
+            tuning.bladeSprite = testSwordSprite;
+            tuning.bladeVisualScale = 1f;
         }
         void BuildWalker(float gravityScale = 0f)
         {
@@ -128,6 +141,7 @@ namespace Game.Tests
             BuildPlayer();
             playerObject.SetActive(false);
             swordTuning = ScriptableObject.CreateInstance<SwordTuning>();
+            SetTestSword(swordTuning);
             swordTuning.hitLayers = 1 << LayerMask.NameToLayer("Enemy");
             swordAttack = playerObject.AddComponent<SwordAttack>();
             SetField(swordAttack, "tuning", swordTuning);
@@ -138,7 +152,7 @@ namespace Game.Tests
             playerObject.SetActive(true);
             var input = playerObject.GetComponent<PlayerInputReader>();
             input.SetPointerWorldOverride(enemy.transform.position);
-            swordTuning.bladeLength = 2.3f;
+            float bladeLength = swordTuning.BladeHitboxLength(swordTuning.bladeRadius);
             swordTuning.aimAssistDegrees = 0f;
             swordTuning.comboSteps = new[]
             {
@@ -161,14 +175,14 @@ namespace Game.Tests
             Vector2 targetDelta = (Vector2)enemy.transform.position - pivot;
             float aimAngle = Mathf.Atan2(targetDelta.y, targetDelta.x) * Mathf.Rad2Deg;
             float firstSweepAngle = SwordAttack.SwingAngle(aimAngle, 30f, 0f, 1);
-            SwordAttack.BladeEndpoints(pivot, firstSweepAngle, swordTuning.bladeLength,
+            SwordAttack.BladeEndpoints(pivot, firstSweepAngle, bladeLength,
                 out Vector2 bladeStart, out Vector2 bladeTip);
             ContactFilter2D hitFilter = new ContactFilter2D();
             hitFilter.SetLayerMask(swordTuning.hitLayers.value);
             hitFilter.useTriggers = true;
             Collider2D[] overlapHits = new Collider2D[8];
             int overlapCount = Physics2D.OverlapCapsule((bladeStart + bladeTip) * 0.5f,
-                new Vector2(swordTuning.bladeLength + swordTuning.bladeRadius * 2f,
+                new Vector2(bladeLength + swordTuning.bladeRadius * 2f,
                     swordTuning.bladeRadius * 2f), CapsuleDirection2D.Horizontal,
                 firstSweepAngle, hitFilter, overlapHits);
             Assert.That(overlapCount, Is.GreaterThan(0),
@@ -232,6 +246,8 @@ namespace Game.Tests
             if (playerAnimationSet != null) Object.Destroy(playerAnimationSet);
             if (playerAnimationSprite != null) Object.Destroy(playerAnimationSprite);
             if (playerAnimationTexture != null) Object.Destroy(playerAnimationTexture);
+            if (testSwordSprite != null) Object.Destroy(testSwordSprite);
+            if (testSwordTexture != null) Object.Destroy(testSwordTexture);
             // Hedefini ıskalayan mermi 4 s yaşar; sonraki test sınıflarının oyuncusuna çarpmasın.
             foreach (var projectile in Object.FindObjectsByType<Projectile>(FindObjectsSortMode.None)) Object.DestroyImmediate(projectile.gameObject);
             // Assertion düşünce testin sonundaki Destroy satırları çalışmaz; sahnede kalan düşman sonraki testin oyuncusuna temas hasarı verir.
@@ -530,7 +546,7 @@ namespace Game.Tests
             typeof(EnemyBrain).GetProperty("Facing", Private).SetValue(brute, -1);
             brute.enabled = false;
             swordTuning = ScriptableObject.CreateInstance<SwordTuning>();
-            swordTuning.bladeLength = 2.3f;
+            SetTestSword(swordTuning);
             swordTuning.bladeRadius = .12f;
             swordTuning.hitLayers = 1 << LayerMask.NameToLayer("Enemy");
             swordAttack = playerObject.AddComponent<SwordAttack>();

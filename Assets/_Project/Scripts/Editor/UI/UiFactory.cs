@@ -136,8 +136,14 @@ namespace Game.Editor.UI
             var bossGroup = bossRoot.gameObject.AddComponent<CanvasGroup>();
             bossGroup.blocksRaycasts = false;
             var nameLabel = CreateText("BossName", bossRoot, "Boss", 30f, UiPalette.Text, TextAlignmentOptions.Top);
-            // Ad kutusu kökün tamamı (48 px); Top hizada taban çizgisi 34 px'te, çubuk 40-48 px arasında (büyük harflerde inen yok).
-            Anchor(nameLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, 0f), new Vector2(1856f, 192f));
+            // Can göstergesi x=8..108 px'te biter; ad kutusu x=112 px'ten başlar ve en az 4 px pay bırakır.
+            RectTransform nameRect = nameLabel.rectTransform;
+            nameRect.anchorMin = new Vector2(416f / 1856f, 1f);
+            nameRect.anchorMax = Vector2.one;
+            nameRect.pivot = new Vector2(0f, 1f);
+            nameRect.anchoredPosition = Vector2.zero;
+            nameRect.sizeDelta = new Vector2(0f, 192f);
+            nameLabel.alignment = TextAlignmentOptions.TopLeft;
             nameLabel.characterSpacing = 0f;
             var frame = CreateRect("Frame", bossRoot);
             Anchor(frame, new Vector2(0.5f, 0f), new Vector2(0f, 0f), new Vector2(960f, 32f));

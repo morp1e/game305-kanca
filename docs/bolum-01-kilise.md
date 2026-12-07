@@ -227,20 +227,20 @@ y42     WW L                  L     WW    L ##  ##
 y41     WW                          WW      ##  ##
 y40 L   WW                          WW      ##  ##
 y39 ################%%%#############%%########  ##
-y38               ~       ~       ~             ##
-y37               ~       ~       ~             ##
-y36               ~       ~       ~             ##
-y35               ~       ~       ~             ##
-y34             L ~       ~ L     ~     L       ##
-y33               ~       ~       ~
-y32               ~       ~       ~
-y31         C 9   ~  b    ~   b   ~   w   C
+y38                                             ##
+y37                                             ##
+y36                                             ##
+y35                                             ##
+y34             L           L           L       ##
+y33                                
+y32                                
+y31         C 9      b        b       w   C
 y30   L ##########################################
 y29     ##########################################
           x220      x230      x240      x250
 ```
 
-Galeri 8 karo yüksek (y 31-38, tavan y 39), x 218'den arena kapısına kadar 40 karo uzun: Brute dövüşü için metrik belgesindeki ≥ 8 karo yükseklik ve ≥ 1 ekran genişlik sağlanır. Eski galeri 5 karoydu ve alçak taş lentolar (y 35) yer yer 4 karoya iniyordu; lentolar kaldırıldı, `~` ışık şeritleri tavandan zemine uzatıldı. Kule ile galeri arasındaki asılı taş (x 218-219, y 34-35) kaldırıldı. Checkpoint x 222 ve tabela 9'dan sonra Brute x 231 tek başına gelir; ikinci deneme x 240'taki Brute ile x 248 Walker'ı karıştırır. x 252 checkpoint'i karışık karşılaşmadan sonra güvenli sıfırlamadır. Buradan arena B x=274'e 22 karo düz yol vardır.
+Galeri 8 karo yüksek (y 31-38, tavan y 39), x 218'den arena kapısına kadar 40 karo uzun: Brute dövüşü için metrik belgesindeki ≥ 8 karo yükseklik ve ≥ 1 ekran genişlik sağlanır. Eski galeri 5 karoydu ve alçak taş lentolar (y 35) yer yer 4 karoya iniyordu; lentolar kaldırıldı. Önceki `~` ışık şeritleri 1 px dikey çizgi gibi okunduğu için kaldırıldı; galeri aydınlatmasını arka plan ve pencere kaynakları taşır. Kule ile galeri arasındaki asılı taş (x 218-219, y 34-35) kaldırıldı. Checkpoint x 222 ve tabela 9'dan sonra Brute x 231 tek başına gelir; ikinci deneme x 240'taki Brute ile x 248 Walker'ı karıştırır. x 252 checkpoint'i karışık karşılaşmadan sonra güvenli sıfırlamadır. Buradan arena B x=274'e 22 karo düz yol vardır.
 
 ### 6 (G): Kalkanlı Ağır arenası ve çıkış (x 256-299)
 

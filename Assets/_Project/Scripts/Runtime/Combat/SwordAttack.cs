@@ -43,6 +43,19 @@ namespace Game.Combat
         public bool IsSlashActive => swinging && elapsed >= CurrentTuning.windup &&
             elapsed < CurrentTuning.windup + CurrentTuning.active;
         public int CurrentStep => stepIndex;
+        float BladeHitboxLength => tuning != null ? tuning.BladeHitboxLength(tuning.bladeRadius) : 0f;
+
+        public bool TryGetCurrentHitbox(out Vector2 start, out Vector2 tip, out float radius)
+        {
+            start = tip = Vector2.zero;
+            radius = tuning != null ? tuning.bladeRadius : 0f;
+            if (tuning == null || !swinging || !IsSlashActive) return false;
+            ComboStep step = CurrentTuning;
+            float angle = AngleAtTime(aimAngle, step.arcDegrees, elapsed, step.windup, step.active,
+                swingDirection, tuning.windupPullbackDegrees);
+            BladeEndpoints(PivotPosition(), angle, BladeHitboxLength, out start, out tip);
+            return true;
+        }
         public bool LastHitWasLaunchStrike { get; private set; }
         public event Action<int, Vector2, float, float, float, float, float> SlashStarted;
         public event Action<Vector2, Vector2, bool> HitOccurred;
@@ -133,7 +146,7 @@ namespace Game.Combat
             armRig?.SetSwordArmOverride(AngleAtTime(aimAngle, settings.arcDegrees, 0f, settings.windup, settings.active, swingDirection, tuning.windupPullbackDegrees));
             float handTipDistance = armRig != null && armRig.SwordHandTip != null
                 ? Vector2.Distance(pivot, armRig.SwordHandTip.position)
-                : 0.12f * tuning.bladeLength;
+                : 0.12f * BladeHitboxLength;
             SlashStarted?.Invoke(step, pivot, aimAngle, settings.arcDegrees, settings.windup,
                 settings.active, handTipDistance);
         }
@@ -156,9 +169,10 @@ namespace Game.Combat
 
         void CheckBladeAt(float angle, ComboStep step)
         {
-            BladeEndpoints(PivotPosition(), angle, tuning.bladeLength, out Vector2 start, out Vector2 tip);
+            float bladeLength = BladeHitboxLength;
+            BladeEndpoints(PivotPosition(), angle, bladeLength, out Vector2 start, out Vector2 tip);
             Vector2 center = (start + tip) * 0.5f;
-            Vector2 size = new Vector2(tuning.bladeLength + tuning.bladeRadius * 2f, tuning.bladeRadius * 2f);
+            Vector2 size = new Vector2(bladeLength + tuning.bladeRadius * 2f, tuning.bladeRadius * 2f);
             int count = Physics2D.OverlapCapsule(center, size, CapsuleDirection2D.Horizontal, angle, hitFilter, hits);
             for (int i = 0; i < count; i++)
             {

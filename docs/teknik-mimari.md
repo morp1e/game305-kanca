@@ -209,7 +209,7 @@ Birim: 1 unit = 1 kare. Tüm başlangıçlar Ö: oynayarak ayarlanacak. Kombo i�
 |---|---:|---|
 | comboStartInterval | 0,3 | s |
 | finisherComboWindow | 0,45 | s |
-| bladeLength / bladeRadius | 1,4 / 0,12 | u |
+| bladeVisualScale / bladeRadius / bladeHitboxMarginFraction | 0,467 / 0,12 / 0,05 | oran / u / oran |
 | maxSweepStepDegrees | 4 | derece |
 | windupPullbackDegrees | 8 | derece |
 | inputBuffer | 0,3 | s |
