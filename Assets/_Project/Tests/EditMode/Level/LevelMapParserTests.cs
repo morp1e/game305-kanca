@@ -93,5 +93,16 @@ namespace Game.Tests.EditMode.Level
             Assert.That(map.KillHeight, Is.EqualTo(-6f));
             Assert.That(map.Width, Is.GreaterThanOrEqualTo(200));
         }
+
+        [Test]
+        public void Level01BruteGalleryDoesNotStackOnePixelLightDecor()
+        {
+            var map = LevelMapParser.Parse(File.ReadAllText(Path.Combine("Assets", "_Project", "Data", "Levels", "Level_01.txt")));
+            int lightMarkers = 0;
+            for (int y = 31; y <= 38; y++)
+                for (int x = 220; x <= 255; x++)
+                    if (LevelMapParser.GetCell(map, x, y) == '~') lightMarkers++;
+            Assert.That(lightMarkers, Is.Zero, "Gallery light columns were replaced by long one-pixel-looking tile stacks.");
+        }
     }
 }

@@ -98,9 +98,19 @@ namespace Game.Editor.Visual
             if (bladeRenderer == null) bladeRenderer = handTip.gameObject.AddComponent<SpriteRenderer>();
             bladeRenderer.sprite = swordSprite;
             SwordTuning tuning = AssetDatabase.LoadAssetAtPath<SwordTuning>("Assets/_Project/Data/Tuning/SwordTuning.asset");
-            float bladeScale = tuning != null ? Mathf.Max(0f, tuning.bladeLength) / 3f : 1.4f / 3f;
+            if (tuning != null && tuning.bladeVisualScale <= 0f)
+            {
+                tuning.bladeVisualScale = 0.46666667f;
+                EditorUtility.SetDirty(tuning);
+            }
+            float bladeScale = tuning != null ? Mathf.Max(0f, tuning.bladeVisualScale) : 0.46666667f;
             bladeRenderer.transform.localScale = Vector3.one * bladeScale;
             bladeRenderer.enabled = true;
+            if (tuning != null)
+            {
+                tuning.bladeSprite = swordSprite;
+                EditorUtility.SetDirty(tuning);
+            }
 
             for (int i = 0; i < 3; i++) swordVisual.SetStepSprites(i, slashFrames);
             var swordSerialized = new SerializedObject(swordVisual);
@@ -114,6 +124,11 @@ namespace Game.Editor.Visual
             string[] paths = { HookHeadPath, ChainPath, DustPath, SwordPath, SlashPath };
             foreach (string path in paths)
                 AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate | ImportAssetOptions.ForceSynchronousImport);
+            if (AssetImporter.GetAtPath(SwordPath) is TextureImporter swordImporter && !swordImporter.isReadable)
+            {
+                swordImporter.isReadable = true;
+                swordImporter.SaveAndReimport();
+            }
         }
 
         static Transform GetAssignedTransform(UnityEngine.Object target, string propertyName)

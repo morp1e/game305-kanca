@@ -43,7 +43,10 @@ namespace Game.Tests
                 var visual = player.GetComponentInChildren<SwordVisual>();
                 var blade = (SpriteRenderer)ReadField(visual, "bladeSpriteRenderer");
                 Assert.AreEqual("nero_sword", blade.sprite.name);
-                Assert.That(blade.transform.localScale.x, Is.EqualTo(1.4f / 3f).Within(0.001f));
+                SwordTuning tuning = AssetDatabase.LoadAssetAtPath<SwordTuning>("Assets/_Project/Data/Tuning/SwordTuning.asset");
+                Assert.That(blade.transform.localScale.x, Is.EqualTo(tuning.bladeVisualScale).Within(0.001f));
+                Assert.That(tuning.bladeSprite, Is.SameAs(blade.sprite));
+                Assert.That(tuning.BladeHitboxLength(tuning.bladeRadius), Is.GreaterThan(tuning.bladeRadius));
                 Assert.AreEqual(3, visualStepFrames(visual, 0).Length);
                 Assert.AreEqual(3, visualStepFrames(visual, 1).Length);
                 Assert.AreEqual(3, visualStepFrames(visual, 2).Length);

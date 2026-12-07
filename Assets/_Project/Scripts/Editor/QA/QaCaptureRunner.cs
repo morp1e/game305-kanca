@@ -84,6 +84,8 @@ namespace Game.Editor.QA
             [Tooltip("Çekim için Screen Space Overlay kanvaslarını geçici olarak çekim kamerasına bağlar.")]
             public bool includeOverlayCanvases;
             public bool cameraSrgbComparison;
+            public bool showSwordHitbox;
+            public float swordHitboxLengthOverride;
             public QaAction action;
         }
 
@@ -359,7 +361,26 @@ namespace Game.Editor.QA
                         foreach (var candidate in bossPresentationCanvas)
                             if (candidate.gameObject.name == "BossPresentationCanvas") candidate.enabled = false;
                     }
-                    RenderPngPair(camera, Path.Combine(outputDirectory, shot.id), shot.includeOverlayCanvases, shot.cameraSrgbComparison);
+                    GameObject hitboxGizmo = null;
+                    Material hitboxMaterial = null;
+                    if (shot.showSwordHitbox)
+                    {
+                        SwordAttack sword = UnityEngine.Object.FindFirstObjectByType<SwordAttack>(FindObjectsInactive.Include);
+                        if (sword == null || !sword.TryGetCurrentHitbox(out Vector2 start, out Vector2 tip, out float radius))
+                            throw new InvalidOperationException("Kılıç vuruş karesinde etkin kapsül bulunamadı: " + shot.id);
+                        if (shot.swordHitboxLengthOverride > 0f)
+                            tip = start + (tip - start).normalized * shot.swordHitboxLengthOverride;
+                        hitboxGizmo = CreateSwordHitboxGizmo(start, tip, radius, out hitboxMaterial);
+                    }
+                    try
+                    {
+                        RenderPngPair(camera, Path.Combine(outputDirectory, shot.id), shot.includeOverlayCanvases, shot.cameraSrgbComparison);
+                    }
+                    finally
+                    {
+                        if (hitboxGizmo != null) UnityEngine.Object.DestroyImmediate(hitboxGizmo);
+                        if (hitboxMaterial != null) UnityEngine.Object.DestroyImmediate(hitboxMaterial);
+                    }
                     Debug.Log("[QaCaptureRunner] Play Mode çekimi tamamlandı: " + shot.id + ".");
                 }
                 EditorApplication.update -= CaptureAfterPlaySteps;
@@ -1160,6 +1181,36 @@ namespace Game.Editor.QA
             public Vector2 rootAnchorMax;
             public Vector2 rootPivot;
             public Vector2 rootPosition;
+        }
+
+        static GameObject CreateSwordHitboxGizmo(Vector2 start, Vector2 tip, float radius, out Material material)
+        {
+            const int arcSegments = 10;
+            var points = new Vector3[(arcSegments + 1) * 2];
+            Vector2 direction = (tip - start).sqrMagnitude > 0.000001f ? (tip - start).normalized : Vector2.right;
+            Vector2 perpendicular = new Vector2(-direction.y, direction.x);
+            for (int i = 0; i <= arcSegments; i++)
+            {
+                float angle = (-90f + 180f * i / arcSegments) * Mathf.Deg2Rad;
+                points[i] = tip + (direction * Mathf.Cos(angle) + perpendicular * Mathf.Sin(angle)) * radius;
+                angle = (90f + 180f * i / arcSegments) * Mathf.Deg2Rad;
+                points[arcSegments + 1 + i] = start + (direction * Mathf.Cos(angle) + perpendicular * Mathf.Sin(angle)) * radius;
+            }
+
+            GameObject go = new GameObject("QA Sword Hitbox Gizmo");
+            LineRenderer line = go.AddComponent<LineRenderer>();
+            line.useWorldSpace = true;
+            line.loop = true;
+            line.positionCount = points.Length;
+            line.SetPositions(points);
+            line.startWidth = line.endWidth = 0.06f;
+            line.startColor = line.endColor = new Color(0.25f, 1f, 0.75f, 1f);
+            line.sortingOrder = 100;
+            Shader shader = Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default");
+            if (shader == null) shader = Shader.Find("Sprites/Default");
+            material = shader != null ? new Material(shader) { name = "QA Sword Hitbox Gizmo" } : null;
+            line.sharedMaterial = material;
+            return go;
         }
 
         static void RenderPngPair(Camera camera, string fileStem, bool includeOverlayCanvases = false, bool cameraSrgbComparison = false)

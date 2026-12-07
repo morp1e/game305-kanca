@@ -42,7 +42,9 @@ MonoBehaviour:
     stun: 0.32
   comboStartInterval: 0.3
   finisherComboWindow: 0.45
-  bladeLength: 1.4
+  bladeVisualScale: 0.46666667
+  bladeHitboxMarginFraction: 0.05
+  bladeSprite: {fileID: 1722141481992427463, guid: 7ba7b55579ff14c2797cffd185ebea56, type: 3}
   bladeRadius: 0.12
   maxSweepStepDegrees: 4
   windupPullbackDegrees: 8

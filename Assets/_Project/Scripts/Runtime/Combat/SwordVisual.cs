@@ -269,7 +269,7 @@ namespace Game.Combat
             var vertices = new Vector3[(segments + 1) * 2];
             var colors = new Color[vertices.Length];
             var triangles = new int[segments * 6];
-            GetSmearRadii(tuning.bladeLength, handTipDistance, out float inner, out float outer);
+            GetSmearRadii(tuning.BladeHitboxLength(tuning.bladeRadius), handTipDistance, out float inner, out float outer);
             for (int i = 0; i <= segments; i++)
             {
                 float angle = (aim - arc * 0.5f + arc * i / segments) * Mathf.Deg2Rad;
@@ -337,7 +337,7 @@ namespace Game.Combat
             bladeSpriteRenderer.sortingOrder = 3;
             if (bladeSprite != null && tuning != null)
             {
-                float scale = Mathf.Max(0f, tuning.bladeLength) / 3f;
+                float scale = Mathf.Max(0f, tuning.bladeVisualScale);
                 bladeSpriteRenderer.transform.localScale = Vector3.one * scale;
             }
         }

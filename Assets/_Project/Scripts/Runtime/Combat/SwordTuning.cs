@@ -8,7 +8,9 @@ namespace Game.Combat
         [Tooltip("Üç vuruşun zamanlama ve etki ayarları. Ö: oynayarak ayarlanacak.")] public ComboStep[] comboSteps = { new ComboStep(), new ComboStep { arcDegrees = 110f }, new ComboStep { windup = 0.05f, active = 0.16f, recovery = 0.24f, arcDegrees = 145f, damage = 2f, knockback = 11f, knockbackUpBias = 0.2f, hitstop = 0.1f, stun = 0.32f } };
         [Tooltip("Adımlar arası başlangıçtan başlangıca asgari süre, saniye. Ö: oynayarak ayarlanacak.")] public float comboStartInterval = 0.3f;
         [Tooltip("Üçüncü vuruştan sonra yeni zincirin geçerli olduğu süre, saniye. Ö: oynayarak ayarlanacak.")] public float finisherComboWindow = 0.45f;
-        [Tooltip("Adım başına hasar kapsülünün uzunluğu, birim. Ö: oynayarak ayarlanacak.")] public float bladeLength = 1.4f;
+        [Tooltip("Kılıç sprite'ının görsel ölçeği; kapsül uzunluğu opak piksellerden türetilir. Ö: oynayarak ayarlanacak.")] public float bladeVisualScale = 0.46666667f;
+        [Tooltip("Opak bıçak ucuna eklenecek hasar payı oranı. Ö: oynayarak ayarlanacak.")] [Range(0f, 0.1f)] public float bladeHitboxMarginFraction = 0.05f;
+        [Tooltip("Vuruş ölçüsü için kılıç sprite'ı; görsel fabrikası atar.")] public Sprite bladeSprite;
         [Tooltip("Hasar kapsülünün yarıçapı, birim. Ö: oynayarak ayarlanacak.")] public float bladeRadius = 0.12f;
         [Tooltip("Süpürme hitbox'ındaki en büyük açı adımı, derece. Ö: oynayarak ayarlanacak.")] public float maxSweepStepDegrees = 4f;
         [Tooltip("Savuruşun görünür hazırlık geri çekilmesi, derece. Ö: oynayarak ayarlanacak.")] public float windupPullbackDegrees = 8f;
@@ -48,5 +50,13 @@ namespace Game.Combat
         [Tooltip("Fırlama vuruşu kamera itkisi çarpanı. Ö: oynayarak ayarlanacak.")] public float launchStrikeCameraKickMultiplier = 1.5f;
         [Tooltip("Fırlama vuruşu kıvılcık rengi. Ö: oynayarak ayarlanacak.")] public Color launchStrikeSparkColor = new Color(1f, 0.48f, 0.16f, 1f);
         [Tooltip("Öldürme sesi. Ö: oynayarak ayarlanacak.")] public AudioClip killAudio;
+
+        public float BladeHitboxLength(float capsuleRadius)
+        {
+            // Prefab-less test/runtime tuning instances use the documented 3-unit reference blade scale.
+            // Production assigns bladeSprite in PropsVisualFactory and always measures its opaque alpha edge.
+            if (bladeSprite == null) return Mathf.Max(0f, bladeVisualScale) * 3f;
+            return SwordBladeGeometry.HitboxLength(bladeSprite, bladeVisualScale, bladeHitboxMarginFraction, capsuleRadius);
+        }
     }
 }

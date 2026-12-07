@@ -130,6 +130,12 @@ namespace Game.Editor.VFX
                 tuning.kind = kind;
                 EditorUtility.SetDirty(tuning);
             }
+            if (kind == AmbientVfxKind.BeamDust && tuning.sizePixels < 2f)
+            {
+                tuning.sizePixels = 2f;
+                tuning.tint.a = 0.42f;
+                EditorUtility.SetDirty(tuning);
+            }
             if (tuning.sortingOrder == 0)
             {
                 tuning.sortingOrder = 6;
@@ -150,7 +156,8 @@ namespace Game.Editor.VFX
                     break;
                 case AmbientVfxKind.BeamDust:
                     tuning.poolCapacity = 10; tuning.emissionRate = 1.2f; tuning.lifetime = 5f;
-                    tuning.startSpeed = 0f; tuning.sizePixels = 1f; tuning.tint = new Color(1f, 0.86f, 0.57f, 0.64f);
+                    // Beam dust is atmospheric particulate, not a drawn light shaft. Keep each fleck square and at least 2 px.
+                    tuning.startSpeed = 0f; tuning.sizePixels = 2f; tuning.tint = new Color(1f, 0.86f, 0.57f, 0.42f);
                     tuning.emissionArea = new Vector2(5f, 4f); tuning.drift = new Vector2(0.12f, -0.07f);
                     break;
                 case AmbientVfxKind.CandleSmoke:

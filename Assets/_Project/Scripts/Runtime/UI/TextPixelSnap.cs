@@ -32,8 +32,13 @@ namespace Game.UI
             if (canvas == null) return;
             var root = canvas.rootCanvas.transform as RectTransform;
             if (root == null) return;
-            // Her glif ayrı oturtulur: bazı gliflerin yatay konumu 1/3 piksele düşer (atlas 3x örneklenmiş).
             Vector2 corner = new Vector2(root.rect.width * root.pivot.x, root.rect.height * root.pivot.y);
+            if (IsCentered(text.alignment))
+            {
+                SnapCenteredRun(info, text, root, corner);
+                return;
+            }
+            // Sol ve sağ hizalı satırlarda atlas kaynaklı kesirli glif başlangıçlarını tek tek koru.
             for (int i = 0; i < info.characterCount; i++)
             {
                 var ch = info.characterInfo[i];
@@ -45,6 +50,39 @@ namespace Game.UI
                 var canvasDelta = new Vector3(Mathf.Round(x) - x, Mathf.Round(y) - y, 0f);
                 if (canvasDelta.sqrMagnitude < 1e-8f) continue;
                 Vector3 delta = text.transform.InverseTransformVector(root.TransformVector(canvasDelta));
+                for (int v = 0; v < 4; v++) vertices[ch.vertexIndex + v] += delta;
+            }
+        }
+
+        static bool IsCentered(TextAlignmentOptions alignment) => alignment == TextAlignmentOptions.Center ||
+            alignment == TextAlignmentOptions.Top || alignment == TextAlignmentOptions.Bottom ||
+            alignment == TextAlignmentOptions.Midline || alignment == TextAlignmentOptions.Capline;
+
+        public static float SnapCanvasCoordinate(float position) => Mathf.Round(position);
+
+        static void SnapCenteredRun(TMP_TextInfo info, TMP_Text text, RectTransform root, Vector2 corner)
+        {
+            Vector3 canvasPen = Vector3.zero;
+            bool foundPen = false;
+            for (int i = 0; i < info.characterCount; i++)
+            {
+                var ch = info.characterInfo[i];
+                if (!ch.isVisible) continue;
+                canvasPen = root.InverseTransformPoint(text.transform.TransformPoint(new Vector3(ch.origin, ch.baseLine, 0f)));
+                foundPen = true;
+                break;
+            }
+            if (!foundPen) return;
+            float x = canvasPen.x + corner.x;
+            float y = canvasPen.y + corner.y;
+            Vector3 canvasDelta = new Vector3(SnapCanvasCoordinate(x) - x, SnapCanvasCoordinate(y) - y, 0f);
+            if (canvasDelta.sqrMagnitude < 1e-8f) return;
+            Vector3 delta = text.transform.InverseTransformVector(root.TransformVector(canvasDelta));
+            for (int i = 0; i < info.characterCount; i++)
+            {
+                var ch = info.characterInfo[i];
+                if (!ch.isVisible) continue;
+                var vertices = info.meshInfo[ch.materialReferenceIndex].vertices;
                 for (int v = 0; v < 4; v++) vertices[ch.vertexIndex + v] += delta;
             }
         }
