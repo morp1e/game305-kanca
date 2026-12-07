@@ -10,7 +10,19 @@ Tam içerik hattı oyuncu prefablarını ve eski soket asset'ini yeniden üretti
 
 ## Klipler
 
-Saldırı Aseprite kaynakları Unity dışındadır: `tools/art-source/john-attacks/`. `tools/aseprite/build_attacks.py --build-sources` teslim strip'lerinden `.aseprite` dosyalarını bir kez üretir. Body cels 96×96 kalır; Aseprite canvas yüksekliği 128 px'tir, böylece pivot y=96 çevresindeki döndürülmüş kutular kırpılmaz. Sonraki içe aktarmalarda `.aseprite` dosyaları korunur; araç `hitbox` katmanını Aseprite CLI ile ayrı dışa aktarır ve bağlı bileşenleri `Assets/_Project/Data/Combat/Hitboxes/*.hitbox.json` içine yazar. `body` kilitlidir; `hitbox` üstte, kırmızı #ff0000 ve %50 katman opaklığındadır. Opak piksel içeren kare aktiftir, bağlı bileşen başına hitbox çıkar. Bileşen döndürülmüş en küçük kapsayan dikdörtgene çevrilir; dikdörtgene yakın bileşen eksen hizalı kutu olur. İlk ve son aktif kare startup/recovery sınırlarını belirler. Bu katman oyun sprite çıktısına eklenmez. `AttackDefinitionFactory.ImportHitboxesIfAvailable` JSON varsa kutuları ve kaynak kare aralığını içe alır; yoksa mevcut tanımlar korunur.
+Saldırı Aseprite kaynakları Unity dışındadır: `tools/art-source/john-attacks/`. `tools/aseprite/build_attacks.py --build-sources` teslim strip'lerinden 96×128 `.aseprite` dosyalarını üretir; dosyalarda yalnız kilitli `body` katmanı ve dilim metadata'sı bulunur. Hasar alanları Slice aracıyla kare kare anahtarlanan, eksene hizalı dikdörtgenlerdir. Adı `hitbox` ile başlayan slice'lar hasar kutusudur (`hitbox`, `hitbox_2`, ...); tek karede birden çok kutu bulunabilir. Her slice rengi görünür kırmızı #ff0000 olmalıdır. Her kareye ait slice key boyutu sıfırdan büyükse o kare aktiftir; ilk ve son etkin kare startup/recovery sınırlarını belirler. Açı kullanılmaz; Unity içe aktarıcısı ve Inspector önizlemesi her zaman 0° kutu kullanır.
+
+`tools/aseprite/build_attacks.py` Aseprite CLI `--list-slices --data ... --format json-array` çıktısını (48,96) pivotu, 16 PPU ve yukarı yönlü pozitif Y ile `Assets/_Project/Data/Combat/Hitboxes/*.hitbox.json` dosyalarına çevirir. Boyut ve offset değerleri Unity birimlerine çevrilir. `AttackDefinitionFactory.ImportHitboxesIfAvailable` bu JSON'u mevcut AttackDefinition asset'lerine ve kaynak kare aralığına yazar; JSON yoksa mevcut tanımlar korunur. Kaynak strip'ten yeniden oluşturmak veya round-trip kontrolü yapmak için `python3 tools/aseprite/build_attacks.py --build-sources` ve `python3 tools/aseprite/test_hitbox_roundtrip.py` kullanılır.
+
+Yönlü geçici saldırılarda `attack_up` dikdörtgeni karakterin üstünde, `attack_pogo` dikdörtgeni altında kalır. İçe alma her iki tanımı da kutu ve 0° olarak normalize eder. Yana bakan saldırı kutularında yerel X pozitif olmalıdır.
+
+Özenç için Aseprite düzenleme akışı:
+
+1. `tools/art-source/john-attacks/john-<klip>.aseprite` dosyasını açın.
+2. Slice aracını `C` kısayoluyla seçin.
+3. Karedeki slice'ı seçip taşıyın veya boyutlandırın; işlem yalnız o karenin key'ini değiştirsin.
+4. Aynı karede ek kutu için yeni slice oluşturun ve adını `hitbox_2` (sonraki kutularda sıradaki numara) yapın; rengini #ff0000 seçin.
+5. Kaydedin, Unity'de `Tools > Kanca > Hitbox'lari Aseprite'tan ice al` menüsünü çalıştırın.
 
 | Klip | Kare | Süre | Döngü | Kaynak |
 |---|---:|---:|---|---|

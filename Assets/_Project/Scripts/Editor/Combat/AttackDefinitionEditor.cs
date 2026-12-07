@@ -44,22 +44,8 @@ namespace Game.Editor.Combat
                 AttackFrameHitbox box = definition.hitboxes[i];
                 Vector2 mirrored = AttackDefinition.MirrorOffset(box.offset, facing);
                 Vector3 center = position + (Vector3)mirrored;
-                float angle = (facing < 0 ? 180f - box.angle : box.angle) + (origin != null ? origin.eulerAngles.z : 0f);
                 Handles.color = box.activeFrame == frame ? new Color(1f, 0.1f, 0.1f, 0.9f) : new Color(1f, 0.35f, 0.2f, 0.2f);
-                using (new Handles.DrawingScope(Matrix4x4.TRS(center, Quaternion.Euler(0f, 0f, angle), Vector3.one)))
-                {
-                    if (box.shape == AttackHitboxShape.Box)
-                        Handles.DrawWireCube(Vector3.zero, box.size);
-                    else
-                    {
-                        float radius = box.size.y * 0.5f;
-                        float halfLine = Mathf.Max(0f, box.size.x * 0.5f - radius);
-                        Handles.DrawWireDisc(Vector3.left * halfLine, Vector3.forward, radius);
-                        Handles.DrawWireDisc(Vector3.right * halfLine, Vector3.forward, radius);
-                        Handles.DrawLine(Vector3.left * halfLine + Vector3.up * radius, Vector3.right * halfLine + Vector3.up * radius);
-                        Handles.DrawLine(Vector3.left * halfLine - Vector3.up * radius, Vector3.right * halfLine - Vector3.up * radius);
-                    }
-                }
+                Handles.DrawWireCube(center, box.size);
             }
         }
     }

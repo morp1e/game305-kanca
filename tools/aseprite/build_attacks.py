@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
-"""Build layered John attack sources and import hitbox pixels as JSON."""
-import argparse, json, math, os, re, struct, subprocess, sys, zlib, tempfile
+"""Seed editable Aseprite attack clips and export slice hitboxes as JSON."""
+import argparse
+import json
+import math
+import re
+import struct
+import subprocess
+import tempfile
 from pathlib import Path
 
 ASEPRITE = "/Users/morp1e/Library/Application Support/Steam/steamapps/common/Aseprite/Aseprite.app/Contents/MacOS/aseprite"
@@ -10,126 +16,206 @@ SOURCE = ROOT / "Assets/_Project/Art/Characters/John/v2/source"
 ART_SOURCE = ROOT / "tools/art-source/john-attacks"
 ATTACKS = ROOT / "Assets/_Project/Data/Combat/Attacks"
 OUT = ROOT / "Assets/_Project/Data/Combat/Hitboxes"
-
-def png(path):
-    raw = Path(path).read_bytes(); assert raw[:8] == b'\x89PNG\r\n\x1a\n'
-    pos=8; chunks=[]
-    while pos < len(raw):
-        n=struct.unpack('>I',raw[pos:pos+4])[0]; typ=raw[pos+4:pos+8]; data=raw[pos+8:pos+8+n]; pos += 12+n
-        if typ == b'IHDR': w,h,depth,color,_,_,interlace=struct.unpack('>IIBBBBB',data)
-        if typ == b'IDAT': chunks.append(data)
-        if typ == b'IEND': break
-    bpp={6:4,2:3,0:1}.get(color); assert depth==8 and bpp and interlace==0, (depth,color,interlace)
-    packed=zlib.decompress(b''.join(chunks)); stride=w*bpp; rows=[]; p=0; prev=bytearray(stride)
-    for y in range(h):
-        f=packed[p]; p+=1; scan=bytearray(packed[p:p+stride]); p+=stride
-        for i in range(stride):
-            a=scan[i-bpp] if i>=bpp else 0; b=prev[i]; c=prev[i-bpp] if i>=bpp else 0
-            if f==1: scan[i]=(scan[i]+a)&255
-            elif f==2: scan[i]=(scan[i]+b)&255
-            elif f==3: scan[i]=(scan[i]+((a+b)//2))&255
-            elif f==4:
-                q=a+b-c; pa=abs(q-a); pb=abs(q-b); pc=abs(q-c); scan[i]=(scan[i]+(a if pa<=pb and pa<=pc else b if pb<=pc else c))&255
-        rows.append(scan); prev=scan
-    return w,h,bpp,rows
-
-def asset_config(name):
-    text=(ATTACKS/(name+'.asset')).read_text();
-    def scalar(key, default=None):
-        m=re.search(r'^  '+key+r':\s*([^\n]+)',text,re.M); return m.group(1).strip() if m else default
-    frames=int(scalar('activeFrames','1')); start=int(scalar('startupFrames','0')); recovery=int(scalar('recoveryFrames','0'))
-    m=re.search(r'  hitboxes:\n((?:  - .*\n(?:    .*\n)*)+)',text)
-    if not m: raise ValueError(f'{name} has no hitbox list')
-    entries=[]
-    for block in re.findall(r'  - activeFrame:.*?(?=\n  - activeFrame:|\Z)',m.group(1),re.S):
-        def val(key): return re.search(r'\b'+key+r':\s*([^\n]+)',block).group(1).strip()
-        off=re.search(r'offset: \{x: ([^,]+), y: ([^}]+)\}',block); size=re.search(r'size: \{x: ([^,]+), y: ([^}]+)\}',block)
-        entries.append(dict(activeFrame=int(val('activeFrame')), shape=int(val('shape')), offset=[float(off.group(1)),float(off.group(2))],size=[float(size.group(1)),float(size.group(2))],angle=float(val('angle'))))
-    return dict(startupFrames=start, activeFrames=frames, recoveryFrames=recovery, hitboxes=entries)
-
-CLIPS={
- 'attack_1': (SOURCE/'attack_1/john-attack_1-strip.png', 'attack_1'),
- 'attack_2': (SOURCE/'attack_2/john-attack_2-strip.png', 'attack_2'),
- 'attack_3': (SOURCE/'attack_3/john-attack_3-strip.png', 'attack_3'),
- 'air_attack': (SOURCE/'attack_1-temp-v1/john-attack_1-strip.png', 'air_attack'),
+PPU = 16
+PIVOT = (48, 96)
+HIT_FRAMES = {'attack_1': 3, 'attack_2': 0, 'attack_3': 4, 'air_attack': 3}
+CLIPS = {
+    'attack_1': (SOURCE/'attack_1/john-attack_1-strip.png', 'attack_1', 'attack_1'),
+    'attack_2': (SOURCE/'attack_2/john-attack_2-strip.png', 'attack_2', 'attack_2'),
+    'attack_3': (SOURCE/'attack_3/john-attack_3-strip.png', 'attack_3', 'attack_3'),
+    'air_attack': (SOURCE/'attack_1-temp-v1/john-attack_1-strip.png', 'air_attack', 'attack_air'),
 }
-ASSETS={'attack_1':'attack_1','attack_2':'attack_2','attack_3':'attack_3','air_attack':'attack_air'}
-HIT_FRAMES={'attack_1':3,'attack_2':0,'attack_3':4,'air_attack':3}
+
 
 def run(command):
-    result=subprocess.run(command,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
-    if result.returncode: raise RuntimeError(result.stderr or result.stdout or f'command failed: {command[0]}')
+    result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    if result.returncode:
+        raise RuntimeError(result.stderr or result.stdout or f'command failed: {command[0]}')
+    return result.stdout
 
-def connected(mask,w,h):
-    seen=set(); comps=[]
-    for y in range(h):
-      for x in range(w):
-        if not mask[y][x] or (x,y) in seen: continue
-        stack=[(x,y)]; seen.add((x,y)); pts=[]
-        while stack:
-          px,py=stack.pop(); pts.append((px+.5,py+.5))
-          for ny in range(max(0,py-1),min(h,py+2)):
-            for nx in range(max(0,px-1),min(w,px+2)):
-              if mask[ny][nx] and (nx,ny) not in seen: seen.add((nx,ny)); stack.append((nx,ny))
-        comps.append(pts)
-    return comps
 
-def minimum_rect(points):
-    best=None
-    for d in range(1800):
-      a=math.radians(d/10); c=math.cos(a); s=math.sin(a)
-      xs=[x*c+y*s for x,y in points]; ys=[-x*s+y*c for x,y in points]
-      loX,hiX=min(xs),max(xs); loY,hiY=min(ys),max(ys); area=(hiX-loX)*(hiY-loY)
-      if best is None or area<best[0]: best=(area,(loX,hiX,loY,hiY,a,c,s))
-    _,(lx,hx,ly,hy,a,c,s)=best
-    cx=((lx+hx)/2)*c-((ly+hy)/2)*s; cy=((lx+hx)/2)*s+((ly+hy)/2)*c
-    bw,bh=hx-lx+1,hy-ly+1; degrees=math.degrees(a)
-    if bw < bh:
-      bw,bh=bh,bw; degrees=(degrees+90)%180
-    return cx,cy,bw,bh,degrees
+def png_size(path):
+    data = Path(path).read_bytes()
+    if data[:8] != b'\x89PNG\r\n\x1a\n' or data[12:16] != b'IHDR':
+        raise ValueError(f'not a PNG: {path}')
+    return struct.unpack('>II', data[16:24])
+
+
+def asset_config(asset_name):
+    """Read existing authored geometry only for one-time source seeding."""
+    text = (ATTACKS/f'{asset_name}.asset').read_text()
+    entries = []
+    for block in re.findall(r'  - activeFrame:.*?(?=\n  - activeFrame:|\Z)', text, re.S):
+        def val(key):
+            found = re.search(r'\b'+key+r':\s*([^\n]+)', block)
+            if not found:
+                raise ValueError(f'{asset_name}: missing {key}')
+            return found.group(1).strip()
+        offset = re.search(r'offset: \{x: ([^,]+), y: ([^}]+)\}', block)
+        size = re.search(r'size: \{x: ([^,]+), y: ([^}]+)\}', block)
+        entries.append({'offset': [float(offset.group(1)), float(offset.group(2))],
+                        'size': [float(size.group(1)), float(size.group(2))],
+                        'angle': float(val('angle'))})
+    if not entries:
+        raise ValueError(f'{asset_name} has no authored hitbox')
+    return entries[0]
+
+
+def seeded_boxes(name):
+    """Approximate the existing capsule with three axis-aligned source boxes."""
+    _, _, asset_name = CLIPS[name]
+    base = asset_config(asset_name)
+    length = base['size'][0] * PPU
+    thickness = base['size'][1] * PPU
+    angle = math.radians(base['angle'])
+    straight = max(0, length - thickness)
+    # Three overlapping pixel boxes follow the old capsule centerline.  The
+    # endpoint boxes include the round ends; total box area stays near capsule area.
+    span = length / 3
+    endpoint = max(0, straight / 2 - 1)
+    spans = [(-endpoint, span + 1), (0, span), (endpoint, span + 1)]
+    boxes = []
+    cx = PIVOT[0] + base['offset'][0] * PPU
+    cy = PIVOT[1] - base['offset'][1] * PPU
+    for along, span in spans:
+        px = cx + along * math.cos(angle)
+        py = cy - along * math.sin(angle)
+        # Axis-aligned bounds around each sampled old capsule segment.
+        side = thickness
+        horizontal = abs(math.cos(angle)) >= abs(math.sin(angle))
+        width = max(1, round(span if horizontal else side))
+        height = max(1, round(side if horizontal else span))
+        left = round(px - width / 2)
+        top = round(py - height / 2)
+        boxes.append({'x': left, 'y': top, 'w': width, 'h': height})
+    return boxes
+
+
+def chunk(kind, payload):
+    return struct.pack('<IH', 6 + len(payload), kind) + payload
+
+
+def slice_chunk(name, keys):
+    # Slice chunk flags: pivot info.  Slice color follows it as User Data.
+    name_bytes = name.encode('utf-8')
+    payload = bytearray(struct.pack('<IIIH', len(keys), 2, 0, len(name_bytes)) + name_bytes)
+    for frame, rect in keys:
+        x, y, w, h = rect
+        payload += struct.pack('<IiiIIii', frame, x, y, w, h, 0, 0)
+    return chunk(0x2022, payload) + chunk(0x2020, struct.pack('<I4B', 2, 255, 0, 0, 255))
+
+
+def add_seed_slices(path, name, frame_count):
+    """Inject standard Aseprite slice chunks into the first frame."""
+    data = bytearray(Path(path).read_bytes())
+    if struct.unpack_from('<H', data, 4)[0] != 0xA5E0:
+        raise ValueError(f'not an Aseprite file: {path}')
+    frame_offset = 128
+    frame_size, magic, old_chunks = struct.unpack_from('<IHH', data, frame_offset)
+    if magic != 0xF1FA:
+        raise ValueError(f'invalid first frame in {path}')
+    chunk_count = struct.unpack_from('<I', data, frame_offset + 12)[0] or old_chunks
+    offset = frame_offset + 16
+    for _ in range(chunk_count):
+        size = struct.unpack_from('<I', data, offset)[0]
+        offset += size
+    all_boxes = [seeded_boxes(name) if i == HIT_FRAMES[name] else [] for i in range(frame_count)]
+    max_boxes = max(map(len, all_boxes), default=0)
+    additions = bytearray()
+    for box_index in range(max_boxes):
+        keys = []
+        for frame, boxes in enumerate(all_boxes):
+            if box_index < len(boxes):
+                b = boxes[box_index]
+                rect = (b['x'], b['y'], b['w'], b['h'])
+            else:
+                rect = (0, 0, 0, 0)
+            keys.append((frame, rect))
+        label = 'hitbox' if box_index == 0 else f'hitbox_{box_index+1}'
+        additions += slice_chunk(label, keys)
+    data[offset:offset] = additions
+    struct.pack_into('<I', data, frame_offset, frame_size + len(additions))
+    if old_chunks == 0xFFFF:
+        struct.pack_into('<I', data, frame_offset + 12, chunk_count + max_boxes * 2)
+    else:
+        struct.pack_into('<H', data, frame_offset + 6, chunk_count + max_boxes * 2)
+        struct.pack_into('<I', data, frame_offset + 12, chunk_count + max_boxes * 2)
+    struct.pack_into('<I', data, 0, len(data))
+    Path(path).write_bytes(data)
+
+
+def build_source(name):
+    source, tag, _ = CLIPS[name]
+    width, height = png_size(source)
+    if height != 96 or width % 96:
+        raise ValueError(f'{source}: expected 96px strip cells, got {width}x{height}')
+    count = width // 96
+    ART_SOURCE.mkdir(parents=True, exist_ok=True)
+    source_copy = ART_SOURCE/f'john-{name}-strip.png'
+    source_copy.write_bytes(source.read_bytes())
+    output = ART_SOURCE/f'john-{name}.aseprite'
+    run([ASEPRITE, '--batch', '--script-param', f'source={source_copy}',
+         '--script-param', f'output={output}', '--script-param', f'clip={tag}',
+         '--script', str(TOOLS/'build_attack_sources.lua')])
+    add_seed_slices(output, name, count)
+
 
 def export(name, build=False):
-    source,tag=CLIPS[name]; cfg=asset_config(ASSETS[name]); w,h,_,_=png(source); count=w//96
-    if w%96 or h!=96: raise ValueError(f'{source}: expected 96px strip cells, got {w}x{h}')
+    source, tag, _ = CLIPS[name]
+    width, height = png_size(source)
+    count = width // 96
     if build:
-      ART_SOURCE.mkdir(parents=True,exist_ok=True); (OUT).mkdir(parents=True,exist_ok=True)
-      src=ART_SOURCE/f'john-{name}-strip.png'; src.write_bytes(source.read_bytes())
-      config={'frameCount':count,'frames':[{'boxes':[]} for _ in range(count)]}
-      base=cfg['hitboxes'][0]
-      # Use the measured HIT frame and seed it with the current AttackDefinition geometry.
-      active=HIT_FRAMES[name]
-      if active >= count: raise ValueError(f'{name}: HIT frame {active} is outside {count}-frame source')
-      config['frames'][active]['boxes']=[{'offsetX':base['offset'][0]*16,'offsetY':base['offset'][1]*16,'width':base['size'][0]*16,'height':base['size'][1]*16,'angle':base['angle']}]
-      seed=Path(tempfile.gettempdir())/f'john-{name}.seed.json'; seed.write_text(json.dumps(config))
-      out=ART_SOURCE/f'john-{name}.aseprite'
-      run([ASEPRITE,'--batch','--script-param',f'source={src}','--script-param',f'output={out}','--script-param',f'seed={seed}','--script-param',f'clip={tag}','--script',str(TOOLS/'build_attack_sources.lua')])
-    ase=ART_SOURCE/f'john-{name}.aseprite'; sheet=Path(tempfile.gettempdir())/f'john-{name}-hitbox-export.png'; isolated=Path(tempfile.gettempdir())/f'john-{name}-hitbox-only.aseprite'
-    run([ASEPRITE,'--batch','--script-param',f'input={ase}','--script-param',f'output={isolated}','--script',str(TOOLS/'export_hitbox_layer.lua')])
-    run([ASEPRITE,'--batch',str(isolated),'--sheet',str(sheet),'--sheet-type','horizontal','--sheet-width',str(count*96)])
-    sw,sh,bpp,rows=png(sheet); ifail=sw != count*96 or sh != 128
-    if ifail: raise ValueError(f'Unexpected layer export size: {sw}x{sh}')
-    result=[]
-    for f in range(count):
-      mask=[[False]*96 for _ in range(sh)]
-      for y in range(sh):
-        row=rows[y]
-        for x in range(96):
-          px=row[(f*96+x)*bpp:(f*96+x+1)*bpp]
-          mask[y][x]=px[-1]>0 if bpp in (2,4) else any(px)
-      boxes=[]
-      for comp in connected(mask,96,sh):
-        cx,cy,bw,bh,angle=minimum_rect(comp)
-        shape='capsule' if len(comp)/(bw*bh) < .92 else 'box'
-        boxes.append(dict(pixelCenter={'x':cx,'y':cy},offsetPx={'x':cx-48,'y':96-cy},offsetUnits={'x':(cx-48)/16,'y':(96-cy)/16},sizePx={'x':bw,'y':bh},sizeUnits={'x':bw/16,'y':bh/16},angle=angle,shape=shape))
-      result.append(boxes)
-    active=[i for i,b in enumerate(result) if b]
-    first=min(active) if active else -1; last=max(active) if active else -1
-    doc={'clip':name,'tag':tag,'frameDurationMs':83,'pivotPx':{'x':48,'y':96},'pixelsPerUnit':16,'startupFrames':first,'recoveryFrames':count-last-1 if last>=0 else 0,'activeFrameStart':first,'activeFrameEnd':last,'activeFrameCount':len(active),'frames':[{'frame':i,'boxes':b} for i,b in enumerate(result)]}
-    (OUT/f'{name}.hitbox.json').write_text(json.dumps(doc,indent=2)+'\n')
+        build_source(name)
+    ase = ART_SOURCE/f'john-{name}.aseprite'
+    output = Path(tempfile.gettempdir())/f'john-{name}-slices.json'
+    run([ASEPRITE, '--batch', str(ase), '--list-slices', '--data', str(output), '--format', 'json-array'])
+    exported = json.loads(output.read_text())
+    slices = exported.get('meta', {}).get('slices', [])
+    hit_slices = [item for item in slices if item.get('name', '').startswith('hitbox')]
+    if not hit_slices:
+        raise ValueError(f'{ase}: no slices named hitbox* found')
+    for item in hit_slices:
+        if item.get('color', '').lower() != '#ff0000ff':
+            raise ValueError(f"{ase}: slice {item.get('name')} must be red #ff0000")
+    frame_boxes = [[] for _ in range(count)]
+    for item in hit_slices:
+        for key in item.get('keys', []):
+            frame = int(key['frame'])
+            bounds = key['bounds']
+            if 0 <= frame < count and bounds['w'] > 0 and bounds['h'] > 0:
+                x, y, w, h = (bounds[k] for k in ('x', 'y', 'w', 'h'))
+                px_cx, px_cy = x + w/2, y + h/2
+                frame_boxes[frame].append({
+                    'pixelCenter': {'x': px_cx, 'y': px_cy},
+                    'offsetPx': {'x': px_cx-PIVOT[0], 'y': PIVOT[1]-px_cy},
+                    'offsetUnits': {'x': (px_cx-PIVOT[0])/PPU, 'y': (PIVOT[1]-px_cy)/PPU},
+                    'sizePx': {'x': w, 'y': h},
+                    'sizeUnits': {'x': w/PPU, 'y': h/PPU},
+                    'angle': 0, 'shape': 'box', 'slice': item['name']})
+    active = [i for i, boxes in enumerate(frame_boxes) if boxes]
+    if not active:
+        raise ValueError(f'{ase}: no hitbox slice keys have non-zero bounds')
+    first, last = min(active), max(active)
+    doc = {'clip': name, 'tag': tag, 'frameDurationMs': 83,
+           'pivotPx': {'x': PIVOT[0], 'y': PIVOT[1]}, 'pixelsPerUnit': PPU,
+           'startupFrames': first, 'recoveryFrames': count-last-1,
+           'activeFrameStart': first, 'activeFrameEnd': last,
+           'activeFrameCount': len(active),
+           'frames': [{'frame': i, 'boxes': boxes} for i, boxes in enumerate(frame_boxes)]}
+    (OUT/f'{name}.hitbox.json').parent.mkdir(parents=True, exist_ok=True)
+    (OUT/f'{name}.hitbox.json').write_text(json.dumps(doc, indent=2)+'\n')
     return doc
 
+
 def main():
-    p=argparse.ArgumentParser(); p.add_argument('--build-sources',action='store_true'); p.add_argument('--name',choices=list(CLIPS)); a=p.parse_args()
-    for name in ([a.name] if a.name else CLIPS):
-      d=export(name,a.build_sources); print(f"{name}: {len(d['frames'])} frames, active {d['activeFrameStart']}..{d['activeFrameEnd']}")
-if __name__=='__main__': main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--build-sources', action='store_true')
+    parser.add_argument('--name', choices=list(CLIPS))
+    args = parser.parse_args()
+    for name in ([args.name] if args.name else CLIPS):
+        doc = export(name, args.build_sources)
+        print(f"{name}: {len(doc['frames'])} frames, active {doc['activeFrameStart']}..{doc['activeFrameEnd']}")
+
+
+if __name__ == '__main__':
+    main()

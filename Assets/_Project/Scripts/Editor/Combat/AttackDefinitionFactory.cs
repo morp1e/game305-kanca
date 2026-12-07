@@ -47,15 +47,31 @@ namespace Game.Editor.Combat
                 foreach (Frame frame in document.frames ?? Array.Empty<Frame>())
                     foreach (Box box in frame.boxes ?? Array.Empty<Box>()) hits.Add(new AttackFrameHitbox {
                         activeFrame = frame.frame - document.activeFrameStart,
-                        shape = box.shape == "capsule" ? AttackHitboxShape.Capsule : AttackHitboxShape.Box,
-                        offset = box.offsetUnits, size = box.sizeUnits, angle = box.angle });
+                        shape = AttackHitboxShape.Box,
+                        offset = box.offsetUnits, size = box.sizeUnits, angle = 0f });
                 if (hits.Count == 0) continue;
                 asset.hitboxes = hits.ToArray(); asset.activeFrames = document.activeFrameEnd - document.activeFrameStart + 1;
                 asset.hitboxClipFrameStart = document.activeFrameStart; asset.hitboxClipFrameEnd = document.activeFrameEnd;
                 asset.startupFrames = document.startupFrames; asset.recoveryFrames = document.recoveryFrames;
                 EditorUtility.SetDirty(asset);
             }
+            NormalizeDirectionalHitboxes("attack_up");
+            NormalizeDirectionalHitboxes("attack_pogo");
             AssetDatabase.SaveAssets();
+        }
+
+        static void NormalizeDirectionalHitboxes(string name)
+        {
+            AttackDefinition asset = AssetDatabase.LoadAssetAtPath<AttackDefinition>(Root + "/" + name + ".asset");
+            if (asset == null || asset.hitboxes == null) return;
+            for (int i = 0; i < asset.hitboxes.Length; i++)
+            {
+                AttackFrameHitbox box = asset.hitboxes[i];
+                box.shape = AttackHitboxShape.Box;
+                box.angle = 0f;
+                asset.hitboxes[i] = box;
+            }
+            EditorUtility.SetDirty(asset);
         }
 
         [MenuItem("Kanca/Combat/Build All Player Combat Data")]
@@ -73,22 +89,22 @@ namespace Game.Editor.Combat
                 AssetDatabase.CreateFolder("Assets/_Project/Data", "Combat");
             if (!AssetDatabase.IsValidFolder(Root)) AssetDatabase.CreateFolder("Assets/_Project/Data/Combat", "Attacks");
             var side = new AttackDefinition[3];
-            side[0] = Create("attack_1", "attack_1", 5, 4, 11, 1, 3, 5.5f, 0.25f, 1.15f, 0.35f, 40.6f, "Doküman §4; attack_1 ölçümünde HIT karesi açısı +123.6° interpolasyon, sonraki görünür yay +40.6°; bağımsız ileri hitbox bu yaydan sabitlenmiştir.");
-            side[1] = Create("attack_2", "attack_2", 5, 4, 11, 1, 3, 5.5f, 0.25f, 1.15f, 0.35f, 9.5f, "Doküman §4; attack_2 HIT karesi açısı +9.5°; bağımsız ileri hitbox bu yaydan sabitlenmiştir.");
-            side[2] = Create("attack_3", "attack_3", 7, 5, 16, 2, 6, 11f, 0.55f, 1.35f, 0.45f, 90f, "Doküman §4; attack_3 HIT karesi açısı +90°; bağımsız ileri hitbox bu yaydan sabitlenmiştir.");
+            side[0] = Create("attack_1", "attack_1", 5, 4, 11, 1, 3, 5.5f, 0.25f, 1.15f, 0.35f, "Doküman §4; saldırı yönü ve kapsaması Aseprite hitbox slice'larından alınır.");
+            side[1] = Create("attack_2", "attack_2", 5, 4, 11, 1, 3, 5.5f, 0.25f, 1.15f, 0.35f, "Doküman §4; saldırı yönü ve kapsaması Aseprite hitbox slice'larından alınır.");
+            side[2] = Create("attack_3", "attack_3", 7, 5, 16, 2, 6, 11f, 0.55f, 1.35f, 0.45f, "Doküman §4; saldırı yönü ve kapsaması Aseprite hitbox slice'larından alınır.");
             var directional = new AttackDefinition[3];
-            directional[0] = Create("attack_up", "attack_1", 5, 4, 12, 1, 3, 6f, 0.35f, 0.25f, 1.35f, 0f, "Doküman §4; geçici görsel attack_1.", true);
+            directional[0] = Create("attack_up", "attack_1", 5, 4, 12, 1, 3, 6f, 0.35f, 0.25f, 1.35f, "Doküman §4; geçici görsel attack_1.", true);
             for (int i = 0; i < directional[0].hitboxes.Length; i++)
-            { var hitbox = directional[0].hitboxes[i]; hitbox.shape = AttackHitboxShape.Capsule; hitbox.size = new Vector2(0.7f, 1.8f); hitbox.angle = 90f; directional[0].hitboxes[i] = hitbox; }
+            { var hitbox = directional[0].hitboxes[i]; hitbox.shape = AttackHitboxShape.Box; hitbox.size = new Vector2(0.7f, 1.8f); hitbox.angle = 0f; directional[0].hitboxes[i] = hitbox; }
             EditorUtility.SetDirty(directional[0]);
-            directional[1] = Create("attack_pogo", "air_attack", 4, 6, 8, 1, 3, 7f, 0f, 0.15f, -1.15f, 0f, "Doküman §4; pogo isabeti sıçrama iptalini tetikler.", true);
+            directional[1] = Create("attack_pogo", "air_attack", 4, 6, 8, 1, 3, 7f, 0f, 0.15f, -1.15f, "Doküman §4; pogo isabeti sıçrama iptalini tetikler.", true);
             for (int i = 0; i < directional[1].hitboxes.Length; i++)
             { var hitbox = directional[1].hitboxes[i]; hitbox.shape = AttackHitboxShape.Box; hitbox.size = new Vector2(0.8f, 1.4f); directional[1].hitboxes[i] = hitbox; }
             EditorUtility.SetDirty(directional[1]);
             directional[1].canCancelIntoJump = true;
             directional[0].visualArcDegrees = 100f;
             directional[1].visualArcDegrees = 80f;
-            directional[2] = Create("attack_air", "air_attack", 5, 4, 10, 1, 3, 5.5f, 0.2f, 1.05f, 0.2f, 40.6f, "Doküman §4; havada yan saldırı, geçici attack_1 açısı.", true);
+            directional[2] = Create("attack_air", "air_attack", 5, 4, 10, 1, 3, 5.5f, 0.2f, 1.05f, 0.2f, "Doküman §4; havada yan saldırı hitbox slice'larını kullanır.", true);
             directional[2].visualArcDegrees = 90f;
             var tuning = AssetDatabase.LoadAssetAtPath<SwordTuning>(TuningPath);
             if (tuning == null) throw new System.InvalidOperationException("SwordTuning asset not found: " + TuningPath);
@@ -170,7 +186,7 @@ namespace Game.Editor.Combat
 
         static AttackDefinition Create(string id, string clip, int startup, int active, int recovery,
             float damage, int hitstop, float knockbackX, float knockbackY, float offsetX, float offsetY,
-            float angle, string note, bool placeholder = false)
+            string note, bool placeholder = false)
         {
             string path = Root + "/" + id + ".asset";
             var asset = AssetDatabase.LoadAssetAtPath<AttackDefinition>(path);
@@ -185,8 +201,8 @@ namespace Game.Editor.Combat
             asset.hitboxes = new AttackFrameHitbox[active];
             for (int i = 0; i < active; i++) asset.hitboxes[i] = new AttackFrameHitbox
             {
-                activeFrame = i, shape = AttackHitboxShape.Capsule,
-                offset = new Vector2(offsetX, offsetY), size = new Vector2(2.2f, 0.56f), angle = angle
+                activeFrame = i, shape = AttackHitboxShape.Box,
+                offset = new Vector2(offsetX, offsetY), size = new Vector2(2.2f, 0.56f), angle = 0f
             };
             EditorUtility.SetDirty(asset);
             return asset;
