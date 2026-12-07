@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c070ab8b9fabc4449a63ac0b1a341fc1, type: 3}
+  m_Name: attack_up
+  m_EditorClassIdentifier: Game.Runtime::Game.Combat.AttackDefinition
+  clipKey: attack_1
+  playbackSpeed: 1
+  visualArcDegrees: 100
+  startupFrames: 5
+  activeFrames: 4
+  recoveryFrames: 12
+  placeholderArt: 1
+  sourceNote: "Dok\xFCman \xA74; ge\xE7ici g\xF6rsel attack_1."
+  hitboxes:
+  - activeFrame: 0
+    shape: 1
+    offset: {x: 0.25, y: 1.35}
+    size: {x: 0.7, y: 1.8}
+    angle: 90
+  - activeFrame: 1
+    shape: 1
+    offset: {x: 0.25, y: 1.35}
+    size: {x: 0.7, y: 1.8}
+    angle: 90
+  - activeFrame: 2
+    shape: 1
+    offset: {x: 0.25, y: 1.35}
+    size: {x: 0.7, y: 1.8}
+    angle: 90
+  - activeFrame: 3
+    shape: 1
+    offset: {x: 0.25, y: 1.35}
+    size: {x: 0.7, y: 1.8}
+    angle: 90
+  damage: 1
+  knockback: {x: 6, y: 0.35}
+  hitstopFrames: 3
+  stun: 0.15
+  chainFrame: 18
+  cancelFrame: 13
+  canCancelIntoJump: 1
+  canCancelIntoHook: 1
+  effectKey: 
+  soundKey: 

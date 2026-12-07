@@ -119,10 +119,10 @@ namespace Game.Player
             }
         }
 
-        public void TakeHit(HitInfo hit)
+        public HitResult TakeHit(HitInfo hit)
         {
-            if (DebugInvulnerable || currentHealth <= 0f || IsInvulnerable || hit.Damage <= 0f || (respawn != null && respawn.IsDead) || hazardReturnActive) return;
-            if (IsDamageFromActiveHeavyPullable(hit.Source)) return;
+            if (DebugInvulnerable || currentHealth <= 0f || IsInvulnerable || hit.Damage <= 0f || (respawn != null && respawn.IsDead) || hazardReturnActive) return HitResult.Ignored;
+            if (IsDamageFromActiveHeavyPullable(hit.Source)) return HitResult.Ignored;
 
             currentHealth = PlayerHealthMath.ClampHealth(PlayerHealthMath.ApplyDamage(currentHealth, hit.Damage), MaxHealth);
             PublishHealth();
@@ -132,7 +132,7 @@ namespace Game.Player
             if (currentHealth <= 0f)
             {
                 BeginLethalDeath();
-                return;
+                return HitResult.Killed;
             }
 
             Vector2 direction = PlayerHealthMath.KnockbackDirection(hit.Direction.x, motor != null ? motor.Facing : 1);
@@ -141,6 +141,7 @@ namespace Game.Player
             BeginHitstop(velocity);
             invulnerableUntil = Time.time + Mathf.Max(0f, tuning != null ? tuning.invulnerabilitySeconds : 0f);
             StartBlink();
+            return HitResult.Damaged;
         }
 
         public void ApplyKnockback(Vector2 velocity)

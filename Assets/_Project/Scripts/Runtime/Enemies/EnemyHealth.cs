@@ -66,7 +66,6 @@ namespace Game.Enemies
             return hit.Damage > 0f ? HitResult.Damaged : HitResult.Ignored;
         }
 
-        void IDamageable.TakeHit(HitInfo hit) => TakeHit(hit);
 
         /// <summary>Yalnız geliştirici sandbox'ındaki toplu öldürme komutunun kullandığı kapı.</summary>
         public void KillForDebug()

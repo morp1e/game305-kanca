@@ -25,9 +25,9 @@ namespace Game.Boss
         public bool IsGuarding => IsAttached && !recovering;
         public Vector2 Position => body != null ? body.position : transform.position;
 
-        public void TakeHit(HitInfo hit)
+        public HitResult TakeHit(HitInfo hit)
         {
-            boss?.TakeHit(hit);
+            return boss != null ? boss.TakeHit(hit) : HitResult.Ignored;
         }
 
         void Awake()

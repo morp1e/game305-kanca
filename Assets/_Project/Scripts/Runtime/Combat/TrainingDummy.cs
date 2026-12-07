@@ -17,13 +17,14 @@ namespace Game.Combat
             if (tuning == null) { Debug.LogError("[TrainingDummy] TrainingDummyTuning atanmalı.", this); enabled = false; return; }
             health = tuning.maxHealth; body = GetComponent<Rigidbody2D>(); reaction = GetComponent<CombatHitReaction>();
         }
-        public void TakeHit(HitInfo hit)
+        public HitResult TakeHit(HitInfo hit)
         {
-            if (health <= 0f) return;
+            if (health <= 0f) return HitResult.Ignored;
             if (hit.StunDuration > 0f && body != null) body.linearVelocity = Vector2.zero;
             health = Mathf.Max(0f, health - hit.Damage);
             reaction?.Play(hit.Hitstop, tuning.flashDuration, tuning.hitColor);
             if (health <= 0f) StartCoroutine(Respawn());
+            return health <= 0f ? HitResult.Killed : HitResult.Damaged;
         }
 
         IEnumerator Respawn()

@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c070ab8b9fabc4449a63ac0b1a341fc1, type: 3}
+  m_Name: attack_3
+  m_EditorClassIdentifier: Game.Runtime::Game.Combat.AttackDefinition
+  clipKey: attack_3
+  playbackSpeed: 1
+  visualArcDegrees: 145
+  startupFrames: 7
+  activeFrames: 5
+  recoveryFrames: 16
+  placeholderArt: 0
+  sourceNote: "Dok\xFCman \xA74; attack_3 HIT karesi a\xE7\u0131s\u0131 +90\xB0;
+    ba\u011F\u0131ms\u0131z ileri hitbox bu yaydan sabitlenmi\u015Ftir."
+  hitboxes:
+  - activeFrame: 0
+    shape: 1
+    offset: {x: 1.35, y: 0.45}
+    size: {x: 2.2, y: 0.56}
+    angle: 90
+  - activeFrame: 1
+    shape: 1
+    offset: {x: 1.35, y: 0.45}
+    size: {x: 2.2, y: 0.56}
+    angle: 90
+  - activeFrame: 2
+    shape: 1
+    offset: {x: 1.35, y: 0.45}
+    size: {x: 2.2, y: 0.56}
+    angle: 90
+  - activeFrame: 3
+    shape: 1
+    offset: {x: 1.35, y: 0.45}
+    size: {x: 2.2, y: 0.56}
+    angle: 90
+  - activeFrame: 4
+    shape: 1
+    offset: {x: 1.35, y: 0.45}
+    size: {x: 2.2, y: 0.56}
+    angle: 90
+  damage: 2
+  knockback: {x: 11, y: 0.55}
+  hitstopFrames: 6
+  stun: 0.15
+  chainFrame: -1
+  cancelFrame: 16
+  canCancelIntoJump: 1
+  canCancelIntoHook: 1
+  effectKey: 
+  soundKey: 

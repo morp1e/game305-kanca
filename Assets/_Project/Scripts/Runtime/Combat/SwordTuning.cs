@@ -6,6 +6,8 @@ namespace Game.Combat
     public class SwordTuning : ScriptableObject
     {
         [Tooltip("Hava saldırı yolunun korunmuş süre tabanlı adımları.")] public ComboStep[] comboSteps = { new ComboStep(), new ComboStep { arcDegrees = 110f }, new ComboStep { windup = 0.05f, active = 0.16f, recovery = 0.24f, arcDegrees = 145f, damage = 2f, knockback = 11f, knockbackUpBias = 0.2f, hitstop = 0.1f, stun = 0.32f } };
+        [Tooltip("Saldırı başına sabit kare verisi ve bağımsız hitbox tanımları.")] public AttackDefinition[] groundAttacks;
+        [Tooltip("Yukarı, aşağı pogo ve havada yan saldırı tanımları.")] public AttackDefinition[] directionalAttacks;
         [Tooltip("Toparlanma bittikten sonra sıradaki basışın kabul edildiği süre, saniye.")] [Min(0f)] public float lingerWindow = 0.3f;
         [Tooltip("Üçüncü saldırı sonrası yeni zincire izin verilmeden önceki kilit, saniye.")] [Min(0f)] public float finisherLockout = 0.2f;
         [Tooltip("Saldırı durumu geçişlerini hata ayıklama günlüğüne yazar.")] public bool logCombatState;

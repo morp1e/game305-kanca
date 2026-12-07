@@ -92,6 +92,7 @@ namespace Game.Tests.Player
             var dummy = target.GetComponent<TrainingDummy>();
             var lastHealth = dummy.Health;
             input.SetPointerWorldOverride(player.transform.position + Vector3.right * 5f);
+            target.transform.position = player.transform.position + Vector3.right * 1.15f + Vector3.up * .35f;
             input.TriggerAttackForTest();
             var startedAt = Time.realtimeSinceStartupAsDouble;
             double nextPressAt = startedAt + interval;
@@ -106,8 +107,6 @@ namespace Game.Tests.Player
                     Assert.That(renderer, Is.Not.Null);
                     SaveSpriteFrame(renderer.sprite, attack.CurrentStep);
                 }
-                if (attack.IsSwinging && attack.TryGetCurrentHitbox(out Vector2 start, out Vector2 tip, out _, true))
-                    target.transform.position = (start + tip) * .5f;
                 if (Time.realtimeSinceStartupAsDouble >= nextPressAt && steps.Count < presses)
                 {
                     input.TriggerAttackForTest();

@@ -29,7 +29,7 @@ namespace Game.Combat
         Material generatedSparkMaterial;
         Coroutine spriteRoutine;
         Coroutine proceduralRoutine;
-        SwordAttack attack;
+        PlayerCombat attack;
         LaunchStrikeWindow launchStrike;
         float lastAimAngle;
         float lastArc;
@@ -136,7 +136,7 @@ namespace Game.Combat
                 if (sparkMaterial == null && tuning != null) sparkMaterial = tuning.sparkMaterial;
                 sparkRenderer.sharedMaterial = sparkMaterial != null ? sparkMaterial : CreateSparkMaterial();
             }
-            attack = GetComponentInParent<SwordAttack>();
+            attack = GetComponentInParent<PlayerCombat>();
             if (gripAnchor == null)
             {
                 PlayerArmRig rig = GetComponentInParent<PlayerArmRig>();
@@ -287,13 +287,13 @@ namespace Game.Combat
             StopSprites();
             if (spriteRenderer == null) return;
             transform.rotation = Quaternion.Euler(0f, 0f, aimAngle);
-            float referenceArc = tuning != null && tuning.comboSteps != null && tuning.comboSteps.Length > 0
-                ? Mathf.Max(Mathf.Epsilon, tuning.comboSteps[0].arcDegrees)
+            float referenceArc = tuning != null && tuning.groundAttacks != null && tuning.groundAttacks.Length > 0
+                ? Mathf.Max(Mathf.Epsilon, tuning.groundAttacks[0].visualArcDegrees)
                 : Mathf.Max(Mathf.Epsilon, arc);
             transform.localScale = slashBaseScale * (Mathf.Max(0f, arc) / referenceArc) * StepScaleBoost(step);
             // Yay, vuruş kutusuyla aynı yönde çizilir: ters savuruşta (ikinci vuruş ya da
             // sola nişanda aynalanan yay) çizim dikey çevrilir; 180° dönüşle birlikte bu yatay aynadır.
-            spriteRenderer.flipY = SwordAttack.SwingDirectionFor(step, aimAngle) < 0;
+            spriteRenderer.flipY = PlayerCombat.SwingDirectionFor(step, aimAngle) < 0;
             spriteRenderer.color = activeSlashColor * StepTint(step);
             spriteRenderer.enabled = true;
             if (meshRenderer != null) meshRenderer.enabled = false;

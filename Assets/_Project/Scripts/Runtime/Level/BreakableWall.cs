@@ -56,9 +56,9 @@ namespace Game.Level
             }
         }
 
-        public void TakeHit(HitInfo hit)
+        public HitResult TakeHit(HitInfo hit)
         {
-            if (broken || logic == null) return;
+            if (broken || logic == null) return HitResult.Ignored;
             bool brokeNow = logic.ApplyHit();
             damageColor = Color.Lerp(baseColor, CrackedColor, (3f - logic.HitPoints) / 3f);
             if (brokeNow)
@@ -70,12 +70,13 @@ namespace Game.Level
                 SolidCellRegistry registry = FindRegistry();
                 Grid grid = registry != null ? registry.GetComponent<Grid>() : null;
                 if (registry != null && grid != null) registry.Remove(grid.WorldToCell(transform.position));
-                return;
+                return HitResult.Killed;
             }
 
             reactionRemaining = shakeDuration;
             flashRemaining = flashDuration;
             if (visual != null) visual.color = flashColor;
+            return HitResult.Damaged;
         }
 
         SolidCellRegistry FindRegistry()

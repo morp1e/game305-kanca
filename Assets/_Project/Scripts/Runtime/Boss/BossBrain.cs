@@ -225,10 +225,10 @@ namespace Game.Boss
             if (state != BossState.Dead) Die();
         }
 
-        public void TakeHit(HitInfo hit)
+        public HitResult TakeHit(HitInfo hit)
         {
-            if (IsInvulnerable || health <= 0f) return;
-            if (shield != null && hit.Source is Component sourceComponent && shield.BlocksHit(sourceComponent.transform.position)) return;
+            if (IsInvulnerable || health <= 0f) return HitResult.Ignored;
+            if (shield != null && hit.Source is Component sourceComponent && shield.BlocksHit(sourceComponent.transform.position)) return HitResult.Blocked;
             bool fromFront = HitFromFront(hit.Source);
             // Kancanın varış vuruşu: kalkan kancalandığı an yuvasından ayrılmıştır (IsAttached false), gevşek olması yeter.
             // Sökme ve sendeleme BossShield.Detach -> OnShieldRemoved yolundan gelir; Released bildirimi de aynı yola düşer.
@@ -257,6 +257,7 @@ namespace Game.Boss
             if (hit.Damage > 0f && state != BossState.Telegraph && state != BossState.Active &&
                 state != BossState.Staggered && state != BossState.Dead)
                 bossAnimator?.PlayHurt();
+            return health <= 0f ? HitResult.Killed : HitResult.Damaged;
         }
 
         bool HitFromFront(UnityEngine.Object source)

@@ -58,6 +58,14 @@ MonoBehaviour:
     knockbackUpBias: 0.2
     hitstop: 0.1
     stun: 0.32
+  groundAttacks:
+  - {fileID: 11400000, guid: cd1e80f6bc8af421db7909329fa7ba93, type: 2}
+  - {fileID: 11400000, guid: c6daa4c2bee1b4e28b6b5a03f4d6e7d0, type: 2}
+  - {fileID: 11400000, guid: 40e35e51de96243c1aca99cdd19e4f74, type: 2}
+  directionalAttacks:
+  - {fileID: 11400000, guid: c2acfbd8b68624d3cbf1762750c3ced1, type: 2}
+  - {fileID: 11400000, guid: 550e5fb87b27b45c29c8b960d2f4afae, type: 2}
+  - {fileID: 11400000, guid: 8baa449fcbf994cc7ab6a1875f849766, type: 2}
   lingerWindow: 0.3
   finisherLockout: 0.2
   logCombatState: 0
@@ -115,7 +123,7 @@ MonoBehaviour:
   windupPullbackDegrees: 8
   hitFlashDuration: 0.12
   hitShakeDistance: 0.035
-  inputBuffer: 0.23
+  inputBuffer: 0.1
   aimAssistRange: 2.2
   aimAssistDegrees: 12
   hitLayers:

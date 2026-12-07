@@ -33,13 +33,14 @@ namespace Game.Enemies
             remaining -= Time.fixedDeltaTime;
             if (remaining <= 0f) Destroy(gameObject);
         }
-        public void TakeHit(HitInfo hit)
+        public HitResult TakeHit(HitInfo hit)
         {
-            if (!initialized || !definition.deflectable || reflected) return;
+            if (!initialized || !definition.deflectable || reflected) return HitResult.Ignored;
             reflected = true;
             owner = null;
             Vector2 direction = EnemyMath.DeflectDirection(hit.Direction);
             body.linearVelocity = direction * EnemyMath.DeflectSpeed(definition.speed, definition.reflectSpeedMult);
+            return HitResult.Damaged;
         }
         void OnTriggerEnter2D(Collider2D other)
         {

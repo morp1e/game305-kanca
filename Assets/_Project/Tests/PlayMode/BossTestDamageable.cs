@@ -8,10 +8,11 @@ namespace Game.Tests
         public int HitCount { get; private set; }
         public float TotalDamage { get; private set; }
 
-        public void TakeHit(HitInfo hit)
+        public HitResult TakeHit(HitInfo hit)
         {
             HitCount++;
             TotalDamage += hit.Damage;
+            return HitResult.Damaged;
         }
     }
 }

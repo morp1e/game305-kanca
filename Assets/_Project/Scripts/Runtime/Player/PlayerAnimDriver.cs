@@ -18,7 +18,7 @@ namespace Game.Player
         [SerializeField, Tooltip("Animasyon setini oynatan bileşen.")] SpriteAnimPlayer animPlayer;
         [SerializeField, Tooltip("Kanca durumlarını sağlayan oyuncu kancası.")] GrappleHook hook;
         [SerializeField, Tooltip("Kanca kullanırken ayrı kılıç ucunu saklayan görsel.")] SwordVisual swordVisual;
-        [SerializeField, Tooltip("Kombo adımını animasyon klibine bağlayan kılıç saldırısı.")] SwordAttack swordAttack;
+        [SerializeField, Tooltip("Saldırı kliplerini durum makinesinden süren savaş bileşeni.")] PlayerCombat swordAttack;
         [SerializeField, Min(0f), Tooltip("Bu yatay hızın üstünde koşu klibi oynar.")] float runSpeedThreshold = 0.1f;
         [SerializeField, Tooltip("John'un kare başına gövde ve el soketleri.")] SpriteSocketSet socketSet;
         SpriteRenderer bodyRenderer;
@@ -126,7 +126,7 @@ namespace Game.Player
             if (socketSet == null && armRig != null) socketSet = armRig.SocketSet;
             if (animPlayer == null) animPlayer = GetComponent<SpriteAnimPlayer>();
             if (hook == null) hook = GetComponentInParent<GrappleHook>();
-            if (swordAttack == null) swordAttack = GetComponentInParent<SwordAttack>();
+            if (swordAttack == null) swordAttack = GetComponentInParent<PlayerCombat>();
             if (swordVisual == null)
             {
                 PlayerMotor player = GetComponentInParent<PlayerMotor>();
@@ -174,7 +174,7 @@ namespace Game.Player
             {
                 int poseIndex = FindFrameIndex(clip, bodyRenderer.sprite);
                 float progress = clip == null || clip.frames.Length <= 1 ? 0.5f : (float)poseIndex / (clip.frames.Length - 1);
-                float swingDirection = SwordAttack.SwingDirectionFor(attackStep, attackAimAngle);
+                float swingDirection = PlayerCombat.SwingDirectionFor(attackStep, attackAimAngle);
                 bladeAngle = attackAimAngle + swingDirection * attackArc * (progress - 0.5f);
             }
             armRig.SetSwordHandWorldPose(world, bladeAngle, facing);
