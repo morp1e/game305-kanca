@@ -128,7 +128,6 @@ namespace Game.Editor.Import
                 loop = clip.loop,
                 eventFrame = clip.eventFrame
             }).ToArray();
-            ConfigureAttackTiming();
             EditorUtility.SetDirty(set);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
@@ -145,33 +144,6 @@ namespace Game.Editor.Import
             if (set == null) throw new InvalidOperationException("John v2 visual set is missing: " + SetPath);
             AssignPrefab(RigPrefabPath, set);
             AssignPrefab(PlayerPrefabPath, set);
-        }
-
-        static void ConfigureAttackTiming()
-        {
-            SwordTuning tuning = AssetDatabase.LoadAssetAtPath<SwordTuning>("Assets/_Project/Data/Tuning/SwordTuning.asset");
-            if (tuning == null) throw new InvalidOperationException("SwordTuning asset is missing.");
-            var serialized = new SerializedObject(tuning);
-            SerializedProperty steps = serialized.FindProperty("groundComboSteps");
-            if (steps == null || steps.arraySize < 3) throw new InvalidOperationException("SwordTuning needs three combo steps.");
-            int[] hitFrames = { 3, 0, 4 };
-            int[] counts = { 8, 4, 8 };
-            for (int i = 0; i < 3; i++)
-            {
-                SerializedProperty step = steps.GetArrayElementAtIndex(i);
-                step.FindPropertyRelative("startupFrames").intValue = hitFrames[i];
-                step.FindPropertyRelative("activeFrames").intValue = 1;
-                step.FindPropertyRelative("recoveryFrames").intValue = counts[i] - hitFrames[i] - 1;
-                step.FindPropertyRelative("clipFps").floatValue = 12f;
-                step.FindPropertyRelative("playbackSpeed").floatValue = i == 0 ? 1.7f : i == 2 ? 2.3f : 1f;
-                step.FindPropertyRelative("cancelFrame").intValue = i == 2 ? -1 : 0;
-            }
-            serialized.FindProperty("lingerWindow").floatValue = 0.3f;
-            serialized.FindProperty("finisherLockout").floatValue = 0.2f;
-            serialized.FindProperty("inputBuffer").floatValue = 0.23f;
-            serialized.ApplyModifiedPropertiesWithoutUndo();
-            EditorUtility.SetDirty(tuning);
-            AssetDatabase.SaveAssets();
         }
 
         static void AssignPrefab(string path, SpriteAnimSet set)

@@ -17,7 +17,6 @@ MonoBehaviour:
     activeFrames: 1
     recoveryFrames: 0
     clipFps: 12
-    playbackSpeed: 1
     cancelFrame: -1
     windup: 0.04
     active: 0.12
@@ -32,7 +31,6 @@ MonoBehaviour:
     activeFrames: 1
     recoveryFrames: 0
     clipFps: 12
-    playbackSpeed: 1
     cancelFrame: -1
     windup: 0.04
     active: 0.12
@@ -47,7 +45,6 @@ MonoBehaviour:
     activeFrames: 1
     recoveryFrames: 0
     clipFps: 12
-    playbackSpeed: 1
     cancelFrame: -1
     windup: 0.05
     active: 0.16
@@ -69,52 +66,6 @@ MonoBehaviour:
   lingerWindow: 0.3
   finisherLockout: 0.2
   logCombatState: 0
-  groundComboSteps:
-  - startupFrames: 3
-    activeFrames: 1
-    recoveryFrames: 4
-    clipFps: 12
-    playbackSpeed: 1.7
-    cancelFrame: 0
-    windup: 0.25
-    active: 0.083333336
-    recovery: 0.33333334
-    arcDegrees: 105
-    damage: 1
-    knockback: 7
-    knockbackUpBias: 0.15
-    hitstop: 0.055
-    stun: 0.18
-  - startupFrames: 0
-    activeFrames: 1
-    recoveryFrames: 3
-    clipFps: 12
-    playbackSpeed: 1
-    cancelFrame: 0
-    windup: 0
-    active: 0.083333336
-    recovery: 0.25
-    arcDegrees: 110
-    damage: 1
-    knockback: 7
-    knockbackUpBias: 0.15
-    hitstop: 0.055
-    stun: 0.18
-  - startupFrames: 4
-    activeFrames: 1
-    recoveryFrames: 3
-    clipFps: 12
-    playbackSpeed: 2.3
-    cancelFrame: -1
-    windup: 0.33333334
-    active: 0.083333336
-    recovery: 0.25
-    arcDegrees: 145
-    damage: 2
-    knockback: 11
-    knockbackUpBias: 0.2
-    hitstop: 0.1
-    stun: 0.32
   bladeVisualScale: 0.46666667
   bladeHitboxMarginFraction: 0.05
   bladeSprite: {fileID: 1722141481992427463, guid: 7ba7b55579ff14c2797cffd185ebea56, type: 3}

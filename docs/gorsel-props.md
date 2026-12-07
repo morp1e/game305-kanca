@@ -28,7 +28,7 @@ Kaynaklar `ekip-sprite/ham/kanca_bible.png` ve `ekip-sprite/ham/nero_bible.png` 
 
 ## Kılıç ölçüsü
 
-`SwordTuning` kılıç görünüm ölçeğini `bladeVisualScale` ile taşır. Hasar kapsülünün uzunluğu bağımsız elle girilmez; `nero_sword` pivotundan başlayıp opak alfa sınırındaki uca kadar ölçülür, PPU ve görünüm ölçeği uygulanır, `bladeHitboxMarginFraction` tasarım payı eklenir ve kapsül yarıçapı dış uç taşmasını sınırlamak için hesaba katılır.
+`SwordTuning` kılıç görünüm ölçeğini `bladeVisualScale` ile taşır. Saldırı hasarı kılıç sprite'ından türetilmez; her AttackDefinition tek kutu hitbox'ını taşır. Opak bıçak ölçümü savuruş smear'ının iç ve dış yarıçapını görsel olarak eşlemek için kullanılır.
 
 Tek kılıç dokusu 48 px referans bıçak uzunluğuna göre çizildi. `PropsVisualFactory` dokuyu okunabilir içe aktarır ve `SwordTuning.bladeSprite` alanına bağlar. Sprite değişince alfa sınırı yeniden ölçülür; ayrı PNG varyantı üretilmez.
 
@@ -41,7 +41,7 @@ Tek kılıç dokusu 48 px referans bıçak uzunluğuna göre çizildi. `PropsVis
 - `GrappleHook.hookVisual` altındaki SpriteRenderer `hook_head` kullanır. Kaynak +X yönlü çizildiği için kanca uçuş ve geri dönüş kodunun `Transform.right` dönüşü sprite'ı hareket yönüne çevirir.
 - `GrappleChainVisual.linkSprite`, `chain_link` sprite'ını kullanır. SpriteRenderer Tiled/Continuous modunda ve 6/16 birim genişlikte kalır. Importer bu dokuya Repeat sarma uygular.
 - `HookImpactDustVisual`, kanca `Stuck` durumuna girince `impact_01..03` karelerini sırayla gösterir.
-- `SwordVisual` üzerindeki bağımsız bıçak renderer'ı `nero_sword` kullanır ve SwordArm `HandTip` noktasına bağlıdır. Görsel ölçeği `SwordTuning.bladeVisualScale`; `SwordAttack` kapsül ucu gerçek opak ölçüye ve adlandırılmış hasar payına göre türetilir.
+- `SwordVisual` üzerindeki bağımsız bıçak renderer'ı `nero_sword` kullanır ve SwordArm `HandTip` noktasına bağlıdır. Görsel ölçeği `SwordTuning.bladeVisualScale`; hasar kutusu saldırı tanımında ayrı ayarlanır.
 - Savuruş renderer'ının her üç kombo adımı da `slash_01..03` karelerini `SwordTuning.spriteFrameSeconds` süresiyle oynatır. Fırlama vuruşu penceresi açıkken başlayan yay, `launchStrikeSparkColor` tonunu alır.
 - `Art/Props/` PNG'leri importer tarafından Sprite, 16 PPU, Point, sıkıştırmasız ve mipmapsiz işlenir. Yalnız `chain_link.png` Repeat kullanır. Unity'nin ürettiği PNG `.meta` dosyaları varlıklarla birlikte tutulmalıdır.
 

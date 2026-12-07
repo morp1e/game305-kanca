@@ -24,28 +24,6 @@ namespace Game.Tests
         }
 
         [Test]
-        public void ValidateAllowsMultipleHitboxesOnAnActiveFrameAndRejectsOutOfRangeFrames()
-        {
-            var definition = ScriptableObject.CreateInstance<AttackDefinition>();
-            definition.activeFrames = 2;
-            definition.hitboxes = new[]
-            {
-                new AttackFrameHitbox { activeFrame = 0, size = Vector2.one },
-                new AttackFrameHitbox { activeFrame = 1, size = Vector2.one }
-            };
-            Assert.IsTrue(definition.Validate(out _));
-            definition.hitboxes = new[]
-            {
-                definition.hitboxes[0],
-                new AttackFrameHitbox { activeFrame = 0, size = Vector2.one }
-            };
-            Assert.IsTrue(definition.Validate(out _));
-            definition.hitboxes[1].activeFrame = 2;
-            Assert.IsFalse(definition.Validate(out _));
-            Object.DestroyImmediate(definition);
-        }
-
-        [Test]
         public void MirrorOffsetMirrorsOnlyLocalX()
         {
             Assert.AreEqual(new Vector2(-1.25f, 0.5f), AttackDefinition.MirrorOffset(new Vector2(1.25f, 0.5f), -1));

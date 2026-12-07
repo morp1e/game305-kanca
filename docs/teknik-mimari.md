@@ -139,7 +139,7 @@ Kanca, `PlayerInputReader.PointerWorld` ile alınan fare dünya konumuna doğru 
 - Kamera sarsıntısı trauma modeliyle: saplanma +0,2, büyük çarpma +0,5, sarsıntı = trauma², Perlin gürültüsü.
 
 ### `GrappleHookTuning` başlangıç değerleri
-Birim: 1 unit = 1 kare. Yer kombosu kare verisini kliplerden alır, süreler kare / fps / playbackSpeed ile hesaplanır. Havadaki `comboSteps` süre değerleri değişmeden korunmuştur. Tüm başlangıçlar Ö: oynayarak ayarlanacak.
+Birim: 1 unit = 1 kare. Kılıç saldırı fazlarının süresi AttackDefinition içindeki kare milisaniyelerinden hesaplanır. Tüm başlangıçlar Ö: oynayarak ayarlanacak.
 
 | Parametre | Başlangıç | Birim | Kaynak |
 |---|---|---|---|
@@ -173,9 +173,18 @@ Celeste karakteri 8 px'lik karelerde koşuyor, bizim karelerimiz 16 px. Bu yüzd
 
 ### Kılıç savuruşu
 
-`PlayerCombat` saldırı durumu, zamanlayıcı, girdi kuyruğu, hitbox sorgusu ve sonuç olaylarını yönetir. `AttackDefinition` klip anahtarı, oynatma hızı, kare süreleri, her aktif kare için bağımsız kutu/kapsül verisi, hasar, geri itme, hitstop ve iptal pencerelerini taşır. Hitbox konumu ve açısı kılıç sprite'ından türetilmez; yerel X ofseti karakter yönünde aynalanır. Her saldırı hedefi en fazla bir kez vurur. `SwordAttack`, mevcut prefab ve tüketicilerin GUID referanslarını koruyan davranışsız uyumluluk sınıfıdır.
+`PlayerCombat` saldırı durumu, zamanlayıcı, girdi kuyruğu, hitbox sorgusu ve sonuç olaylarını yönetir. Her `AttackDefinition`, klip karelerinin milisaniye sürelerini, sıfır tabanlı HIT karesini ve tek dönen kutuyu taşır. Inspector ve aşağıdaki tablolar kareleri 1 tabanlı gösterir. Başlangıç, aktif ve toparlanma süreleri aynı kare dizisinden hesaplanır; ayrı oynatma hızı yoktur. Saldırı başında omuz nişan pivotundan aim açısı kilitlenir ve bakış o yöne çevrilir. Yatay ± aim konisi yan kombo dilimidir; üstü yukarı, havada altı pogo, yerde altı koni sınırına kıstırılmış yan saldırıdır. Kutunun merkezi pivotOffset ve aimRadius ile kurulur, boyutu aim açısıyla döner. Kutu yalnız HIT karesinin süresince açıktır ve her saldırı hedefi en fazla bir kez vurur. `SwordAttack`, mevcut prefab ve tüketicilerin GUID referanslarını koruyan davranışsız uyumluluk sınıfıdır.
 
-Kombo zamanlaması `PlayerCombat` içindeki `Idle -> Attack(n): Startup -> Active -> Recovery -> ComboLinger` akışını izler. Kare sayısı tek saat kaynağıdır; klip yalnızca bu durum makinesinin görselidir. Saldırı basışı timestamp ile kısa tamponda tutulur; cancel penceresinde zincirlenir. `AttackDefinitionEditor`, kare başına hitbox'ı ayarlar ve karakter transformu üzerinde Scene view önizlemesi çizer. Yerde üç tanım, yukarı, havada aşağı pogo ve havada yan saldırı için tanımlar üretilir; henüz çizilmemiş yön klipleri placeholder olarak işaretlidir.
+Kombo zamanlaması `PlayerCombat` içindeki `Idle -> Attack(n): Startup -> Active -> Recovery -> ComboLinger` akışını izler. Kare süreleri animasyonu ve hasar penceresini birlikte sürer. Kombo iptali HIT karesi bittikten sonra açılır. Savuruş efekti, sesi ve kırmızı kutu aktif pencerenin ilk fizik adımında başlar; efekt karaktere bağlı ve kilitli nişan açısıyla döndürülmüş durumdadır, hitstop sırasında donar. Saldırı basışı timestamp ile kısa tamponda tutulur. `AttackDefinitionEditor`, toplam ve faz sürelerini, kare sürelerini, HIT karesini, pivot/radius/size/koni alanlarını gösterir; preview karakter üstünde Scene view koni sınırları ile merkez ve iki kenar kutusunu çizer. Yerde üç tanım, yukarı, havada aşağı pogo ve havada yan saldırı için tanımlar üretilir.
+
+| Saldırı | Toplam/startup/active/recovery (ms) | HIT karesi | Pivot | Radius | Size | Merkez/koni |
+|---|---:|---:|---|---:|---|---|
+| attack_1 | 360 / 120 / 70 / 170 | 4 | (0, 0.9) | 1.0 | (1.8, 1.3) | 0° / ±40° |
+| attack_2 | 340 / 0 / 80 / 260 | 1 | (0, 0.9) | 1.0 | (1.8, 1.3) | 0° / ±40° |
+| attack_3 | 480 / 160 / 80 / 240 | 5 | (0, 0.9) | 1.15 | (2.2, 1.6) | 0° / ±40° |
+| air_attack | 320 / 165 / 40 / 115 | 4 | (0, 0.8) | 1.0 | (1.8, 1.2) | 0° / ±40° |
+| attack_up | 340 / 120 / 70 / 150 | 4 | (0.2, 0.8) | 1.5 | (1.4, 1.6) | 90° / ±30° |
+| attack_pogo | 300 / 120 / 40 / 140 | 4 | (0, 0) | 0.6 | (1.2, 1.2) | −90° / ±30° |
 
 `IDamageable.TakeHit` hit bilgisini alıp `HitResult` döndürür; blok ve yok sayma, başarılı darbeden ayrılır. `Hurtbox` hasar sorgusunun collider/owner eşlemesini fizik gövdesinden ayrı tutar. Geri itme hitstop tamamlandıktan sonra bir kez uygulanır. Kanca çekişi sonrası `LaunchStrikeWindow` fırsatı korunur.
 
@@ -195,13 +204,12 @@ Ses yuvaları savuruşun her adımı, normal isabet, bitiriş isabeti ve öldür
 
 ### `SwordTuning` başlangıç değerleri
 
-Birim: 1 unit = 1 kare. Yer kombosu kare verisini kliplerden alır, süreler kare / fps / playbackSpeed ile hesaplanır. Havadaki `comboSteps` süre değerleri değişmeden korunmuştur. Tüm başlangıçlar Ö: oynayarak ayarlanacak.
+Birim: 1 unit = 1 kare. Kılıç saldırı fazlarının süresi AttackDefinition içindeki kare milisaniyelerinden hesaplanır. Tüm başlangıçlar Ö: oynayarak ayarlanacak.
 
 | Yer adımı | 1. vuruş | 2. vuruş | 3. vuruş | Birim |
 |---|---:|---:|---:|---|
-| klip kareleri (startup / active / recovery) | 3 / 1 / 4 | 0 / 1 / 3 | 4 / 1 / 3 | kare |
-| clipFps / playbackSpeed / cancelFrame | 12 / 1,7 / 0 | 12 / 1,0 / 0 | 12 / 2,3 / -1 | fps / çarpan / toparlanma karesi; -1 kapalı |
-| startup / active / recovery | 0,147 / 0,049 / 0,196 | 0 / 0,083 / 0,250 | 0,145 / 0,036 / 0,109 | s |
+| attack_1 / attack_2 / attack_3 süreleri | 360 / 340 / 480 | ms |
+| startup / active / recovery | 120/70/170; 0/80/260; 160/80/240 | ms |
 | yay | 105 | 110 | 145 | derece |
 | hasar | 1 | 1 | 2 | can |
 | geri itme / yukarı eğim | 7 / 0,15 | 7 / 0,15 | 11 / 0,2 | dürtü / katsayı |
@@ -209,7 +217,7 @@ Birim: 1 unit = 1 kare. Yer kombosu kare verisini kliplerden alır, süreler kar
 
 | Genel ayar | Başlangıç | Birim |
 |---|---:|---|
-| inputBuffer | 0,23 | s |
+| inputBuffer | 0,10 | s |
 | lingerWindow | 0,30 | s |
 | finisherLockout | 0,20 | s |
 | bladeVisualScale / bladeRadius / bladeHitboxMarginFraction | 0,467 / 0,12 / 0,05 | oran / u / oran |

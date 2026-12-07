@@ -13,41 +13,17 @@ MonoBehaviour:
   m_Name: attack_up
   m_EditorClassIdentifier: Game.Runtime::Game.Combat.AttackDefinition
   clipKey: attack_1
-  playbackSpeed: 1
+  frameDurationsMs: 280000002800000028000000460000001e00000023000000280000002d000000
+  hitFrame: 3
   visualArcDegrees: 100
-  startupFrames: 5
-  activeFrames: 4
-  recoveryFrames: 12
+  aimCenterAngleDegrees: 90
+  aimConeDegrees: 30
   placeholderArt: 1
-  sourceNote: "Dok\xFCman \xA74; ge\xE7ici g\xF6rsel attack_1."
-  hitboxes:
-  - activeFrame: 0
-    shape: 1
-    offset: {x: 0.25, y: 1.35}
-    size: {x: 0.7, y: 1.8}
-    angle: 90
-  - activeFrame: 1
-    shape: 1
-    offset: {x: 0.25, y: 1.35}
-    size: {x: 0.7, y: 1.8}
-    angle: 90
-  - activeFrame: 2
-    shape: 1
-    offset: {x: 0.25, y: 1.35}
-    size: {x: 0.7, y: 1.8}
-    angle: 90
-  - activeFrame: 3
-    shape: 1
-    offset: {x: 0.25, y: 1.35}
-    size: {x: 0.7, y: 1.8}
-    angle: 90
+  sourceNote: "Ba\u015F \xFCst\xFCnde yukar\u0131 sald\u0131r\u0131."
+  pivotOffset: {x: 0.2, y: 0.8}
+  aimRadius: 1.5
+  hitboxSize: {x: 1.4, y: 1.6}
   damage: 1
   knockback: {x: 6, y: 0.35}
   hitstopFrames: 3
   stun: 0.15
-  chainFrame: 18
-  cancelFrame: 13
-  canCancelIntoJump: 1
-  canCancelIntoHook: 1
-  effectKey: 
-  soundKey: 

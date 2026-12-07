@@ -13,42 +13,17 @@ MonoBehaviour:
   m_Name: attack_2
   m_EditorClassIdentifier: Game.Runtime::Game.Combat.AttackDefinition
   clipKey: attack_2
-  playbackSpeed: 1
+  frameDurationsMs: 5000000050000000550000005f000000
+  hitFrame: 0
   visualArcDegrees: 110
-  startupFrames: 5
-  activeFrames: 4
-  recoveryFrames: 11
+  aimCenterAngleDegrees: 0
+  aimConeDegrees: 40
   placeholderArt: 0
-  sourceNote: "Dok\xFCman \xA74; attack_2 HIT karesi a\xE7\u0131s\u0131 +9.5\xB0;
-    ba\u011F\u0131ms\u0131z ileri hitbox bu yaydan sabitlenmi\u015Ftir."
-  hitboxes:
-  - activeFrame: 0
-    shape: 1
-    offset: {x: 1.15, y: 0.35}
-    size: {x: 2.2, y: 0.56}
-    angle: 9.5
-  - activeFrame: 1
-    shape: 1
-    offset: {x: 1.15, y: 0.35}
-    size: {x: 2.2, y: 0.56}
-    angle: 9.5
-  - activeFrame: 2
-    shape: 1
-    offset: {x: 1.15, y: 0.35}
-    size: {x: 2.2, y: 0.56}
-    angle: 9.5
-  - activeFrame: 3
-    shape: 1
-    offset: {x: 1.15, y: 0.35}
-    size: {x: 2.2, y: 0.56}
-    angle: 9.5
+  sourceNote: Tek ileri kutu; HIT 1.
+  pivotOffset: {x: 0, y: 0.9}
+  aimRadius: 1
+  hitboxSize: {x: 1.8, y: 1.3}
   damage: 1
   knockback: {x: 5.5, y: 0.25}
   hitstopFrames: 3
   stun: 0.15
-  chainFrame: 18
-  cancelFrame: 13
-  canCancelIntoJump: 1
-  canCancelIntoHook: 1
-  effectKey: 
-  soundKey: 

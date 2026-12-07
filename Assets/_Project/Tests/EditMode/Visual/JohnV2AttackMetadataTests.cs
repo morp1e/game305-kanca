@@ -11,7 +11,6 @@ namespace Game.Tests.Visual
     {
         const string SetPath = "Assets/_Project/Data/Visual/JohnVisualSet_v2.asset";
         const string SocketPath = "Assets/_Project/Data/Visual/JohnV2SpriteSockets.asset";
-        const string TuningPath = "Assets/_Project/Data/Tuning/SwordTuning.asset";
 
         [Test]
         public void AuthoredActiveStrokeUsesMonotonicShortestAngleSteps()
@@ -45,30 +44,6 @@ namespace Game.Tests.Visual
                 }
                 Assert.That(values, Is.EqualTo(angles));
             }
-        }
-
-        [Test]
-        public void HitFrameStartsTheOneFrameDamageWindowAndMatchesClipDuration()
-        {
-            SpriteAnimSet set = AssetDatabase.LoadAssetAtPath<SpriteAnimSet>(SetPath);
-            SwordTuning tuning = AssetDatabase.LoadAssetAtPath<SwordTuning>(TuningPath);
-            string[] names = { "attack_1", "attack_2", "attack_3" };
-            for (int i = 0; i < names.Length; i++)
-            {
-                SpriteAnimClip clip = set.Find(names[i]);
-                ComboStep step = tuning.groundComboSteps[i];
-                Assert.That(clip.eventFrame, Is.GreaterThanOrEqualTo(0), names[i]);
-                Assert.That(step.startupFrames, Is.EqualTo(clip.eventFrame), names[i] + " startup frames");
-                Assert.That(step.activeFrames, Is.EqualTo(1), names[i] + " active frames");
-                Assert.That(step.startupFrames + step.activeFrames + step.recoveryFrames,
-                    Is.EqualTo(clip.frames.Length), names[i] + " clip frame count");
-                Assert.That(step.playbackSpeed, Is.GreaterThanOrEqualTo(1f), names[i] + " playback speed");
-                Assert.That(step.startupFrames / (step.clipFps * step.playbackSpeed), Is.LessThanOrEqualTo(.15f), names[i] + " responsive startup");
-            }
-            Assert.That(tuning.lingerWindow, Is.EqualTo(.3f).Within(.0001f), "linger begins at recovery end");
-            Assert.That(tuning.comboSteps[0].windup, Is.EqualTo(.04f).Within(.0001f), "air timing preserved");
-            Assert.That(tuning.comboSteps[0].active, Is.EqualTo(.12f).Within(.0001f), "air active window preserved");
-            Assert.That(tuning.finisherLockout, Is.EqualTo(.2f).Within(.0001f), "finisher lockout");
         }
 
         [Test]
@@ -123,16 +98,6 @@ namespace Game.Tests.Visual
                 Assert.That(sockets.TryGetSwordAngleDegrees(first[c] + i, out _, out bool authored), Is.True);
                 Assert.That(authored, Is.EqualTo(expected[c][i]), names[c] + " f" + (i + 1));
             }
-        }
-
-        [Test]
-        public void GroundStepsHaveFrameDataAndRecoveryCancelPoints()
-        {
-            SwordTuning tuning = AssetDatabase.LoadAssetAtPath<SwordTuning>(TuningPath);
-            CollectionAssert.AreEqual(new[] { 3, 0, 4 }, tuning.groundComboSteps.Select(step => step.startupFrames));
-            CollectionAssert.AreEqual(new[] { 1, 1, 1 }, tuning.groundComboSteps.Select(step => step.activeFrames));
-            CollectionAssert.AreEqual(new[] { 4, 3, 3 }, tuning.groundComboSteps.Select(step => step.recoveryFrames));
-            CollectionAssert.AreEqual(new[] { 0, 0, -1 }, tuning.groundComboSteps.Select(step => step.cancelFrame));
         }
 
         [Test]

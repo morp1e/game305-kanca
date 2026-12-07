@@ -32,7 +32,7 @@ namespace Game.Editor.Build
             Step("Walker visuals", Game.Editor.Art.Walker.WalkerVisualFactory.Build);
             Step("Animasyon setleri", SpriteAnimSetBuilder.BuildFromMenu);
             Step("John v2 saldırı klipleri ve soketleri", JohnV2VisualSetFactory.Build);
-            Step("Aseprite saldırı hitbox JSON", Game.Editor.Combat.AttackDefinitionFactory.ImportHitboxesIfAvailable);
+            Step("Saldırı tanımları", Game.Editor.Combat.AttackDefinitionFactory.BuildPlayerAttacks);
             Step("Oyun hissi VFX ayarı", Game.Editor.VFX.FeelVfxFactory.CreateTuning);
             Step("Oyuncu ve savaş prefabları", PrefabFactory.BuildMenu);
             Step("Hareket profilleri", Game.Editor.Player.MovementProfilesFactory.Build);

@@ -13,42 +13,17 @@ MonoBehaviour:
   m_Name: attack_air
   m_EditorClassIdentifier: Game.Runtime::Game.Combat.AttackDefinition
   clipKey: air_attack
-  playbackSpeed: 1
+  frameDurationsMs: 37000000370000003700000028000000230000002800000028000000
+  hitFrame: 3
   visualArcDegrees: 90
-  startupFrames: 5
-  activeFrames: 4
-  recoveryFrames: 10
+  aimCenterAngleDegrees: 0
+  aimConeDegrees: 40
   placeholderArt: 1
-  sourceNote: "Dok\xFCman \xA74; havada yan sald\u0131r\u0131, ge\xE7ici attack_1
-    a\xE7\u0131s\u0131."
-  hitboxes:
-  - activeFrame: 0
-    shape: 1
-    offset: {x: 1.05, y: 0.2}
-    size: {x: 2.2, y: 0.56}
-    angle: 40.6
-  - activeFrame: 1
-    shape: 1
-    offset: {x: 1.05, y: 0.2}
-    size: {x: 2.2, y: 0.56}
-    angle: 40.6
-  - activeFrame: 2
-    shape: 1
-    offset: {x: 1.05, y: 0.2}
-    size: {x: 2.2, y: 0.56}
-    angle: 40.6
-  - activeFrame: 3
-    shape: 1
-    offset: {x: 1.05, y: 0.2}
-    size: {x: 2.2, y: 0.56}
-    angle: 40.6
+  sourceNote: "Havada yan sald\u0131r\u0131."
+  pivotOffset: {x: 0, y: 0.8}
+  aimRadius: 1
+  hitboxSize: {x: 1.8, y: 1.2}
   damage: 1
   knockback: {x: 5.5, y: 0.2}
   hitstopFrames: 3
   stun: 0.15
-  chainFrame: 18
-  cancelFrame: 13
-  canCancelIntoJump: 1
-  canCancelIntoHook: 1
-  effectKey: 
-  soundKey: 

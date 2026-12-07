@@ -1,4 +1,5 @@
 using Game.Input;
+using Game.Hook;
 using Game.Visual;
 using UnityEngine;
 
@@ -13,6 +14,7 @@ namespace Game.Player
         [SerializeField] Transform hookArmPivot;
         [SerializeField] Transform swordArmPivot;
         [SerializeField] PlayerInputReader input;
+        [SerializeField] GrappleHook hook;
         [SerializeField] Camera aimCamera;
         [SerializeField] SpriteSocketSet socketSet;
         [SerializeField] Transform shoulderAimSocket;
@@ -23,6 +25,8 @@ namespace Game.Player
         float hookAngle;
         float swordAngle;
         bool initialized;
+        bool attackFacingLocked;
+        int attackFacing;
 
         public int Facing { get; private set; } = 1;
         public PlayerRigTuning Tuning => tuning;
@@ -48,11 +52,12 @@ namespace Game.Player
             if (motor == null) motor = GetComponentInParent<PlayerMotor>();
             ApplyCurrentSpriteSockets();
             if (tuning == null || input == null || aimCamera == null || hookArmPivot == null || swordArmPivot == null) return;
-            Vector2 cursor = input.PointerWorld(aimCamera);
+            if (hook == null) hook = GetComponentInParent<GrappleHook>();
+            Vector2 cursor = hook != null ? hook.AimPoint : input.PointerWorld(aimCamera);
             Vector2 center = aimCenter != null ? (Vector2)aimCenter.position :
                 bodySprite != null ? (Vector2)bodySprite.position : (Vector2)transform.position;
             int aimFacing = ArmAimMath.Facing(center, cursor, tuning.facingDeadZone, Facing);
-            Facing = ResolveFacing(aimFacing, motor != null && motor.IsWallSliding,
+            Facing = attackFacingLocked ? attackFacing : ResolveFacing(aimFacing, motor != null && motor.IsWallSliding,
                 motor != null ? motor.WallSlideDirection : 0);
             SpriteRenderer bodyRenderer = bodySprite != null ? bodySprite.GetComponent<SpriteRenderer>() : null;
             int sourceFrame = bodyRenderer != null && bodyRenderer.sprite != null &&
@@ -120,6 +125,15 @@ namespace Game.Player
 
         public static int ResolveFacing(int aimFacing, bool isWallSliding, int wallDirection) =>
             isWallSliding && wallDirection != 0 ? (wallDirection < 0 ? -1 : 1) : (aimFacing < 0 ? -1 : 1);
+
+        public void SetFacingForAttack(int facing)
+        {
+            attackFacing = facing < 0 ? -1 : 1;
+            attackFacingLocked = true;
+            Facing = attackFacing;
+        }
+
+        public void ReleaseAttackFacing() => attackFacingLocked = false;
 
         void LateUpdate()
         {

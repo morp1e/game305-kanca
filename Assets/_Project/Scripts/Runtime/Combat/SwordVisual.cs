@@ -178,6 +178,7 @@ namespace Game.Combat
         {
             SetSlashActive(true);
             transform.position = origin;
+            transform.localScale = slashBaseScale;
             if (proceduralRoutine != null) StopCoroutine(proceduralRoutine);
             StopSprites();
             activeSlashColor = launchStrike != null && launchStrike.IsActive && tuning != null
@@ -203,7 +204,7 @@ namespace Game.Combat
             if (UsesSpriteStep(step))
             {
                 StartSprites(step, aim, arc);
-                yield return new WaitForSeconds(active);
+                yield return WaitForVisibleDuration(active + 2f / 50f);
                 StopSprites();
                 if (hideBladeSprite && spriteRenderer != null) spriteRenderer.enabled = false;
             }
@@ -214,7 +215,7 @@ namespace Game.Combat
                 AnimationClipPlayable playable = AnimationClipPlayable.Create(clipGraph, clipSteps[step]);
                 clipOutput.SetSourcePlayable(playable);
                 clipGraph.Play();
-                yield return new WaitForSeconds(active);
+                yield return WaitForVisibleDuration(active + 2f / 50f);
                 clipGraph.Stop();
                 clipGraph.DestroySubgraph(playable);
                 if (hideBladeSprite && spriteRenderer != null) spriteRenderer.enabled = false;
@@ -224,13 +225,13 @@ namespace Game.Combat
                 transform.rotation = Quaternion.Euler(0f, 0f, aim);
                 if (spriteRenderer != null) spriteRenderer.enabled = true;
                 animator.Play("slash" + (step + 1), 0, 0f);
-                yield return new WaitForSeconds(active);
+                yield return WaitForVisibleDuration(active + 2f / 50f);
             }
             else
             {
                 transform.rotation = Quaternion.identity;
                 if (meshRenderer != null) meshRenderer.enabled = true;
-                yield return Procedural(aim, arc, active, handTipDistance);
+                yield return Procedural(aim, arc, active + 2f / 50f, handTipDistance);
             }
             ClearMesh(); proceduralRoutine = null;
             SetSlashActive(false);
@@ -242,6 +243,7 @@ namespace Game.Combat
             float visible = Mathf.Max(0.001f, duration);
             while (elapsed < visible)
             {
+                if (HitstopService.Instance != null && HitstopService.Instance.IsActive) { yield return null; continue; }
                 float progress = Mathf.Clamp01(elapsed / visible);
                 float openArc = arc * Mathf.SmoothStep(0.15f, 1f, progress);
                 float fadeStart = Mathf.Clamp01(1f - (tuning != null ? tuning.smearFadeSeconds : 0.05f) / visible);
@@ -255,6 +257,17 @@ namespace Game.Combat
                 yield return null;
 
             ClearMesh();
+        }
+
+        static IEnumerator WaitForVisibleDuration(float duration)
+        {
+            float elapsed = 0f;
+            while (elapsed < duration)
+            {
+                if (HitstopService.Instance == null || !HitstopService.Instance.IsActive)
+                    elapsed += Time.deltaTime;
+                yield return null;
+            }
         }
 
         void BuildMesh(float aim, float arc, float alpha, float handTipDistance)
@@ -290,7 +303,9 @@ namespace Game.Combat
             float referenceArc = tuning != null && tuning.groundAttacks != null && tuning.groundAttacks.Length > 0
                 ? Mathf.Max(Mathf.Epsilon, tuning.groundAttacks[0].visualArcDegrees)
                 : Mathf.Max(Mathf.Epsilon, arc);
-            transform.localScale = slashBaseScale * (Mathf.Max(0f, arc) / referenceArc) * StepScaleBoost(step);
+            float scaleFactor = (Mathf.Max(0f, arc) / referenceArc) * StepScaleBoost(step);
+            transform.localScale = new Vector3(slashBaseScale.x * scaleFactor,
+                slashBaseScale.y * scaleFactor, slashBaseScale.z);
             // Yay, vuruş kutusuyla aynı yönde çizilir: ters savuruşta (ikinci vuruş ya da
             // sola nişanda aynalanan yay) çizim dikey çevrilir; 180° dönüşle birlikte bu yatay aynadır.
             spriteRenderer.flipY = PlayerCombat.SwingDirectionFor(step, aimAngle) < 0;

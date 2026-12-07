@@ -25,6 +25,7 @@ namespace Game.Combat
         [SerializeField] FloatEvent traumaEvent;
         [SerializeField] Vector2Event kickEvent;
         [SerializeField] SwordVoiceEvents voiceEvents;
+        [SerializeField] HookAimTuning aimTuning;
         readonly HashSet<int> hitIds = new HashSet<int>();
         readonly Collider2D[] hits = new Collider2D[32];
         readonly List<MonoBehaviour> componentBuffer = new List<MonoBehaviour>(16);
@@ -42,6 +43,7 @@ namespace Game.Combat
         float elapsed, aimAngle, previousElapsed;
         int stepIndex, swingDirection;
         int attackFacing = 1;
+        bool activeWindowStarted;
         double recoveryStartedAt = double.NegativeInfinity;
         double attackQueuedAt = double.NegativeInfinity;
         bool swinging, waitingForHitstop, hookCancelPending, attackQueued, groundAttack;
@@ -52,34 +54,30 @@ namespace Game.Combat
         public bool IsSwinging => swinging;
         public AttackState State => attackState;
         public string StateReason => stateReason;
-        public float PlaybackSpeed => Mathf.Max(0.1f, CurrentDefinition != null ? CurrentDefinition.playbackSpeed : 1f);
         public float AttackElapsed => elapsed;
+        public int CurrentAnimationFrame => CurrentDefinition != null ? CurrentDefinition.FrameAtTime(elapsed) : 0;
         public bool IsSlashActive => swinging && elapsed >= StartupTime() && elapsed < StartupTime() + ActiveTime();
         public int CurrentStep => stepIndex;
+        public int Facing => attackFacing;
+        public AttackDefinition CurrentAttackDefinition => CurrentDefinition;
         AttackDefinition CurrentDefinition => selectedDefinition;
 
-        public bool TryGetCurrentHitbox(out Vector2 start, out Vector2 tip, out float radius, bool includeInactive = false)
+        public bool TryGetCurrentHitbox(out Vector2 center, out Vector2 size, out float angle, bool includeInactive = false)
         {
-            start = tip = Vector2.zero;
-            radius = 0f;
+            center = size = Vector2.zero;
+            angle = 0f;
             if (tuning == null || !swinging || (!includeInactive && !IsSlashActive)) return false;
             AttackDefinition definition = CurrentDefinition;
-            if (definition == null || definition.hitboxes == null || definition.hitboxes.Length == 0) return false;
-            int frame = Mathf.Clamp(Mathf.FloorToInt((elapsed - StartupTime()) * 60f * PlaybackSpeed), 0, definition.activeFrames - 1);
-            int boxIndex = Array.FindIndex(definition.hitboxes, box => box.activeFrame == frame);
-            if (boxIndex < 0) return false;
-            AttackFrameHitbox box = definition.hitboxes[boxIndex];
-            Vector2 center = body.Position + AttackDefinition.MirrorOffset(box.offset, attackFacing);
-            float angle = attackFacing < 0 ? 180f - box.angle : box.angle;
-            Vector2 forward = new Vector2(Mathf.Cos(angle * Mathf.Deg2Rad), Mathf.Sin(angle * Mathf.Deg2Rad));
-            float length = Mathf.Max(0f, box.size.x - box.size.y);
-            start = center - forward * (length * .5f);
-            tip = center + forward * (length * .5f);
-            radius = box.size.y * .5f;
+            if (definition == null || definition.hitboxSize == Vector2.zero) return false;
+            Vector2 pivot = body.Position + AttackDefinition.MirrorOffset(definition.pivotOffset, attackFacing);
+            angle = aimAngle;
+            center = pivot + Direction(angle) * definition.aimRadius;
+            size = definition.hitboxSize;
             return true;
         }
         public bool LastHitWasLaunchStrike { get; private set; }
         public event Action<int, Vector2, float, float, float, float, float> SlashStarted;
+        public event Action<int, float, float, float> AttackStarted;
         public event Action<Vector2, Vector2, bool> HitOccurred;
         public event Action<Vector2, Vector2, bool> LaunchStrikeHitOccurred;
         public event Action<Vector2, Vector2> BlockedHitOccurred;
@@ -97,6 +95,7 @@ namespace Game.Combat
             PlayerFeelVfx feel = GetComponent<PlayerFeelVfx>();
             feelTuning = feel != null ? feel.Tuning : null;
             hook = GetComponent<GrappleHook>();
+            if (aimTuning == null) aimTuning = hook != null ? hook.AimTuning : Resources.Load<HookAimTuning>("HookAimTuning");
             animDriver = GetComponentInChildren<PlayerAnimDriver>();
             launchStrike = GetComponent<LaunchStrikeWindow>();
             if (launchStrike == null) launchStrike = gameObject.AddComponent<LaunchStrikeWindow>();
@@ -130,13 +129,15 @@ namespace Game.Combat
             QueueAttackInput();
             if (groundAttack && !body.IsGrounded) { EndSwing(false); return; }
             previousElapsed = elapsed; elapsed += Time.fixedDeltaTime;
-            animDriver?.SetAttackFrameAt(elapsed * PlaybackSpeed);
+            animDriver?.SetAttackFrame(CurrentDefinition.FrameAtTime(elapsed));
             float startup = StartupTime(), active = ActiveTime(), recovery = RecoveryTime();
             int phase = Phase(elapsed, startup, active, recovery);
+            if (phase == 1 && !activeWindowStarted) StartActiveWindow();
             SetState(phase == 0 ? AttackState.Startup : phase == 1 ? AttackState.Active : AttackState.Recovery,
                 phase == 0 ? "startup" : phase == 1 ? "active" : "recovery");
             if (phase == 2 && recoveryStartedAt == double.NegativeInfinity) recoveryStartedAt = Time.realtimeSinceStartupAsDouble;
-            float cancelAt = startup + active + CancelRecoveryTime();
+            SweepHit(previousElapsed, elapsed);
+            float cancelAt = startup + active;
             if (phase >= 2 && elapsed >= cancelAt && hookCancelPending) { hookCancelPending = false; EndSwing(false); return; }
             if (phase == 2 && elapsed >= cancelAt && input.HasJumpActionAfter(recoveryStartedAt, tuning.inputBuffer))
             {
@@ -146,7 +147,7 @@ namespace Game.Combat
             }
 
             float activeEnd = startup + active;
-            float chainAt = activeEnd + ChainRecoveryTime();
+            float chainAt = activeEnd;
             if (attackQueued && Time.realtimeSinceStartupAsDouble - attackQueuedAt > tuning.inputBuffer)
                 ClearQueuedAttack("input-buffer-expired");
             if (attackQueued && chainableDefinition && stepIndex < activeStepCount - 1 && elapsed >= chainAt)
@@ -158,11 +159,10 @@ namespace Game.Combat
                 return;
             }
 
-            if (elapsed < startup + active)
+            if (elapsed >= startup && elapsed < startup + active)
             {
                 float angle = CurrentPoseAngle();
                 armRig?.SetSwordArmOverride(angle);
-                SweepHit(previousElapsed, elapsed);
             }
             else if (elapsed < startup + active + recovery)
                 armRig?.SetSwordArmOverride(SwingAngle(aimAngle, CurrentDefinition.visualArcDegrees, 1f, swingDirection));
@@ -190,16 +190,31 @@ namespace Game.Combat
         void TryBeginSwing(int requestedStep)
         {
             bool grounded = body.IsGrounded;
-            Vector2 origin = PivotPosition();
-            Vector2 pointer = input.PointerWorld(aimCamera) - origin;
-            float directionAngle = pointer.sqrMagnitude > Mathf.Epsilon ? Mathf.Repeat(Mathf.Atan2(pointer.y, pointer.x) * Mathf.Rad2Deg, 360f) : 0f;
+            Vector2 aimPivot = armRig != null && armRig.ShoulderAimSocket != null
+                ? (Vector2)armRig.ShoulderAimSocket.position : PivotPosition();
+            Vector2 aimPoint = hook != null ? hook.AimPoint : input.AimWorld(aimCamera, aimPivot, aimTuning);
+            Vector2 aim = aimPoint - aimPivot;
+            if (aim.sqrMagnitude <= Mathf.Epsilon) aim = Vector2.right * (armRig != null ? armRig.Facing : body.Facing);
+            else aim.Normalize();
+            int blockers = tuning.aimAssistBlockingLayers.value | (hook != null ? hook.HookableLayers.value : 0);
+            aim = ApplyAimAssist(aimPivot, aim, tuning.aimAssistDegrees, tuning.aimAssistRange, tuning.hitLayers.value, blockers);
+            float directionAngle = Mathf.Atan2(aim.y, aim.x) * Mathf.Rad2Deg;
+            int facing = Mathf.Abs(aim.x) <= 0.0001f
+                ? (armRig != null ? armRig.Facing : body.Facing)
+                : aim.x < 0f ? -1 : 1;
+
+            AttackDefinition sideDefinition = grounded
+                ? tuning.groundAttacks != null && tuning.groundAttacks.Length > 0
+                    ? tuning.groundAttacks[Mathf.Clamp(requestedStep, 0, tuning.groundAttacks.Length - 1)] : null
+                : tuning.directionalAttacks != null && tuning.directionalAttacks.Length > 2
+                    ? tuning.directionalAttacks[2] : null;
             selectedDefinition = SelectDirectionalDefinition(tuning, grounded, directionAngle, requestedStep);
-            bool up = grounded && directionAngle >= 60f && directionAngle <= 120f;
-            bool pogo = !grounded && directionAngle >= 240f && directionAngle <= 300f;
-            bool airSide = !grounded && !pogo;
+            bool up = tuning.directionalAttacks != null && tuning.directionalAttacks.Length > 0 && selectedDefinition == tuning.directionalAttacks[0];
+            bool pogo = tuning.directionalAttacks != null && tuning.directionalAttacks.Length > 1 && selectedDefinition == tuning.directionalAttacks[1];
+            bool airSide = !grounded && !up && !pogo;
             groundAttack = grounded;
             if (selectedDefinition == null) return;
-            activeStepCount = groundAttack ? tuning.groundAttacks.Length : airSide ? 2 : 1;
+            activeStepCount = groundAttack ? Mathf.Max(1, tuning.groundAttacks != null ? tuning.groundAttacks.Length : 0) : airSide ? 2 : 1;
             int step = Mathf.Clamp(requestedStep, 0, activeStepCount - 1);
             if (up || pogo) step = 0;
             if (groundAttack && !up) selectedDefinition = tuning.groundAttacks[step];
@@ -209,33 +224,44 @@ namespace Game.Combat
                 return;
             }
             chainableDefinition = (grounded && !up) || airSide;
-            BeginSwing(step);
+            float clampedAngle = up || pogo
+                ? ClampAimAngle(directionAngle, selectedDefinition.aimCenterAngleDegrees, selectedDefinition.aimConeDegrees)
+                : ClampAimAngle(directionAngle, facing < 0 ? 180f : 0f,
+                    sideDefinition != null ? sideDefinition.aimConeDegrees : selectedDefinition.aimConeDegrees);
+            BeginSwing(step, facing, clampedAngle);
         }
 
         public static AttackDefinition SelectDirectionalDefinition(SwordTuning settings, bool grounded, float angle, int comboStep)
         {
-            if (settings == null || settings.directionalAttacks == null) return null;
+            if (settings == null) return null;
             angle = Mathf.Repeat(angle, 360f);
-            if (angle >= 60f && angle <= 120f && settings.directionalAttacks.Length > 0) return settings.directionalAttacks[0];
-            if (!grounded && angle >= 240f && angle <= 300f && settings.directionalAttacks.Length > 1) return settings.directionalAttacks[1];
-            if (!grounded && settings.directionalAttacks.Length > 2) return settings.directionalAttacks[2];
-            if (grounded && settings.groundAttacks != null && comboStep >= 0 && comboStep < settings.groundAttacks.Length)
-                return settings.groundAttacks[comboStep];
-            return null;
+            AttackDefinition[] directional = settings.directionalAttacks;
+            AttackDefinition side = grounded
+                ? settings.groundAttacks != null && settings.groundAttacks.Length > 0
+                    ? settings.groundAttacks[Mathf.Clamp(comboStep, 0, settings.groundAttacks.Length - 1)] : null
+                : directional != null && directional.Length > 2 ? directional[2] : null;
+            float horizontal = Mathf.Cos(angle * Mathf.Deg2Rad) < 0f ? 180f : 0f;
+            bool inSideCone = side != null && Mathf.Abs(Mathf.DeltaAngle(horizontal, angle)) <= side.aimConeDegrees;
+            if (inSideCone || Mathf.Sin(angle * Mathf.Deg2Rad) < -0.0001f && grounded) return side;
+            if (Mathf.Sin(angle * Mathf.Deg2Rad) > 0.0001f)
+                return directional != null && directional.Length > 0 ? directional[0] : side;
+            if (!grounded && directional != null && directional.Length > 1) return directional[1];
+            return side;
         }
+
+        public static float ClampAimAngle(float angle, float centerAngle, float coneDegrees) =>
+            centerAngle + Mathf.Clamp(Mathf.DeltaAngle(centerAngle, angle), -coneDegrees, coneDegrees);
 
         void OnHookStateChanged(HookState state)
         {
             if (state != HookState.Thrown || !swinging) return;
-            if (elapsed >= StartupTime() + ActiveTime() + CancelRecoveryTime()) { EndSwing(false); }
+            if (elapsed >= StartupTime() + ActiveTime()) { EndSwing(false); }
             else hookCancelPending = true;
         }
 
-        float StartupTime() => CurrentDefinition.startupFrames / 60f / PlaybackSpeed;
-        float ActiveTime() => CurrentDefinition.activeFrames / 60f / PlaybackSpeed;
-        float RecoveryTime() => CurrentDefinition.recoveryFrames / 60f / PlaybackSpeed;
-        float CancelRecoveryTime() => Mathf.Max(0, CurrentDefinition.cancelFrame - CurrentDefinition.startupFrames - CurrentDefinition.activeFrames) / 60f / PlaybackSpeed;
-        float ChainRecoveryTime() => Mathf.Max(0, CurrentDefinition.chainFrame - CurrentDefinition.startupFrames - CurrentDefinition.activeFrames) / 60f / PlaybackSpeed;
+        float StartupTime() => CurrentDefinition.StartupDuration;
+        float ActiveTime() => CurrentDefinition.ActiveDuration;
+        float RecoveryTime() => CurrentDefinition.RecoveryDuration;
         static int Phase(float time, float startup, float active, float recovery)
         {
             if (time < startup) return 0;
@@ -256,27 +282,32 @@ namespace Game.Combat
             ? angle
             : AngleAtTime(aimAngle, CurrentDefinition.visualArcDegrees, elapsed, StartupTime(), ActiveTime(), swingDirection, tuning.windupPullbackDegrees);
 
-        void BeginSwing(int step)
+        void BeginSwing(int step, int facing, float lockedAimAngle)
         {
             stepIndex = step;
-            Vector2 pivot = PivotPosition();
-            Vector2 delta = input.PointerWorld(aimCamera) - pivot;
-            Vector2 aim = delta.sqrMagnitude > Mathf.Epsilon ? delta.normalized : Vector2.right * body.Facing;
-            int blockers = tuning.aimAssistBlockingLayers.value | (hook != null ? hook.HookableLayers.value : 0);
-            aim = ApplyAimAssist(pivot, aim, tuning.aimAssistDegrees, tuning.aimAssistRange, tuning.hitLayers.value, blockers);
-            aimAngle = Mathf.Atan2(aim.y, aim.x) * Mathf.Rad2Deg;
-            attackFacing = Mathf.Cos(aimAngle * Mathf.Deg2Rad) < 0f ? -1 : 1;
+            aimAngle = lockedAimAngle;
+            attackFacing = facing < 0 ? -1 : 1;
             swingDirection = SwingDirectionFor(step, aimAngle);
-            elapsed = previousElapsed = 0f; recoveryStartedAt = double.NegativeInfinity; hookCancelPending = false; hitIds.Clear(); swinging = true;
+            elapsed = previousElapsed = 0f; recoveryStartedAt = double.NegativeInfinity; hookCancelPending = false; activeWindowStarted = false; hitIds.Clear(); swinging = true;
             SetState(AttackState.Startup, "attack-start");
+            armRig?.SetFacingForAttack(attackFacing);
             armRig?.SetSwordArmOverride(CurrentPoseAngle());
-            float handTipDistance = armRig != null && armRig.SwordHandTip != null
-                ? Vector2.Distance(pivot, armRig.SwordHandTip.position)
-                : 0.12f * (CurrentDefinition.hitboxes != null && CurrentDefinition.hitboxes.Length > 0 ? CurrentDefinition.hitboxes[0].size.x : 0f);
-            SlashStarted?.Invoke(step, pivot, aimAngle, CurrentDefinition.visualArcDegrees, StartupTime(),
-                ActiveTime(), handTipDistance);
-            animDriver?.SetAttackFrameAt(0f);
+            animDriver?.SetAttackFrame(0);
+            AttackStarted?.Invoke(step, aimAngle, CurrentDefinition.visualArcDegrees, CurrentDefinition.TotalDuration);
         }
+
+        void StartActiveWindow()
+        {
+            activeWindowStarted = true;
+            Vector2 pivot = AttackPivotPosition();
+            float handTipDistance = armRig != null && armRig.SwordHandTip != null ? Vector2.Distance(pivot, armRig.SwordHandTip.position) : 0f;
+            SlashStarted?.Invoke(stepIndex, pivot, aimAngle, CurrentDefinition.visualArcDegrees, 0f, ActiveTime(), handTipDistance);
+        }
+
+        Vector2 AttackPivotPosition() => (body != null ? body.Position : (Vector2)transform.position) +
+            AttackDefinition.MirrorOffset(CurrentDefinition != null ? CurrentDefinition.pivotOffset : Vector2.zero, attackFacing);
+
+        static Vector2 Direction(float angle) => new Vector2(Mathf.Cos(angle * Mathf.Deg2Rad), Mathf.Sin(angle * Mathf.Deg2Rad));
 
         void EndSwing()
         {
@@ -284,7 +315,7 @@ namespace Game.Combat
             nextStep = finisher ? 0 : stepIndex + 1;
             comboLingerUntil = finisher ? 0f : Time.time + tuning.lingerWindow;
             if (finisher) finisherLockUntil = Time.time + tuning.finisherLockout;
-            swinging = false; armRig?.SetSwordArmOverride(null);
+            swinging = false; armRig?.SetSwordArmOverride(null); armRig?.ReleaseAttackFacing();
             SetState(finisher ? AttackState.Idle : AttackState.ComboLinger,
                 finisher ? "finisher-lockout" : "recovery-ended");
             if (hitIds.Count == 0) voiceEvents?.Miss();
@@ -293,7 +324,7 @@ namespace Game.Combat
         void FinishSwingForCancel()
         {
             swinging = false;
-            armRig?.SetSwordArmOverride(null);
+            armRig?.SetSwordArmOverride(null); armRig?.ReleaseAttackFacing();
             SetState(AttackState.Startup, "combo-cancel");
         }
 
@@ -314,7 +345,7 @@ namespace Game.Combat
         {
             float startup = StartupTime(), active = ActiveTime();
             float from = Mathf.Max(fromTime, startup), to = Mathf.Min(toTime, startup + active);
-            if (to < from) return;
+            if (to <= from) return;
             CheckAttackFrame();
         }
 
@@ -322,21 +353,10 @@ namespace Game.Combat
         {
             AttackDefinition definition = CurrentDefinition;
             if (definition == null || !definition.Validate(out _)) return;
-            {
-                int activeFrame = Mathf.Clamp(Mathf.FloorToInt((elapsed - StartupTime()) * 60f * PlaybackSpeed), 0, definition.activeFrames - 1);
-                foreach (AttackFrameHitbox authored in definition.hitboxes)
-                {
-                    if (authored.activeFrame != activeFrame) continue;
-                    Vector2 local = AttackDefinition.MirrorOffset(authored.offset, attackFacing);
-                    Vector2 authoredCenter = body.Position + local;
-                    float authoredAngle = (attackFacing < 0 ? 180f - authored.angle : authored.angle);
-                    int authoredCount = authored.shape == AttackHitboxShape.Box
-                        ? Physics2D.OverlapBox(authoredCenter, authored.size, authoredAngle, hitFilter, hits)
-                        : Physics2D.OverlapCapsule(authoredCenter, authored.size, CapsuleDirection2D.Horizontal, authoredAngle, hitFilter, hits);
-                    ResolveHits(authoredCount, hits, definition, authoredCenter);
-                }
-                return;
-            }
+            Vector2 pivot = body.Position + AttackDefinition.MirrorOffset(definition.pivotOffset, attackFacing);
+            Vector2 center = pivot + Direction(aimAngle) * definition.aimRadius;
+            int count = Physics2D.OverlapBox(center, definition.hitboxSize, aimAngle, hitFilter, hits);
+            ResolveHits(count, hits, definition, center);
         }
 
         void ResolveHits(int count, Collider2D[] results, AttackDefinition definition, Vector2 hitPointHint)
@@ -501,11 +521,10 @@ namespace Game.Combat
 
         public static int PhaseFromTime(float time, float windup, float active, float recovery) =>
             time < windup ? 0 : time < windup + active ? 1 : time < windup + active + recovery ? 2 : 3;
-        /// <summary>Savuruş yönü: ikinci vuruş ters yay; sola nişanda yay aynalanır, böylece ilk vuruş her iki yanda da yukarıdan aşağı iner.</summary>
+        /// <summary>Savuruş yönü: ikinci vuruş ters yay; aim açısı tüm yayı döndürür.</summary>
         public static int SwingDirectionFor(int step, float aimAngle)
         {
-            int stroke = step == 1 ? -1 : 1;
-            return Mathf.Cos(aimAngle * Mathf.Deg2Rad) < -0.01f ? -stroke : stroke;
+            return step == 1 ? -1 : 1;
         }
 
         public static float SwingAngle(float aimAngle, float arcDegrees, float progress, int direction)
@@ -531,29 +550,14 @@ namespace Game.Combat
 
         void OnDrawGizmos()
         {
-            if (!swinging || !IsSlashActive || CurrentDefinition == null || CurrentDefinition.hitboxes == null) return;
-            int frame = Mathf.Clamp(Mathf.FloorToInt((elapsed - StartupTime()) * 60f * PlaybackSpeed), 0, CurrentDefinition.activeFrames - 1);
-            int facing = attackFacing;
-            foreach (AttackFrameHitbox box in CurrentDefinition.hitboxes)
-            {
-                if (box.activeFrame != frame) continue;
-                Vector2 center = (body != null ? body.Position : (Vector2)transform.position) + AttackDefinition.MirrorOffset(box.offset, facing);
-                float angle = (facing < 0 ? 180f - box.angle : box.angle);
-                Gizmos.color = Color.red;
-                Matrix4x4 old = Gizmos.matrix;
-                Gizmos.matrix = Matrix4x4.TRS(center, Quaternion.Euler(0f, 0f, angle), Vector3.one);
-                if (box.shape == AttackHitboxShape.Box) Gizmos.DrawWireCube(Vector3.zero, box.size);
-                else
-                {
-                    float radius = box.size.y * .5f;
-                    float halfLine = Mathf.Max(0f, box.size.x * .5f - radius);
-                    Gizmos.DrawWireSphere(Vector3.left * halfLine, radius);
-                    Gizmos.DrawWireSphere(Vector3.right * halfLine, radius);
-                    Gizmos.DrawLine(Vector3.left * halfLine + Vector3.up * radius, Vector3.right * halfLine + Vector3.up * radius);
-                    Gizmos.DrawLine(Vector3.left * halfLine - Vector3.up * radius, Vector3.right * halfLine - Vector3.up * radius);
-                }
-                Gizmos.matrix = old;
-            }
+            if (!swinging || !IsSlashActive || CurrentDefinition == null) return;
+            Vector2 pivot = (body != null ? body.Position : (Vector2)transform.position) + AttackDefinition.MirrorOffset(CurrentDefinition.pivotOffset, attackFacing);
+            Vector2 center = pivot + Direction(aimAngle) * CurrentDefinition.aimRadius;
+            Gizmos.color = Color.red;
+            Matrix4x4 old = Gizmos.matrix;
+            Gizmos.matrix = Matrix4x4.TRS(center, Quaternion.Euler(0f, 0f, aimAngle), Vector3.one);
+            Gizmos.DrawWireCube(Vector3.zero, CurrentDefinition.hitboxSize);
+            Gizmos.matrix = old;
         }
     }
 }

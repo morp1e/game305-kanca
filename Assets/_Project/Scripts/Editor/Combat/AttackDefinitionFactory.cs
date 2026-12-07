@@ -2,8 +2,6 @@ using Game.Combat;
 using UnityEditor;
 using UnityEngine;
 using System.Linq;
-using System;
-using System.IO;
 
 namespace Game.Editor.Combat
 {
@@ -11,69 +9,6 @@ namespace Game.Editor.Combat
     {
         const string Root = "Assets/_Project/Data/Combat/Attacks";
         const string TuningPath = "Assets/_Project/Data/Tuning/SwordTuning.asset";
-        const string HitboxJsonRoot = "Assets/_Project/Data/Combat/Hitboxes";
-
-        [Serializable] sealed class HitboxDocument { public string clip; public int startupFrames, recoveryFrames, activeFrameStart, activeFrameEnd; public Frame[] frames; }
-        [Serializable] sealed class Frame { public int frame; public Box[] boxes; }
-        [Serializable] sealed class Box { public string shape; public Vector2 offsetUnits, sizeUnits; public float angle; }
-
-        [MenuItem("Tools/Kanca/Hitbox'lari Aseprite'tan ice al")]
-        public static void ImportHitboxesFromAseprite()
-        {
-            string root = Directory.GetCurrentDirectory();
-            var start = new System.Diagnostics.ProcessStartInfo("python3", "\"" + Path.Combine(root, "tools/aseprite/build_attacks.py") + "\"")
-            { WorkingDirectory = root, UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true };
-            using (System.Diagnostics.Process process = System.Diagnostics.Process.Start(start))
-            {
-                string stdout = process.StandardOutput.ReadToEnd(); string stderr = process.StandardError.ReadToEnd(); process.WaitForExit();
-                if (process.ExitCode != 0) throw new InvalidOperationException("Aseprite hitbox export failed: " + stderr);
-                UnityEngine.Debug.Log(stdout);
-            }
-            AssetDatabase.Refresh();
-            ImportHitboxesIfAvailable();
-        }
-
-        public static void ImportHitboxesIfAvailable()
-        {
-            string[] names = { "attack_1", "attack_2", "attack_3", "attack_air" };
-            foreach (string name in names)
-            {
-                string path = HitboxJsonRoot + "/" + (name == "attack_air" ? "air_attack" : name) + ".hitbox.json";
-                if (!File.Exists(path)) continue;
-                AttackDefinition asset = AssetDatabase.LoadAssetAtPath<AttackDefinition>(Root + "/" + name + ".asset");
-                if (asset == null) continue;
-                HitboxDocument document = JsonUtility.FromJson<HitboxDocument>(File.ReadAllText(path));
-                var hits = new System.Collections.Generic.List<AttackFrameHitbox>();
-                foreach (Frame frame in document.frames ?? Array.Empty<Frame>())
-                    foreach (Box box in frame.boxes ?? Array.Empty<Box>()) hits.Add(new AttackFrameHitbox {
-                        activeFrame = frame.frame - document.activeFrameStart,
-                        shape = AttackHitboxShape.Box,
-                        offset = box.offsetUnits, size = box.sizeUnits, angle = 0f });
-                if (hits.Count == 0) continue;
-                asset.hitboxes = hits.ToArray(); asset.activeFrames = document.activeFrameEnd - document.activeFrameStart + 1;
-                asset.hitboxClipFrameStart = document.activeFrameStart; asset.hitboxClipFrameEnd = document.activeFrameEnd;
-                asset.startupFrames = document.startupFrames; asset.recoveryFrames = document.recoveryFrames;
-                EditorUtility.SetDirty(asset);
-            }
-            NormalizeDirectionalHitboxes("attack_up");
-            NormalizeDirectionalHitboxes("attack_pogo");
-            AssetDatabase.SaveAssets();
-        }
-
-        static void NormalizeDirectionalHitboxes(string name)
-        {
-            AttackDefinition asset = AssetDatabase.LoadAssetAtPath<AttackDefinition>(Root + "/" + name + ".asset");
-            if (asset == null || asset.hitboxes == null) return;
-            for (int i = 0; i < asset.hitboxes.Length; i++)
-            {
-                AttackFrameHitbox box = asset.hitboxes[i];
-                box.shape = AttackHitboxShape.Box;
-                box.angle = 0f;
-                asset.hitboxes[i] = box;
-            }
-            EditorUtility.SetDirty(asset);
-        }
-
         [MenuItem("Kanca/Combat/Build All Player Combat Data")]
         public static void BuildAllPlayerCombatData()
         {
@@ -84,41 +19,30 @@ namespace Game.Editor.Combat
         [MenuItem("Kanca/Combat/Build Player Attack Definitions")]
         public static void BuildPlayerAttacks()
         {
-            ImportHitboxesIfAvailable();
             if (!AssetDatabase.IsValidFolder("Assets/_Project/Data/Combat"))
                 AssetDatabase.CreateFolder("Assets/_Project/Data", "Combat");
             if (!AssetDatabase.IsValidFolder(Root)) AssetDatabase.CreateFolder("Assets/_Project/Data/Combat", "Attacks");
             var side = new AttackDefinition[3];
-            side[0] = Create("attack_1", "attack_1", 5, 4, 11, 1, 3, 5.5f, 0.25f, 1.15f, 0.35f, "Doküman §4; saldırı yönü ve kapsaması Aseprite hitbox slice'larından alınır.");
-            side[1] = Create("attack_2", "attack_2", 5, 4, 11, 1, 3, 5.5f, 0.25f, 1.15f, 0.35f, "Doküman §4; saldırı yönü ve kapsaması Aseprite hitbox slice'larından alınır.");
-            side[2] = Create("attack_3", "attack_3", 7, 5, 16, 2, 6, 11f, 0.55f, 1.35f, 0.45f, "Doküman §4; saldırı yönü ve kapsaması Aseprite hitbox slice'larından alınır.");
+            side[0] = Create("attack_1", "attack_1", new[] { 40, 40, 40, 70, 35, 40, 45, 50 }, 3, 1, 3, 5.5f, 0.25f, new Vector2(0f, 0.9f), 1f, new Vector2(1.8f, 1.3f), 0f, 40f, "Tek ileri kutu; HIT 4.");
+            side[1] = Create("attack_2", "attack_2", new[] { 80, 80, 85, 95 }, 0, 1, 3, 5.5f, 0.25f, new Vector2(0f, 0.9f), 1f, new Vector2(1.8f, 1.3f), 0f, 40f, "Tek ileri kutu; HIT 1.");
+            side[2] = Create("attack_3", "attack_3", new[] { 40, 40, 40, 40, 80, 70, 80, 90 }, 4, 2, 6, 11f, 0.55f, new Vector2(0f, 0.9f), 1.15f, new Vector2(2.2f, 1.6f), 0f, 40f, "Geniş bitiriş kutusu; HIT 5.");
             var directional = new AttackDefinition[3];
-            directional[0] = Create("attack_up", "attack_1", 5, 4, 12, 1, 3, 6f, 0.35f, 0.25f, 1.35f, "Doküman §4; geçici görsel attack_1.", true);
-            for (int i = 0; i < directional[0].hitboxes.Length; i++)
-            { var hitbox = directional[0].hitboxes[i]; hitbox.shape = AttackHitboxShape.Box; hitbox.size = new Vector2(0.7f, 1.8f); hitbox.angle = 0f; directional[0].hitboxes[i] = hitbox; }
+            directional[0] = Create("attack_up", "attack_1", new[] { 40, 40, 40, 70, 30, 35, 40, 45 }, 3, 1, 3, 6f, 0.35f, new Vector2(0.2f, 0.8f), 1.5f, new Vector2(1.4f, 1.6f), 90f, 30f, "Baş üstünde yukarı saldırı.", true);
             EditorUtility.SetDirty(directional[0]);
-            directional[1] = Create("attack_pogo", "air_attack", 4, 6, 8, 1, 3, 7f, 0f, 0.15f, -1.15f, "Doküman §4; pogo isabeti sıçrama iptalini tetikler.", true);
-            for (int i = 0; i < directional[1].hitboxes.Length; i++)
-            { var hitbox = directional[1].hitboxes[i]; hitbox.shape = AttackHitboxShape.Box; hitbox.size = new Vector2(0.8f, 1.4f); directional[1].hitboxes[i] = hitbox; }
+            directional[1] = Create("attack_pogo", "air_attack", new[] { 35, 40, 45, 40, 40, 45, 55 }, 3, 1, 3, 7f, 0f, Vector2.zero, 0.6f, new Vector2(1.2f, 1.2f), -90f, 30f, "Pogo isabeti sıçrama iptalini tetikler.", true);
             EditorUtility.SetDirty(directional[1]);
-            directional[1].canCancelIntoJump = true;
             directional[0].visualArcDegrees = 100f;
             directional[1].visualArcDegrees = 80f;
-            directional[2] = Create("attack_air", "air_attack", 5, 4, 10, 1, 3, 5.5f, 0.2f, 1.05f, 0.2f, "Doküman §4; havada yan saldırı hitbox slice'larını kullanır.", true);
+            directional[2] = Create("attack_air", "air_attack", new[] { 55, 55, 55, 40, 35, 40, 40 }, 3, 1, 3, 5.5f, 0.2f, new Vector2(0f, 0.8f), 1f, new Vector2(1.8f, 1.2f), 0f, 40f, "Havada yan saldırı.", true);
             directional[2].visualArcDegrees = 90f;
             var tuning = AssetDatabase.LoadAssetAtPath<SwordTuning>(TuningPath);
             if (tuning == null) throw new System.InvalidOperationException("SwordTuning asset not found: " + TuningPath);
-            side[0].chainFrame = side[0].startupFrames + side[0].activeFrames + 9;
-            side[1].chainFrame = side[1].startupFrames + side[1].activeFrames + 9;
-            side[2].chainFrame = -1;
             side[0].visualArcDegrees = 90f;
             side[1].visualArcDegrees = 110f;
             side[2].visualArcDegrees = 145f;
-            tuning.inputBuffer = 0.1f;
             tuning.groundAttacks = side;
             tuning.directionalAttacks = directional;
             EditorUtility.SetDirty(tuning);
-            ImportHitboxesIfAvailable();
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
         }
@@ -184,26 +108,23 @@ namespace Game.Editor.Combat
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        static AttackDefinition Create(string id, string clip, int startup, int active, int recovery,
-            float damage, int hitstop, float knockbackX, float knockbackY, float offsetX, float offsetY,
+        static AttackDefinition Create(string id, string clip, int[] frameDurationsMs, int hitFrame,
+            float damage, int hitstop, float knockbackX, float knockbackY, Vector2 pivotOffset,
+            float aimRadius, Vector2 hitboxSize, float aimCenterAngleDegrees, float aimConeDegrees,
             string note, bool placeholder = false)
         {
             string path = Root + "/" + id + ".asset";
             var asset = AssetDatabase.LoadAssetAtPath<AttackDefinition>(path);
             if (asset == null) { asset = ScriptableObject.CreateInstance<AttackDefinition>(); AssetDatabase.CreateAsset(asset, path); }
-            asset.clipKey = clip; asset.playbackSpeed = 1f; asset.startupFrames = startup;
-            asset.activeFrames = active; asset.recoveryFrames = recovery; asset.placeholderArt = placeholder;
+            asset.clipKey = clip; asset.frameDurationsMs = frameDurationsMs; asset.hitFrame = hitFrame; asset.placeholderArt = placeholder;
             asset.damage = damage; asset.knockback = new Vector2(knockbackX, knockbackY);
-            asset.hitstopFrames = hitstop; asset.stun = 0.15f; asset.cancelFrame = startup + active + 4;
-            asset.chainFrame = startup + active + 9;
-            asset.canCancelIntoJump = true; asset.canCancelIntoHook = true;
+            asset.hitstopFrames = hitstop; asset.stun = 0.15f;
             asset.sourceNote = note;
-            asset.hitboxes = new AttackFrameHitbox[active];
-            for (int i = 0; i < active; i++) asset.hitboxes[i] = new AttackFrameHitbox
-            {
-                activeFrame = i, shape = AttackHitboxShape.Box,
-                offset = new Vector2(offsetX, offsetY), size = new Vector2(2.2f, 0.56f), angle = 0f
-            };
+            asset.pivotOffset = pivotOffset;
+            asset.aimRadius = aimRadius;
+            asset.aimCenterAngleDegrees = aimCenterAngleDegrees;
+            asset.aimConeDegrees = aimConeDegrees;
+            asset.hitboxSize = hitboxSize;
             EditorUtility.SetDirty(asset);
             return asset;
         }

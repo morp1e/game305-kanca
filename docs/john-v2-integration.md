@@ -10,40 +10,25 @@ Tam içerik hattı oyuncu prefablarını ve eski soket asset'ini yeniden üretti
 
 ## Klipler
 
-Saldırı Aseprite kaynakları Unity dışındadır: `tools/art-source/john-attacks/`. `tools/aseprite/build_attacks.py --build-sources` teslim strip'lerinden 96×128 `.aseprite` dosyalarını üretir; dosyalarda yalnız kilitli `body` katmanı ve dilim metadata'sı bulunur. Hasar alanları Slice aracıyla kare kare anahtarlanan, eksene hizalı dikdörtgenlerdir. Adı `hitbox` ile başlayan slice'lar hasar kutusudur (`hitbox`, `hitbox_2`, ...); tek karede birden çok kutu bulunabilir. Her slice rengi görünür kırmızı #ff0000 olmalıdır. Her kareye ait slice key boyutu sıfırdan büyükse o kare aktiftir; ilk ve son etkin kare startup/recovery sınırlarını belirler. Açı kullanılmaz; Unity içe aktarıcısı ve Inspector önizlemesi her zaman 0° kutu kullanır.
+John'un kaynak çizimleri `Assets/_Project/Art/Characters/John/v2/source/` altında kalır. Kare sayısı ve görsel pivotlar korunur; saldırı zamanlaması `AttackDefinition.frameDurationsMs` içinde tutulur. Her saldırının HIT karesi, startup, tek karelik active ve recovery sürelerini belirler. Hitbox tek eksenlere hizalı kutudur; sağ bakışa göre offset sola bakışta X ekseninde aynalanır.
 
-`tools/aseprite/build_attacks.py` Aseprite CLI `--list-slices --data ... --format json-array` çıktısını (48,96) pivotu, 16 PPU ve yukarı yönlü pozitif Y ile `Assets/_Project/Data/Combat/Hitboxes/*.hitbox.json` dosyalarına çevirir. Boyut ve offset değerleri Unity birimlerine çevrilir. `AttackDefinitionFactory.ImportHitboxesIfAvailable` bu JSON'u mevcut AttackDefinition asset'lerine ve kaynak kare aralığına yazar; JSON yoksa mevcut tanımlar korunur. Kaynak strip'ten yeniden oluşturmak veya round-trip kontrolü yapmak için `python3 tools/aseprite/build_attacks.py --build-sources` ve `python3 tools/aseprite/test_hitbox_roundtrip.py` kullanılır.
+| Klip | Kare | Döngü | Kaynak |
+|---|---:|---|---|
+| attack_1 | 8 | hayır | teslim attack_1 |
+| attack_2 | 4 | hayır | teslim attack_2 |
+| attack_3 | 8 | hayır | teslim attack_3 |
+| air_attack | 7 | hayır | korunmuş geçici attack_1 v1 |
 
-Yönlü geçici saldırılarda `attack_up` dikdörtgeni karakterin üstünde, `attack_pogo` dikdörtgeni altında kalır. İçe alma her iki tanımı da kutu ve 0° olarak normalize eder. Yana bakan saldırı kutularında yerel X pozitif olmalıdır.
+| Saldırı | HIT karesi | Toplam (ms) | Startup | Active | Recovery | Offset / size |
+|---|---:|---:|---:|---:|---:|---|
+| attack_1 | 4 | 360 | 120 | 70 | 170 | (1.0, 0.9) / (1.8, 1.3) |
+| attack_2 | 1 | 340 | 0 | 80 | 260 | (1.0, 0.9) / (1.8, 1.3) |
+| attack_3 | 5 | 480 | 160 | 80 | 240 | (1.15, 0.9) / (2.2, 1.6) |
+| air_attack | 4 | 320 | 165 | 40 | 115 | (1.0, 0.8) / (1.8, 1.2) |
+| attack_up | 4 | 340 | 120 | 70 | 150 | (0.2, 2.3) / (1.4, 1.6) |
+| attack_pogo | 4 | 300 | 120 | 40 | 140 | (0, -0.6) / (1.2, 1.2) |
 
-Özenç için Aseprite düzenleme akışı:
-
-1. `tools/art-source/john-attacks/john-<klip>.aseprite` dosyasını açın.
-2. Slice aracını `C` kısayoluyla seçin.
-3. Karedeki slice'ı seçip taşıyın veya boyutlandırın; işlem yalnız o karenin key'ini değiştirsin.
-4. Aynı karede ek kutu için yeni slice oluşturun ve adını `hitbox_2` (sonraki kutularda sıradaki numara) yapın; rengini #ff0000 seçin.
-5. Kaydedin, Unity'de `Tools > Kanca > Hitbox'lari Aseprite'tan ice al` menüsünü çalıştırın.
-
-| Klip | Kare | Süre | Döngü | Kaynak |
-|---|---:|---:|---|---|
-| idle | 6 | 125 ms | evet | idle |
-| run_start | 2 | 83 ms | hayır | kapalı palto run ilk iki kare |
-| run | 8 | 83 ms | evet | kapalı palto run tag döngüsü |
-| jump | 3 | 83 ms | hayır | jump-fall-land |
-| fall | 2 | 83 ms | evet | jump-fall-land |
-| land | 2 | 83 ms | hayır | jump-fall-land |
-| wall_slide | 4 | 83 ms | evet | wall_slide |
-| hurt | 3 | 83 ms | hayır | hurt |
-| death | 6 | 83 ms | hayır, son kare tutulur | death |
-| attack_1 | 8 | 83 ms | hayır | teslim attack_1 |
-| attack_2 | 4 | 83 ms | hayır | teslim attack_2 |
-| attack_3 | 8 | 83 ms | hayır | teslim attack_3 |
-| air_attack | 7 | 83 ms | hayır | korunmuş geçici attack_1 v1 |
-| pull_hold | 1 | 83 ms | evet | kanca tag'i |
-| pull | 2 | 83 ms | evet | kanca tag'i |
-| air | 2 | 83 ms | evet | kanca tag'i |
-
-Vuruş kareleri `attack_1` f4 (`eventFrame=3`), `attack_2` f1 (`eventFrame=0`) ve `attack_3` f5 (`eventFrame=4`) olarak tanımlıdır. `air_attack` eski geçici 7 kare dizisini korur. `pull_release` eski setteki mevcut klipten korunur. Saldırı karelerinin pivotu ölçülen ayak satırı ve kalça x değerinden kare başına üretilir; görsel pikseli değiştirilmez.
+Kare süreleri veri olarak Inspector'dan ayarlanır. AttackDefinition Inspector toplam/faz sürelerini özetler ve Preview character üstünde kutuyu Scene view'da gösterir. Savuruş efekti ve sesi aktif pencerenin ilk fizik adımında başlar; hitstop sırasında efekt donuk kalır.
 
 ## Soketler
 
@@ -57,10 +42,10 @@ Yeni atlas kare indeksleri `sockets-v2.json` ve `JohnV2SpriteSockets.asset` içi
 
 M ölçülmüş, A authored tasarım açısıdır. Ölçümlerin tamamı tek yönde monoton bir iz oluşturmaz: attack_1 f5→f6 ve attack_3 f7→f8 en kısa yayda yön değiştirir. Monotonluk doğrulaması HIT çevresindeki etkin vuruş yayı için yapılır: attack_1 f3→f5 azalan, attack_2 f1→f2 azalan, attack_3 f4→f6 artan en kısa yaydır. Ölçülmüş takip pozları kaynak verisi olarak korunur.
 
-Her kare 12 fps'tir. Yerde etkin pencere klibin HIT karesinde başlar, bir kare sürer ve animasyon ile mantık `playbackSpeed` üzerinden aynı saatle ilerler. Kare verisi: attack_1 için 3 startup + 1 active + 4 recovery, 1,7x; attack_2 için 0 + 1 + 3, 1,0x; attack_3 için 4 + 1 + 3, 2,3x. CancelFrame adım 1 ve 2 için recovery karesi 0, bitiriş için kapalıdır. Hesaplanan startup süreleri 0,147 s, 0 s, 0,145 s; Active/recovery süreleri 0,049/0,196 s, 0,083/0,250 s, 0,036/0,109 s'dir. `SwordAttack` tek durum makinesiyle saldırı, timestamp tamponu, cancel, linger ve bitiriş kilidini yönetir. Giriş basışı 0,23 s saklanır; cancel sonrası klip anında değiştirilir. Recovery bitiminden sonra linger 0,30 s, bitiriş kilidi 0,20 s'tir. Havada `comboSteps` ve korunmuş 7 kareli `air_attack` kullanılır.
+Kılıç görseli her saldırı karesinin ölçülmüş soket ve açı verisini izlemeye devam eder. Saldırı animasyonu AttackDefinition içindeki kare süreleriyle adım adım sürülür.
 
-## Kombo zinciri düzeltmesi
+## Kombo zinciri
 
-Önceki uygulama başlangıçtan başlangıca pencere ve toparlanmanın %40'ı cancel oranını kullanıyordu. 0,666 s süren attack_1, 0,45 s pencereden uzun olduğundan attack_2 başlamadan zincir reddedilebiliyordu; ayrıca tampon basış timestamp'ini kaybettiği için sınır davranışı kanıtlanamıyordu. Yer sistemi artık klip karelerinden süre türetir, basış zamanını saklar ve cancelFrame noktasında klibi keser. Bitiriş cancel edilemez; zıplama ve kanca recovery'den çıkış davranışı korunur.
+Kombo iptali aktif HIT penceresi bittikten sonra açılır. AttackDefinition kare süreleri başlangıç, vuruş ve toparlanmayı belirler; saldırı başına global playbackSpeed yoktur. Saldırı başlangıcında omuz pivotundan mevcut fare/gamepad nişan açısı alınır ve saldırı bitene kadar sabitlenir. `aimConeDegrees` yatay yan saldırı dilimini, `aimCenterAngleDegrees` yukarı/pogo dilimini tanımlar; tek kutu pivot/radius ile konumlanıp aim açısına döner.
 
 Run sekiz karelik yeni kapalı palto klibini kullanır. Run soketleri her karede ölçülür; görünmeyen ön el için en yakın kol ucu kullanılır. Kanca soketleri yeni teslimin ölçüm tablosundaki piksel merkezi koordinatlarını ve (48,96) pivotunu korur. Nişan çizgisi `hook_hand` noktasından çıkar.

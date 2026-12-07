@@ -75,16 +75,15 @@ namespace Game.Tests.Player
                 hitClips.Add((string)typeof(PlayerAnimDriver).GetField("attackClip", Private).GetValue(driver));
                 Assert.That(attack.IsSlashActive, Is.True, "damage must happen inside active HIT frame");
             };
-            SwordTuning tuning = (SwordTuning)typeof(SwordAttack).GetField("tuning", Private).GetValue(attack);
             input.SetPointerWorldOverride(player.transform.position + Vector3.right * 5f);
             input.TriggerAttackForTest();
             bool queuedSecond = false, queuedThird = false;
             for (int i = 0; i < 260 && hitSteps.Count < 3; i++)
             {
                 yield return new WaitForFixedUpdate();
-                if (attack.IsSwinging && attack.TryGetCurrentHitbox(out Vector2 start, out Vector2 tip, out _, true))
-                    comboTarget.transform.position = (start + tip) * .5f;
-                float currentActiveEnd = tuning.groundComboSteps[attack.CurrentStep].windup + tuning.groundComboSteps[attack.CurrentStep].active;
+                if (attack.IsSwinging && attack.TryGetCurrentHitbox(out Vector2 center, out _, out _, true))
+                    comboTarget.transform.position = center;
+                float currentActiveEnd = attack.CurrentAttackDefinition.StartupDuration + attack.CurrentAttackDefinition.ActiveDuration;
                 if (!queuedSecond && attack.IsSwinging && attack.CurrentStep == 0 && attack.AttackElapsed > currentActiveEnd + .01f)
                 { input.TriggerAttackForTest(); queuedSecond = true; }
                 if (!queuedThird && attack.IsSwinging && attack.CurrentStep == 1 && attack.AttackElapsed > currentActiveEnd + .01f)

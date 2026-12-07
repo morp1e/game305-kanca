@@ -13,51 +13,17 @@ MonoBehaviour:
   m_Name: attack_pogo
   m_EditorClassIdentifier: Game.Runtime::Game.Combat.AttackDefinition
   clipKey: air_attack
-  playbackSpeed: 1
+  frameDurationsMs: 23000000280000002d00000028000000280000002d00000037000000
+  hitFrame: 3
   visualArcDegrees: 80
-  startupFrames: 4
-  activeFrames: 6
-  recoveryFrames: 8
+  aimCenterAngleDegrees: -90
+  aimConeDegrees: 30
   placeholderArt: 1
-  sourceNote: "Dok\xFCman \xA74; pogo isabeti s\u0131\xE7rama iptalini tetikler."
-  hitboxes:
-  - activeFrame: 0
-    shape: 0
-    offset: {x: 0.15, y: -1.15}
-    size: {x: 0.8, y: 1.4}
-    angle: 0
-  - activeFrame: 1
-    shape: 0
-    offset: {x: 0.15, y: -1.15}
-    size: {x: 0.8, y: 1.4}
-    angle: 0
-  - activeFrame: 2
-    shape: 0
-    offset: {x: 0.15, y: -1.15}
-    size: {x: 0.8, y: 1.4}
-    angle: 0
-  - activeFrame: 3
-    shape: 0
-    offset: {x: 0.15, y: -1.15}
-    size: {x: 0.8, y: 1.4}
-    angle: 0
-  - activeFrame: 4
-    shape: 0
-    offset: {x: 0.15, y: -1.15}
-    size: {x: 0.8, y: 1.4}
-    angle: 0
-  - activeFrame: 5
-    shape: 0
-    offset: {x: 0.15, y: -1.15}
-    size: {x: 0.8, y: 1.4}
-    angle: 0
+  sourceNote: "Pogo isabeti s\u0131\xE7rama iptalini tetikler."
+  pivotOffset: {x: 0, y: 0}
+  aimRadius: 0.6
+  hitboxSize: {x: 1.2, y: 1.2}
   damage: 1
   knockback: {x: 7, y: 0}
   hitstopFrames: 3
   stun: 0.15
-  chainFrame: 19
-  cancelFrame: 14
-  canCancelIntoJump: 1
-  canCancelIntoHook: 1
-  effectKey: 
-  soundKey: 

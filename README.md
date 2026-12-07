@@ -40,15 +40,17 @@ Prefab'lar, arayüz, menü sahneleri ve `Level_01` koddan üretilir. Kodu veya b
 
 Build: **Tools > Kanca > Build > Windows** (`Builds/Windows/Kanca.exe`) veya **WebGL**.
 
-## Saldırı hitbox'ları
+## Saldırı zamanlaması ve hitbox
 
-John saldırılarının Aseprite kaynakları `tools/art-source/john-attacks/` altındadır. Her belgede `body` kilitli, `hitbox` üstte ve %50 opak kırmızıdır. Bir karede hitbox katmanında opak piksel varsa kare aktiftir. Her bağlı piksel bileşeni bir hitbox üretir; şekil döndürülmüş en küçük kapsayan dikdörtgendir, dikdörtgene yakın bileşen eksen hizalı kutu olur. Startup ilk aktif kareden önce, recovery son aktif kareden sonradır. Hitbox katmanı oyun sprite çıktısına dahil edilmez. JSON'u üretip tanımlara aktarmak için **Tools > Kanca > Hitbox'lari Aseprite'tan ice al** seçin; JSON yoksa var olan AttackDefinition verisi korunur.
+Her saldırı için tek eksenlere hizalı kutu ve yönlü yerel offset `AttackDefinition` içindedir. Sol bakışta X aynalanır. Karelerin milisaniye süreleri ve HIT karesi animasyonla hasar penceresinin ortak saatidir.
 
-Özenç için kullanım:
+| Saldırı | Toplam (ms) | Startup | Active | Recovery | Hitbox offset / size |
+|---|---:|---:|---:|---:|---|
+| attack_1 | 360 | 120 | 70 | 170 | (1.0, 0.9) / (1.8, 1.3) |
+| attack_2 | 340 | 0 | 80 | 260 | (1.0, 0.9) / (1.8, 1.3) |
+| attack_3 | 480 | 160 | 80 | 240 | (1.15, 0.9) / (2.2, 1.6) |
+| air_attack | 320 | 165 | 40 | 115 | (1.0, 0.8) / (1.8, 1.2) |
+| attack_up | 340 | 120 | 70 | 150 | (0.2, 2.3) / (1.4, 1.6) |
+| attack_pogo | 300 | 70 | 70 | 160 | (0, -0.6) / (1.2, 1.2) |
 
-1. `tools/art-source/john-attacks/john-attack_1.aseprite` dosyasını Aseprite'ta açın.
-2. Kare başına menzili yalnız `hitbox` katmanına kırmızı opak piksellerle çizin.
-3. Bir karede ayrı alanlar için birbirine değmeyen bileşenler çizin.
-4. Dosyayı kaydedin; `body` katmanını değiştirmeyin.
-5. Unity'de **Tools > Kanca > Hitbox'lari Aseprite'tan ice al** menüsüne basın.
-6. Diğer klipler için `john-attack_2.aseprite`, `john-attack_3.aseprite` veya `john-air_attack.aseprite` dosyasını açın.
+Scene view önizlemesi için Inspector’daki Preview character alanına karakteri bırakın. Efekt ve savuruş sesi HIT penceresinin ilk fizik adımında başlar.

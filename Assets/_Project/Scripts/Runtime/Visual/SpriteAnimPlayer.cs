@@ -46,6 +46,16 @@ namespace Game.Visual
             if (frame != currentFrame) SetFrame(frame, false);
         }
 
+        public void SetFrameIndex(string clipName, int frame)
+        {
+            if (set == null || spriteRenderer == null) return;
+            SpriteAnimClip clip = set.Find(clipName);
+            if (clip == null || clip.frames == null || clip.frames.Length == 0) return;
+            if (currentClip != clip) { currentClip = clip; currentFrame = -1; durationOverride = false; }
+            elapsed = 0f;
+            if (frame != currentFrame) SetFrame(Mathf.Clamp(frame, 0, clip.frames.Length - 1), false);
+        }
+
         void Awake()
         {
             if (spriteRenderer == null) spriteRenderer = GetComponent<SpriteRenderer>();

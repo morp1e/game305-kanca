@@ -11,12 +11,6 @@ namespace Game.Combat
         [Tooltip("Toparlanma bittikten sonra sıradaki basışın kabul edildiği süre, saniye.")] [Min(0f)] public float lingerWindow = 0.3f;
         [Tooltip("Üçüncü saldırı sonrası yeni zincire izin verilmeden önceki kilit, saniye.")] [Min(0f)] public float finisherLockout = 0.2f;
         [Tooltip("Saldırı durumu geçişlerini hata ayıklama günlüğüne yazar.")] public bool logCombatState;
-        [Tooltip("Yerdeki vuruşların klip karelerine bağlı saldırı verisi.")] public ComboStep[] groundComboSteps =
-        {
-            new ComboStep { startupFrames = 3, activeFrames = 1, recoveryFrames = 4, playbackSpeed = 1.7f, cancelFrame = 0 },
-            new ComboStep { startupFrames = 0, activeFrames = 1, recoveryFrames = 3, playbackSpeed = 1f, cancelFrame = 0, arcDegrees = 110f },
-            new ComboStep { startupFrames = 4, activeFrames = 1, recoveryFrames = 3, playbackSpeed = 2.3f, cancelFrame = -1, arcDegrees = 145f, damage = 2f, knockback = 11f, knockbackUpBias = 0.2f, hitstop = 0.1f, stun = 0.32f }
-        };
         [Tooltip("Kılıç sprite'ının görsel ölçeği; kapsül uzunluğu opak piksellerden türetilir. Ö: oynayarak ayarlanacak.")] public float bladeVisualScale = 0.46666667f;
         [Tooltip("Opak bıçak ucuna eklenecek hasar payı oranı. Ö: oynayarak ayarlanacak.")] [Range(0f, 0.1f)] public float bladeHitboxMarginFraction = 0.05f;
         [Tooltip("Vuruş ölçüsü için kılıç sprite'ı; görsel fabrikası atar.")] public Sprite bladeSprite;
