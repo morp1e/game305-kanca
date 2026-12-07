@@ -1,0 +1,70 @@
+{
+  "clip": "air_attack",
+  "tag": "air_attack",
+  "frameDurationMs": 83,
+  "pivotPx": {
+    "x": 48,
+    "y": 96
+  },
+  "pixelsPerUnit": 16,
+  "startupFrames": 3,
+  "recoveryFrames": 3,
+  "activeFrameStart": 3,
+  "activeFrameEnd": 3,
+  "activeFrameCount": 1,
+  "frames": [
+    {
+      "frame": 0,
+      "boxes": []
+    },
+    {
+      "frame": 1,
+      "boxes": []
+    },
+    {
+      "frame": 2,
+      "boxes": []
+    },
+    {
+      "frame": 3,
+      "boxes": [
+        {
+          "pixelCenter": {
+            "x": 64.78824645907102,
+            "y": 92.74705709536164
+          },
+          "offsetPx": {
+            "x": 16.78824645907102,
+            "y": 3.2529429046383598
+          },
+          "offsetUnits": {
+            "x": 1.0492654036919387,
+            "y": 0.20330893153989749
+          },
+          "sizePx": {
+            "x": 35.8173580778905,
+            "y": 9.894678154177164
+          },
+          "sizeUnits": {
+            "x": 2.2385848798681565,
+            "y": 0.6184173846360728
+          },
+          "angle": 40.6,
+          "shape": "capsule"
+        }
+      ]
+    },
+    {
+      "frame": 4,
+      "boxes": []
+    },
+    {
+      "frame": 5,
+      "boxes": []
+    },
+    {
+      "frame": 6,
+      "boxes": []
+    }
+  ]
+}

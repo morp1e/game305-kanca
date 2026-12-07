@@ -2,6 +2,8 @@ using Game.Combat;
 using UnityEditor;
 using UnityEngine;
 using System.Linq;
+using System;
+using System.IO;
 
 namespace Game.Editor.Combat
 {
@@ -9,6 +11,52 @@ namespace Game.Editor.Combat
     {
         const string Root = "Assets/_Project/Data/Combat/Attacks";
         const string TuningPath = "Assets/_Project/Data/Tuning/SwordTuning.asset";
+        const string HitboxJsonRoot = "Assets/_Project/Data/Combat/Hitboxes";
+
+        [Serializable] sealed class HitboxDocument { public string clip; public int startupFrames, recoveryFrames, activeFrameStart, activeFrameEnd; public Frame[] frames; }
+        [Serializable] sealed class Frame { public int frame; public Box[] boxes; }
+        [Serializable] sealed class Box { public string shape; public Vector2 offsetUnits, sizeUnits; public float angle; }
+
+        [MenuItem("Tools/Kanca/Hitbox'lari Aseprite'tan ice al")]
+        public static void ImportHitboxesFromAseprite()
+        {
+            string root = Directory.GetCurrentDirectory();
+            var start = new System.Diagnostics.ProcessStartInfo("python3", "\"" + Path.Combine(root, "tools/aseprite/build_attacks.py") + "\"")
+            { WorkingDirectory = root, UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true };
+            using (System.Diagnostics.Process process = System.Diagnostics.Process.Start(start))
+            {
+                string stdout = process.StandardOutput.ReadToEnd(); string stderr = process.StandardError.ReadToEnd(); process.WaitForExit();
+                if (process.ExitCode != 0) throw new InvalidOperationException("Aseprite hitbox export failed: " + stderr);
+                UnityEngine.Debug.Log(stdout);
+            }
+            AssetDatabase.Refresh();
+            ImportHitboxesIfAvailable();
+        }
+
+        public static void ImportHitboxesIfAvailable()
+        {
+            string[] names = { "attack_1", "attack_2", "attack_3", "attack_air" };
+            foreach (string name in names)
+            {
+                string path = HitboxJsonRoot + "/" + (name == "attack_air" ? "air_attack" : name) + ".hitbox.json";
+                if (!File.Exists(path)) continue;
+                AttackDefinition asset = AssetDatabase.LoadAssetAtPath<AttackDefinition>(Root + "/" + name + ".asset");
+                if (asset == null) continue;
+                HitboxDocument document = JsonUtility.FromJson<HitboxDocument>(File.ReadAllText(path));
+                var hits = new System.Collections.Generic.List<AttackFrameHitbox>();
+                foreach (Frame frame in document.frames ?? Array.Empty<Frame>())
+                    foreach (Box box in frame.boxes ?? Array.Empty<Box>()) hits.Add(new AttackFrameHitbox {
+                        activeFrame = frame.frame - document.activeFrameStart,
+                        shape = box.shape == "capsule" ? AttackHitboxShape.Capsule : AttackHitboxShape.Box,
+                        offset = box.offsetUnits, size = box.sizeUnits, angle = box.angle });
+                if (hits.Count == 0) continue;
+                asset.hitboxes = hits.ToArray(); asset.activeFrames = document.activeFrameEnd - document.activeFrameStart + 1;
+                asset.hitboxClipFrameStart = document.activeFrameStart; asset.hitboxClipFrameEnd = document.activeFrameEnd;
+                asset.startupFrames = document.startupFrames; asset.recoveryFrames = document.recoveryFrames;
+                EditorUtility.SetDirty(asset);
+            }
+            AssetDatabase.SaveAssets();
+        }
 
         [MenuItem("Kanca/Combat/Build All Player Combat Data")]
         public static void BuildAllPlayerCombatData()
@@ -20,6 +68,7 @@ namespace Game.Editor.Combat
         [MenuItem("Kanca/Combat/Build Player Attack Definitions")]
         public static void BuildPlayerAttacks()
         {
+            ImportHitboxesIfAvailable();
             if (!AssetDatabase.IsValidFolder("Assets/_Project/Data/Combat"))
                 AssetDatabase.CreateFolder("Assets/_Project/Data", "Combat");
             if (!AssetDatabase.IsValidFolder(Root)) AssetDatabase.CreateFolder("Assets/_Project/Data/Combat", "Attacks");
@@ -53,6 +102,7 @@ namespace Game.Editor.Combat
             tuning.groundAttacks = side;
             tuning.directionalAttacks = directional;
             EditorUtility.SetDirty(tuning);
+            ImportHitboxesIfAvailable();
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
         }

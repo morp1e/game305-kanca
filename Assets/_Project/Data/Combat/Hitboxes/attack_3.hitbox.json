@@ -1,0 +1,74 @@
+{
+  "clip": "attack_3",
+  "tag": "attack_3",
+  "frameDurationMs": 83,
+  "pivotPx": {
+    "x": 48,
+    "y": 96
+  },
+  "pixelsPerUnit": 16,
+  "startupFrames": 4,
+  "recoveryFrames": 3,
+  "activeFrameStart": 4,
+  "activeFrameEnd": 4,
+  "activeFrameCount": 1,
+  "frames": [
+    {
+      "frame": 0,
+      "boxes": []
+    },
+    {
+      "frame": 1,
+      "boxes": []
+    },
+    {
+      "frame": 2,
+      "boxes": []
+    },
+    {
+      "frame": 3,
+      "boxes": []
+    },
+    {
+      "frame": 4,
+      "boxes": [
+        {
+          "pixelCenter": {
+            "x": 69.5,
+            "y": 88.5
+          },
+          "offsetPx": {
+            "x": 21.5,
+            "y": 7.5
+          },
+          "offsetUnits": {
+            "x": 1.34375,
+            "y": 0.46875
+          },
+          "sizePx": {
+            "x": 35.0,
+            "y": 9.0
+          },
+          "sizeUnits": {
+            "x": 2.1875,
+            "y": 0.5625
+          },
+          "angle": 90.0,
+          "shape": "box"
+        }
+      ]
+    },
+    {
+      "frame": 5,
+      "boxes": []
+    },
+    {
+      "frame": 6,
+      "boxes": []
+    },
+    {
+      "frame": 7,
+      "boxes": []
+    }
+  ]
+}

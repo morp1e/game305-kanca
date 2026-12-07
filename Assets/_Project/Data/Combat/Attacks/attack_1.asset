@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game.Runtime::Game.Combat.AttackDefinition
   clipKey: attack_1
   playbackSpeed: 1
-  visualArcDegrees: 90
+  visualArcDegrees: 100.5
   startupFrames: 5
   activeFrames: 4
   recoveryFrames: 11

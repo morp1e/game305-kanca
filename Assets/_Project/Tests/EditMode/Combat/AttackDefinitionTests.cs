@@ -24,7 +24,7 @@ namespace Game.Tests
         }
 
         [Test]
-        public void ValidateRequiresOneHitboxPerActiveFrame()
+        public void ValidateAllowsMultipleHitboxesOnAnActiveFrameAndRejectsOutOfRangeFrames()
         {
             var definition = ScriptableObject.CreateInstance<AttackDefinition>();
             definition.activeFrames = 2;
@@ -34,7 +34,13 @@ namespace Game.Tests
                 new AttackFrameHitbox { activeFrame = 1, size = Vector2.one }
             };
             Assert.IsTrue(definition.Validate(out _));
-            definition.hitboxes = new[] { definition.hitboxes[0] };
+            definition.hitboxes = new[]
+            {
+                definition.hitboxes[0],
+                new AttackFrameHitbox { activeFrame = 0, size = Vector2.one }
+            };
+            Assert.IsTrue(definition.Validate(out _));
+            definition.hitboxes[1].activeFrame = 2;
             Assert.IsFalse(definition.Validate(out _));
             Object.DestroyImmediate(definition);
         }

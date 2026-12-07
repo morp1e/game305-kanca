@@ -65,8 +65,10 @@ namespace Game.Combat
             if (tuning == null || !swinging || (!includeInactive && !IsSlashActive)) return false;
             AttackDefinition definition = CurrentDefinition;
             if (definition == null || definition.hitboxes == null || definition.hitboxes.Length == 0) return false;
-            int frame = Mathf.Clamp(Mathf.FloorToInt((elapsed - StartupTime()) * 60f * PlaybackSpeed), 0, definition.hitboxes.Length - 1);
-            AttackFrameHitbox box = definition.hitboxes[frame];
+            int frame = Mathf.Clamp(Mathf.FloorToInt((elapsed - StartupTime()) * 60f * PlaybackSpeed), 0, definition.activeFrames - 1);
+            int boxIndex = Array.FindIndex(definition.hitboxes, box => box.activeFrame == frame);
+            if (boxIndex < 0) return false;
+            AttackFrameHitbox box = definition.hitboxes[boxIndex];
             Vector2 center = body.Position + AttackDefinition.MirrorOffset(box.offset, attackFacing);
             float angle = attackFacing < 0 ? 180f - box.angle : box.angle;
             Vector2 forward = new Vector2(Mathf.Cos(angle * Mathf.Deg2Rad), Mathf.Sin(angle * Mathf.Deg2Rad));
@@ -322,14 +324,17 @@ namespace Game.Combat
             if (definition == null || !definition.Validate(out _)) return;
             {
                 int activeFrame = Mathf.Clamp(Mathf.FloorToInt((elapsed - StartupTime()) * 60f * PlaybackSpeed), 0, definition.activeFrames - 1);
-                AttackFrameHitbox authored = definition.hitboxes[activeFrame];
-                Vector2 local = AttackDefinition.MirrorOffset(authored.offset, attackFacing);
-                Vector2 authoredCenter = body.Position + local;
-                float authoredAngle = (attackFacing < 0 ? 180f - authored.angle : authored.angle);
-                int authoredCount = authored.shape == AttackHitboxShape.Box
-                    ? Physics2D.OverlapBox(authoredCenter, authored.size, authoredAngle, hitFilter, hits)
-                    : Physics2D.OverlapCapsule(authoredCenter, authored.size, CapsuleDirection2D.Horizontal, authoredAngle, hitFilter, hits);
-                ResolveHits(authoredCount, hits, definition, authoredCenter);
+                foreach (AttackFrameHitbox authored in definition.hitboxes)
+                {
+                    if (authored.activeFrame != activeFrame) continue;
+                    Vector2 local = AttackDefinition.MirrorOffset(authored.offset, attackFacing);
+                    Vector2 authoredCenter = body.Position + local;
+                    float authoredAngle = (attackFacing < 0 ? 180f - authored.angle : authored.angle);
+                    int authoredCount = authored.shape == AttackHitboxShape.Box
+                        ? Physics2D.OverlapBox(authoredCenter, authored.size, authoredAngle, hitFilter, hits)
+                        : Physics2D.OverlapCapsule(authoredCenter, authored.size, CapsuleDirection2D.Horizontal, authoredAngle, hitFilter, hits);
+                    ResolveHits(authoredCount, hits, definition, authoredCenter);
+                }
                 return;
             }
         }
@@ -527,25 +532,28 @@ namespace Game.Combat
         void OnDrawGizmos()
         {
             if (!swinging || !IsSlashActive || CurrentDefinition == null || CurrentDefinition.hitboxes == null) return;
-            int frame = Mathf.Clamp(Mathf.FloorToInt((elapsed - StartupTime()) * 60f * PlaybackSpeed), 0, CurrentDefinition.hitboxes.Length - 1);
-            AttackFrameHitbox box = CurrentDefinition.hitboxes[frame];
+            int frame = Mathf.Clamp(Mathf.FloorToInt((elapsed - StartupTime()) * 60f * PlaybackSpeed), 0, CurrentDefinition.activeFrames - 1);
             int facing = attackFacing;
-            Vector2 center = (body != null ? body.Position : (Vector2)transform.position) + AttackDefinition.MirrorOffset(box.offset, facing);
-            float angle = (facing < 0 ? 180f - box.angle : box.angle);
-            Gizmos.color = Color.red;
-            Matrix4x4 old = Gizmos.matrix;
-            Gizmos.matrix = Matrix4x4.TRS(center, Quaternion.Euler(0f, 0f, angle), Vector3.one);
-            if (box.shape == AttackHitboxShape.Box) Gizmos.DrawWireCube(Vector3.zero, box.size);
-            else
+            foreach (AttackFrameHitbox box in CurrentDefinition.hitboxes)
             {
-                float radius = box.size.y * .5f;
-                float halfLine = Mathf.Max(0f, box.size.x * .5f - radius);
-                Gizmos.DrawWireSphere(Vector3.left * halfLine, radius);
-                Gizmos.DrawWireSphere(Vector3.right * halfLine, radius);
-                Gizmos.DrawLine(Vector3.left * halfLine + Vector3.up * radius, Vector3.right * halfLine + Vector3.up * radius);
-                Gizmos.DrawLine(Vector3.left * halfLine - Vector3.up * radius, Vector3.right * halfLine - Vector3.up * radius);
+                if (box.activeFrame != frame) continue;
+                Vector2 center = (body != null ? body.Position : (Vector2)transform.position) + AttackDefinition.MirrorOffset(box.offset, facing);
+                float angle = (facing < 0 ? 180f - box.angle : box.angle);
+                Gizmos.color = Color.red;
+                Matrix4x4 old = Gizmos.matrix;
+                Gizmos.matrix = Matrix4x4.TRS(center, Quaternion.Euler(0f, 0f, angle), Vector3.one);
+                if (box.shape == AttackHitboxShape.Box) Gizmos.DrawWireCube(Vector3.zero, box.size);
+                else
+                {
+                    float radius = box.size.y * .5f;
+                    float halfLine = Mathf.Max(0f, box.size.x * .5f - radius);
+                    Gizmos.DrawWireSphere(Vector3.left * halfLine, radius);
+                    Gizmos.DrawWireSphere(Vector3.right * halfLine, radius);
+                    Gizmos.DrawLine(Vector3.left * halfLine + Vector3.up * radius, Vector3.right * halfLine + Vector3.up * radius);
+                    Gizmos.DrawLine(Vector3.left * halfLine - Vector3.up * radius, Vector3.right * halfLine - Vector3.up * radius);
+                }
+                Gizmos.matrix = old;
             }
-            Gizmos.matrix = old;
         }
     }
 }

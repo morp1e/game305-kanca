@@ -30,6 +30,8 @@ namespace Game.Combat
         [Tooltip("Kare sayı ve hitbox değerlerinin kaynak açıklaması.")] [TextArea] public string sourceNote;
 
         [Header("Active hitboxes")]
+        [Tooltip("Aseprite klibindeki sıfır tabanlı etkin kare aralığı.")] public int hitboxClipFrameStart;
+        [Tooltip("Aseprite klibindeki sıfır tabanlı son etkin kare.")] public int hitboxClipFrameEnd;
         public AttackFrameHitbox[] hitboxes = Array.Empty<AttackFrameHitbox>();
 
         [Header("Impact")]
@@ -49,12 +51,12 @@ namespace Game.Combat
         public bool Validate(out string error)
         {
             if (activeFrames < 1) { error = "Active frame count must be at least one."; return false; }
-            if (hitboxes == null || hitboxes.Length != activeFrames)
-            { error = "There must be one hitbox entry for every active frame."; return false; }
+            if (hitboxes == null || hitboxes.Length == 0)
+            { error = "At least one hitbox entry is required."; return false; }
             for (int i = 0; i < hitboxes.Length; i++)
             {
-                if (hitboxes[i].activeFrame != i)
-                { error = "Hitbox entries must cover active frames in order, starting at zero."; return false; }
+                if (hitboxes[i].activeFrame < 0 || hitboxes[i].activeFrame >= activeFrames)
+                { error = "Hitbox entries must be inside the active frame range."; return false; }
                 if (hitboxes[i].size.x <= 0f || hitboxes[i].size.y <= 0f)
                 { error = "Hitbox dimensions must be positive."; return false; }
             }

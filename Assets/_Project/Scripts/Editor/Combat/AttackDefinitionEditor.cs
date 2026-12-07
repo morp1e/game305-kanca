@@ -45,7 +45,7 @@ namespace Game.Editor.Combat
                 Vector2 mirrored = AttackDefinition.MirrorOffset(box.offset, facing);
                 Vector3 center = position + (Vector3)mirrored;
                 float angle = (facing < 0 ? 180f - box.angle : box.angle) + (origin != null ? origin.eulerAngles.z : 0f);
-                Handles.color = i == frame ? new Color(1f, 0.1f, 0.1f, 0.9f) : new Color(1f, 0.35f, 0.2f, 0.2f);
+                Handles.color = box.activeFrame == frame ? new Color(1f, 0.1f, 0.1f, 0.9f) : new Color(1f, 0.35f, 0.2f, 0.2f);
                 using (new Handles.DrawingScope(Matrix4x4.TRS(center, Quaternion.Euler(0f, 0f, angle), Vector3.one)))
                 {
                     if (box.shape == AttackHitboxShape.Box)

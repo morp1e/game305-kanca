@@ -10,6 +10,8 @@ Tam içerik hattı oyuncu prefablarını ve eski soket asset'ini yeniden üretti
 
 ## Klipler
 
+Saldırı Aseprite kaynakları Unity dışındadır: `tools/art-source/john-attacks/`. `tools/aseprite/build_attacks.py --build-sources` teslim strip'lerinden `.aseprite` dosyalarını bir kez üretir. Body cels 96×96 kalır; Aseprite canvas yüksekliği 128 px'tir, böylece pivot y=96 çevresindeki döndürülmüş kutular kırpılmaz. Sonraki içe aktarmalarda `.aseprite` dosyaları korunur; araç `hitbox` katmanını Aseprite CLI ile ayrı dışa aktarır ve bağlı bileşenleri `Assets/_Project/Data/Combat/Hitboxes/*.hitbox.json` içine yazar. `body` kilitlidir; `hitbox` üstte, kırmızı #ff0000 ve %50 katman opaklığındadır. Opak piksel içeren kare aktiftir, bağlı bileşen başına hitbox çıkar. Bileşen döndürülmüş en küçük kapsayan dikdörtgene çevrilir; dikdörtgene yakın bileşen eksen hizalı kutu olur. İlk ve son aktif kare startup/recovery sınırlarını belirler. Bu katman oyun sprite çıktısına eklenmez. `AttackDefinitionFactory.ImportHitboxesIfAvailable` JSON varsa kutuları ve kaynak kare aralığını içe alır; yoksa mevcut tanımlar korunur.
+
 | Klip | Kare | Süre | Döngü | Kaynak |
 |---|---:|---:|---|---|
 | idle | 6 | 125 ms | evet | idle |
