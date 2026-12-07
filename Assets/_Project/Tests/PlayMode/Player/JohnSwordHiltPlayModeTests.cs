@@ -1,6 +1,7 @@
 #if UNITY_EDITOR
 using System.Collections;
 using System.Reflection;
+using Game.Hook;
 using Game.Player;
 using Game.Visual;
 using NUnit.Framework;
@@ -99,6 +100,41 @@ namespace Game.Tests.Player
                 "Aim line origin must be the current v2 hook_hand socket.");
         }
 
+        [UnityTest]
+        public IEnumerator PullVisualLeansAlongRopeAndReturnsUprightWhenReleased()
+        {
+            GameObject player = SpawnPlayer();
+            PlayerMotor motor = player.GetComponent<PlayerMotor>();
+            PlayerRigTuning tuning = player.GetComponent<PlayerArmRig>().Tuning;
+            PlayerAnimDriver driver = player.GetComponentInChildren<PlayerAnimDriver>(true);
+            GrappleHook hook = player.GetComponent<GrappleHook>();
+            Transform visual = driver.transform;
+            driver.enabled = false;
+
+            SetHookState(hook, HookState.Pulling);
+            SetHookPoint(hook, motor.Position + Vector2.right);
+            float smoothTime = tuning.pullPoseSmoothTime;
+            try
+            {
+                tuning.pullPoseSmoothTime = 0f;
+                typeof(PlayerAnimDriver).GetMethod("ApplyPullVisualPose", Private)
+                    .Invoke(driver, new object[] { 1f });
+                Assert.That(Mathf.Abs(Mathf.DeltaAngle(-90f, visual.localEulerAngles.z)), Is.LessThan(0.1f),
+                    "V2 Visual must lean along a horizontal pull rope.");
+
+                SetHookState(hook, HookState.InHand);
+                typeof(PlayerAnimDriver).GetMethod("ApplyPullVisualPose", Private)
+                    .Invoke(driver, new object[] { 1f });
+                Assert.That(Mathf.Abs(Mathf.DeltaAngle(0f, visual.localEulerAngles.z)), Is.LessThan(0.1f),
+                    "Visual must return upright after the hook is released.");
+            }
+            finally
+            {
+                tuning.pullPoseSmoothTime = smoothTime;
+            }
+            yield return null;
+        }
+
         GameObject SpawnPlayer()
         {
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
@@ -129,6 +165,10 @@ namespace Game.Tests.Player
 
         static void SetField(object target, string name, object value) => target.GetType().GetField(name, Private).SetValue(target, value);
         static void Invoke(object target, string name) => target.GetType().GetMethod(name, Private).Invoke(target, null);
+        static void SetHookState(GrappleHook hook, HookState state) =>
+            typeof(GrappleHook).GetProperty(nameof(GrappleHook.State)).GetSetMethod(true).Invoke(hook, new object[] { state });
+        static void SetHookPoint(GrappleHook hook, Vector2 point) =>
+            typeof(GrappleHook).GetProperty(nameof(GrappleHook.ActivePoint)).GetSetMethod(true).Invoke(hook, new object[] { point });
     }
 }
 #endif

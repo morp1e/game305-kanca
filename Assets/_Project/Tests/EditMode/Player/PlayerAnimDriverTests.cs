@@ -71,13 +71,11 @@ namespace Game.Tests
         }
 
         [Test]
-        public void PullLeanCompensatesForAuthoredSpriteAngleAndClampsMismatch()
+        public void PullLeanAlignsUprightV2PoseToRopeDirection()
         {
-            Vector2 drawnRight = new Vector2(Mathf.Sin(40f * Mathf.Deg2Rad), Mathf.Cos(40f * Mathf.Deg2Rad));
-            Vector2 drawnLeft = new Vector2(-drawnRight.x, drawnRight.y);
-            Assert.That(PlayerAnimDriver.PullRootLean(drawnRight, 1, 40f, 12f), Is.EqualTo(0f).Within(0.01f));
-            Assert.That(PlayerAnimDriver.PullRootLean(drawnLeft, -1, 40f, 12f), Is.EqualTo(0f).Within(0.01f));
-            Assert.That(Mathf.Abs(PlayerAnimDriver.PullRootLean(Vector2.up, 1, 40f, 12f)), Is.EqualTo(12f).Within(0.01f));
+            Assert.That(PlayerAnimDriver.PullRootLean(Vector2.right, 1, 0f, 90f), Is.EqualTo(-90f).Within(0.01f));
+            Assert.That(PlayerAnimDriver.PullRootLean(Vector2.left, -1, 0f, 90f), Is.EqualTo(90f).Within(0.01f));
+            Assert.That(PlayerAnimDriver.PullRootLean(Vector2.up, 1, 0f, 90f), Is.EqualTo(0f).Within(0.01f));
         }
 
         [Test]

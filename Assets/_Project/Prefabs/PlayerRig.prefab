@@ -6046,7 +6046,7 @@ MonoBehaviour:
     lineOutlineColor: {r: 0.035, g: 0.025, b: 0.07, a: 1}
     pointerActivitySeconds: 0.6
     fadeSeconds: 0.16
-    aimAlpha: 0.42
+    aimAlpha: 0.25
     textureWidth: 4
     dashLength: 4
     dotLength: 2

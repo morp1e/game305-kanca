@@ -92,6 +92,7 @@ namespace Game.Editor.QA
         {
             public string type;
             public string direction;
+            public string motion;
             public int comboIndex;
             public int profileIndex;
             public float[] target;
@@ -662,6 +663,9 @@ namespace Game.Editor.QA
             {
                 if (action.target == null || action.target.Length != 2)
                     throw new FormatException("hookAim target iki değer içermeli: " + shot.id + ".");
+                if (!string.IsNullOrEmpty(action.motion) && action.motion != "idle" && action.motion != "runLeft" &&
+                    action.motion != "runRight" && action.motion != "jumpLeft" && action.motion != "jumpRight")
+                    throw new FormatException("hookAim motion idle, runLeft, runRight, jumpLeft veya jumpRight olmalı: " + shot.id + ".");
                 return;
             }
             if (action.type == "move")
@@ -723,6 +727,13 @@ namespace Game.Editor.QA
                 input.SetPointerWorldOverride(new Vector2(action.target[0], action.target[1]));
                 HookFeedback feedback = motor.GetComponentInChildren<HookFeedback>(true);
                 if (feedback != null) { feedback.SetAimAlways(true); feedback.MarkPointerActivity(); feedback.RefreshNow(); }
+                if (action.motion == "runLeft" || action.motion == "runRight" ||
+                    action.motion == "jumpLeft" || action.motion == "jumpRight")
+                {
+                    motor.ExternalControl = false;
+                    input.SetMoveXOverride(action.motion.EndsWith("Left", StringComparison.Ordinal) ? -1f : 1f);
+                    if (action.motion.StartsWith("jump", StringComparison.Ordinal)) input.TriggerJumpForTest();
+                }
                 actionCaptureFrame = Time.frameCount + Mathf.Max(1, action.framesAfter);
                 return;
             }

@@ -23,7 +23,7 @@ namespace Game.Player
 
         [Header("Kanca çekişi görsel pozu")]
         [Tooltip("John'un çekiş sprite'larının sağa doğru çizilmiş iç açısı, derece.")] [Range(0f, 60f)] public float pullSpriteLeanDegrees = 40f;
-        [Tooltip("Çizilmiş pozun üstüne eklenecek en yüksek yatış, derece.")] [Range(0f, 20f)] public float maxPullLeanDegrees = 12f;
+        [Tooltip("İp yönüne hizalanmak için izin verilen en yüksek ek yatış, derece.")] [Range(0f, 90f)] public float maxPullLeanDegrees = 90f;
         [Tooltip("Tam çekiş hızındaki en yüksek dikey esneme oranı.")] [Range(0f, 0.25f)] public float maxPullStretch = 0f;
         [Tooltip("Esnerken genişliğin azalacağı oran.")] [Range(0f, 0.2f)] public float maxPullHorizontalSquash = 0f;
         [Tooltip("Çekiş pozu ve toparlanmanın yumuşama süresi, saniye.")] [Min(0.01f)] public float pullPoseSmoothTime = 0.08f;

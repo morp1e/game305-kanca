@@ -1,0 +1,70 @@
+{
+  "shots": [
+    {
+      "id": "john_idle_aim_right",
+      "scene": "Assets/_Project/Scenes/Sandbox/Sandbox_QA.unity",
+      "playerPos": [-12.0, 0.5],
+      "cameraFollowsPlayer": true,
+      "steps": 2,
+      "notes": "yakın plan; idle sağa nişan ve kanca eli çıkışı.",
+      "action": { "type": "hookAim", "target": [-7.0, 3.0], "motion": "idle", "framesAfter": 3 }
+    },
+    {
+      "id": "john_idle_aim_left",
+      "scene": "Assets/_Project/Scenes/Sandbox/Sandbox_QA.unity",
+      "playerPos": [-12.0, 0.5],
+      "cameraFollowsPlayer": true,
+      "steps": 2,
+      "notes": "yakın plan; idle sola nişan ve aynalama.",
+      "action": { "type": "hookAim", "target": [-17.0, 3.0], "motion": "idle", "framesAfter": 3 }
+    },
+    {
+      "id": "john_run_aim_right",
+      "scene": "Assets/_Project/Scenes/Sandbox/Sandbox_QA.unity",
+      "playerPos": [-12.0, 0.5],
+      "cameraFollowsPlayer": true,
+      "steps": 2,
+      "notes": "yakın plan; koşarken sağa nişan ve kanca eli çıkışı.",
+      "action": { "type": "hookAim", "target": [-7.0, 3.0], "motion": "runRight", "framesAfter": 18 }
+    },
+    {
+      "id": "john_run_aim_left",
+      "scene": "Assets/_Project/Scenes/Sandbox/Sandbox_QA.unity",
+      "playerPos": [-12.0, 0.5],
+      "cameraFollowsPlayer": true,
+      "steps": 2,
+      "notes": "yakın plan; koşarken sola nişan ve aynalama.",
+      "action": { "type": "hookAim", "target": [-17.0, 3.0], "motion": "runLeft", "framesAfter": 18 }
+    },
+    {
+      "id": "john_jump_aim_right",
+      "scene": "Assets/_Project/Scenes/Sandbox/Sandbox_QA.unity",
+      "playerPos": [-12.0, 0.5],
+      "cameraFollowsPlayer": true,
+      "steps": 2,
+      "notes": "yakın plan; zıplarken sağa nişan ve kanca eli çıkışı.",
+      "action": { "type": "hookAim", "target": [-7.0, 3.0], "motion": "jumpRight", "framesAfter": 12 }
+    },
+    {
+      "id": "john_jump_aim_left",
+      "scene": "Assets/_Project/Scenes/Sandbox/Sandbox_QA.unity",
+      "playerPos": [-12.0, 0.5],
+      "cameraFollowsPlayer": true,
+      "steps": 2,
+      "notes": "yakın plan; zıplarken sola nişan ve aynalama.",
+      "action": { "type": "hookAim", "target": [-17.0, 3.0], "motion": "jumpLeft", "framesAfter": 12 }
+    },
+    {
+      "id": "john_pull_sequence",
+      "scene": "Assets/_Project/Scenes/Sandbox/Sandbox_QA.unity",
+      "playerPos": [-12.0, 0.5],
+      "cameraFollowsPlayer": true,
+      "steps": 2,
+      "notes": "yakın plan; kanca çekişi ve bırakış kareleri.",
+      "hookPullSequence": true,
+      "hookAimPoint": [-15.5, 4.6],
+      "sequenceFrames": 24,
+      "sequencePrefix": "john_pull"
+    }
+  ]
+}

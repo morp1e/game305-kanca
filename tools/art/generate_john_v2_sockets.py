@@ -7,18 +7,18 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[2] / "Assets/_Project/Art/Characters/John/v2"
 OUT = ROOT / "sockets-v2.json"
 
-# Coordinates are top-left pixel indices. Hand coordinates start with the
-# measured values in each olcum.md; shoulder and far-hand points are aligned
-# to the visible arm pixels in the corresponding source pose.
+# Coordinates are top-left pixel indices. Hook sockets follow the camera-side
+# arm. Swinging sword sockets use attack measurements; hidden far hands are
+# estimated at the wrist line, with each point validated against opaque pixels.
 clips = [
-    ("idle/john-idle-strip.png", 0, [(41,74)]*6, [(38,74)]*6, [(51,55)]*6),
-    ("run/john-run-strip.png", 0, [(46,78),(52,78)], [(38,75),(39,75)], [(50,56),(50,56)]),
-    ("run/john-run-strip.png", 2, [(56,72),(57,68),(57,69),(55,72),(51,75),(53,73)], [(38,75)]*6, [(50,56)]*6),
-    ("jump-fall-land/john-jump-fall-land-strip.png", 0, [(41,74),(41,74),(41,74),(41,74),(41,74),(41,74),(41,74)], [(38,75)]*7, [(50,56)]*7),
-    ("wall_slide/john-wallslide-strip.png", 0, [(54,59)]*4, [(39,74)]*4, [(49,55)]*4),
-    ("hurt/john-hurt-strip.png", 0, [(43,73),(42,74),(40,74)], [(39,74)]*3, [(50,55)]*3),
-    ("death/john-death-strip.png", 0, [(37,71),(37,69),(36,70),(35,78),(24,88),(40,92)], [(39,74)]*6, [(49,56)]*6),
-    ("attack_1/john-attack_1-strip.png", 0, [(38,72),(37,58),(56,59),(58,71),(58,73),(54,67),(43,73)], [(38,74)]*7, [(50,55)]*7),
+    ("idle/john-idle-strip.png", 0, [(41,74)]*6, [(52,65)]*6, [(51,55)]*6),
+    ("run/john-run-strip.png", 0, [(38,75),(39,75)], [(46,78),(52,78)], [(50,56),(50,56)]),
+    ("run/john-run-strip.png", 2, [(38,75)]*6, [(56,72),(57,68),(57,69),(55,72),(51,75),(53,73)], [(50,56)]*6),
+    ("jump-fall-land/john-jump-fall-land-strip.png", 0, [(38,75)]*7, [(54,73),(55,69),(58,71),(56,72),(56,72),(55,73),(55,73)], [(50,56)]*7),
+    ("wall_slide/john-wallslide-strip.png", 0, [(39,74)]*4, [(54,59)]*4, [(49,55)]*4),
+    ("hurt/john-hurt-strip.png", 0, [(39,74)]*3, [(43,73),(42,74),(40,74)], [(50,55)]*3),
+    ("death/john-death-strip.png", 0, [(39,74)]*6, [(37,71),(37,69),(36,70),(35,78),(24,88),(40,92)], [(49,56)]*6),
+    ("attack_1/john-attack_1-strip.png", 0, [(38,72),(37,58),(56,59),(58,71),(58,73),(54,67),(43,73)], [(51,66),(51,65),(38,74),(38,74),(38,74),(38,74),(51,66)], [(50,55)]*7),
     ("kanca/john-kanca-strip.png", 0, [(39,72)]*3+[(39,72)]*2, [(60,62)]*3+[(56,67)]*2, [(50,55)]*5),
 ]
 

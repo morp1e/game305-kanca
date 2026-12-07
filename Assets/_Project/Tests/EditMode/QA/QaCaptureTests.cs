@@ -66,6 +66,7 @@ namespace Game.Tests.QA
 
         [TestCase("{\"type\":\"swordAttack\",\"direction\":\"left\",\"comboIndex\":1,\"framesAfter\":4}")]
         [TestCase("{\"type\":\"hookThrow\",\"target\":[2,3],\"framesAfter\":4}")]
+        [TestCase("{\"type\":\"hookAim\",\"target\":[2,3],\"motion\":\"runRight\",\"framesAfter\":8}")]
         [TestCase("{\"type\":\"deathEvent\",\"framesAfter\":8}")]
         [TestCase("{\"type\":\"deathEvent\",\"text\":\"Ben iyiyim. Sen biraz dağılmışsın.\",\"framesAfter\":8}")]
         [TestCase("{\"type\":\"dialogueCue\",\"cue\":\"BlockedHitHint\",\"framesAfter\":8}")]
@@ -80,6 +81,7 @@ namespace Game.Tests.QA
         [TestCase("{\"type\":\"swordAttack\",\"direction\":\"down\",\"comboIndex\":1}")]
         [TestCase("{\"type\":\"swordAttack\",\"direction\":\"right\",\"comboIndex\":4}")]
         [TestCase("{\"type\":\"hookThrow\",\"target\":[1]}")]
+        [TestCase("{\"type\":\"hookAim\",\"target\":[2,3],\"motion\":\"flight\"}")]
         public void ParseShotsJson_RejectsInvalidActions(string action)
         {
             string json = "{\"shots\":[{\"id\":\"action\",\"scene\":\"A.unity\",\"playerPos\":[0,0],\"action\":" + action + "}]}";
