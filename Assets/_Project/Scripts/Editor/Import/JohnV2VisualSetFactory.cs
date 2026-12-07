@@ -41,7 +41,7 @@ namespace Game.Editor.Import
             var clips = new List<ClipData>();
             AddSource(pixels, clips, "idle", "idle/john-idle-strip.png", 6, 8f, true);
             AddSource(pixels, clips, "run_start", "run/john-run-strip.png", 2, 12f, false, 0);
-            AddSource(pixels, clips, "run", "run/john-run-strip.png", 6, 12f, true, 2);
+            AddSource(pixels, clips, "run", "run/john-run-strip.png", 8, 12f, true, 0);
             AddSource(pixels, clips, "jump", "jump-fall-land/john-jump-fall-land-strip.png", 3, 12f, false, 0);
             AddSource(pixels, clips, "fall", "jump-fall-land/john-jump-fall-land-strip.png", 2, 12f, true, 3);
             AddSource(pixels, clips, "land", "jump-fall-land/john-jump-fall-land-strip.png", 2, 12f, false, 5);
@@ -192,7 +192,7 @@ namespace Game.Editor.Import
             TextAsset json = AssetDatabase.LoadAssetAtPath<TextAsset>(jsonPath);
             if (json == null) throw new InvalidOperationException("Missing " + jsonPath);
             SocketFile parsed = JsonUtility.FromJson<SocketFile>(json.text);
-            if (parsed?.frames == null || parsed.frames.Length != 46) throw new InvalidOperationException("Expected 46 v2 socket frames.");
+            if (parsed?.frames == null || parsed.frames.Length != 48) throw new InvalidOperationException("Expected 48 v2 socket frames.");
             frames.arraySize = parsed.frames.Length;
             for (int i = 0; i < parsed.frames.Length; i++)
             {
@@ -201,12 +201,14 @@ namespace Game.Editor.Import
                 target.FindPropertyRelative("shoulderPixel").vector2Value = parsed.frames[i].shoulder;
                 target.FindPropertyRelative("hookHandPixel").vector2Value = parsed.frames[i].hook_hand;
                 target.FindPropertyRelative("swordGripPixel").vector2Value = parsed.frames[i].sword_grip;
+                SerializedProperty spriteLean = target.FindPropertyRelative("spriteLeanDegrees");
+                if (spriteLean != null) spriteLean.floatValue = parsed.frames[i].spriteLeanDegrees;
             }
             serialized.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(set); AssetDatabase.SaveAssets();
         }
 
         [Serializable] sealed class SocketFile { public SocketRecord[] frames; }
-        [Serializable] sealed class SocketRecord { public int frame; public Vector2 shoulder; public Vector2 hook_hand; public Vector2 sword_grip; }
+        [Serializable] sealed class SocketRecord { public int frame; public Vector2 shoulder; public Vector2 hook_hand; public Vector2 sword_grip; public float spriteLeanDegrees; }
 
         static void AddSource(List<Color32[]> atlas, List<ClipData> clips, string name, string relative, int count,
             float fps, bool loop, int start = 0)

@@ -71,11 +71,20 @@ namespace Game.Tests
         }
 
         [Test]
-        public void PullLeanAlignsUprightV2PoseToRopeDirection()
+        public void PullLeanSubtractsPerFrameSpriteLeanToAlignThirtySixtyAndHorizontalRopes()
         {
-            Assert.That(PlayerAnimDriver.PullRootLean(Vector2.right, 1, 0f, 90f), Is.EqualTo(-90f).Within(0.01f));
-            Assert.That(PlayerAnimDriver.PullRootLean(Vector2.left, -1, 0f, 90f), Is.EqualTo(90f).Within(0.01f));
-            Assert.That(PlayerAnimDriver.PullRootLean(Vector2.up, 1, 0f, 90f), Is.EqualTo(0f).Within(0.01f));
+            AssertAligned(30f, 27f);
+            AssertAligned(60f, 31f);
+            AssertAligned(90f, 35f);
+            AssertAligned(60f, 78.1f);
+            Assert.That(PlayerAnimDriver.PullRootLean(Vector2.up, 1, 27f, 90f), Is.EqualTo(-27f).Within(.01f));
+        }
+
+        static void AssertAligned(float ropeAngle, float spriteLean)
+        {
+            Vector2 rope = new Vector2(Mathf.Sin(ropeAngle * Mathf.Deg2Rad), Mathf.Cos(ropeAngle * Mathf.Deg2Rad));
+            float added = PlayerAnimDriver.PullRootLean(rope, 1, spriteLean, 90f);
+            Assert.That(added + spriteLean, Is.EqualTo(ropeAngle).Within(.01f));
         }
 
         [Test]

@@ -12,10 +12,24 @@ namespace Game.Visual
             public Vector2 shoulderPixel;
             public Vector2 hookHandPixel;
             public Vector2 swordGripPixel;
+            public float spriteLeanDegrees;
         }
 
         [SerializeField] Frame[] frames = Array.Empty<Frame>();
         public Frame[] Frames => frames;
+
+        public bool TryGetSpriteLeanDegrees(int frameIndex, out float degrees)
+        {
+            degrees = 0f;
+            if (frames == null) return false;
+            foreach (Frame frame in frames)
+            {
+                if (frame == null || frame.index != frameIndex) continue;
+                degrees = frame.spriteLeanDegrees;
+                return true;
+            }
+            return false;
+        }
 
         public bool TryGetPixel(int frameIndex, string socketName, out Vector2 pixel)
         {

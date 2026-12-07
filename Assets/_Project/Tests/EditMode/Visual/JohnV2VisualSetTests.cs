@@ -47,7 +47,7 @@ namespace Game.Tests.Visual
             SpriteAnimSet set = AssetDatabase.LoadAssetAtPath<SpriteAnimSet>(SetPath);
             Assert.That(set, Is.Not.Null);
             Assert.That(set.visualScale, Is.EqualTo(1f));
-            AssertClip(set, "idle", 6); AssertClip(set, "run_start", 2); AssertClip(set, "run", 6);
+            AssertClip(set, "idle", 6); AssertClip(set, "run_start", 2); AssertClip(set, "run", 8);
             AssertClip(set, "jump", 3); AssertClip(set, "fall", 2); AssertClip(set, "land", 2);
             AssertClip(set, "wall_slide", 4); AssertClip(set, "hurt", 3); AssertClip(set, "death", 6);
             AssertClip(set, "attack_1", 7); AssertClip(set, "attack_2", 7); AssertClip(set, "attack_3", 7); AssertClip(set, "air_attack", 7);
@@ -73,7 +73,7 @@ namespace Game.Tests.Visual
             SpriteAnimSet set = AssetDatabase.LoadAssetAtPath<SpriteAnimSet>(SetPath);
             Sprite[] authored = set.clips.Where(clip => new[] { "idle", "run_start", "run", "jump", "fall", "land", "wall_slide", "hurt", "death", "attack_1", "pull_hold", "pull", "air" }
                 .Contains(clip.name)).SelectMany(clip => clip.frames).Distinct().ToArray();
-            Assert.That(authored, Has.Length.EqualTo(46));
+            Assert.That(authored, Has.Length.EqualTo(48));
             foreach (Sprite frame in authored)
             {
                 Assert.That(frame.rect.width, Is.EqualTo(96));
@@ -101,12 +101,17 @@ namespace Game.Tests.Visual
             try
             {
                 Assert.That(ImageConversion.LoadImage(texture, File.ReadAllBytes(SheetPath), false), Is.True);
-                foreach (string clipName in new[] { "idle", "run_start", "hurt", "attack_1", "pull_hold", "pull" })
+                foreach (string clipName in new[] { "idle", "hurt", "attack_1", "pull_hold", "pull" })
                     foreach (Sprite sprite in set.Find(clipName).frames)
                         Assert.That(FootRow(texture, sprite), Is.EqualTo(95), clipName + " " + sprite.name);
+                Assert.That(FootRow(texture, set.Find("run_start").frames[0]), Is.EqualTo(92), "run_start airborne frame");
+                Assert.That(FootRow(texture, set.Find("run_start").frames[1]), Is.EqualTo(95), "run_start grounded frame");
                 Sprite[] run = set.Find("run").frames;
                 for (int i = 0; i < run.Length; i++)
-                    Assert.That(FootRow(texture, run[i]), Is.EqualTo(95), "run grounded alignment " + i);
+                {
+                    int expected = i == 0 ? 92 : i == 4 ? 93 : 95;
+                    Assert.That(FootRow(texture, run[i]), Is.EqualTo(expected), "run measured foot row " + i);
+                }
             }
             finally { Object.DestroyImmediate(texture); }
         }
@@ -117,7 +122,7 @@ namespace Game.Tests.Visual
             SpriteSocketSet sockets = AssetDatabase.LoadAssetAtPath<SpriteSocketSet>("Assets/_Project/Data/Visual/JohnV2SpriteSockets.asset");
             SpriteAnimSet set = AssetDatabase.LoadAssetAtPath<SpriteAnimSet>(SetPath);
             Assert.That(sockets, Is.Not.Null);
-            Assert.That(sockets.Frames, Has.Length.EqualTo(46));
+            Assert.That(sockets.Frames, Has.Length.EqualTo(48));
             var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
             try
             {
@@ -133,6 +138,30 @@ namespace Game.Tests.Visual
                 }
             }
             finally { Object.DestroyImmediate(texture); }
+        }
+
+        [Test]
+        public void NewRunAndHookSocketsCarryMeasuredLeanAndPivotOffsets()
+        {
+            SpriteAnimSet set = AssetDatabase.LoadAssetAtPath<SpriteAnimSet>(SetPath);
+            SpriteSocketSet sockets = AssetDatabase.LoadAssetAtPath<SpriteSocketSet>(SocketPath);
+            Assert.That(set.Find("run").frames, Has.Length.EqualTo(8));
+            Assert.That(set.Find("run").fps, Is.EqualTo(12f));
+            Assert.That(set.Find("pull_hold").fps, Is.EqualTo(12f));
+            float[] lean = { 27f, 31f, 35f, 78.1f, 78.1f };
+            Vector2[] hook = { new(60f,60.5f), new(58f,64.5f), new(56f,66.5f), new(71f,70.5f), new(71f,70.5f) };
+            Vector2[] sword = { new(36f,69f), new(36f,69f), new(37f,69f), new(44f,67f), new(44f,67f) };
+            int firstHookFrame = sockets.Frames.Length - lean.Length;
+            for (int i = 0; i < lean.Length; i++)
+            {
+                int frame = firstHookFrame + i;
+                Assert.That(sockets.TryGetSpriteLeanDegrees(frame, out float actualLean), Is.True);
+                Assert.That(actualLean, Is.EqualTo(lean[i]).Within(.001f));
+                Assert.That(sockets.TryGetPixel(frame, "hook_hand", out Vector2 actualHook), Is.True);
+                Assert.That(actualHook, Is.EqualTo(hook[i]));
+                Assert.That(sockets.TryGetPixel(frame, "sword_grip", out Vector2 actualSword), Is.True);
+                Assert.That(actualSword, Is.EqualTo(sword[i]));
+            }
         }
 
         static int FootRow(Texture2D texture, Sprite sprite)

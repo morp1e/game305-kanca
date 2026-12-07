@@ -75,7 +75,7 @@ namespace Game.Player
             int direction = facing < 0 ? -1 : 1;
             pullDirection.Normalize();
             float drawnAngle = Mathf.Atan2(pullDirection.x * direction, pullDirection.y) * Mathf.Rad2Deg;
-            return direction * Mathf.Clamp(spriteLeanDegrees - drawnAngle, -maxAddedLeanDegrees, maxAddedLeanDegrees);
+            return direction * Mathf.Clamp(drawnAngle - spriteLeanDegrees, -maxAddedLeanDegrees, maxAddedLeanDegrees);
         }
 
         public static bool CanPlayLanding(bool hasBeenAirborne, bool hookActive, bool isHurt) =>
@@ -407,26 +407,34 @@ namespace Game.Player
             PlayerRigTuning tuning = VisualTuning;
             float targetLean = 0f;
             float targetStretch = 0f;
-            if (hook != null && motor != null && hook.State == HookState.Pulling && tuning != null)
+            if (hook != null && motor != null && hook.State != HookState.InHand && tuning != null)
             {
                 Vector2 pullDirection = hook.ActivePoint - motor.Position;
                 if (pullDirection.sqrMagnitude > Mathf.Epsilon)
                 {
                     pullDirection.Normalize();
+                    float spriteLean = 0f;
+                    if (bodyRenderer != null && bodyRenderer.sprite != null && socketSet != null &&
+                        TrySourceFrameIndex(bodyRenderer.sprite.name, out int frameIndex))
+                        socketSet.TryGetSpriteLeanDegrees(frameIndex, out spriteLean);
                     targetLean = PullRootLean(pullDirection, armRig != null ? armRig.Facing : 1,
-                        tuning.pullSpriteLeanDegrees, tuning.maxPullLeanDegrees);
+                        spriteLean, tuning.maxPullLeanDegrees);
                 }
 
-                float speed01 = Mathf.Clamp01(motor.Velocity.magnitude / Mathf.Max(float.Epsilon, tuning.pullPoseMaxSpeed));
-                targetStretch = tuning.maxPullStretch * speed01;
+                if (hook.State == HookState.Pulling)
+                {
+                    float speed01 = Mathf.Clamp01(motor.Velocity.magnitude / Mathf.Max(float.Epsilon, tuning.pullPoseMaxSpeed));
+                    targetStretch = tuning.maxPullStretch * speed01;
+                }
             }
 
             float smoothTime = tuning != null ? tuning.pullPoseSmoothTime : 0f;
-            float currentLean = Mathf.SmoothDampAngle(transform.localEulerAngles.z, baseLean + targetLean,
+            float currentLean = Mathf.SmoothDampAngle(Mathf.DeltaAngle(transform.localEulerAngles.z, baseLean), targetLean,
                 ref visualLeanVelocity, smoothTime, Mathf.Infinity, deltaTime);
             visualStretch = Mathf.SmoothDamp(visualStretch, targetStretch, ref visualStretchVelocity,
                 smoothTime, Mathf.Infinity, deltaTime);
-            transform.localRotation = Quaternion.Euler(0f, 0f, currentLean);
+            // Forward-positive lean is opposite Unity's positive Z rotation for an upright sprite.
+            transform.localRotation = Quaternion.Euler(0f, 0f, baseLean - currentLean);
 
             float squash = tuning != null ? tuning.maxPullHorizontalSquash : 0f;
             float stretchScale = Mathf.Max(0f, 1f + visualStretch);

@@ -13,8 +13,8 @@ Tam içerik hattı oyuncu prefablarını ve eski soket asset'ini yeniden üretti
 | Klip | Kare | Süre | Döngü | Kaynak |
 |---|---:|---:|---|---|
 | idle | 6 | 125 ms | evet | idle |
-| run_start | 2 | 83 ms | hayır | run tag başlangıcı |
-| run | 6 | 83 ms | evet | run tag döngüsü |
+| run_start | 2 | 83 ms | hayır | kapalı palto run ilk iki kare |
+| run | 8 | 83 ms | evet | kapalı palto run tag döngüsü |
 | jump | 3 | 83 ms | hayır | jump-fall-land |
 | fall | 2 | 83 ms | evet | jump-fall-land |
 | land | 2 | 83 ms | hayır | jump-fall-land |
@@ -27,8 +27,10 @@ Tam içerik hattı oyuncu prefablarını ve eski soket asset'ini yeniden üretti
 | pull | 2 | 83 ms | evet | kanca tag'i |
 | air | 2 | 83 ms | evet | kanca tag'i |
 
-`attack_1` vuruş olayı tag `hit` kare 4'te, sıfır tabanlı `eventFrame=3` olarak tanımlıdır. `pull_release` eski setteki mevcut klipten korunur. Ölçüm tablosunda ayak y=95 olmayan jump/fall, run'ın havadaki pozu, wall_slide ve death kareleri kendi çizili yüksekliklerinde bırakılır.
+`attack_1` vuruş olayı tag `hit` kare 4'te, sıfır tabanlı `eventFrame=3` olarak tanımlıdır. `pull_release` eski setteki mevcut klipten korunur. Ölçüm tablosunda ayak y=95 olmayan jump/fall, run'ın havadaki 0 ve 4. kareleri, wall_slide ve death kareleri kendi çizili yüksekliklerinde bırakılır.
 
 ## Soketler
 
-Yeni atlas kare indeksleri `sockets-v2.json` ve `JohnV2SpriteSockets.asset` içinde saklanır. Her kare shoulder, hook_hand ve sword_grip içerir. `hook_hand` doğuya bakarken kamera tarafındaki sol ele, `sword_grip` sağ eldeki kabzaya hizalanır; saldırı karelerinde sword_grip çizimde savuran eli izler, kılıç gövdenin arkasına düştüğü karelerde sorting order 0 olur. Çekiş kareleri ip yönüne göre Visual kökünde eğilir; PlayerRigTuning v2'nin dik çizilmiş çekiş pozunu temel alır. `tools/art/generate_john_v2_sockets.py` soket noktalarını üretir ve kaynak PNG'lerde opak piksel olmasını doğrular. Eski 64 px `sockets.json` ve `JohnSpriteSockets.asset` korunur.
+Yeni atlas kare indeksleri `sockets-v2.json` ve `JohnV2SpriteSockets.asset` içinde saklanır. Her kare shoulder, hook_hand, sword_grip ve çizim eğimi taşır. `hook_hand` doğuya bakarken kamera tarafındaki sol ele, `sword_grip` sağ eldeki kabzaya hizalanır; saldırı karelerinde sword_grip çizimde savuran eli izler, kılıç gövdenin arkasına düştüğü karelerde sorting order 0 olur. Kanca tesliminin eğimleri sırasıyla 27°, 31°, 35°, 78.1° ve 78.1°'dir. Köke eklenen dönüş ip açısı eksi kare eğimidir, böylece toplam gövde eğimi ip doğrultusuna gelir. Kanca bırakılınca kök dikleşir. `tools/art/generate_john_v2_sockets.py` soket noktalarını üretir ve kaynak PNG'lerde opak piksel olmasını doğrular. Eski 64 px `sockets.json` ve `JohnSpriteSockets.asset` korunur.
+
+Run sekiz karelik yeni kapalı palto klibini kullanır. Run soketleri her karede ölçülür; görünmeyen ön el için en yakın kol ucu kullanılır. Kanca soketleri yeni teslimin ölçüm tablosundaki piksel merkezi koordinatlarını ve (48,96) pivotunu korur. Nişan çizgisi `hook_hand` noktasından çıkar.

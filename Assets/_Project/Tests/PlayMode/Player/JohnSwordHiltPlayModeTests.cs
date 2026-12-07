@@ -42,7 +42,7 @@ namespace Game.Tests.Player
             yield return new WaitForFixedUpdate();
             Invoke(driver, "ApplySwordHandPose");
             rig.ApplyCurrentSpriteSockets();
-            AssertSocket(rig, body, 34, "sword_grip", rig.SwordHandTip.position);
+            AssertSocket(rig, body, SourceFrame(clip.frames[0]), "sword_grip", rig.SwordHandTip.position);
         }
 
         [UnityTest]
@@ -110,6 +110,7 @@ namespace Game.Tests.Player
             GrappleHook hook = player.GetComponent<GrappleHook>();
             Transform visual = driver.transform;
             driver.enabled = false;
+            var body = player.GetComponentInChildren<SpriteRenderer>(true);
 
             SetHookState(hook, HookState.Pulling);
             SetHookPoint(hook, motor.Position + Vector2.right);
@@ -119,8 +120,14 @@ namespace Game.Tests.Player
                 tuning.pullPoseSmoothTime = 0f;
                 typeof(PlayerAnimDriver).GetMethod("ApplyPullVisualPose", Private)
                     .Invoke(driver, new object[] { 1f });
-                Assert.That(Mathf.Abs(Mathf.DeltaAngle(-90f, visual.localEulerAngles.z)), Is.LessThan(0.1f),
-                    "V2 Visual must lean along a horizontal pull rope.");
+                SpriteSocketSet sockets = player.GetComponent<PlayerArmRig>().SocketSet;
+                float spriteLean = 0f;
+                if (PlayerAnimDriver.TrySourceFrameIndex(body.sprite.name, out int frame))
+                    sockets.TryGetSpriteLeanDegrees(frame, out spriteLean);
+                float forwardLean = PlayerAnimDriver.PullRootLean(Vector2.right,
+                    player.GetComponent<PlayerArmRig>().Facing, spriteLean, tuning.maxPullLeanDegrees);
+                Assert.That(Mathf.Abs(Mathf.DeltaAngle(-forwardLean, visual.localEulerAngles.z)), Is.LessThan(0.1f),
+                    "V2 root rotation must cancel the frame's drawn lean to align with a horizontal rope.");
 
                 SetHookState(hook, HookState.InHand);
                 typeof(PlayerAnimDriver).GetMethod("ApplyPullVisualPose", Private)

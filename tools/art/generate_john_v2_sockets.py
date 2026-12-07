@@ -12,17 +12,25 @@ OUT = ROOT / "sockets-v2.json"
 # estimated at the wrist line, with each point validated against opaque pixels.
 clips = [
     ("idle/john-idle-strip.png", 0, [(41,74)]*6, [(52,65)]*6, [(51,55)]*6),
-    ("run/john-run-strip.png", 0, [(38,75),(39,75)], [(46,78),(52,78)], [(50,56),(50,56)]),
-    ("run/john-run-strip.png", 2, [(38,75)]*6, [(56,72),(57,68),(57,69),(55,72),(51,75),(53,73)], [(50,56)]*6),
+    ("run/john-run-strip.png", 0, [(56.6,65.9),(56.6,67.4)], [(49,68),(48,69)], [(50,56),(50,56)]),
+    # Eight-frame closed-coat run. Hand centers come from run/olcum.md; hidden
+    # near-hand frames use nearest arm-end estimates.
+    ("run/john-run-strip.png", 0,
+     [(56.6,65.9),(56.6,67.4),(54.6,69.9),(54.6,67.9),(57.6,65.9),(57.6,67.9),(54.6,69.9),(54.6,67.9)],
+     [(49,68),(48,69),(47,69),(47.2,69.0),(41.2,67.8),(40.0,69.1),(43.3,70.9),(47.2,69.0)],
+     [(50,56)]*8),
     ("jump-fall-land/john-jump-fall-land-strip.png", 0, [(38,75)]*7, [(54,73),(55,69),(58,71),(56,72),(56,72),(55,73),(55,73)], [(50,56)]*7),
     ("wall_slide/john-wallslide-strip.png", 0, [(39,74)]*4, [(54,59)]*4, [(49,55)]*4),
     ("hurt/john-hurt-strip.png", 0, [(39,74)]*3, [(43,73),(42,74),(40,74)], [(50,55)]*3),
     ("death/john-death-strip.png", 0, [(39,74)]*6, [(37,71),(37,69),(36,70),(35,78),(24,88),(40,92)], [(49,56)]*6),
     ("attack_1/john-attack_1-strip.png", 0, [(38,72),(37,58),(56,59),(58,71),(58,73),(54,67),(43,73)], [(51,66),(51,65),(38,74),(38,74),(38,74),(38,74),(51,66)], [(50,55)]*7),
-    ("kanca/john-kanca-strip.png", 0, [(39,72)]*3+[(39,72)]*2, [(60,62)]*3+[(56,67)]*2, [(50,55)]*5),
+    ("kanca/john-kanca-strip.png", 0,
+     [(36.0,69.0),(36.0,69.0),(37.0,69.0),(37.0,67.0),(43.0,67.0)],
+     [(60.0,60.5),(58.0,64.5),(56.0,66.5),(71.0,70.5),(71.0,70.5)], [(50,55)]*5),
 ]
 
 def opaque_near(image, x, y, hand=False):
+    x, y = round(x), round(y)
     candidates=[]
     for radius in range(0, 97):
         for yy in range(max(0,y-radius), min(96,y+radius+1)):
@@ -48,9 +56,19 @@ for path, offset, sword, hook, shoulder in clips:
         frame=strip.crop(((offset+i)*96,0,(offset+i+1)*96,96))
         records.append({"frame":len(records),
             "shoulder":dict(zip(("x","y"),opaque_near(frame,*shoulder[i]))),
-            "hook_hand":dict(zip(("x","y"),opaque_near(frame,*hook[i],hand=True))),
-            "sword_grip":dict(zip(("x","y"),opaque_near(frame,*sword[i],hand=True)))})
+            "hook_hand":dict(zip(("x","y"),opaque_near(frame,*hook[i],hand=not (path == "run/john-run-strip.png" and offset == 0 and i < 3)))),
+            "sword_grip":dict(zip(("x","y"),opaque_near(frame,*sword[i],hand=True))),
+            "spriteLeanDegrees":0.0})
 
-assert len(records)==46, len(records)
+assert len(records)==48, len(records)
+for frame, degrees in zip(records[-5:], (27.0,31.0,35.0,78.1,78.1)):
+    frame["spriteLeanDegrees"] = degrees
+# The hook delivery documents pixel-center measurements. Store their exact
+# fractional locations relative to the (48,96) pixel-boundary pivot.
+for frame, hook, sword in zip(records[-5:],
+        ((12.5,34.5),(10.5,30.5),(8.5,28.5),(23.5,24.5),(23.5,24.5)),
+        ((-11.5,26.0),(-11.5,26.0),(-10.5,26.0),(-3.5,28.0),(-3.5,28.0))):
+    frame["hook_hand"] = {"x":47.5+hook[0], "y":95-hook[1]}
+    frame["sword_grip"] = {"x":47.5+sword[0], "y":95-sword[1]}
 OUT.write_text(json.dumps({"source":"john-v2-sheet.png","ppu":16,"frameSize":96,"coordinateOrigin":"top-left-pixel-center","frames":records},indent=2)+"\n")
 print(f"Validated {sum(3 for _ in records)} opaque socket points across {len(records)} authored frames: {OUT}")

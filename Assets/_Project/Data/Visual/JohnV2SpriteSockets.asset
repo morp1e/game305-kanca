@@ -17,183 +17,239 @@ MonoBehaviour:
     shoulderPixel: {x: 51, y: 55}
     hookHandPixel: {x: 48, y: 65}
     swordGripPixel: {x: 41, y: 74}
+    spriteLeanDegrees: 0
   - index: 1
     shoulderPixel: {x: 51, y: 55}
     hookHandPixel: {x: 48, y: 65}
     swordGripPixel: {x: 41, y: 74}
+    spriteLeanDegrees: 0
   - index: 2
     shoulderPixel: {x: 51, y: 55}
     hookHandPixel: {x: 48, y: 65}
     swordGripPixel: {x: 41, y: 74}
+    spriteLeanDegrees: 0
   - index: 3
     shoulderPixel: {x: 51, y: 55}
     hookHandPixel: {x: 48, y: 64}
     swordGripPixel: {x: 41, y: 74}
+    spriteLeanDegrees: 0
   - index: 4
     shoulderPixel: {x: 51, y: 55}
     hookHandPixel: {x: 48, y: 64}
     swordGripPixel: {x: 41, y: 74}
+    spriteLeanDegrees: 0
   - index: 5
     shoulderPixel: {x: 51, y: 55}
     hookHandPixel: {x: 48, y: 65}
     swordGripPixel: {x: 41, y: 74}
+    spriteLeanDegrees: 0
   - index: 6
     shoulderPixel: {x: 50, y: 56}
-    hookHandPixel: {x: 51, y: 72}
-    swordGripPixel: {x: 51, y: 72}
+    hookHandPixel: {x: 49, y: 68}
+    swordGripPixel: {x: 57, y: 66}
+    spriteLeanDegrees: 0
   - index: 7
     shoulderPixel: {x: 50, y: 56}
-    hookHandPixel: {x: 47, y: 71}
-    swordGripPixel: {x: 47, y: 71}
+    hookHandPixel: {x: 48, y: 69}
+    swordGripPixel: {x: 57, y: 67}
+    spriteLeanDegrees: 0
   - index: 8
     shoulderPixel: {x: 50, y: 56}
-    hookHandPixel: {x: 55, y: 72}
-    swordGripPixel: {x: 53, y: 72}
+    hookHandPixel: {x: 49, y: 68}
+    swordGripPixel: {x: 57, y: 66}
+    spriteLeanDegrees: 0
   - index: 9
     shoulderPixel: {x: 50, y: 56}
-    hookHandPixel: {x: 53, y: 70}
-    swordGripPixel: {x: 47, y: 73}
+    hookHandPixel: {x: 48, y: 69}
+    swordGripPixel: {x: 57, y: 67}
+    spriteLeanDegrees: 0
   - index: 10
     shoulderPixel: {x: 50, y: 56}
-    hookHandPixel: {x: 57, y: 68}
-    swordGripPixel: {x: 41, y: 72}
+    hookHandPixel: {x: 47, y: 69}
+    swordGripPixel: {x: 55, y: 70}
+    spriteLeanDegrees: 0
   - index: 11
     shoulderPixel: {x: 50, y: 56}
-    hookHandPixel: {x: 58, y: 68}
-    swordGripPixel: {x: 38, y: 72}
+    hookHandPixel: {x: 47, y: 69}
+    swordGripPixel: {x: 55, y: 68}
+    spriteLeanDegrees: 0
   - index: 12
     shoulderPixel: {x: 50, y: 56}
-    hookHandPixel: {x: 58, y: 68}
-    swordGripPixel: {x: 38, y: 72}
+    hookHandPixel: {x: 41, y: 68}
+    swordGripPixel: {x: 58, y: 66}
+    spriteLeanDegrees: 0
   - index: 13
     shoulderPixel: {x: 50, y: 56}
-    hookHandPixel: {x: 56, y: 71}
-    swordGripPixel: {x: 40, y: 74}
+    hookHandPixel: {x: 40, y: 69}
+    swordGripPixel: {x: 58, y: 68}
+    spriteLeanDegrees: 0
   - index: 14
+    shoulderPixel: {x: 50, y: 56}
+    hookHandPixel: {x: 43, y: 71}
+    swordGripPixel: {x: 55, y: 70}
+    spriteLeanDegrees: 0
+  - index: 15
+    shoulderPixel: {x: 50, y: 56}
+    hookHandPixel: {x: 47, y: 69}
+    swordGripPixel: {x: 55, y: 68}
+    spriteLeanDegrees: 0
+  - index: 16
     shoulderPixel: {x: 51, y: 59}
     hookHandPixel: {x: 54, y: 75}
     swordGripPixel: {x: 44, y: 75}
-  - index: 15
+    spriteLeanDegrees: 0
+  - index: 17
     shoulderPixel: {x: 50, y: 56}
     hookHandPixel: {x: 54, y: 68}
     swordGripPixel: {x: 44, y: 70}
-  - index: 16
+    spriteLeanDegrees: 0
+  - index: 18
     shoulderPixel: {x: 50, y: 56}
     hookHandPixel: {x: 54, y: 71}
     swordGripPixel: {x: 43, y: 70}
-  - index: 17
+    spriteLeanDegrees: 0
+  - index: 19
     shoulderPixel: {x: 50, y: 56}
     hookHandPixel: {x: 53, y: 66}
     swordGripPixel: {x: 43, y: 70}
-  - index: 18
+    spriteLeanDegrees: 0
+  - index: 20
     shoulderPixel: {x: 50, y: 56}
     hookHandPixel: {x: 52, y: 63}
     swordGripPixel: {x: 42, y: 67}
-  - index: 19
+    spriteLeanDegrees: 0
+  - index: 21
     shoulderPixel: {x: 48, y: 60}
     hookHandPixel: {x: 50, y: 76}
     swordGripPixel: {x: 39, y: 76}
-  - index: 20
+    spriteLeanDegrees: 0
+  - index: 22
     shoulderPixel: {x: 49, y: 59}
     hookHandPixel: {x: 49, y: 74}
     swordGripPixel: {x: 38, y: 75}
-  - index: 21
-    shoulderPixel: {x: 49, y: 55}
-    hookHandPixel: {x: 54, y: 59}
-    swordGripPixel: {x: 53, y: 61}
-  - index: 22
-    shoulderPixel: {x: 49, y: 55}
-    hookHandPixel: {x: 54, y: 59}
-    swordGripPixel: {x: 53, y: 61}
+    spriteLeanDegrees: 0
   - index: 23
     shoulderPixel: {x: 49, y: 55}
     hookHandPixel: {x: 54, y: 59}
-    swordGripPixel: {x: 53, y: 62}
+    swordGripPixel: {x: 53, y: 61}
+    spriteLeanDegrees: 0
   - index: 24
     shoulderPixel: {x: 49, y: 55}
     hookHandPixel: {x: 54, y: 59}
-    swordGripPixel: {x: 53, y: 62}
+    swordGripPixel: {x: 53, y: 61}
+    spriteLeanDegrees: 0
   - index: 25
+    shoulderPixel: {x: 49, y: 55}
+    hookHandPixel: {x: 54, y: 59}
+    swordGripPixel: {x: 53, y: 62}
+    spriteLeanDegrees: 0
+  - index: 26
+    shoulderPixel: {x: 49, y: 55}
+    hookHandPixel: {x: 54, y: 59}
+    swordGripPixel: {x: 53, y: 62}
+    spriteLeanDegrees: 0
+  - index: 27
     shoulderPixel: {x: 47, y: 52}
     hookHandPixel: {x: 43, y: 73}
     swordGripPixel: {x: 41, y: 73}
-  - index: 26
+    spriteLeanDegrees: 0
+  - index: 28
     shoulderPixel: {x: 46, y: 55}
     hookHandPixel: {x: 42, y: 74}
     swordGripPixel: {x: 40, y: 74}
-  - index: 27
+    spriteLeanDegrees: 0
+  - index: 29
     shoulderPixel: {x: 47, y: 55}
     hookHandPixel: {x: 40, y: 74}
     swordGripPixel: {x: 39, y: 74}
-  - index: 28
+    spriteLeanDegrees: 0
+  - index: 30
     shoulderPixel: {x: 43, y: 52}
     hookHandPixel: {x: 37, y: 71}
     swordGripPixel: {x: 38, y: 72}
-  - index: 29
+    spriteLeanDegrees: 0
+  - index: 31
     shoulderPixel: {x: 44, y: 65}
     hookHandPixel: {x: 37, y: 69}
     swordGripPixel: {x: 38, y: 71}
-  - index: 30
+    spriteLeanDegrees: 0
+  - index: 32
     shoulderPixel: {x: 41, y: 65}
     hookHandPixel: {x: 36, y: 70}
     swordGripPixel: {x: 38, y: 71}
-  - index: 31
+    spriteLeanDegrees: 0
+  - index: 33
     shoulderPixel: {x: 49, y: 74}
     hookHandPixel: {x: 35, y: 78}
     swordGripPixel: {x: 37, y: 76}
-  - index: 32
+    spriteLeanDegrees: 0
+  - index: 34
     shoulderPixel: {x: 50, y: 82}
     hookHandPixel: {x: 24, y: 88}
     swordGripPixel: {x: 34, y: 84}
-  - index: 33
+    spriteLeanDegrees: 0
+  - index: 35
     shoulderPixel: {x: 21, y: 84}
     hookHandPixel: {x: 40, y: 92}
     swordGripPixel: {x: 32, y: 87}
-  - index: 34
-    shoulderPixel: {x: 50, y: 55}
-    hookHandPixel: {x: 48, y: 65}
-    swordGripPixel: {x: 38, y: 72}
-  - index: 35
-    shoulderPixel: {x: 50, y: 55}
-    hookHandPixel: {x: 47, y: 65}
-    swordGripPixel: {x: 37, y: 58}
+    spriteLeanDegrees: 0
   - index: 36
     shoulderPixel: {x: 50, y: 55}
     hookHandPixel: {x: 48, y: 65}
-    swordGripPixel: {x: 56, y: 59}
+    swordGripPixel: {x: 38, y: 72}
+    spriteLeanDegrees: 0
   - index: 37
+    shoulderPixel: {x: 50, y: 55}
+    hookHandPixel: {x: 47, y: 65}
+    swordGripPixel: {x: 37, y: 58}
+    spriteLeanDegrees: 0
+  - index: 38
+    shoulderPixel: {x: 50, y: 55}
+    hookHandPixel: {x: 48, y: 65}
+    swordGripPixel: {x: 56, y: 59}
+    spriteLeanDegrees: 0
+  - index: 39
     shoulderPixel: {x: 50, y: 55}
     hookHandPixel: {x: 47, y: 58}
     swordGripPixel: {x: 58, y: 71}
-  - index: 38
+    spriteLeanDegrees: 0
+  - index: 40
     shoulderPixel: {x: 50, y: 55}
     hookHandPixel: {x: 49, y: 64}
     swordGripPixel: {x: 58, y: 73}
-  - index: 39
+    spriteLeanDegrees: 0
+  - index: 41
     shoulderPixel: {x: 50, y: 55}
     hookHandPixel: {x: 48, y: 63}
     swordGripPixel: {x: 54, y: 67}
-  - index: 40
+    spriteLeanDegrees: 0
+  - index: 42
     shoulderPixel: {x: 50, y: 55}
     hookHandPixel: {x: 48, y: 65}
     swordGripPixel: {x: 43, y: 73}
-  - index: 41
-    shoulderPixel: {x: 50, y: 55}
-    hookHandPixel: {x: 60, y: 62}
-    swordGripPixel: {x: 39, y: 72}
-  - index: 42
-    shoulderPixel: {x: 50, y: 55}
-    hookHandPixel: {x: 60, y: 62}
-    swordGripPixel: {x: 39, y: 72}
+    spriteLeanDegrees: 0
   - index: 43
     shoulderPixel: {x: 50, y: 55}
-    hookHandPixel: {x: 60, y: 62}
-    swordGripPixel: {x: 39, y: 72}
+    hookHandPixel: {x: 60, y: 60.5}
+    swordGripPixel: {x: 36, y: 69}
+    spriteLeanDegrees: 27
   - index: 44
     shoulderPixel: {x: 50, y: 55}
-    hookHandPixel: {x: 56, y: 67}
-    swordGripPixel: {x: 39, y: 72}
+    hookHandPixel: {x: 58, y: 64.5}
+    swordGripPixel: {x: 36, y: 69}
+    spriteLeanDegrees: 31
   - index: 45
     shoulderPixel: {x: 50, y: 55}
-    hookHandPixel: {x: 56, y: 67}
-    swordGripPixel: {x: 39, y: 72}
+    hookHandPixel: {x: 56, y: 66.5}
+    swordGripPixel: {x: 37, y: 69}
+    spriteLeanDegrees: 35
+  - index: 46
+    shoulderPixel: {x: 57, y: 62}
+    hookHandPixel: {x: 71, y: 70.5}
+    swordGripPixel: {x: 44, y: 67}
+    spriteLeanDegrees: 78.1
+  - index: 47
+    shoulderPixel: {x: 57, y: 62}
+    hookHandPixel: {x: 71, y: 70.5}
+    swordGripPixel: {x: 44, y: 67}
+    spriteLeanDegrees: 78.1
