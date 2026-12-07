@@ -210,9 +210,9 @@ namespace Game.Editor.Level
         {
             if (font == null) throw new System.InvalidOperationException("Jersey 10 statik piksel atlası bulunamadı.");
             const float fontSize = 56f / 3f;
-            const float textTransformScale = 1f;
+            const float textTransformScale = Game.UI.TextRoles.WorldTextScale;
             const float minBoardWidth = 3.6f;
-            const float maxBoardWidth = 5.5f;
+            const float maxBoardWidth = 14f;
             const float sidePadding = 0.5f;
             GameObject root = new GameObject("TutorialSign");
             GameObject post = CreateSpriteChild(root.transform, "Post", postSprite,
@@ -254,16 +254,19 @@ namespace Game.Editor.Level
             label.color = new Color(0.96f, 0.88f, 0.70f, 1f);
             label.text = "Kanca: {ThrowHook}";
             label.sortingOrder = 3;
+            labelObject.AddComponent<Game.UI.TextPixelSnap>();
+            shadowObject.AddComponent<Game.UI.TextPixelSnap>();
 
             // LevelBuilder replaces the prefab hint with any of nine tutorial messages.
             // Size for the longest known message so runtime text still fits in at most two rows.
-            float boardWidth = maxBoardWidth;
+            float boardWidth = minBoardWidth; // TutorialSign.FitBoard çalışma anında metne göre genişletir.
             board.transform.localScale = new Vector3(boardWidth, 1.55f, 1f);
             Vector2 textBounds = new Vector2((boardWidth - sidePadding) / textTransformScale, 1.25f / textTransformScale);
             label.rectTransform.sizeDelta = textBounds;
             shadow.rectTransform.sizeDelta = textBounds;
             TutorialSign sign = root.AddComponent<TutorialSign>();
-            Set(sign, ("label", label), ("labelShadow", shadow), ("fadeRenderer", boardRenderer));
+            Set(sign, ("label", label), ("labelShadow", shadow), ("fadeRenderer", boardRenderer), ("board", board.transform));
+            SetFloat(sign, ("minBoardWidth", minBoardWidth), ("maxBoardWidth", maxBoardWidth), ("sidePadding", sidePadding));
             SetFloat(sign, ("radius", 3.6f), ("fadeSpeed", 2.6f));
             SavePrefab(root, "TutorialSign");
         }

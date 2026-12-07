@@ -60,10 +60,12 @@ namespace Game.Tests
             string gamepad = prompt.BuildText(PlayerInputReader.AimDevice.Gamepad);
             Assert.That(keyboard, Is.Not.EqualTo(gamepad));
             Assert.That(keyboard, Does.Contain("Kanca"));
+            Assert.That(keyboard, Does.Contain("Sol tık"));
             string keyboardSign = ControlPrompt.ReplaceKnownBindings("Sağ tık: kanca", PlayerInputReader.AimDevice.Mouse);
             string gamepadSign = ControlPrompt.ReplaceKnownBindings("Sağ tık: kanca", PlayerInputReader.AimDevice.Gamepad);
             Assert.That(keyboardSign, Is.Not.EqualTo(gamepadSign));
-            Assert.That(keyboardSign, Does.Not.Contain("Sağ tık"));
+            Assert.That(keyboardSign, Does.Contain("Sağ tık"));
+            Assert.That(keyboardSign, Does.Not.Contain("RMB"));
             Object.DestroyImmediate(prompt.gameObject);
         }
 

@@ -81,16 +81,72 @@ namespace Game.UI
         {
             var action = PlayerActions.FindPlayerAction(actionName);
             if (action == null) return "Yok";
-            if (actionName == "Move" && group == "Keyboard&Mouse")
-                for (int i = 0; i < action.bindings.Count; i++)
-                    if (action.bindings[i].isComposite) return action.GetBindingDisplayString(i);
+            if (actionName == "Move") return MoveDisplay(action, group);
             for (int i = 0; i < action.bindings.Count; i++)
             {
                 var binding = action.bindings[i];
                 if (!binding.isComposite && !binding.isPartOfComposite && binding.groups.Contains(group))
-                    return action.GetBindingDisplayString(i);
+                    return BindingDisplay(action, i);
             }
             return "Yok";
+        }
+
+        /// <summary>
+        /// Bileşik (2D vektör) hareket bağı yatay eksen olarak gösterilir: klavyede ilk "left" ve "right" parçalarının
+        /// etkin (yeniden atanmış) tuşları "A/D" biçiminde; gamepad'de çubuk ya da yön tuşu Türkçe adıyla.
+        /// GetBindingDisplayString bileşik bağda tüm parçaları birleştirip "Down/D |Right" gibi bozuk metin üretiyordu.
+        /// </summary>
+        public static string MoveDisplay(InputAction action, string group)
+        {
+            if (action == null) return "Yok";
+            if (group == "Gamepad")
+            {
+                for (int i = 0; i < action.bindings.Count; i++)
+                {
+                    var binding = action.bindings[i];
+                    if (binding.isComposite || binding.isPartOfComposite || !binding.groups.Contains(group)) continue;
+                    string path = binding.effectivePath ?? string.Empty;
+                    if (path.EndsWith("leftStick")) return "Sol çubuk";
+                    if (path.EndsWith("rightStick")) return "Sağ çubuk";
+                    if (path.EndsWith("dpad")) return "Yön tuşları";
+                    return BindingDisplay(action, i);
+                }
+                return "Yok";
+            }
+            string left = null, right = null;
+            for (int i = 0; i < action.bindings.Count; i++)
+            {
+                var binding = action.bindings[i];
+                if (!binding.isPartOfComposite || !binding.groups.Contains(group)) continue;
+                if (left == null && string.Equals(binding.name, "left", System.StringComparison.OrdinalIgnoreCase)) left = KeyName(binding.effectivePath);
+                else if (right == null && string.Equals(binding.name, "right", System.StringComparison.OrdinalIgnoreCase)) right = KeyName(binding.effectivePath);
+            }
+            if (left == null || right == null) return "Yok";
+            return left + "/" + right;
+        }
+
+        /// <summary>Türkçe fare tuşu adı, ayrıca yeniden atama arayüzünde kullanılır.</summary>
+        public static string BindingDisplay(InputAction action, int index)
+        {
+            if (action == null || index < 0 || index >= action.bindings.Count) return "Yok";
+            string path = action.bindings[index].effectivePath ?? string.Empty;
+            if (path.EndsWith("/leftButton")) return "Sol tık";
+            if (path.EndsWith("/rightButton")) return "Sağ tık";
+            if (path.EndsWith("/middleButton")) return "Orta tık";
+            return action.GetBindingDisplayString(index);
+        }
+
+        static string KeyName(string path)
+        {
+            string name = InputControlPath.ToHumanReadableString(path, InputControlPath.HumanReadableStringOptions.OmitDevice);
+            switch (name)
+            {
+                case "Left Arrow": return "Sol ok";
+                case "Right Arrow": return "Sağ ok";
+                case "Up Arrow": return "Yukarı ok";
+                case "Down Arrow": return "Aşağı ok";
+                default: return name.Length == 1 ? name.ToUpperInvariant() : name;
+            }
         }
     }
 }

@@ -130,7 +130,7 @@ namespace Game.UI
             var layout = row.GetComponent<HorizontalLayoutGroup>();
             layout.spacing = 3f; layout.childControlWidth = true; layout.childForceExpandWidth = true;
             AddText(row.transform, title, 70f);
-            var button = AddButton(row.transform, action.GetBindingDisplayString(index), 60f);
+            var button = AddButton(row.transform, ControlPrompt.BindingDisplay(action, index), 60f);
             int capturedIndex = index;
             string path = gamepad ? "<Gamepad>" : action.bindings[index].effectivePath.StartsWith("<Mouse>") ? "<Mouse>" : "<Keyboard>";
             button.onClick.AddListener(() => StartRebind(action.name, capturedIndex, path));
@@ -150,7 +150,7 @@ namespace Game.UI
                 if (split <= 0 || !int.TryParse(bindingName.Substring(split + 1), out int index)) continue;
                 var action = PlayerActions.FindPlayerAction(bindingName.Substring(0, split));
                 var text = button.GetComponentInChildren<TMP_Text>();
-                if (action != null && text != null && index < action.bindings.Count) text.text = action.GetBindingDisplayString(index);
+                if (action != null && text != null && index < action.bindings.Count) text.text = ControlPrompt.BindingDisplay(action, index);
             }
         }
 

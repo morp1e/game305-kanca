@@ -69,7 +69,9 @@ namespace Game.Tests.Level
                 SpriteRenderer renderer = board.GetComponent<SpriteRenderer>();
                 Assert.That(renderer, Is.Not.Null, "Tabela plakasında SpriteRenderer bulunamadı.");
                 Bounds localBoardBounds = renderer.bounds;
-                Assert.That(localBoardBounds.size.x, Is.InRange(3.6f, 5.5f), "Plaka genişliği prefabdan beklenen aralıkta olmalı.");
+                Assert.That(localBoardBounds.size.x, Is.InRange(3.6f, 14f), "Plaka genişliği prefabdan beklenen aralıkta olmalı.");
+                TutorialSign tutorial = sign.GetComponent<TutorialSign>();
+                Assert.That(tutorial, Is.Not.Null, "Tabela prefabında TutorialSign yok.");
                 Assert.That(localBoardBounds.size.y, Is.GreaterThan(0f), "Plaka yüksekliği prefabdan ölçülebilmeli.");
 
                 var foundSigns = new HashSet<int>();
@@ -82,6 +84,8 @@ namespace Game.Tests.Level
                     int signId = cell - '0';
                     foundSigns.Add(signId);
                     sign.transform.position = new Vector3(x + 0.5f, y, 0f);
+                    // Tahta çalışma anında metne göre boyutlanır; gerçek mesajla ölçülür.
+                    tutorial.ApplyMessage(map.Signs[signId]);
                     Bounds boardBounds = renderer.bounds;
                     for (int solidY = 0; solidY < map.Height; solidY++)
                     for (int solidX = 0; solidX < map.Width; solidX++)

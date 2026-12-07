@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 2842576156735043884}
   - component: {fileID: 2135465794701364623}
   - component: {fileID: 5382035084966404742}
+  - component: {fileID: 7259780110591014730}
   m_Layer: 0
   m_Name: Message
   m_TagString: Untagged
@@ -27,7 +28,7 @@ RectTransform:
   m_GameObject: {fileID: 3125630847484277948}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: -0.02}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.625, y: 0.625, z: 0.625}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2643039981318501427}
@@ -35,7 +36,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 1}
-  m_SizeDelta: {x: 5, y: 1.25}
+  m_SizeDelta: {x: 4.96, y: 2}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!23 &2135465794701364623
 MeshRenderer:
@@ -62,7 +63,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 671266173282737708, guid: 61fa14511d5f64d25907a7109854c60f, type: 2}
+  - {fileID: -662542661027793773, guid: 61fa14511d5f64d25907a7109854c60f, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -109,7 +110,7 @@ MonoBehaviour:
   m_text: 'Kanca: {ThrowHook}'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 61fa14511d5f64d25907a7109854c60f, type: 2}
-  m_sharedMaterial: {fileID: 671266173282737708, guid: 61fa14511d5f64d25907a7109854c60f, type: 2}
+  m_sharedMaterial: {fileID: -662542661027793773, guid: 61fa14511d5f64d25907a7109854c60f, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -181,6 +182,18 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_renderer: {fileID: 2135465794701364623}
   m_maskType: 0
+--- !u!114 &7259780110591014730
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3125630847484277948}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d126ffc2c978c4f1cae8e7f7a75389f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Runtime::Game.UI.TextPixelSnap
 --- !u!1 &4704489269128558523
 GameObject:
   m_ObjectHideFlags: 0
@@ -192,6 +205,7 @@ GameObject:
   - component: {fileID: 8711727278336481204}
   - component: {fileID: 123386345585594904}
   - component: {fileID: 630996119295260475}
+  - component: {fileID: 1839441708376643864}
   m_Layer: 0
   m_Name: MessageShadow
   m_TagString: Untagged
@@ -208,7 +222,7 @@ RectTransform:
   m_GameObject: {fileID: 4704489269128558523}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: -0.025}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.625, y: 0.625, z: 0.625}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2643039981318501427}
@@ -216,7 +230,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 1}
-  m_SizeDelta: {x: 5, y: 1.25}
+  m_SizeDelta: {x: 4.96, y: 2}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!23 &123386345585594904
 MeshRenderer:
@@ -243,7 +257,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 671266173282737708, guid: 61fa14511d5f64d25907a7109854c60f, type: 2}
+  - {fileID: -662542661027793773, guid: 61fa14511d5f64d25907a7109854c60f, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -290,7 +304,7 @@ MonoBehaviour:
   m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 61fa14511d5f64d25907a7109854c60f, type: 2}
-  m_sharedMaterial: {fileID: 671266173282737708, guid: 61fa14511d5f64d25907a7109854c60f, type: 2}
+  m_sharedMaterial: {fileID: -662542661027793773, guid: 61fa14511d5f64d25907a7109854c60f, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -362,6 +376,18 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_renderer: {fileID: 123386345585594904}
   m_maskType: 0
+--- !u!114 &1839441708376643864
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4704489269128558523}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d126ffc2c978c4f1cae8e7f7a75389f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Runtime::Game.UI.TextPixelSnap
 --- !u!1 &5378511763949186173
 GameObject:
   m_ObjectHideFlags: 0
@@ -505,6 +531,11 @@ MonoBehaviour:
   label: {fileID: 5382035084966404742}
   labelShadow: {fileID: 630996119295260475}
   fadeRenderer: {fileID: 4935133600061424079}
+  board: {fileID: 298968599289722022}
+  minBoardWidth: 3.6
+  maxBoardWidth: 14
+  sidePadding: 0.5
+  singleLineMaxWidth: 7
 --- !u!1 &8388785109258830446
 GameObject:
   m_ObjectHideFlags: 0
@@ -532,7 +563,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0.8, z: 0}
-  m_LocalScale: {x: 5.5, y: 1.55, z: 1}
+  m_LocalScale: {x: 3.6, y: 1.55, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2643039981318501427}
