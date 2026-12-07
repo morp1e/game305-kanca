@@ -47,7 +47,10 @@ namespace Game.Tests.PlayMode.Story
         {
             ResetSharedStoryAndPauseState();
             var keyboard = InputSystem.AddDevice<Keyboard>();
+            var oldPlayerObject = new GameObject("OldPlayerInputReader");
+            oldPlayerObject.AddComponent<PlayerInputReader>();
             var setup = CreateStory("Atlanacak giriş");
+            Object.DestroyImmediate(oldPlayerObject);
             PlayerActions.PlayerMap.Disable();
             yield return null;
 
@@ -209,6 +212,7 @@ namespace Game.Tests.PlayMode.Story
                     Object.DestroyImmediate(pause.gameObject);
             }
             PlayerActions.Asset.Disable();
+            Time.timeScale = 1f;
         }
 
         static void DestroyStory((StoryDirector director, PauseMenu pause, GameObject directorObject, GameObject pauseObject, StorySequence sequence) setup)

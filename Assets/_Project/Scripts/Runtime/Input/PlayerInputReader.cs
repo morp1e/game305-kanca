@@ -101,8 +101,12 @@ namespace Game.Input
 
         void OnDisable()
         {
+            foreach (PlayerInputReader reader in FindObjectsByType<PlayerInputReader>(FindObjectsSortMode.None))
+                if (reader != this && reader.isActiveAndEnabled) return;
+
             if (playerMap != null) playerMap.Disable();
-            if (PlayerActions.UiMap != null) PlayerActions.UiMap.Disable();
+            if (!Game.Story.StoryDirector.AnyShowing && PlayerActions.UiMap != null)
+                PlayerActions.UiMap.Disable();
         }
 
         void OnDestroy()
