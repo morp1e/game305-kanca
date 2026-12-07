@@ -15,6 +15,8 @@ namespace Game.VFX.PlayerAura
         [SerializeField] SwordVoice swordVoice;
         [SerializeField] PlayerHealth health;
         [SerializeField] Material auraMaterial;
+        [Tooltip("Aura gecici olarak kapali (2026-12-07, Ozenc): texel size degisikliginden sonra beyaz gorunuyordu. Duzeltilince ac.")]
+        [SerializeField] bool auraEnabled;
 
         float damageRemaining;
         bool reduced;
@@ -37,6 +39,12 @@ namespace Game.VFX.PlayerAura
 
         void Awake()
         {
+            if (!auraEnabled)
+            {
+                if (auraRenderer != null) auraRenderer.enabled = false;
+                enabled = false;
+                return;
+            }
             if (source == null) source = GetComponentInChildren<SpriteRenderer>();
             if (launchWindow == null) launchWindow = GetComponent<LaunchStrikeWindow>();
             if (swordVoice == null) swordVoice = GetComponent<SwordVoice>();
