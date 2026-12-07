@@ -49,7 +49,6 @@ namespace Game.Audio
         }
 
         void Start() => ApplySavedVolumes();
-        void Update() => ApplySavedVolumes();
 
         public static void ApplySavedVolumes()
         {

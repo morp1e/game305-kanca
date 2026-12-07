@@ -4,6 +4,7 @@ Shader "Kanca/PlayerAura"
     {
         [PerRendererData] _MainTex ("Sprite Texture", 2D) = "white" {}
         _Color ("Tint", Color) = (1,1,1,1)
+        _AuraTexelSize ("Aura Texel Size", Vector) = (0.01,0.01,0,0)
     }
     SubShader
     {
@@ -21,7 +22,7 @@ Shader "Kanca/PlayerAura"
             TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
             CBUFFER_START(UnityPerMaterial)
                 float4 _Color;
-                float4 _MainTex_TexelSize;
+                float4 _AuraTexelSize;
             CBUFFER_END
             struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; float4 color : COLOR; };
             struct Varyings { float4 positionHCS : SV_POSITION; float2 uv : TEXCOORD0; float4 color : COLOR; };
@@ -35,7 +36,7 @@ Shader "Kanca/PlayerAura"
             }
             half4 frag(Varyings input) : SV_Target
             {
-                float2 px = _MainTex_TexelSize.xy * 1.25;
+                float2 px = _AuraTexelSize.xy * 1.25;
                 half a = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv).a;
                 a = max(a, SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv + float2(px.x, 0)).a);
                 a = max(a, SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv - float2(px.x, 0)).a);

@@ -263,6 +263,7 @@ namespace Game.Editor.Level
             velocity.enabled = true;
             velocity.x = new ParticleSystem.MinMaxCurve(-0.035f, 0.035f);
             velocity.y = new ParticleSystem.MinMaxCurve(0.01f, 0.045f);
+            velocity.z = new ParticleSystem.MinMaxCurve(0f, 0f);
             var renderer = go.GetComponent<ParticleSystemRenderer>();
             renderer.sortingOrder = 20;
             go.AddComponent<DustFollower>().Configure(camera != null ? camera.transform : null, 15f);

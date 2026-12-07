@@ -56,6 +56,8 @@ namespace Game.UI
         {
             SettingsLogic.SaveFloat(key, value);
             PlayerPrefs.Save();
+            if (key == SettingsLogic.MasterKey || key == SettingsLogic.MusicKey || key == SettingsLogic.SfxKey)
+                Game.Audio.SfxPlayer.ApplySavedVolumes();
             UpdateValue(label, value);
         }
 
