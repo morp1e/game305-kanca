@@ -13,6 +13,7 @@ namespace Game.Story
         public StoryCard[] endingCards;
         public TMP_FontAsset pixelFont;
         [Min(1f)] public float charactersPerSecond = 28f;
+        [Min(0f)] public float advanceRepeatLockSeconds = 0.12f;
         public StringEvent bossFightStarted;
         public HealthEvent bossHealth;
         public GameEvent bossDefeated;
