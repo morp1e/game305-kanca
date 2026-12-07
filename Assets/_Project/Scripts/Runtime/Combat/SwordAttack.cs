@@ -12,6 +12,7 @@ namespace Game.Combat
 {
     public class SwordAttack : MonoBehaviour
     {
+        public enum AttackState { Idle, Startup, Active, Recovery, ComboLinger }
         const float BlockedKnockbackDistance = .45f;
         const float BlockedKnockbackScale = .25f;
         const float MinimumBlockedKnockbackSpeed = 2f;
@@ -28,31 +29,40 @@ namespace Game.Combat
         readonly Collider2D[] hits = new Collider2D[32];
         readonly List<MonoBehaviour> componentBuffer = new List<MonoBehaviour>(16);
         readonly List<PendingKnockback> pending = new List<PendingKnockback>(4);
-        readonly ComboSequence combo = new ComboSequence();
         ContactFilter2D hitFilter;
         HitstopService hitstop;
         ParticleBurst hitBurst;
         FeelVfxTuning feelTuning;
         GrappleHook hook;
         LaunchStrikeWindow launchStrike;
+        PlayerAnimDriver animDriver;
+        ComboStep[] activeComboSteps;
         float elapsed, aimAngle, previousElapsed;
         int stepIndex, swingDirection;
         double recoveryStartedAt = double.NegativeInfinity;
-        bool swinging, waitingForHitstop, hookCancelPending;
+        double attackQueuedAt = double.NegativeInfinity;
+        bool swinging, waitingForHitstop, hookCancelPending, attackQueued, groundAttack;
+        float comboLingerUntil, finisherLockUntil;
+        int nextStep;
+        AttackState attackState;
+        string stateReason = "spawn";
         public bool IsSwinging => swinging;
-        public bool IsSlashActive => swinging && elapsed >= CurrentTuning.windup &&
-            elapsed < CurrentTuning.windup + CurrentTuning.active;
+        public AttackState State => attackState;
+        public string StateReason => stateReason;
+        public float PlaybackSpeed => groundAttack ? Mathf.Max(0.1f, CurrentTuning.playbackSpeed) : 1f;
+        public float AttackElapsed => elapsed;
+        public bool IsSlashActive => swinging && elapsed >= StartupTime(CurrentTuning) &&
+            elapsed < StartupTime(CurrentTuning) + ActiveTime(CurrentTuning);
         public int CurrentStep => stepIndex;
         float BladeHitboxLength => tuning != null ? tuning.BladeHitboxLength(tuning.bladeRadius) : 0f;
 
-        public bool TryGetCurrentHitbox(out Vector2 start, out Vector2 tip, out float radius)
+        public bool TryGetCurrentHitbox(out Vector2 start, out Vector2 tip, out float radius, bool includeInactive = false)
         {
             start = tip = Vector2.zero;
             radius = tuning != null ? tuning.bladeRadius : 0f;
-            if (tuning == null || !swinging || !IsSlashActive) return false;
+            if (tuning == null || !swinging || (!includeInactive && !IsSlashActive)) return false;
             ComboStep step = CurrentTuning;
-            float angle = AngleAtTime(aimAngle, step.arcDegrees, elapsed, step.windup, step.active,
-                swingDirection, tuning.windupPullbackDegrees);
+            float angle = CurrentPoseAngle(step);
             BladeEndpoints(PivotPosition(), angle, BladeHitboxLength, out start, out tip);
             return true;
         }
@@ -75,6 +85,7 @@ namespace Game.Combat
             PlayerFeelVfx feel = GetComponent<PlayerFeelVfx>();
             feelTuning = feel != null ? feel.Tuning : null;
             hook = GetComponent<GrappleHook>();
+            animDriver = GetComponentInChildren<PlayerAnimDriver>();
             launchStrike = GetComponent<LaunchStrikeWindow>();
             if (launchStrike == null) launchStrike = gameObject.AddComponent<LaunchStrikeWindow>();
             launchStrike.Configure(tuning);
@@ -85,51 +96,138 @@ namespace Game.Combat
 
         void FixedUpdate()
         {
-            if (tuning == null || input == null || body == null || tuning.comboSteps == null || tuning.comboSteps.Length == 0) return;
+            if (tuning == null || input == null || body == null) return;
             if (!swinging)
             {
-                if (combo.CanStart(Time.time, tuning.comboStartInterval, tuning.finisherComboWindow) && input.HasBufferedAttack(tuning.inputBuffer) && input.ConsumeAttack(tuning.inputBuffer)) TryBeginSwing();
+                QueueAttackInput();
+                if (!body.IsGrounded) { nextStep = 0; comboLingerUntil = 0f; }
+                if (attackQueued && Time.realtimeSinceStartupAsDouble - attackQueuedAt > tuning.inputBuffer)
+                    ClearQueuedAttack("input-buffer-expired");
+                if (attackQueued && Time.time >= finisherLockUntil)
+                {
+                    int requestedStep = Time.time <= comboLingerUntil ? nextStep : 0;
+                    attackQueued = false;
+                    attackQueuedAt = double.NegativeInfinity;
+                    TryBeginSwing(requestedStep);
+                }
+                else if (attackState == AttackState.ComboLinger && Time.time > comboLingerUntil)
+                    SetState(AttackState.Idle, "linger-expired");
                 return;
             }
 
+            QueueAttackInput();
+            if (groundAttack && !body.IsGrounded) { EndSwing(false); return; }
             ComboStep step = CurrentTuning;
             previousElapsed = elapsed; elapsed += Time.fixedDeltaTime;
-            int phase = ComboSequence.Phase(elapsed, step);
+            animDriver?.SetAttackFrameAt(elapsed * PlaybackSpeed);
+            float startup = StartupTime(step), active = ActiveTime(step), recovery = RecoveryTime(step);
+            int phase = Phase(elapsed, startup, active, recovery);
+            SetState(phase == 0 ? AttackState.Startup : phase == 1 ? AttackState.Active : AttackState.Recovery,
+                phase == 0 ? "startup" : phase == 1 ? "active" : "recovery");
             if (phase == 2 && recoveryStartedAt == double.NegativeInfinity) recoveryStartedAt = Time.realtimeSinceStartupAsDouble;
-            if (phase >= 2 && hookCancelPending) { hookCancelPending = false; EndSwing(); return; }
+            if (phase >= 2 && hookCancelPending) { hookCancelPending = false; EndSwing(false); return; }
             if (phase == 2 && input.HasJumpActionAfter(recoveryStartedAt, tuning.inputBuffer))
             {
                 input.ConsumeJumpAction();
-                EndSwing();
+                EndSwing(false);
                 return;
             }
 
-            if (elapsed < step.windup + step.active)
+            float activeEnd = startup + active;
+            float cancelAt = activeEnd + CancelRecoveryTime(step);
+            if (attackQueued && Time.realtimeSinceStartupAsDouble - attackQueuedAt > tuning.inputBuffer)
+                ClearQueuedAttack("input-buffer-expired");
+            if (attackQueued && stepIndex < ActiveSteps.Length - 1 && elapsed >= cancelAt)
             {
-                float angle = AngleAtTime(aimAngle, step.arcDegrees, elapsed, step.windup, step.active, swingDirection, tuning.windupPullbackDegrees);
+                attackQueued = false;
+                attackQueuedAt = double.NegativeInfinity;
+                FinishSwingForCancel();
+                TryBeginSwing(stepIndex + 1);
+                return;
+            }
+
+            if (elapsed < startup + active)
+            {
+                float angle = CurrentPoseAngle(step);
                 armRig?.SetSwordArmOverride(angle);
                 SweepHit(previousElapsed, elapsed, step);
             }
-            else if (elapsed < step.windup + step.active + step.recovery)
+            else if (elapsed < startup + active + recovery)
                 armRig?.SetSwordArmOverride(SwingAngle(aimAngle, step.arcDegrees, 1f, swingDirection));
-            if (elapsed >= step.windup + step.active + step.recovery) EndSwing();
+            if (elapsed >= startup + active + recovery) EndSwing();
         }
 
-        void TryBeginSwing()
+        void ClearQueuedAttack(string reason)
         {
-            int step = combo.Start(Time.time, tuning.comboSteps, tuning.comboStartInterval, tuning.finisherComboWindow);
-            if (step < 0) return;
+            attackQueued = false;
+            attackQueuedAt = double.NegativeInfinity;
+            if (tuning != null && tuning.logCombatState)
+                Debug.Log($"[SwordAttack] state={attackState} reason={reason} step={stepIndex + 1} clip={animDriver?.ActiveClipName ?? "-"}", this);
+        }
+
+        void QueueAttackInput()
+        {
+            if (attackQueued) { input.ConsumeAttack(tuning.inputBuffer); return; }
+            if (input.TryConsumeAttack(tuning.inputBuffer, out double pressedAt))
+            {
+                attackQueued = true;
+                attackQueuedAt = pressedAt;
+            }
+        }
+
+        void TryBeginSwing(int requestedStep)
+        {
+            bool grounded = body.IsGrounded;
+            groundAttack = grounded && tuning.groundComboSteps != null && tuning.groundComboSteps.Length > 0;
+            activeComboSteps = groundAttack
+                ? tuning.groundComboSteps
+                : tuning.comboSteps;
+            if (activeComboSteps == null || activeComboSteps.Length == 0) return;
+            int step = Mathf.Clamp(requestedStep, 0, activeComboSteps.Length - 1);
             BeginSwing(step);
         }
 
         void OnHookStateChanged(HookState state)
         {
             if (state != HookState.Thrown || !swinging) return;
-            if (ComboSequence.Phase(elapsed, CurrentTuning) >= 2 || recoveryStartedAt != double.NegativeInfinity) EndSwing();
+            if (Phase(elapsed, StartupTime(CurrentTuning), ActiveTime(CurrentTuning), RecoveryTime(CurrentTuning)) >= 2 || recoveryStartedAt != double.NegativeInfinity) { EndSwing(false); }
             else hookCancelPending = true;
         }
 
-        ComboStep CurrentTuning => tuning.comboSteps[Mathf.Clamp(stepIndex, 0, tuning.comboSteps.Length - 1)];
+        ComboStep[] ActiveSteps => activeComboSteps != null ? activeComboSteps : tuning.groundComboSteps;
+        ComboStep CurrentTuning => ActiveSteps[Mathf.Clamp(stepIndex, 0, ActiveSteps.Length - 1)];
+
+        float StartupTime(ComboStep step) => groundAttack
+            ? Mathf.Max(0, step.startupFrames) / Mathf.Max(1f, step.clipFps) / PlaybackSpeed
+            : Mathf.Max(0f, step.windup);
+        float ActiveTime(ComboStep step) => groundAttack
+            ? Mathf.Max(1, step.activeFrames) / Mathf.Max(1f, step.clipFps) / PlaybackSpeed
+            : Mathf.Max(0.001f, step.active);
+        float RecoveryTime(ComboStep step) => groundAttack
+            ? Mathf.Max(0, step.recoveryFrames) / Mathf.Max(1f, step.clipFps) / PlaybackSpeed
+            : Mathf.Max(0f, step.recovery);
+        float CancelRecoveryTime(ComboStep step) => groundAttack
+            ? Mathf.Max(0, step.cancelFrame) / Mathf.Max(1f, step.clipFps) / PlaybackSpeed
+            : step.recovery * 0.4f;
+        static int Phase(float time, float startup, float active, float recovery)
+        {
+            if (time < startup) return 0;
+            if (time < startup + active) return 1;
+            if (time < startup + active + recovery) return 2;
+            return 3;
+        }
+        void SetState(AttackState next, string reason)
+        {
+            if (attackState == next && stateReason == reason) return;
+            attackState = next;
+            stateReason = reason;
+            if (tuning != null && tuning.logCombatState)
+                Debug.Log($"[SwordAttack] state={attackState} reason={stateReason} step={stepIndex + 1} clip={animDriver?.ActiveClipName ?? "-"}", this);
+        }
+
+        float CurrentPoseAngle(ComboStep step) => armRig != null && armRig.TryGetCurrentSwordAngle(out float angle)
+            ? angle
+            : AngleAtTime(aimAngle, step.arcDegrees, elapsed, StartupTime(step), ActiveTime(step), swingDirection, tuning.windupPullbackDegrees);
 
         void BeginSwing(int step)
         {
@@ -142,27 +240,62 @@ namespace Game.Combat
             aimAngle = Mathf.Atan2(aim.y, aim.x) * Mathf.Rad2Deg;
             swingDirection = SwingDirectionFor(step, aimAngle);
             elapsed = previousElapsed = 0f; recoveryStartedAt = double.NegativeInfinity; hookCancelPending = false; hitIds.Clear(); swinging = true;
+            SetState(AttackState.Startup, "attack-start");
             ComboStep settings = CurrentTuning;
-            armRig?.SetSwordArmOverride(AngleAtTime(aimAngle, settings.arcDegrees, 0f, settings.windup, settings.active, swingDirection, tuning.windupPullbackDegrees));
+            armRig?.SetSwordArmOverride(CurrentPoseAngle(settings));
             float handTipDistance = armRig != null && armRig.SwordHandTip != null
                 ? Vector2.Distance(pivot, armRig.SwordHandTip.position)
                 : 0.12f * BladeHitboxLength;
-            SlashStarted?.Invoke(step, pivot, aimAngle, settings.arcDegrees, settings.windup,
-                settings.active, handTipDistance);
+            SlashStarted?.Invoke(step, pivot, aimAngle, settings.arcDegrees, StartupTime(settings),
+                ActiveTime(settings), handTipDistance);
+            animDriver?.SetAttackFrameAt(0f);
         }
 
         void EndSwing()
         {
+            bool finisher = stepIndex >= ActiveSteps.Length - 1;
+            nextStep = finisher ? 0 : stepIndex + 1;
+            comboLingerUntil = finisher ? 0f : Time.time + tuning.lingerWindow;
+            if (finisher) finisherLockUntil = Time.time + tuning.finisherLockout;
             swinging = false; armRig?.SetSwordArmOverride(null);
+            SetState(finisher ? AttackState.Idle : AttackState.ComboLinger,
+                finisher ? "finisher-lockout" : "recovery-ended");
             if (hitIds.Count == 0) voiceEvents?.Miss();
+        }
+
+        void FinishSwingForCancel()
+        {
+            swinging = false;
+            armRig?.SetSwordArmOverride(null);
+            SetState(AttackState.Startup, "combo-cancel");
+        }
+
+        void EndSwing(bool continueCombo)
+        {
+            EndSwing();
+            if (!continueCombo)
+            {
+                nextStep = 0;
+                comboLingerUntil = 0f;
+                finisherLockUntil = 0f;
+                attackQueued = false;
+                attackQueuedAt = double.NegativeInfinity;
+            }
         }
 
         void SweepHit(float fromTime, float toTime, ComboStep step)
         {
-            float from = Mathf.Max(fromTime, step.windup), to = Mathf.Min(toTime, step.windup + step.active);
+            float startup = StartupTime(step), active = ActiveTime(step);
+            if (armRig != null && armRig.TryGetCurrentSwordAngle(out float poseAngle))
+            {
+                float poseFrom = Mathf.Max(fromTime, startup), poseTo = Mathf.Min(toTime, startup + active);
+                if (poseTo >= poseFrom) CheckBladeAt(poseAngle, step);
+                return;
+            }
+            float from = Mathf.Max(fromTime, startup), to = Mathf.Min(toTime, startup + active);
             if (to < from) return;
-            float fromProgress = (from - step.windup) / Mathf.Max(step.active, Mathf.Epsilon);
-            float toProgress = (to - step.windup) / Mathf.Max(step.active, Mathf.Epsilon);
+            float fromProgress = (from - startup) / Mathf.Max(active, Mathf.Epsilon);
+            float toProgress = (to - startup) / Mathf.Max(active, Mathf.Epsilon);
             List<float> angles = SweepSampleAngles(aimAngle, step.arcDegrees, fromProgress, toProgress, swingDirection, tuning.maxSweepStepDegrees);
             for (int i = 0; i < angles.Count; i++) CheckBladeAt(angles[i], step);
         }

@@ -21,16 +21,32 @@ Tam içerik hattı oyuncu prefablarını ve eski soket asset'ini yeniden üretti
 | wall_slide | 4 | 83 ms | evet | wall_slide |
 | hurt | 3 | 83 ms | hayır | hurt |
 | death | 6 | 83 ms | hayır, son kare tutulur | death |
-| attack_1 | 7 | 83 ms | hayır | attack_1 |
-| attack_2, attack_3, air_attack | 7 | 83 ms | hayır | geçici olarak attack_1 ile aynı kare dizisi |
+| attack_1 | 8 | 83 ms | hayır | teslim attack_1 |
+| attack_2 | 4 | 83 ms | hayır | teslim attack_2 |
+| attack_3 | 8 | 83 ms | hayır | teslim attack_3 |
+| air_attack | 7 | 83 ms | hayır | korunmuş geçici attack_1 v1 |
 | pull_hold | 1 | 83 ms | evet | kanca tag'i |
 | pull | 2 | 83 ms | evet | kanca tag'i |
 | air | 2 | 83 ms | evet | kanca tag'i |
 
-`attack_1` vuruş olayı tag `hit` kare 4'te, sıfır tabanlı `eventFrame=3` olarak tanımlıdır. `pull_release` eski setteki mevcut klipten korunur. Ölçüm tablosunda ayak y=95 olmayan jump/fall, run'ın havadaki 0 ve 4. kareleri, wall_slide ve death kareleri kendi çizili yüksekliklerinde bırakılır.
+Vuruş kareleri `attack_1` f4 (`eventFrame=3`), `attack_2` f1 (`eventFrame=0`) ve `attack_3` f5 (`eventFrame=4`) olarak tanımlıdır. `air_attack` eski geçici 7 kare dizisini korur. `pull_release` eski setteki mevcut klipten korunur. Saldırı karelerinin pivotu ölçülen ayak satırı ve kalça x değerinden kare başına üretilir; görsel pikseli değiştirilmez.
 
 ## Soketler
 
-Yeni atlas kare indeksleri `sockets-v2.json` ve `JohnV2SpriteSockets.asset` içinde saklanır. Her kare shoulder, hook_hand, sword_grip ve çizim eğimi taşır. `hook_hand` doğuya bakarken kamera tarafındaki sol ele, `sword_grip` sağ eldeki kabzaya hizalanır; saldırı karelerinde sword_grip çizimde savuran eli izler, kılıç gövdenin arkasına düştüğü karelerde sorting order 0 olur. Kanca tesliminin eğimleri sırasıyla 27°, 31°, 35°, 78.1° ve 78.1°'dir. Köke eklenen dönüş ip açısı eksi kare eğimidir, böylece toplam gövde eğimi ip doğrultusuna gelir. Kanca bırakılınca kök dikleşir. `tools/art/generate_john_v2_sockets.py` soket noktalarını üretir ve kaynak PNG'lerde opak piksel olmasını doğrular. Eski 64 px `sockets.json` ve `JohnSpriteSockets.asset` korunur.
+Yeni atlas kare indeksleri `sockets-v2.json` ve `JohnV2SpriteSockets.asset` içinde saklanır. Her kare shoulder, hook_hand, sword_grip ve çizim eğimi taşır. Saldırı karelerinde buna `swordAngleDegrees`, kaynak işareti ve ayak satırı eklenir. `attack-sockets-v2.json` ölçülen soketleri ve açıları taşır; tahmini açılar `authored=true` olur. `hook_hand` doğuya bakarken kamera tarafındaki sol ele, `sword_grip` sağ eldeki kabzaya hizalanır. Kılıç açısı ve kabza konumu aynı atlas karesinden okunur. Sola bakarken açı `180° - açı` olarak aynalanır. `air_attack` v1 kareleri ve soketleri atlasın 61-67 aralığında korunur.
+
+| Klip | f1 | f2 | f3 | f4 | f5 | f6 | f7 | f8 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| attack_1 | −150.3 M | −148.0 M | −153.4 M | +123.6 A | +40.6 M | +53.1 M | +53.1 A | +53.1 A |
+| attack_2 | +45.0 A | +9.5 M | +9.5 A | +9.5 A | | | | |
+| attack_3 | −154.7 M | −149.7 M | −161.6 M | +54.5 M | +90.0 M | +104.0 M | −27.8 M | −10.8 M |
+
+M ölçülmüş, A authored tasarım açısıdır. Ölçümlerin tamamı tek yönde monoton bir iz oluşturmaz: attack_1 f5→f6 ve attack_3 f7→f8 en kısa yayda yön değiştirir. Monotonluk doğrulaması HIT çevresindeki etkin vuruş yayı için yapılır: attack_1 f3→f5 azalan, attack_2 f1→f2 azalan, attack_3 f4→f6 artan en kısa yaydır. Ölçülmüş takip pozları kaynak verisi olarak korunur.
+
+Her kare 12 fps'tir. Yerde etkin pencere klibin HIT karesinde başlar, bir kare sürer ve animasyon ile mantık `playbackSpeed` üzerinden aynı saatle ilerler. Kare verisi: attack_1 için 3 startup + 1 active + 4 recovery, 1,7x; attack_2 için 0 + 1 + 3, 1,0x; attack_3 için 4 + 1 + 3, 2,3x. CancelFrame adım 1 ve 2 için recovery karesi 0, bitiriş için kapalıdır. Hesaplanan startup süreleri 0,147 s, 0 s, 0,145 s; Active/recovery süreleri 0,049/0,196 s, 0,083/0,250 s, 0,036/0,109 s'dir. `SwordAttack` tek durum makinesiyle saldırı, timestamp tamponu, cancel, linger ve bitiriş kilidini yönetir. Giriş basışı 0,23 s saklanır; cancel sonrası klip anında değiştirilir. Recovery bitiminden sonra linger 0,30 s, bitiriş kilidi 0,20 s'tir. Havada `comboSteps` ve korunmuş 7 kareli `air_attack` kullanılır.
+
+## Kombo zinciri düzeltmesi
+
+Önceki uygulama başlangıçtan başlangıca pencere ve toparlanmanın %40'ı cancel oranını kullanıyordu. 0,666 s süren attack_1, 0,45 s pencereden uzun olduğundan attack_2 başlamadan zincir reddedilebiliyordu; ayrıca tampon basış timestamp'ini kaybettiği için sınır davranışı kanıtlanamıyordu. Yer sistemi artık klip karelerinden süre türetir, basış zamanını saklar ve cancelFrame noktasında klibi keser. Bitiriş cancel edilemez; zıplama ve kanca recovery'den çıkış davranışı korunur.
 
 Run sekiz karelik yeni kapalı palto klibini kullanır. Run soketleri her karede ölçülür; görünmeyen ön el için en yakın kol ucu kullanılır. Kanca soketleri yeni teslimin ölçüm tablosundaki piksel merkezi koordinatlarını ve (48,96) pivotunu korur. Nişan çizgisi `hook_hand` noktasından çıkar.

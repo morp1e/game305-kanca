@@ -1,56 +1,19 @@
-# john-attack_1 olcum (olc.py ciktisi, elle duzenlenmez)
+# attack_1 ölçümü
 
-Kaynak: john-attack_1.aseprite (tag `attack_1` kare 1-7, tag `hit` kare 4) -> Aseprite seridi john-attack_1-strip.png (96x96 hucre). Butun kareler el cizimi: taban-48/john-east-48.png'nin yan profilinden (bas, yaka, palto, bot pikselleri tabandan; kol, yumruk, bacak durusu ve palto savrulmasi elle). PixelLab, tween ya da kaydirma ile uretilen kare yok. Kilic ve kesik efekti cizilmedi; silinen efekt pikseli 0. 12 fps, her kare 83 ms.
+Kaynak sıra: f1, f2, f3, f4, f5, f6, f7, f8; çıktı sıra yeniden numaralandırıldı. Kalça/yatay ve dikey hizası önceki üretimden korunur.
 
-## Kareler
+| kare | kaynak | HIT | opak | bbox | ayak y | kalça x önce/sonra | renk | palet dışı | alfa | kontur toplam/#0e071b | yetim | 2x2 | bileşen | silinen kılıç px | kilic_aci_derece | sword_grip | hook_hand |
+|---|---:|:---:|---:|---|---:|---|---:|---:|---|---:|---:|---:|---:|---:|---|---|---|
+| f1 | f1 |  | 600 | (35, 47, 55, 95) | 94 | 41.75 / 47.75 | 15 | 0 | [0, 255] | 122/122 | 0 | 0 | 1 | 43 | -150.3° | (-11.0, +44.5) | (-0.5, +33.0) |
+| f2 | f2 |  | 607 | (31, 46, 57, 95) | 94 | 41.00 / 48.00 | 15 | 0 | [0, 255] | 125/125 | 0 | 0 | 1 | 63 | -148.0° | (-12.0, +48.5) | (-1.3, +33.1) |
+| f3 | f3 |  | 621 | (32, 44, 57, 95) | 94 | 40.83 / 47.83 | 16 | 0 | [0, 255] | 129/129 | 0 | 0 | 1 | 41 | -153.4° | (-11.5, +48.5) | (-1.0, +33.0) |
+| f4 | f4 | HIT | 684 | (34, 53, 70, 96) | 95 | 41.37* / 48.37 | 10 | 0 | [0, 255] | 157/157 | 0 | 0 | 1 | 0 | yok (interp +123.6°) | (+19.3, +30.1) | yok |
+| f5 | f5 |  | 698 | (34, 58, 72, 96) | 95 | 41.90* / 47.90 | 11 | 0 | [0, 255] | 187/187 | 0 | 0 | 1 | 20 | +40.6° | (+18.9, +17.8) | yok |
+| f6 | f6 |  | 694 | (34, 57, 69, 96) | 95 | 42.43* / 48.43 | 11 | 0 | [0, 255] | 181/181 | 0 | 0 | 1 | 23 | +53.1° | (+18.3, +18.4) | yok |
+| f7 | f7 |  | 605 | (32, 50, 58, 96) | 95 | 42.97* / 47.97 | 13 | 0 | [0, 255] | 132/132 | 0 | 0 | 1 | 0 | yok (interp +53.1°) | (+2.2, +30.2) | (-2.5, +18.7) |
+| f8 | f8 |  | 550 | (35, 47, 53, 95) | 94 | 43.50 / 48.50 | 13 | 0 | [0, 255] | 117/117 | 0 | 0 | 1 | 0 | yok (interp +53.1°) | (+0.5, +32.5) | (-6.2, +21.9) |
 
-| kare | faz | kaynak | poz |
-|---|---|---|---|
-| 1 | kurulma 1 | el cizimi | bas/yaka 1 px geri; duz kol geriye savrulur, kapali yumruk kalcanin arkasinda (y 71-74) |
-| 2 | kurulma 2 | el cizimi | bas 2 px, omuz 1 px geri; dirsek arkada asagi, yumruk basin arkasinda omuz-bas hizasinda; agirlik arka ayakta |
-| 3 | vurus 1 (savurma) | el cizimi | bas 1 px one; kol bas hizasinda one uzanir, yumruk yuzun onunde; on ayak 3 px yerden kalkik, one adimda |
-| 4 **HIT** | vurus 2 (HIT) | el cizimi | bas 2 px, omuz 1 px one, govde 1 px coker; kol one-asagi capraz uzanir; on ayak onde basili, arka bacak geride |
-| 5 | takip | el cizimi | HIT durusu korunur; kol 2 px daha asagi; paltonun arka etegi geriye savrulur (arka kenar 4 px daha geride) |
-| 6 | toparlanma 1 | el cizimi | bas 1 px one; dirsek bukulur, yumruk gogus onunde (y 65-68); durus genis, palto toplanir |
-| 7 | toparlanma 2 | el cizimi | govde dik (idle); kol asagi, kapali yumruk kalca yaninda; ayaklar yari kapanmis |
+HIT: f4 (83 ms).
 
-## Kare basina olcum
 
-Koordinatlar hucre icidir; bbox x1/y1 haric. Kilic eli pivota gore (x-48, 95-y), +x sag, +y yukari, piksel merkezleriyle. Dikey ofset: hicbir kareye uygulanmadi (0); kare 4-5'teki 1 px cokme cizimin parcasi.
-
-| kare | bbox | opak boy | ayak (son satir) | dikey ofset | bel bandi (satirlar, kosular) | kalca_x once | dx (beklenen / uygulanan) | kalca_x sonra | renk | palet disi | alfa | dis kontur toplam / #0e071b | yetim (komsusuz) | renk-yetimi | 2x2 #0e071b | kilic eli (pivota gore, alan) | vurus |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | (35, 48, 52, 96) | 48 | 95 | 0 | y69-71 48-49 48-49 48-48 | 48.33 | +0 / +0 | 48.33 | 17 | 0 | [0, 255] | 120 / 120 | 0 | 35 | 0 | (-10.5, +23.0) 12px |  |
-| 2 | (35, 48, 52, 96) | 48 | 95 | 0 | y69-71 48-49 48-49 48-48 | 48.33 | +0 / +0 | 48.33 | 17 | 0 | [0, 255] | 121 / 121 | 0 | 34 | 0 | (-11.0, +37.5) 12px |  |
-| 3 | (35, 48, 59, 96) | 48 | 95 | 0 | y69-71 48-49 48-49 48-48 | 48.33 | +0 / +0 | 48.33 | 17 | 0 | [0, 255] | 134 / 134 | 0 | 26 | 0 | (+8.0, +36.5) 12px |  |
-| 4 | (33, 49, 61, 96) | 47 | 95 | 0 | y70-72 48-49 48-49 48-48 | 48.33 | +0 / +0 | 48.33 | 17 | 0 | [0, 255] | 148 / 148 | 0 | 28 | 0 | (+10.0, +24.5) 12px | HIT |
-| 5 | (31, 49, 61, 96) | 47 | 95 | 0 | y70-72 48-49 48-49 48-48 | 48.33 | +0 / +0 | 48.33 | 17 | 0 | [0, 255] | 154 / 154 | 0 | 31 | 0 | (+10.0, +22.5) 12px |  |
-| 6 | (33, 48, 57, 96) | 48 | 95 | 0 | y69-71 48-49 48-49 48-48 | 48.33 | +0 / +0 | 48.33 | 17 | 0 | [0, 255] | 143 / 143 | 0 | 30 | 0 | (+6.0, +28.5) 12px |  |
-| 7 | (35, 48, 54, 96) | 48 | 95 | 0 | y69-71 48-49 48-49 48-48 | 48.33 | +0 / +0 | 48.33 | 17 | 0 | [0, 255] | 122 / 122 | 0 | 41 | 0 | (-5.5, +22.0) 12px |  |
-
-## Kilic eli yolu (sword_grip; Oklid px, merkezden merkeze)
-
-| gecis | el once (x,y) | el sonra (x,y) | sicrama px |
-|---|---|---|---|
-| taban -> 1 | (41.2, 74.3) | (37.5, 72.0) | 4.3 |
-| 1 -> 2 | (37.5, 72.0) | (37.0, 57.5) | 14.5 |
-| 2 -> 3 | (37.0, 57.5) | (56.0, 58.5) | 19.0 |
-| 3 -> 4 | (56.0, 58.5) | (58.0, 70.5) | 12.2 |
-| 4 -> 5 | (58.0, 70.5) | (58.0, 72.5) | 2.0 |
-| 5 -> 6 | (58.0, 72.5) | (54.0, 66.5) | 7.2 |
-| 6 -> 7 | (54.0, 66.5) | (42.5, 73.0) | 13.2 |
-| 7 -> taban | (42.5, 73.0) | (41.2, 74.3) | 1.8 |
-
-## Set toplami
-
-- kare: 7, sure: 7 x 83 ms (GIF: [80, 90, 80, 80, 90, 80, 80] ms)
-- opak boy min/max: 47/48 (siniri <= 50)
-- ayak satiri: [95] (hepsi yere basan kare; kare 3'te on ayak havada, arka ayak y=95)
-- kullanilan renk: 17 (#0e071b #0e0811 #160b19 #1c1323 #2e2736 #311e25 #3a384d #422929 #4e332f #64513c #766043 #781d32 #8c1f31 #ae734f #be735e #d5875d #e5a478); palet disi: 0
-- alfa: [0, 255]
-- dis kontur toplam/#0e071b: 942/942
-- 2x2 #0e071b blogu: 0; yetim (8 komsusu bos piksel, idle olc.py tanimi): 0
-- renk-yetimi (8 komsusunda ayni renk olmayan piksel; lint `orphan` tanimi): kare basina [35, 34, 26, 28, 31, 30, 41]. Karsilastirma: onayli taban kare ayni tanimla 66 (yuz, sac ve palto detayi).
-- kalca (kalca.py, MIN_RUN=2): taban kare bu yerlesimde 48.33; butun karelerde [48.33] -> beklenen dx [0], uygulanan kaydirma yok (bel el ciziminde sabit tutuldu; idle ile ayni yerlesim).
-- kilic eli sicramasi (taban -> 1 ... 7 -> taban): 4.3, 14.5, 19.0, 12.2, 2.0, 7.2, 13.2, 1.8; en buyuk 19.0 px
-- vurus karesi: 4 (tag `hit`); kilic eli pivota gore (+10.0, +24.5)
+Açı: ham karede belirlenen kılıç maskesi piksellerinin PCA ana ekseni; el ucundan bıçak ucuna, matematik y ekseni yukarı. Görünmeyen kılıçta komşu açılardan doğrusal (açı farkı en kısa yay) interpolasyon belirtilir. Soketler piksel merkezlerinin (x+0.5−48, 96−(y+0.5)) koordinatıdır.

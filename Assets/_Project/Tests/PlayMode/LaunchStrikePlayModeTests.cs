@@ -87,7 +87,7 @@ namespace Game.Tests
             hookTuning.exitUpMult = 1f;
             hookTuning.hookableLayers = LayerMask.GetMask("Ground");
             swordTuning = ScriptableObject.CreateInstance<SwordTuning>();
-            swordTuning.comboStartInterval = 0f;
+            swordTuning.lingerWindow = 0f;
             swordTuning.aimAssistDegrees = 0f;
             swordTuning.comboSteps[0].windup = 0f;
             swordTuning.comboSteps[0].active = .18f;

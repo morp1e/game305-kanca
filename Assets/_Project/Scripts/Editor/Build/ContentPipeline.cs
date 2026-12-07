@@ -31,6 +31,7 @@ namespace Game.Editor.Build
             Step("Brute görsel sheetleri", Game.Editor.Brute.BruteArtFactory.Build);
             Step("Walker visuals", Game.Editor.Art.Walker.WalkerVisualFactory.Build);
             Step("Animasyon setleri", SpriteAnimSetBuilder.BuildFromMenu);
+            Step("John v2 saldırı klipleri ve soketleri", JohnV2VisualSetFactory.Build);
             Step("Oyun hissi VFX ayarı", Game.Editor.VFX.FeelVfxFactory.CreateTuning);
             Step("Oyuncu ve savaş prefabları", PrefabFactory.BuildMenu);
             Step("Hareket profilleri", Game.Editor.Player.MovementProfilesFactory.Build);

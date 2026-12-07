@@ -1,7 +1,9 @@
 #if UNITY_EDITOR
 using System.Collections;
 using System.Reflection;
+using Game.Combat;
 using Game.Hook;
+using Game.Input;
 using Game.Player;
 using Game.Visual;
 using NUnit.Framework;
@@ -16,14 +18,81 @@ namespace Game.Tests.Player
         const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
         const string PrefabPath = "Assets/_Project/Prefabs/Player.prefab";
         GameObject spawnedPlayer;
+        GameObject comboTarget, testFloor;
+        TrainingDummyTuning testDummyTuning;
 
         [UnityTearDown]
         public IEnumerator DestroySpawnedPlayer()
         {
+            if (comboTarget != null) Object.Destroy(comboTarget);
+            if (testFloor != null) Object.Destroy(testFloor);
             if (spawnedPlayer != null)
                 Object.Destroy(spawnedPlayer);
             spawnedPlayer = null;
+            comboTarget = testFloor = null;
+            if (testDummyTuning != null) Object.Destroy(testDummyTuning);
+            testDummyTuning = null;
             yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator RealJohnPrefabBuffersThreeHitsAndPlaysMatchingClips()
+        {
+            GameObject player = SpawnPlayer();
+            PlayerMotor motor = player.GetComponent<PlayerMotor>();
+            PlayerInputReader input = player.GetComponent<PlayerInputReader>();
+            SwordAttack attack = player.GetComponent<SwordAttack>();
+            PlayerAnimDriver driver = player.GetComponentInChildren<PlayerAnimDriver>(true);
+            motor.ExternalControl = true;
+            player.transform.position = Vector2.zero;
+
+            Collider2D playerCollider = player.GetComponent<Collider2D>();
+            Assert.That(playerCollider, Is.Not.Null, "Player prefab collider");
+            testFloor = new GameObject("ComboTestFloor") { layer = LayerMask.NameToLayer("Ground") };
+            BoxCollider2D floorCollider = testFloor.AddComponent<BoxCollider2D>();
+            floorCollider.size = new Vector2(30f, .2f);
+            float floorTop = playerCollider.bounds.min.y + .005f;
+            testFloor.transform.position = new Vector2(0f, floorTop - .1f);
+
+            testDummyTuning = ScriptableObject.CreateInstance<TrainingDummyTuning>();
+            testDummyTuning.maxHealth = 20f;
+            comboTarget = new GameObject("ComboHitProbe") { layer = LayerMask.NameToLayer("Enemy") };
+            comboTarget.transform.position = player.transform.position;
+            BoxCollider2D targetCollider = comboTarget.AddComponent<BoxCollider2D>();
+            targetCollider.size = Vector2.one;
+            TrainingDummy dummy = comboTarget.AddComponent<TrainingDummy>();
+            SetField(dummy, "tuning", testDummyTuning);
+            Physics2D.SyncTransforms();
+
+            for (int i = 0; i < 12 && !motor.IsGrounded; i++) yield return new WaitForFixedUpdate();
+            Assert.That(motor.IsGrounded, Is.True, "actual Player prefab must be grounded for its ground combo clips");
+
+            var hitSteps = new System.Collections.Generic.List<int>();
+            var hitClips = new System.Collections.Generic.List<string>();
+            attack.HitOccurred += (point, direction, killed) =>
+            {
+                hitSteps.Add(attack.CurrentStep);
+                hitClips.Add((string)typeof(PlayerAnimDriver).GetField("attackClip", Private).GetValue(driver));
+                Assert.That(attack.IsSlashActive, Is.True, "damage must happen inside active HIT frame");
+            };
+            SwordTuning tuning = (SwordTuning)typeof(SwordAttack).GetField("tuning", Private).GetValue(attack);
+            input.SetPointerWorldOverride(player.transform.position + Vector3.right * 5f);
+            input.TriggerAttackForTest();
+            bool queuedSecond = false, queuedThird = false;
+            for (int i = 0; i < 260 && hitSteps.Count < 3; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                if (attack.IsSwinging && attack.TryGetCurrentHitbox(out Vector2 start, out Vector2 tip, out _, true))
+                    comboTarget.transform.position = (start + tip) * .5f;
+                float currentActiveEnd = tuning.groundComboSteps[attack.CurrentStep].windup + tuning.groundComboSteps[attack.CurrentStep].active;
+                if (!queuedSecond && attack.IsSwinging && attack.CurrentStep == 0 && attack.AttackElapsed > currentActiveEnd + .01f)
+                { input.TriggerAttackForTest(); queuedSecond = true; }
+                if (!queuedThird && attack.IsSwinging && attack.CurrentStep == 1 && attack.AttackElapsed > currentActiveEnd + .01f)
+                { input.TriggerAttackForTest(); queuedThird = true; }
+            }
+            CollectionAssert.AreEqual(new[] { 0, 1, 2 }, hitSteps);
+            CollectionAssert.AreEqual(new[] { "attack_1", "attack_2", "attack_3" }, hitClips);
+            Assert.That(dummy.Health, Is.EqualTo(16f).Within(.01f), "first two HIT frames apply one damage and finisher applies two");
         }
 
         [UnityTest]

@@ -5,9 +5,16 @@ namespace Game.Combat
     [CreateAssetMenu(menuName = "Kanca/Tuning/Sword", fileName = "SwordTuning")]
     public class SwordTuning : ScriptableObject
     {
-        [Tooltip("Üç vuruşun zamanlama ve etki ayarları. Ö: oynayarak ayarlanacak.")] public ComboStep[] comboSteps = { new ComboStep(), new ComboStep { arcDegrees = 110f }, new ComboStep { windup = 0.05f, active = 0.16f, recovery = 0.24f, arcDegrees = 145f, damage = 2f, knockback = 11f, knockbackUpBias = 0.2f, hitstop = 0.1f, stun = 0.32f } };
-        [Tooltip("Adımlar arası başlangıçtan başlangıca asgari süre, saniye. Ö: oynayarak ayarlanacak.")] public float comboStartInterval = 0.3f;
-        [Tooltip("Üçüncü vuruştan sonra yeni zincirin geçerli olduğu süre, saniye. Ö: oynayarak ayarlanacak.")] public float finisherComboWindow = 0.45f;
+        [Tooltip("Hava saldırı yolunun korunmuş süre tabanlı adımları.")] public ComboStep[] comboSteps = { new ComboStep(), new ComboStep { arcDegrees = 110f }, new ComboStep { windup = 0.05f, active = 0.16f, recovery = 0.24f, arcDegrees = 145f, damage = 2f, knockback = 11f, knockbackUpBias = 0.2f, hitstop = 0.1f, stun = 0.32f } };
+        [Tooltip("Toparlanma bittikten sonra sıradaki basışın kabul edildiği süre, saniye.")] [Min(0f)] public float lingerWindow = 0.3f;
+        [Tooltip("Üçüncü saldırı sonrası yeni zincire izin verilmeden önceki kilit, saniye.")] [Min(0f)] public float finisherLockout = 0.2f;
+        [Tooltip("Saldırı durumu geçişlerini hata ayıklama günlüğüne yazar.")] public bool logCombatState;
+        [Tooltip("Yerdeki vuruşların klip karelerine bağlı saldırı verisi.")] public ComboStep[] groundComboSteps =
+        {
+            new ComboStep { startupFrames = 3, activeFrames = 1, recoveryFrames = 4, playbackSpeed = 1.7f, cancelFrame = 0 },
+            new ComboStep { startupFrames = 0, activeFrames = 1, recoveryFrames = 3, playbackSpeed = 1f, cancelFrame = 0, arcDegrees = 110f },
+            new ComboStep { startupFrames = 4, activeFrames = 1, recoveryFrames = 3, playbackSpeed = 2.3f, cancelFrame = -1, arcDegrees = 145f, damage = 2f, knockback = 11f, knockbackUpBias = 0.2f, hitstop = 0.1f, stun = 0.32f }
+        };
         [Tooltip("Kılıç sprite'ının görsel ölçeği; kapsül uzunluğu opak piksellerden türetilir. Ö: oynayarak ayarlanacak.")] public float bladeVisualScale = 0.46666667f;
         [Tooltip("Opak bıçak ucuna eklenecek hasar payı oranı. Ö: oynayarak ayarlanacak.")] [Range(0f, 0.1f)] public float bladeHitboxMarginFraction = 0.05f;
         [Tooltip("Vuruş ölçüsü için kılıç sprite'ı; görsel fabrikası atar.")] public Sprite bladeSprite;
@@ -16,7 +23,7 @@ namespace Game.Combat
         [Tooltip("Savuruşun görünür hazırlık geri çekilmesi, derece. Ö: oynayarak ayarlanacak.")] public float windupPullbackDegrees = 8f;
         [Tooltip("Kurbanın beyaz flaş süresi, saniye. Ö: oynayarak ayarlanacak.")] public float hitFlashDuration = 0.12f;
         [Tooltip("Hitstop sarsıntısının sprite üzerindeki en yüksek mesafesi, birim. Ö: oynayarak ayarlanacak.")] public float hitShakeDistance = 0.035f;
-        [Tooltip("Saldırı basışının saklanacağı süre, saniye. Ö: oynayarak ayarlanacak.")] public float inputBuffer = 0.3f;
+        [Tooltip("Saldırı basışının saklanacağı süre, saniye.")] [Min(0f)] public float inputBuffer = 0.23f;
         [Tooltip("Nişan yardımının hedef arama menzili, birim. Ö: oynayarak ayarlanacak.")] public float aimAssistRange = 2.2f;
         [Tooltip("Nişan yardımı konisinin yarı açısı, derece; sıfır kapatır. Ö: oynayarak ayarlanacak.")] public float aimAssistDegrees = 12f;
         [Tooltip("Kılıç hitbox'ının taradığı katmanlar. Varsayılan Enemy ve Default. Ö: oynayarak ayarlanacak.")] public LayerMask hitLayers = (1 << 10) | 1;

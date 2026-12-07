@@ -139,7 +139,7 @@ Kanca, `PlayerInputReader.PointerWorld` ile alınan fare dünya konumuna doğru 
 - Kamera sarsıntısı trauma modeliyle: saplanma +0,2, büyük çarpma +0,5, sarsıntı = trauma², Perlin gürültüsü.
 
 ### `GrappleHookTuning` başlangıç değerleri
-Birim: 1 unit = 1 kare. Kaynak: C = Celeste kodu (piksel/sn, 8 px = 1 kare olarak çevrildi), E = Eiserloh GDC 2016, Ö = bizim tahminimiz, oynayarak ayarlanacak.
+Birim: 1 unit = 1 kare. Yer kombosu kare verisini kliplerden alır, süreler kare / fps / playbackSpeed ile hesaplanır. Havadaki `comboSteps` süre değerleri değişmeden korunmuştur. Tüm başlangıçlar Ö: oynayarak ayarlanacak.
 
 | Parametre | Başlangıç | Birim | Kaynak |
 |---|---|---|---|
@@ -175,7 +175,7 @@ Celeste karakteri 8 px'lik karelerde koşuyor, bizim karelerimiz 16 px. Bu yüzd
 
 `SwordAttack` yalnızca girdi, kombo zamanlaması ve hitbox mantığını yönetir. Görsel `SwordVisual` savuruş ve isabet olaylarını dinler. Hitbox, sağ kol pivotundan çıkan kapsüldür; aktif pencere, görsel etkin yayla aynı sürede çalışır. Fizik adımları arasındaki açı farkı `maxSweepStepDegrees` ile örneklenir ve aynı hedef bir adımda bir kez vurulur.
 
-Kombo zamanlaması `ComboSequence` saf mantık sınıfındadır. Başlangıçtan başlangıca süre ve adımın hazırlık, aktif ve toparlanma süreleri `SwordTuning` içindeki üç `ComboStep` alanından okunur. Birinci vuruş yukarıdan aşağı, ikinci aşağıdan yukarı, üçüncü daha geniş yaylı ve daha ağır bitiriş olarak çalışır. Sonraki basış pencereyi kaçırırsa zincir ilk adıma döner. Erken basış `inputBuffer` boyunca saklanır. Kılıç sağ elde sol fareyle çalışır, kanca sol elde sağ fareyle çalışır. Kollar nişana döner.
+Kombo zamanlaması `SwordAttack` içindeki tek durum makinesinde `Idle -> Attack(n): Startup -> Active -> Recovery -> ComboLinger` akışını izler. Yerde her adımın startup, active ve recovery kareleri kendi klibinden gelir; `clipFps` ve `playbackSpeed` görsel ve mantıksal saati birlikte sürer. Saldırı basışı timestamp ile `inputBuffer` boyunca tutulur ve tek kuyruk yuvası vardır. Aktif başlangıcından itibaren basış sıradaki adımı kilitler; adımın `cancelFrame` noktasında klip kesilerek devam edilir. Recovery tamamlanınca `lingerWindow` boyunca yeni basış devam ettirir; bitirişten sonra `finisherLockout` uygulanır. Havadaki saldırı mevcut süre tabanlı `comboSteps` yolunu ve `air_attack` klibini kullanır, yere ait kombo havalanınca sıfırlanır. Birinci vuruş yukarıdan aşağı, ikinci aşağıdan yukarı, üçüncü daha geniş yaylı ve daha ağır bitiriş olarak çalışır. Kılıç sağ elde sol fareyle çalışır, kanca sol elde sağ fareyle çalışır. Kollar nişana döner.
 
 Vuruş yönü, nişan yönüne eklenen `knockbackUpBias` ile belirlenir. `IDamageable.TakeHit` hasar, yön, sersemletme süresi ve hitstop bilgisini alır. Geri itme hitstop tamamlandıktan sonra bir kez uygulanır. Hitstop yalnızca zaman ölçeğini düşürür ve oyuncu Rigidbody hızına dokunmaz; hız snapshot'ı veya geri yüklemesi yoktur. Pogo, ileri taşıma ve oyuncu geri tepmesi yoktur. Zıplama toparlanmayı anında keser. Kanca aktif vuruşu kesmez, toparlanma başladığında veya sonrasında savuruşu bitirir.
 
@@ -195,11 +195,13 @@ Ses yuvaları savuruşun her adımı, normal isabet, bitiriş isabeti ve öldür
 
 ### `SwordTuning` başlangıç değerleri
 
-Birim: 1 unit = 1 kare. Tüm başlangıçlar Ö: oynayarak ayarlanacak. Kombo içi hedef başlangıç aralığı yaklaşık 0,3 s, üçüncü vuruştan sonra yeni zincir penceresi 0,45 s'tir. Hazırlık süreleri 0,05 s değerini aşmaz.
+Birim: 1 unit = 1 kare. Yer kombosu kare verisini kliplerden alır, süreler kare / fps / playbackSpeed ile hesaplanır. Havadaki `comboSteps` süre değerleri değişmeden korunmuştur. Tüm başlangıçlar Ö: oynayarak ayarlanacak.
 
-| Ayar | 1. vuruş | 2. vuruş | 3. vuruş | Birim |
+| Yer adımı | 1. vuruş | 2. vuruş | 3. vuruş | Birim |
 |---|---:|---:|---:|---|
-| hazırlık / aktif / toparlanma | 0,04 / 0,12 / 0,14 | 0,04 / 0,12 / 0,14 | 0,05 / 0,16 / 0,24 | s |
+| klip kareleri (startup / active / recovery) | 3 / 1 / 4 | 0 / 1 / 3 | 4 / 1 / 3 | kare |
+| clipFps / playbackSpeed / cancelFrame | 12 / 1,7 / 0 | 12 / 1,0 / 0 | 12 / 2,3 / -1 | fps / çarpan / toparlanma karesi; -1 kapalı |
+| startup / active / recovery | 0,147 / 0,049 / 0,196 | 0 / 0,083 / 0,250 | 0,145 / 0,036 / 0,109 | s |
 | yay | 105 | 110 | 145 | derece |
 | hasar | 1 | 1 | 2 | can |
 | geri itme / yukarı eğim | 7 / 0,15 | 7 / 0,15 | 11 / 0,2 | dürtü / katsayı |
@@ -207,12 +209,12 @@ Birim: 1 unit = 1 kare. Tüm başlangıçlar Ö: oynayarak ayarlanacak. Kombo i�
 
 | Genel ayar | Başlangıç | Birim |
 |---|---:|---|
-| comboStartInterval | 0,3 | s |
-| finisherComboWindow | 0,45 | s |
+| inputBuffer | 0,23 | s |
+| lingerWindow | 0,30 | s |
+| finisherLockout | 0,20 | s |
 | bladeVisualScale / bladeRadius / bladeHitboxMarginFraction | 0,467 / 0,12 / 0,05 | oran / u / oran |
 | maxSweepStepDegrees | 4 | derece |
 | windupPullbackDegrees | 8 | derece |
-| inputBuffer | 0,3 | s |
 | aimAssistRange / aimAssistDegrees | 2,2 / 12 | u / derece |
 | hitLayers | Enemy + Default | katman maskesi |
 | aimAssistBlockingLayers | Ground + hookable | katman maskesi |

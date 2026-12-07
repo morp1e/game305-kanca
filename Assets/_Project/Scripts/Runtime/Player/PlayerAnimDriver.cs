@@ -138,9 +138,17 @@ namespace Game.Player
 
         void LateUpdate()
         {
+            if (attackClip != "air_attack" && !string.IsNullOrEmpty(attackClip) && swordAttack != null)
+                SetAttackFrameAt(swordAttack.AttackElapsed * swordAttack.PlaybackSpeed);
             if (armRig != null) armRig.ApplyCurrentSpriteSockets();
             ApplySwordHandPose();
             if (armRig != null) armRig.ApplyCurrentSpriteSockets();
+        }
+
+        public void SetAttackFrameAt(float elapsed)
+        {
+            if (attackClip != "air_attack" && !string.IsNullOrEmpty(attackClip) && animPlayer != null)
+                animPlayer.SetFrameAtTime(attackClip, elapsed);
         }
 
         void ApplySwordHandPose()
@@ -159,10 +167,16 @@ namespace Game.Player
             }
             int facing = armRig.Facing;
             SpriteAnimClip clip = animPlayer != null ? FindClip(animPlayer, attackClip) : null;
-            int poseIndex = FindFrameIndex(clip, bodyRenderer.sprite);
-            float progress = clip == null || clip.frames.Length <= 1 ? 0.5f : (float)poseIndex / (clip.frames.Length - 1);
-            float swingDirection = SwordAttack.SwingDirectionFor(attackStep, attackAimAngle);
-            float bladeAngle = attackAimAngle + swingDirection * attackArc * (progress - 0.5f);
+            float bladeAngle;
+            if (socketSet.TryGetSwordAngleDegrees(sourceFrame, out float authoredAngle, out _))
+                bladeAngle = SpriteSocketSet.MirrorSwordAngle(authoredAngle, armRig.Facing);
+            else
+            {
+                int poseIndex = FindFrameIndex(clip, bodyRenderer.sprite);
+                float progress = clip == null || clip.frames.Length <= 1 ? 0.5f : (float)poseIndex / (clip.frames.Length - 1);
+                float swingDirection = SwordAttack.SwingDirectionFor(attackStep, attackAimAngle);
+                bladeAngle = attackAimAngle + swingDirection * attackArc * (progress - 0.5f);
+            }
             armRig.SetSwordHandWorldPose(world, bladeAngle, facing);
             customHandPose = true;
         }
@@ -354,7 +368,7 @@ namespace Game.Player
             attackStep = step;
             attackAimAngle = aimAngle;
             attackArc = arcDegrees;
-            attackRemaining = duration;
+            attackRemaining = duration / Mathf.Max(0.1f, swordAttack != null ? swordAttack.PlaybackSpeed : 1f);
             ActiveClipName = selected;
             animPlayer.Play(selected, true);
         }

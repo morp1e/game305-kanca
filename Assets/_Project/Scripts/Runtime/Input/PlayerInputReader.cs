@@ -52,6 +52,7 @@ namespace Game.Input
         public void TriggerThrowForTest() => throwTestTriggered = true;
         /// <summary>PlayMode testlerinde saldırı basışını tamponlar.</summary>
         public void TriggerAttackForTest() => attackPressedAt = Now;
+        public double AttackPressedAt => attackPressedAt;
 
         /// <summary>Menü kapanırken çağrılır: menüdeki tıklama ve tuşlar saldırı, kanca veya zıplama olarak kalmasın.</summary>
         public void ClearBuffers()
@@ -186,6 +187,14 @@ namespace Game.Input
             return true;
         }
         public bool ConsumeAttack(float bufferSeconds) => Consume(ref attackPressedAt, bufferSeconds);
+        public bool TryConsumeAttack(float bufferSeconds, out double pressedAt)
+        {
+            pressedAt = attackPressedAt;
+            if (Now - pressedAt > bufferSeconds) { attackPressedAt = double.NegativeInfinity; return false; }
+            if (double.IsNegativeInfinity(pressedAt)) return false;
+            attackPressedAt = double.NegativeInfinity;
+            return true;
+        }
         public bool HasBufferedAttack(float bufferSeconds) => Now - attackPressedAt <= bufferSeconds;
 
         /// <summary>Harcamadan bakar.</summary>

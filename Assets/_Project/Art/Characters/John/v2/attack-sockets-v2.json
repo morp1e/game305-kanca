@@ -1,0 +1,30 @@
+{
+  "clips": [
+    { "frames": [
+      { "angle": -150.3, "authored": false, "gripX": -11.0, "gripY": 44.5, "hookX": -0.5, "hookY": 33.0 },
+      { "angle": -148.0, "authored": false, "gripX": -12.0, "gripY": 48.5, "hookX": -1.3, "hookY": 33.1 },
+      { "angle": -153.4, "authored": false, "gripX": -11.5, "gripY": 48.5, "hookX": -1.0, "hookY": 33.0 },
+      { "angle": 123.6, "authored": true, "gripX": 19.3, "gripY": 30.1, "hookX": -1.0, "hookY": 33.0 },
+      { "angle": 40.6, "authored": false, "gripX": 18.9, "gripY": 17.8, "hookX": -1.0, "hookY": 33.0 },
+      { "angle": 53.1, "authored": false, "gripX": 18.3, "gripY": 18.4, "hookX": -1.0, "hookY": 33.0 },
+      { "angle": 53.1, "authored": true, "gripX": 2.2, "gripY": 30.2, "hookX": -2.5, "hookY": 18.7 },
+      { "angle": 53.1, "authored": true, "gripX": 0.5, "gripY": 32.5, "hookX": -6.2, "hookY": 21.9 }
+    ] },
+    { "frames": [
+      { "angle": 45.0, "authored": true, "gripX": 3.2, "gripY": 29.2, "hookX": -1.0, "hookY": 33.0 },
+      { "angle": 9.5, "authored": false, "gripX": 0.5, "gripY": 29.0, "hookX": -1.0, "hookY": 33.0 },
+      { "angle": 9.5, "authored": true, "gripX": -0.8, "gripY": 31.2, "hookX": -6.1, "hookY": 20.0 },
+      { "angle": 9.5, "authored": true, "gripX": 0.5, "gripY": 32.5, "hookX": -6.3, "hookY": 22.5 }
+    ] },
+    { "frames": [
+      { "angle": -154.7, "authored": false, "gripX": -9.2, "gripY": 45.4, "hookX": 0.2, "hookY": 33.5 },
+      { "angle": -149.7, "authored": false, "gripX": -10.4, "gripY": 49.1, "hookX": -0.8, "hookY": 33.5 },
+      { "angle": -161.6, "authored": false, "gripX": -8.6, "gripY": 50.4, "hookX": -1.0, "hookY": 33.0 },
+      { "angle": 54.5, "authored": false, "gripX": 11.5, "gripY": 34.5, "hookX": -1.0, "hookY": 33.0 },
+      { "angle": 90.0, "authored": false, "gripX": 21.0, "gripY": 21.5, "hookX": 23.3, "hookY": 24.1 },
+      { "angle": 104.0, "authored": false, "gripX": 21.0, "gripY": 21.5, "hookX": -1.0, "hookY": 33.0 },
+      { "angle": -27.8, "authored": false, "gripX": -3.8, "gripY": 21.0, "hookX": -1.0, "hookY": 33.0 },
+      { "angle": -10.8, "authored": false, "gripX": -6.0, "gripY": 23.1, "hookX": 0.5, "hookY": 34.0 }
+    ] }
+  ]
+}

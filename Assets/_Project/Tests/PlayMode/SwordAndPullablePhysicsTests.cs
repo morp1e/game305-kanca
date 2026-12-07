@@ -120,6 +120,33 @@ namespace Game.Tests
         }
 
         [UnityTest]
+        public IEnumerator BufferedAttacksAdvanceAllThreeStepsAndCancelRecovery()
+        {
+            motor.ExternalControl = true;
+            input.SetPointerWorldOverride(new Vector2(5f, 0f));
+            swordTuning.inputBuffer = 0.5f;
+            swordTuning.lingerWindow = 0.35f;
+            for (int i = 0; i < swordTuning.comboSteps.Length; i++)
+            {
+                swordTuning.comboSteps[i].windup = 0.02f;
+                swordTuning.comboSteps[i].active = 0.04f;
+                swordTuning.comboSteps[i].recovery = 0.25f;
+            }
+            var started = new System.Collections.Generic.List<int>();
+            attack.SlashStarted += (step, origin, aim, arc, windup, active, tip) => started.Add(step);
+
+            input.TriggerAttackForTest();
+            yield return new WaitForFixedUpdate();
+            input.TriggerAttackForTest(); // windup press is buffered until recovery cancel point
+            for (int i = 0; i < 50 && attack.CurrentStep != 1; i++) yield return new WaitForFixedUpdate();
+            Assert.AreEqual(1, attack.CurrentStep, "queued windup press should start step 2");
+
+            input.TriggerAttackForTest(); // early active press is also retained
+            for (int i = 0; i < 50 && attack.CurrentStep != 2; i++) yield return new WaitForFixedUpdate();
+            CollectionAssert.AreEqual(new[] { 0, 1, 2 }, started, "steps must start in order");
+        }
+
+        [UnityTest]
         public IEnumerator HitstopPreservesVelocityChangedByAnotherSystem()
         {
             target = MakeDummy(new Vector2(1.5f, 0f));
@@ -149,7 +176,7 @@ namespace Game.Tests
             swordTuning.comboSteps[0].windup = 0f;
             swordTuning.comboSteps[0].active = 0.01f;
             swordTuning.comboSteps[0].recovery = 1f;
-            swordTuning.comboStartInterval = 0f;
+            swordTuning.lingerWindow = 0f;
             input.TriggerAttackForTest();
             yield return new WaitForFixedUpdate();
             yield return new WaitForFixedUpdate();
@@ -165,7 +192,7 @@ namespace Game.Tests
             swordTuning.comboSteps[0].windup = 0f;
             swordTuning.comboSteps[0].active = 0.01f;
             swordTuning.comboSteps[0].recovery = 1f;
-            swordTuning.comboStartInterval = 0f;
+            swordTuning.lingerWindow = 0f;
             input.TriggerAttackForTest();
             yield return new WaitForFixedUpdate();
             yield return new WaitForFixedUpdate();

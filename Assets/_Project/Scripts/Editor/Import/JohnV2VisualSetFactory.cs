@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Game.Player;
+using Game.Combat;
 using Game.Visual;
 using UnityEditor;
 using UnityEngine;
@@ -21,6 +22,8 @@ namespace Game.Editor.Import
         const string RigPrefabPath = "Assets/_Project/Prefabs/PlayerRig.prefab";
         const string PlayerPrefabPath = "Assets/_Project/Prefabs/Player.prefab";
         const string SocketPath = "Assets/_Project/Data/Visual/JohnV2SpriteSockets.asset";
+        const string LegacyAttackPath = Root + "/source/attack_1-temp-v1/john-attack_1-strip.png";
+        const string ExternalAttackRoot = "/Users/morp1e/Documents/Morp1eOS/📥 000-Inbox/Dump/pixel-art-hatti-2026-12-06/teslim/john";
         const int Cell = 96;
         const int Columns = 8;
         const float PivotY = 0.5f / Cell;
@@ -39,6 +42,7 @@ namespace Game.Editor.Import
         {
             var pixels = new List<Color32[]>();
             var clips = new List<ClipData>();
+            PreserveAndCopyAttackSources();
             AddSource(pixels, clips, "idle", "idle/john-idle-strip.png", 6, 8f, true);
             AddSource(pixels, clips, "run_start", "run/john-run-strip.png", 2, 12f, false, 0);
             AddSource(pixels, clips, "run", "run/john-run-strip.png", 8, 12f, true, 0);
@@ -48,14 +52,17 @@ namespace Game.Editor.Import
             AddSource(pixels, clips, "wall_slide", "wall_slide/john-wallslide-strip.png", 4, 12f, true);
             AddSource(pixels, clips, "hurt", "hurt/john-hurt-strip.png", 3, 12f, false);
             AddSource(pixels, clips, "death", "death/john-death-strip.png", 6, 12f, false);
-            AddSource(pixels, clips, "attack_1", "attack_1/john-attack_1-strip.png", 7, 12f, false);
+            AddSource(pixels, clips, "attack_1", "attack_1/john-attack_1-strip.png", 8, 12f, false);
             clips.Single(clip => clip.name == "attack_1").eventFrame = 3;
+            AddSource(pixels, clips, "attack_2", "attack_2/john-attack_2-strip.png", 4, 12f, false);
+            clips.Single(clip => clip.name == "attack_2").eventFrame = 0;
+            AddSource(pixels, clips, "attack_3", "attack_3/john-attack_3-strip.png", 8, 12f, false);
+            clips.Single(clip => clip.name == "attack_3").eventFrame = 4;
             AddSource(pixels, clips, "pull_hold", "kanca/john-kanca-strip.png", 1, 12f, true, 0);
             AddSource(pixels, clips, "pull", "kanca/john-kanca-strip.png", 2, 12f, true, 1);
             AddSource(pixels, clips, "air", "kanca/john-kanca-strip.png", 2, 12f, true, 3);
-            DuplicateClip(clips, "attack_1", "attack_2");
-            DuplicateClip(clips, "attack_1", "attack_3");
-            DuplicateClip(clips, "attack_1", "air_attack");
+            AddSource(pixels, clips, "air_attack", "attack_1-temp-v1/john-attack_1-strip.png", 7, 12f, false);
+            clips.Single(clip => clip.name == "air_attack").eventFrame = 3;
 
             Texture2D oldSheet = ReadPng(LegacySheetPath);
             try
@@ -98,7 +105,7 @@ namespace Game.Editor.Import
             Directory.CreateDirectory(Path.GetDirectoryName(SheetPath));
             File.WriteAllBytes(SheetPath, atlas.EncodeToPNG());
             UnityEngine.Object.DestroyImmediate(atlas);
-            WriteSidecar(pixels.Count, rows);
+            WriteSidecar(clips, pixels.Count, rows);
             AssetDatabase.ImportAsset(SheetPath, ImportAssetOptions.ForceUpdate);
 
             Sprite[] sprites = AssetDatabase.LoadAllAssetsAtPath(SheetPath).OfType<Sprite>()
@@ -121,6 +128,7 @@ namespace Game.Editor.Import
                 loop = clip.loop,
                 eventFrame = clip.eventFrame
             }).ToArray();
+            ConfigureAttackTiming();
             EditorUtility.SetDirty(set);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
@@ -139,11 +147,31 @@ namespace Game.Editor.Import
             AssignPrefab(PlayerPrefabPath, set);
         }
 
-        static void DuplicateClip(List<ClipData> clips, string source, string destination)
+        static void ConfigureAttackTiming()
         {
-            ClipData original = clips.Single(clip => clip.name == source);
-            clips.Add(new ClipData { name = destination, frames = original.frames, fps = original.fps, loop = original.loop });
-            clips[clips.Count - 1].eventFrame = original.eventFrame;
+            SwordTuning tuning = AssetDatabase.LoadAssetAtPath<SwordTuning>("Assets/_Project/Data/Tuning/SwordTuning.asset");
+            if (tuning == null) throw new InvalidOperationException("SwordTuning asset is missing.");
+            var serialized = new SerializedObject(tuning);
+            SerializedProperty steps = serialized.FindProperty("groundComboSteps");
+            if (steps == null || steps.arraySize < 3) throw new InvalidOperationException("SwordTuning needs three combo steps.");
+            int[] hitFrames = { 3, 0, 4 };
+            int[] counts = { 8, 4, 8 };
+            for (int i = 0; i < 3; i++)
+            {
+                SerializedProperty step = steps.GetArrayElementAtIndex(i);
+                step.FindPropertyRelative("startupFrames").intValue = hitFrames[i];
+                step.FindPropertyRelative("activeFrames").intValue = 1;
+                step.FindPropertyRelative("recoveryFrames").intValue = counts[i] - hitFrames[i] - 1;
+                step.FindPropertyRelative("clipFps").floatValue = 12f;
+                step.FindPropertyRelative("playbackSpeed").floatValue = i == 0 ? 1.7f : i == 2 ? 2.3f : 1f;
+                step.FindPropertyRelative("cancelFrame").intValue = i == 2 ? -1 : 0;
+            }
+            serialized.FindProperty("lingerWindow").floatValue = 0.3f;
+            serialized.FindProperty("finisherLockout").floatValue = 0.2f;
+            serialized.FindProperty("inputBuffer").floatValue = 0.23f;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(tuning);
+            AssetDatabase.SaveAssets();
         }
 
         static void AssignPrefab(string path, SpriteAnimSet set)
@@ -193,22 +221,133 @@ namespace Game.Editor.Import
             if (json == null) throw new InvalidOperationException("Missing " + jsonPath);
             SocketFile parsed = JsonUtility.FromJson<SocketFile>(json.text);
             if (parsed?.frames == null || parsed.frames.Length != 48) throw new InvalidOperationException("Expected 48 v2 socket frames.");
-            frames.arraySize = parsed.frames.Length;
-            for (int i = 0; i < parsed.frames.Length; i++)
+            string attackJsonPath = Root + "/attack-sockets-v2.json";
+            TextAsset attackJson = AssetDatabase.LoadAssetAtPath<TextAsset>(attackJsonPath);
+            if (attackJson == null) throw new InvalidOperationException("Missing " + attackJsonPath);
+            AttackSocketFile attackRecords = JsonUtility.FromJson<AttackSocketFile>(attackJson.text);
+            string layoutPath = Root + "/attack-frame-layout-v2.json";
+            TextAsset layoutJson = AssetDatabase.LoadAssetAtPath<TextAsset>(layoutPath);
+            if (layoutJson == null) throw new InvalidOperationException("Missing " + layoutPath);
+            AttackLayoutFile layout = JsonUtility.FromJson<AttackLayoutFile>(layoutJson.text);
+            var output = new SocketRecord[68];
+            for (int i = 0; i < 36; i++) output[i] = parsed.frames[i];
+            for (int i = 0; i < 7; i++)
             {
+                SocketRecord preservedAirAttack = parsed.frames[36 + i];
+                preservedAirAttack.frame = 61 + i;
+                output[preservedAirAttack.frame] = preservedAirAttack;
+            }
+            for (int i = 0; i < 5; i++)
+            {
+                SocketRecord moved = parsed.frames[43 + i];
+                moved.frame = 56 + i;
+                output[moved.frame] = moved;
+            }
+            int next = 36;
+            int[] counts = { 8, 4, 8 };
+            foreach (int step in new[] { 1, 2, 3 })
+            {
+                string path = Root + $"/source/attack_{step}/john-attack_{step}-strip.png";
+                Texture2D texture = ReadPng(path);
+                try
+                {
+                    AttackSocketClip clip = attackRecords.clips[step - 1];
+                    AttackLayoutRecord frameLayout = layout.clips[step - 1];
+                    if (clip.frames.Length != counts[step - 1]) throw new InvalidOperationException("Attack socket count mismatch: attack_" + step);
+                    for (int i = 0; i < clip.frames.Length; i++)
+                    {
+                        AttackSocketRecord source = clip.frames[i];
+                        output[next + i] = new SocketRecord
+                        {
+                            frame = next + i,
+                            shoulder = FindOpaque(texture, i, 50f, 55f),
+                            hook_hand = FindOpaque(texture, i, 47.5f + source.hookX, 95.5f - source.hookY),
+                            sword_grip = FindOpaque(texture, i, 47.5f + source.gripX, 95.5f - source.gripY),
+                            swordAngleDegrees = source.angle,
+                            hasSwordAngle = true,
+                            swordAngleAuthored = source.authored,
+                            footRow = frameLayout.footY[i]
+                        };
+                    }
+                }
+                finally { UnityEngine.Object.DestroyImmediate(texture); }
+                next += counts[step - 1];
+            }
+            frames.arraySize = output.Length;
+            for (int i = 0; i < output.Length; i++)
+            {
+                SocketRecord record = output[i];
+                if (record == null) throw new InvalidOperationException("Unassigned v2 socket frame " + i);
                 SerializedProperty target = frames.GetArrayElementAtIndex(i);
-                target.FindPropertyRelative("index").intValue = parsed.frames[i].frame;
-                target.FindPropertyRelative("shoulderPixel").vector2Value = parsed.frames[i].shoulder;
-                target.FindPropertyRelative("hookHandPixel").vector2Value = parsed.frames[i].hook_hand;
-                target.FindPropertyRelative("swordGripPixel").vector2Value = parsed.frames[i].sword_grip;
+                target.FindPropertyRelative("index").intValue = record.frame;
+                target.FindPropertyRelative("shoulderPixel").vector2Value = record.shoulder;
+                target.FindPropertyRelative("hookHandPixel").vector2Value = record.hook_hand;
+                target.FindPropertyRelative("swordGripPixel").vector2Value = record.sword_grip;
+                SerializedProperty swordAngle = target.FindPropertyRelative("swordAngleDegrees");
+                SerializedProperty hasSwordAngle = target.FindPropertyRelative("hasSwordAngle");
+                SerializedProperty angleAuthored = target.FindPropertyRelative("swordAngleAuthored");
+                SerializedProperty footRow = target.FindPropertyRelative("footRow");
+                if (swordAngle != null) swordAngle.floatValue = record.swordAngleDegrees;
+                if (hasSwordAngle != null) hasSwordAngle.boolValue = record.hasSwordAngle;
+                if (angleAuthored != null) angleAuthored.boolValue = record.swordAngleAuthored;
+                if (footRow != null) footRow.intValue = record.footRow;
                 SerializedProperty spriteLean = target.FindPropertyRelative("spriteLeanDegrees");
-                if (spriteLean != null) spriteLean.floatValue = parsed.frames[i].spriteLeanDegrees;
+                if (spriteLean != null) spriteLean.floatValue = record.spriteLeanDegrees;
             }
             serialized.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(set); AssetDatabase.SaveAssets();
         }
 
         [Serializable] sealed class SocketFile { public SocketRecord[] frames; }
-        [Serializable] sealed class SocketRecord { public int frame; public Vector2 shoulder; public Vector2 hook_hand; public Vector2 sword_grip; public float spriteLeanDegrees; }
+        [Serializable] sealed class SocketRecord { public int frame; public Vector2 shoulder; public Vector2 hook_hand; public Vector2 sword_grip; public float spriteLeanDegrees; public float swordAngleDegrees; public bool hasSwordAngle; public bool swordAngleAuthored; public int footRow = -1; }
+        [Serializable] sealed class AttackSocketFile { public AttackSocketClip[] clips; }
+        [Serializable] sealed class AttackSocketClip { public AttackSocketRecord[] frames; }
+        [Serializable] sealed class AttackSocketRecord { public float angle; public bool authored; public float gripX; public float gripY; public float hookX; public float hookY; }
+
+        static Vector2 FindOpaque(Texture2D strip, int frame, float x, float y)
+        {
+            int startX = Mathf.Clamp(Mathf.RoundToInt(x), 0, Cell - 1);
+            int startY = Mathf.Clamp(Mathf.RoundToInt(y), 0, Cell - 1);
+            for (int radius = 0; radius < Cell; radius++)
+                for (int py = Mathf.Max(0, startY - radius); py <= Mathf.Min(Cell - 1, startY + radius); py++)
+                    for (int px = Mathf.Max(0, startX - radius); px <= Mathf.Min(Cell - 1, startX + radius); px++)
+                        if (strip.GetPixel(frame * Cell + px, Cell - 1 - py).a > 0.5f) return new Vector2(px, py);
+            throw new InvalidDataException("Attack frame has no opaque pixel: " + frame);
+        }
+
+        static void PreserveAndCopyAttackSources()
+        {
+            string oldPath = Root + "/source/attack_1/john-attack_1-strip.png";
+            if (!File.Exists(LegacyAttackPath))
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(LegacyAttackPath));
+                File.Copy(oldPath, LegacyAttackPath);
+                AssetDatabase.ImportAsset(LegacyAttackPath, ImportAssetOptions.ForceUpdate);
+            }
+            bool deliveredSourcesExist = new[] { 1, 2, 3 }.All(step =>
+                File.Exists(Root + $"/source/attack_{step}/john-attack_{step}-strip.png") &&
+                File.Exists(Root + $"/source/attack_{step}/olcum.md"));
+            if (deliveredSourcesExist) return;
+            foreach (int step in new[] { 1, 2, 3 })
+            {
+                string destination = Root + $"/source/attack_{step}/john-attack_{step}-strip.png";
+                string source = Path.Combine(ExternalAttackRoot, $"attack_{step}", $"john-attack_{step}-strip.png");
+                string measurements = Path.Combine(ExternalAttackRoot, $"attack_{step}", "olcum.md");
+                if (!File.Exists(source)) throw new FileNotFoundException("Missing delivered John attack strip", source);
+                if (!File.Exists(measurements)) throw new FileNotFoundException("Missing delivered John attack measurements", measurements);
+                Directory.CreateDirectory(Path.GetDirectoryName(destination));
+                File.Copy(source, destination, true);
+                File.Copy(measurements, Path.Combine(Path.GetDirectoryName(destination), "olcum.md"), true);
+                AssetDatabase.ImportAsset(destination, ImportAssetOptions.ForceUpdate);
+                var importer = AssetImporter.GetAtPath(destination) as TextureImporter;
+                if (importer == null) throw new InvalidOperationException("Attack source importer missing: " + destination);
+                importer.textureType = TextureImporterType.Sprite;
+                importer.spritePixelsPerUnit = 16f;
+                importer.filterMode = FilterMode.Point;
+                importer.textureCompression = TextureImporterCompression.Uncompressed;
+                importer.mipmapEnabled = false;
+                importer.SaveAndReimport();
+            }
+        }
 
         static void AddSource(List<Color32[]> atlas, List<ClipData> clips, string name, string relative, int count,
             float fps, bool loop, int start = 0)
@@ -248,13 +387,32 @@ namespace Game.Editor.Import
             return index >= 0 && int.TryParse(name.Substring(index + 1), out int value) ? value : -1;
         }
 
-        static void WriteSidecar(int frames, int rows)
+        static void WriteSidecar(List<ClipData> clips, int frames, int rows)
         {
             int legacyStart = frames - 41;
-            string pivots = string.Join(",", Enumerable.Range(legacyStart, 41)
-                .Select(index => $"{{\"frame\":{index},\"pivot\":[0.5,0]}}"));
+            var pivots = Enumerable.Range(legacyStart, 41).Select(index => $"{{\"frame\":{index},\"pivot\":[0.5,0]}}").ToList();
+            string layoutPath = Root + "/attack-frame-layout-v2.json";
+            TextAsset layoutAsset = AssetDatabase.LoadAssetAtPath<TextAsset>(layoutPath);
+            if (layoutAsset == null) throw new InvalidOperationException("Missing attack frame layout: " + layoutPath);
+            AttackLayoutFile layout = JsonUtility.FromJson<AttackLayoutFile>(layoutAsset.text);
+            foreach (int step in new[] { 1, 2, 3 })
+            {
+                ClipData clip = clips.Single(item => item.name == "attack_" + step);
+                AttackLayoutRecord record = layout.clips[step - 1];
+                if (record.hipX.Length != clip.frames.Length || record.footY.Length != clip.frames.Length)
+                    throw new InvalidOperationException("Attack frame layout count mismatch: attack_" + step);
+                for (int i = 0; i < clip.frames.Length; i++)
+                {
+                    float pivotX = record.hipX[i] / Cell;
+                    float pivotY = (Cell - record.footY[i] - 0.5f) / Cell;
+                    pivots.Add($"{{\"frame\":{clip.frames[i]},\"pivot\":[{pivotX.ToString(System.Globalization.CultureInfo.InvariantCulture)},{pivotY.ToString(System.Globalization.CultureInfo.InvariantCulture)}]}}");
+                }
+            }
             File.WriteAllText(SlicePath,
-                $"{{\n  \"ppu\":16,\n  \"frameWidth\":96,\n  \"frameHeight\":96,\n  \"frames\":{frames},\n  \"columns\":{Columns},\n  \"pivot\":[0.5,{PivotY.ToString(System.Globalization.CultureInfo.InvariantCulture)}],\n  \"framePivots\":[{pivots}]\n}}\n");
+                $"{{\n  \"ppu\":16,\n  \"frameWidth\":96,\n  \"frameHeight\":96,\n  \"frames\":{frames},\n  \"columns\":{Columns},\n  \"pivot\":[0.5,{PivotY.ToString(System.Globalization.CultureInfo.InvariantCulture)}],\n  \"framePivots\":[{string.Join(",", pivots)}]\n}}\n");
         }
+
+        [Serializable] sealed class AttackLayoutFile { public AttackLayoutRecord[] clips; }
+        [Serializable] sealed class AttackLayoutRecord { public float[] hipX; public int[] footY; }
     }
 }

@@ -24,8 +24,8 @@ MonoBehaviour:
   swordRestHand: {x: 0.28, y: 0.52800006}
   swordRestBladeAngle: -55
   swordBehindBodyAboveDegrees: 40
-  pullSpriteLeanDegrees: 0
-  maxPullLeanDegrees: 90
+  pullSpriteLeanDegrees: 40
+  maxPullLeanDegrees: 12
   maxPullStretch: 0
   maxPullHorizontalSquash: 0
   pullPoseSmoothTime: 0.08

@@ -29,6 +29,23 @@ namespace Game.Visual
                 : clip.frames.Length / Mathf.Max(0.01f, clip.fps);
         }
 
+        public void SetFrameAtTime(string clipName, float time)
+        {
+            if (set == null || spriteRenderer == null) return;
+            SpriteAnimClip clip = set.Find(clipName);
+            if (clip == null || clip.loop || clip.frames == null || clip.frames.Length == 0) return;
+            if (currentClip != clip)
+            {
+                currentClip = clip;
+                currentFrame = -1;
+                durationOverride = false;
+            }
+            elapsed = Mathf.Max(0f, time);
+            float step = 1f / Mathf.Max(0.01f, clip.fps);
+            int frame = Mathf.Clamp(Mathf.FloorToInt(elapsed / step), 0, clip.frames.Length - 1);
+            if (frame != currentFrame) SetFrame(frame, false);
+        }
+
         void Awake()
         {
             if (spriteRenderer == null) spriteRenderer = GetComponent<SpriteRenderer>();

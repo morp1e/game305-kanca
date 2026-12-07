@@ -86,6 +86,8 @@ namespace Game.Editor.QA
             public bool cameraSrgbComparison;
             public bool showSwordHitbox;
             public float swordHitboxLengthOverride;
+            public bool useSwordPoseFrame;
+            public int swordPoseFrame;
             public QaAction action;
         }
 
@@ -257,7 +259,7 @@ namespace Game.Editor.QA
                     actionSequenceCount = 0;
                     actionSequenceLastFrame = -1;
                     // Start() yayınları (can HUD'u gibi) ve Canvas layout ilk iki fizik adımında hazır olmayabilir.
-                    requiredFixedSteps = Mathf.Max(8, shot.steps);
+                    requiredFixedSteps = shot.useSwordPoseFrame ? Mathf.Max(1, shot.steps) : Mathf.Max(8, shot.steps);
 
                     if (shot.hookPullSequence) StartHookPullProbe(shot, player);
 
@@ -310,6 +312,8 @@ namespace Game.Editor.QA
             if (!EditorApplication.isPlaying) return;
             try
             {
+                if (Time.frameCount > playStartFrame + 900)
+                    throw new TimeoutException("QA saldırı çekimi 15 saniyede tamamlanmadı.");
                 QaShot[] shots = LoadSessionShots();
                 QaShot shot = shots[SessionState.GetInt(SessionIndexKey, 0)];
                 if (shot.hookPullSequence)
@@ -366,7 +370,7 @@ namespace Game.Editor.QA
                     if (shot.showSwordHitbox)
                     {
                         SwordAttack sword = UnityEngine.Object.FindFirstObjectByType<SwordAttack>(FindObjectsInactive.Include);
-                        if (sword == null || !sword.TryGetCurrentHitbox(out Vector2 start, out Vector2 tip, out float radius))
+                        if (sword == null || !sword.TryGetCurrentHitbox(out Vector2 start, out Vector2 tip, out float radius, true))
                             throw new InvalidOperationException("Kılıç vuruş karesinde etkin kapsül bulunamadı: " + shot.id);
                         if (shot.swordHitboxLengthOverride > 0f)
                             tip = start + (tip - start).normalized * shot.swordHitboxLengthOverride;
@@ -845,7 +849,7 @@ namespace Game.Editor.QA
             actionComboCount = action.comboIndex;
             actionComboIndex = 1;
             actionExpectedStep = action.comboIndex - 1;
-            actionNextPressTime = Time.time + 0.36f;
+            actionNextPressTime = Time.time + 0.4f;
             // Saldırı çekiminde kare süresi sabit 1/60 sn: framesAfter batchmode hızından bağımsız aynı yay karesini verir.
             Time.captureFramerate = 60;
             input.TriggerAttackForTest();
@@ -885,8 +889,11 @@ namespace Game.Editor.QA
                 // Yay, hazırlık (windup) bitince başlar; çekim yayın ilk karesi ekrandayken alınır.
                 SwordVisual slash = sword != null ? sword.GetComponentInChildren<SwordVisual>(true) : null;
                 bool arcVisible = slash == null || slash.CurrentSpriteFrame >= 0 || !slash.UsesSpriteStep(actionExpectedStep);
-                if (sword != null && sword.IsSwinging && sword.CurrentStep == actionExpectedStep && arcVisible && actionCaptureFrame == int.MaxValue)
-                    actionCaptureFrame = Time.frameCount + Mathf.Max(0, shot.action.framesAfter);
+                if (sword != null && sword.IsSwinging && sword.CurrentStep == actionExpectedStep &&
+                    (shot.useSwordPoseFrame || arcVisible) && actionCaptureFrame == int.MaxValue)
+                    actionCaptureFrame = Time.frameCount + (shot.useSwordPoseFrame
+                        ? Mathf.Max(0, shot.swordPoseFrame) * 5
+                        : Mathf.Max(0, shot.action.framesAfter));
             }
         }
 

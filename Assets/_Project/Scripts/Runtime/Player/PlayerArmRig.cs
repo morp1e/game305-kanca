@@ -32,6 +32,17 @@ namespace Game.Player
         public Transform ShoulderAimSocket => shoulderAimSocket;
         public SpriteSocketSet SocketSet => socketSet;
 
+        public bool TryGetCurrentSwordAngle(out float angle)
+        {
+            angle = 0f;
+            SpriteRenderer renderer = bodySprite != null ? bodySprite.GetComponent<SpriteRenderer>() : null;
+            if (renderer == null || renderer.sprite == null || socketSet == null ||
+                !PlayerAnimDriver.TrySourceFrameIndex(renderer.sprite.name, out int frame) ||
+                !socketSet.TryGetSwordAngleDegrees(frame, out float localAngle, out _)) return false;
+            angle = SpriteSocketSet.MirrorSwordAngle(localAngle, Facing);
+            return true;
+        }
+
         void Update()
         {
             if (motor == null) motor = GetComponentInParent<PlayerMotor>();

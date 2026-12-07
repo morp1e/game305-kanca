@@ -13,6 +13,10 @@ namespace Game.Visual
             public Vector2 hookHandPixel;
             public Vector2 swordGripPixel;
             public float spriteLeanDegrees;
+            public float swordAngleDegrees;
+            public bool hasSwordAngle;
+            public bool swordAngleAuthored;
+            public int footRow = -1;
         }
 
         [SerializeField] Frame[] frames = Array.Empty<Frame>();
@@ -30,6 +34,23 @@ namespace Game.Visual
             }
             return false;
         }
+
+        public bool TryGetSwordAngleDegrees(int frameIndex, out float degrees, out bool authored)
+        {
+            degrees = 0f;
+            authored = false;
+            if (frames == null) return false;
+            foreach (Frame frame in frames)
+            {
+                if (frame == null || frame.index != frameIndex || !frame.hasSwordAngle) continue;
+                degrees = frame.swordAngleDegrees;
+                authored = frame.swordAngleAuthored;
+                return true;
+            }
+            return false;
+        }
+
+        public static float MirrorSwordAngle(float degrees, int facing) => facing < 0 ? 180f - degrees : degrees;
 
         public bool TryGetPixel(int frameIndex, string socketName, out Vector2 pixel)
         {
