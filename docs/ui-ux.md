@@ -13,6 +13,13 @@ Duraklatma ekranı oyunu durdurur ve sahneyi bulanıklaştırmadan koyu bir katm
 - Başlık ve tutorial kontrolleri son kullanılan klavye/fare veya gamepad'e ve güncel binding'lere göre gösterilir. Ayarlar'da hareket, zıplama, saldırı, kanca ve duraklat bağları yeniden atanabilir; Escape iptal eder, çakışma bildirilir, varsayılanlar geri yüklenebilir. Binding override'ları `input.bindingOverrides` PlayerPrefs anahtarında JSON olarak saklanır.
 - Ölümde mevcut `RespawnController` yaklaşık 0,6 saniye sonra checkpoint'te otomatik yeniden doğar.
 
+## Hikâye kartı diyaloğu
+
+- Hikâye giriş kartı açıkken `Gameplay` action map'i kapanır, `UI-Dialogue` action map'i etkin kalır. Onay Space, Enter, E, sol tık veya gamepad South basışında çalışır. İlk basış typewriter satırını tamamlar, sonraki basış sonraki karta geçer. Kart kapanırken basılı tutulan onay bırakılana dek oynanış girdileri etkinleşmez.
+- Kart sonunda güncel binding'lerden oluşturulan onay ve atlama ipucu görünür. Escape veya gamepad East/Start basışı kartların tamamını atlar. Kart açıkken Gameplay ve Pause girdileri kapalıdır; menü açılamaz.
+- Satır geçişleri `StorySequence.advanceRepeatLockSeconds` ile korunur. Typewriter unscaled zaman kullanır.
+- `NeroSubtitleBar` kısa, oynanışı durdurmayan savaş altyazısıdır; zaman ölçeği sıfırken görünümü donar. Eski `NeroDialogue` portre prefabı akışa bağlı değildir.
+
 ## Ayar sözleşmesi
 
 Ses kaydırıcıları sırasıyla `audio.master`, `audio.music`, `audio.sfx` PlayerPrefs anahtarlarını 0-1 aralığında yazar. UI ses sistemine doğrudan bağlanmaz. Sarsıntı şiddeti `fx.shake` anahtarına 0-1 aralığında, azaltılmış efekt `fx.reduced` anahtarına 0/1 olarak yazılır. Kamera lane'i bu iki anahtarı okuyabilir. Yanıp sönmeyi azalt `a11y.reduceFlashing` anahtarını yazar. Tam ekran tercihi `display.fullscreen`, 480x270 görüntüye tam sayı ölçek tercihi `display.pixelScale` olarak saklanır. Ölçek listesi kullanılabilir ekrana sığan 1x, 2x ve sonraki tam sayı katlarıyla sınırlıdır; Upscale Render Texture ve letterbox korunur.

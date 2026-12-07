@@ -91,6 +91,18 @@ namespace Game.UI
             return "Yok";
         }
 
+        public static string ActionDisplay(InputAction action, string group)
+        {
+            if (action == null) return "Yok";
+            for (int i = 0; i < action.bindings.Count; i++)
+            {
+                var binding = action.bindings[i];
+                if (!binding.isComposite && !binding.isPartOfComposite && binding.groups.Contains(group))
+                    return BindingDisplay(action, i);
+            }
+            return "Yok";
+        }
+
         /// <summary>
         /// Bileşik (2D vektör) hareket bağı yatay eksen olarak gösterilir: klavyede ilk "left" ve "right" parçalarının
         /// etkin (yeniden atanmış) tuşları "A/D" biçiminde; gamepad'de çubuk ya da yön tuşu Türkçe adıyla.

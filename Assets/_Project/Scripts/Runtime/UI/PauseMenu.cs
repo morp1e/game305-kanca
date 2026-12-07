@@ -37,6 +37,7 @@ namespace Game.UI
         [SerializeField] string titleText = "Ana menü";
         [SerializeField] string quitText = "Çıkış";
 
+        InputAction pauseAction;
         float previousTimeScale = 1f;
         Coroutine transitionRoutine;
         const float TransitionDuration = 0.16f;
@@ -47,6 +48,7 @@ namespace Game.UI
         {
             Cursor.visible = false;
             if (panel != null) panel.SetActive(false);
+            pauseAction = Game.Input.PlayerActions.PlayerMap.FindAction("Pause", true);
             SetLabel(headingLabel, headingText);
             SetLabel(resumeLabel, resumeText);
             SetLabel(restartLabel, restartText);
@@ -62,11 +64,7 @@ namespace Game.UI
 
         void Update()
         {
-            var keyboard = Keyboard.current;
-            bool pressed = keyboard != null && keyboard.escapeKey.wasPressedThisFrame;
-            var gamepad = Gamepad.current;
-            pressed |= gamepad != null && gamepad.startButton.wasPressedThisFrame;
-            if (!pressed) return;
+            if (Game.Story.StoryDirector.AnyShowing || pauseAction == null || !pauseAction.WasPressedThisFrame()) return;
             if (SceneFlow.Instance != null && SceneFlow.Instance.IsLoading) return;
             if (IsPaused && settingsMenu != null && settingsMenu.IsOpen)
             {

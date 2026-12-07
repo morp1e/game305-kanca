@@ -25,8 +25,8 @@ namespace Game.Input
             }
         }
 
-        public static InputActionMap PlayerMap => Asset != null ? Asset.FindActionMap("Player", true) : null;
-        public static InputActionMap UiMap => Asset != null ? Asset.FindActionMap("UI", true) : null;
+        public static InputActionMap PlayerMap => Asset != null ? Asset.FindActionMap("Gameplay", true) : null;
+        public static InputActionMap UiMap => Asset != null ? Asset.FindActionMap("UI-Dialogue", true) : null;
 
         public static void SaveOverrides()
         {

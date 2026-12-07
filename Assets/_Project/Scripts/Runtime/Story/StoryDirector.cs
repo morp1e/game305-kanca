@@ -5,8 +5,11 @@ using Game.Dialogue;
 using Game.Enemies;
 using Game.Level;
 using Game.Hook;
+using Game.Input;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -26,6 +29,13 @@ namespace Game.Story
         int cardIndex;
         float typeElapsed;
         bool showing;
+        InputAction advanceAction;
+        InputAction skipAction;
+        ButtonControl closingButton;
+        float nextAdvanceAt;
+        int visibleCharacterCount;
+        bool gameplayWasEnabled;
+        bool waitForDialogueRelease;
         bool introShown;
         float previousTimeScale = 1f;
         bool endingPending;
@@ -37,6 +47,17 @@ namespace Game.Story
         bool launchSeen;
         float previousBossHealth = float.PositiveInfinity;
         SwordVoice voice;
+
+        public bool IsShowing => showing;
+        public static bool AnyShowing
+        {
+            get
+            {
+                foreach (var director in FindObjectsByType<StoryDirector>(FindObjectsSortMode.None))
+                    if (director != null && director.showing) return true;
+                return false;
+            }
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Bootstrap()
@@ -89,20 +110,33 @@ namespace Game.Story
         void Update()
         {
             PollWorldTriggers();
+            if (waitForDialogueRelease)
+            {
+                if (closingButton == null || !closingButton.isPressed)
+                {
+                    waitForDialogueRelease = false;
+                    closingButton = null;
+                    if (gameplayWasEnabled) PlayerActions.PlayerMap.Enable();
+                }
+            }
             if (!showing) return;
-            typeElapsed += Time.unscaledDeltaTime * sequence.charactersPerSecond;
-            body.maxVisibleCharacters = Mathf.FloorToInt(typeElapsed);
-            var keyboard = UnityEngine.InputSystem.Keyboard.current;
-            if (keyboard == null) return;
-            if (!keyboard.spaceKey.wasPressedThisFrame && !keyboard.enterKey.wasPressedThisFrame && !keyboard.escapeKey.wasPressedThisFrame) return;
-            if (keyboard.escapeKey.wasPressedThisFrame)
+            var pauseMenu = FindFirstObjectByType<Game.UI.PauseMenu>();
+            if (pauseMenu != null && pauseMenu.IsPaused) return;
+
+            if (skipAction.WasPressedThisFrame())
             {
                 CloseCards();
                 return;
             }
-            if (body.maxVisibleCharacters < body.text.Length)
+            if (!showing || pauseMenu != null && pauseMenu.IsPaused) return;
+            typeElapsed += Time.unscaledDeltaTime * sequence.charactersPerSecond;
+            body.maxVisibleCharacters = Mathf.FloorToInt(typeElapsed);
+            if (!advanceAction.WasPressedThisFrame() || Time.unscaledTime < nextAdvanceAt) return;
+            nextAdvanceAt = Time.unscaledTime + sequence.advanceRepeatLockSeconds;
+            if (body.maxVisibleCharacters < visibleCharacterCount)
             {
-                body.maxVisibleCharacters = body.text.Length;
+                typeElapsed = visibleCharacterCount;
+                body.maxVisibleCharacters = visibleCharacterCount;
                 return;
             }
             if (cardIndex + 1 < activeCards.Length) SetCard(cardIndex + 1);
@@ -196,6 +230,13 @@ namespace Game.Story
         void ShowCards(StoryCard[] cards)
         {
             if (cards == null || cards.Length == 0) return;
+            var gameplay = PlayerActions.PlayerMap;
+            gameplayWasEnabled = gameplay != null && gameplay.enabled;
+            gameplay?.Disable();
+            var dialogue = PlayerActions.UiMap;
+            advanceAction = dialogue.FindAction("AdvanceDialogue", true);
+            skipAction = dialogue.FindAction("SkipDialogue", true);
+            dialogue.Enable();
             previousTimeScale = Time.timeScale;
             activeCards = cards;
             CreateCanvas();
@@ -223,8 +264,8 @@ namespace Game.Story
             body = MakeText(root.transform, "Body", 56f / 3f, new Vector2(0.16f, 0.29f), new Vector2(0.84f, 0.58f));
             body.alignment = TextAlignmentOptions.TopLeft;
             body.textWrappingMode = TextWrappingModes.Normal;
-            prompt = MakeText(root.transform, "Prompt", 56f / 3f, new Vector2(0.15f, 0.15f), new Vector2(0.85f, 0.25f));
-            prompt.text = "Enter / Boşluk: sürdür    Esc: atla";
+            prompt = MakeText(root.transform, "Prompt", 10f, new Vector2(0.70f, 0.035f), new Vector2(0.97f, 0.09f));
+            prompt.text = string.Empty;
         }
 
         static Image MakeImage(Transform parent, string name, Color color, Vector2 min, Vector2 max)
@@ -267,13 +308,22 @@ namespace Game.Story
             heading.text = activeCards[cardIndex].heading;
             body.text = activeCards[cardIndex].body;
             body.maxVisibleCharacters = 0;
+            body.ForceMeshUpdate();
+            visibleCharacterCount = body.textInfo.characterCount;
             typeElapsed = 0f;
+            nextAdvanceAt = 0f;
         }
 
         void CloseCards()
         {
+            if (skipAction != null && skipAction.IsPressed()) closingButton = skipAction.activeControl as ButtonControl;
+            else if (advanceAction != null && advanceAction.IsPressed()) closingButton = advanceAction.activeControl as ButtonControl;
             showing = false;
             if (canvas != null) canvas.gameObject.SetActive(false);
+            PlayerActions.UiMap.Disable();
+            foreach (var reader in FindObjectsByType<PlayerInputReader>(FindObjectsSortMode.None)) reader.ClearBuffers();
+            waitForDialogueRelease = closingButton != null && closingButton.isPressed;
+            if (!waitForDialogueRelease && gameplayWasEnabled) PlayerActions.PlayerMap.Enable();
             Time.timeScale = previousTimeScale;
         }
 
@@ -287,6 +337,15 @@ namespace Game.Story
                     string.Equals(argument, "-runTests", StringComparison.OrdinalIgnoreCase))
                     return true;
             return false;
+        }
+
+        void LateUpdate()
+        {
+            if (!showing || sequence == null || prompt == null) return;
+            var device = PlayerInputReader.LastUsedControlDevice;
+            string group = device == PlayerInputReader.AimDevice.Gamepad ? "Gamepad" : "Keyboard&Mouse";
+            prompt.text = Game.UI.ControlPrompt.ActionDisplay(advanceAction, group) + ": devam    " +
+                          Game.UI.ControlPrompt.ActionDisplay(skipAction, group) + ": atla";
         }
     }
 }
