@@ -35,6 +35,7 @@ namespace Game.Story
         float nextAdvanceAt;
         int visibleCharacterCount;
         bool gameplayWasEnabled;
+        bool dialogueWasEnabled;
         bool waitForDialogueRelease;
         bool introShown;
         float previousTimeScale = 1f;
@@ -234,6 +235,7 @@ namespace Game.Story
             gameplayWasEnabled = gameplay != null && gameplay.enabled;
             gameplay?.Disable();
             var dialogue = PlayerActions.UiMap;
+            dialogueWasEnabled = dialogue != null && dialogue.enabled;
             advanceAction = dialogue.FindAction("AdvanceDialogue", true);
             skipAction = dialogue.FindAction("SkipDialogue", true);
             dialogue.Enable();
@@ -320,7 +322,9 @@ namespace Game.Story
             else if (advanceAction != null && advanceAction.IsPressed()) closingButton = advanceAction.activeControl as ButtonControl;
             showing = false;
             if (canvas != null) canvas.gameObject.SetActive(false);
-            PlayerActions.UiMap.Disable();
+            var dialogue = PlayerActions.UiMap;
+            if (dialogueWasEnabled) dialogue.Enable();
+            else dialogue.Disable();
             foreach (var reader in FindObjectsByType<PlayerInputReader>(FindObjectsSortMode.None)) reader.ClearBuffers();
             waitForDialogueRelease = closingButton != null && closingButton.isPressed;
             if (!waitForDialogueRelease && gameplayWasEnabled) PlayerActions.PlayerMap.Enable();
