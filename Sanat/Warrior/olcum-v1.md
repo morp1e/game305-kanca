@@ -44,7 +44,7 @@ Gövde boyu, `olc.py` içinde Aseprite CLI ile `kalkan` ve `gurz` katmanları d�
 
 | Hex | Rol | Kaynak |
 |---|---|---|
-| `#1a0c20` | dış çizgi | Kalkanlı Ağır sheet'inin baskın kenar tonu (`Boss/KalkanliAgir/kalkanli-agir-sheet.png`, kenar piksellerinin %33'ü) |
+| `#1a0c20` | dış çizgi | Kalkanlı Ağır sheet'inin baskın kenar tonu (`Art/Bosses/ShieldedHeavy/ShieldedHeavySheet.png`, kenar piksellerinin %33'ü) |
 | `#f0e4c8` | kemik ışık | kendi (açık sıcak beyaz) |
 | `#cdb995` | kemik orta | kendi |
 | `#8f6a9b` | kemik gölge | tileset.png |
