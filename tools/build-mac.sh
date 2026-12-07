@@ -21,6 +21,11 @@ case "$platform" in
   mac) module="$editor_root/PlaybackEngines/MacStandaloneSupport" ;;
   webgl) module="$editor_root/PlaybackEngines/WebGLSupport" ;;
 esac
+# Hub bazi modulleri Unity.app disina, surum klasorunun PlaybackEngines altina kurar.
+if [ ! -d "$module" ]; then
+  alt="$(dirname "$(dirname "$editor_root")")/PlaybackEngines/$(basename "$module")"
+  [ -d "$alt" ] && module="$alt"
+fi
 if [ ! -d "$module" ]; then
   if [ "$platform" = webgl ]; then
     printf 'WebGL modulu kurulu degil. Unity Hub > Installs > %s > Add modules > Web Build Support kurun.\n' "$version" >&2
