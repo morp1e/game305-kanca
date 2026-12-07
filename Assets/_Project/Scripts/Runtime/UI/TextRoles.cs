@@ -8,6 +8,13 @@ namespace Game.UI
     /// </summary>
     public static class TextRoles
     {
+        /// <summary>
+        /// Dünya uzayı (TextMeshPro) metin ölçeği. TMP 3B metinde 1 font birimi 0,1 dünya birimidir; Jersey 10 @18⅔ ile
+        /// büyük harf 1 dünya birimi (16 oyun px) çıkar. 0,625 ile büyük harf 10 oyun px, satır 20 oyun px = 1,25 birim olur:
+        /// UI metniyle aynı piksel boyu (1 oyun pikseli = 1/16 dünya birimi).
+        /// </summary>
+        public const float WorldTextScale = 0.625f;
+
         static readonly string[] HeadingObjectNames = { "Title", "BossName" };
 
         public static bool IsHeading(string objectName, string content)

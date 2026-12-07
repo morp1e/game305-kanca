@@ -77,7 +77,7 @@ namespace Game.Editor.UI
                 text.font = isHead ? head : body;
                 bool worldText = text is TextMeshPro;
                 text.fontSize = isHead ? 43f : 56f / 3f;
-                if (worldText && !isHead) text.transform.localScale = Vector3.one;
+                if (worldText && !isHead) text.transform.localScale = Vector3.one * Game.UI.TextRoles.WorldTextScale;
                 text.enableAutoSizing = false;
                 var rect = text.transform as RectTransform;
                 if (rect != null)
