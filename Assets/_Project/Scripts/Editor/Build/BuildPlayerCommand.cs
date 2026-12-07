@@ -39,7 +39,8 @@ namespace Game.Editor.Build
                 {
                     "mac" => BuildTarget.StandaloneOSX,
                     "webgl" => BuildTarget.WebGL,
-                    _ => throw new ArgumentException("Hedef mac veya webgl olmalı.")
+                    "windows" => BuildTarget.StandaloneWindows64,
+                    _ => throw new ArgumentException("Hedef mac, webgl veya windows olmalı.")
                 };
 
                 if (string.IsNullOrWhiteSpace(output))
@@ -89,11 +90,19 @@ namespace Game.Editor.Build
                     "Build Settings sırası Title, Level_01, End olmalı ve üç sahne etkin olmalı.");
 
             if (target == BuildTarget.StandaloneOSX)
-                SetMacArchitecture("ARM64");
+                SetMacArchitecture("x64ARM64");
+            if (target == BuildTarget.WebGL)
+            {
+                // itch.io .gz dosyalarina Content-Encoding basligi koymaz; tarayici icinde acilsin.
+                PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
+                PlayerSettings.WebGL.decompressionFallback = true;
+            }
 
             var fullOutput = Path.GetFullPath(output);
             if (target == BuildTarget.StandaloneOSX && !fullOutput.EndsWith(".app", StringComparison.OrdinalIgnoreCase))
                 fullOutput += ".app";
+            if (target == BuildTarget.StandaloneWindows64)
+                fullOutput = Path.Combine(fullOutput, "Necrosword.exe");
             Directory.CreateDirectory(Path.GetDirectoryName(fullOutput) ?? fullOutput);
             var options = new BuildPlayerOptions
             {
