@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Kullanım: tools/build-mac.sh mac|webgl
+# Kullanım: tools/build-mac.sh mac|webgl|windows
 set -euo pipefail
 
 platform="${1:-}"
 case "$platform" in
-  mac|webgl) ;;
-  *) printf 'Kullanim: %s mac|webgl\n' "$0" >&2; exit 2 ;;
+  mac|webgl|windows) ;;
+  *) printf 'Kullanim: %s mac|webgl|windows\n' "$0" >&2; exit 2 ;;
 esac
 
 project="$(cd "$(dirname "$0")/.." && pwd)"
@@ -20,6 +20,7 @@ fi
 case "$platform" in
   mac) module="$editor_root/PlaybackEngines/MacStandaloneSupport" ;;
   webgl) module="$editor_root/PlaybackEngines/WebGLSupport" ;;
+  windows) module="$editor_root/PlaybackEngines/WindowsStandaloneSupport" ;;
 esac
 # Hub bazi modulleri Unity.app disina, surum klasorunun PlaybackEngines altina kurar.
 if [ ! -d "$module" ]; then

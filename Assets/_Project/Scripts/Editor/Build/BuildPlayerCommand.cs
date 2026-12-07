@@ -39,7 +39,8 @@ namespace Game.Editor.Build
                 {
                     "mac" => BuildTarget.StandaloneOSX,
                     "webgl" => BuildTarget.WebGL,
-                    _ => throw new ArgumentException("Hedef mac veya webgl olmalı.")
+                    "windows" => BuildTarget.StandaloneWindows64,
+                    _ => throw new ArgumentException("Hedef mac, webgl veya windows olmalı.")
                 };
 
                 if (string.IsNullOrWhiteSpace(output))
@@ -100,6 +101,8 @@ namespace Game.Editor.Build
             var fullOutput = Path.GetFullPath(output);
             if (target == BuildTarget.StandaloneOSX && !fullOutput.EndsWith(".app", StringComparison.OrdinalIgnoreCase))
                 fullOutput += ".app";
+            if (target == BuildTarget.StandaloneWindows64)
+                fullOutput = Path.Combine(fullOutput, "Necrosword.exe");
             Directory.CreateDirectory(Path.GetDirectoryName(fullOutput) ?? fullOutput);
             var options = new BuildPlayerOptions
             {
