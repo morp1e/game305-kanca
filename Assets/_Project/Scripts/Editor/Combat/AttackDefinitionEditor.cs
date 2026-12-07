@@ -10,11 +10,14 @@ namespace Game.Editor.Combat
         int frame;
         Transform previewCharacter;
 
+        // ScriptableObject sahnede olmadigi icin OnSceneGUI cagrilmaz; Scene view'a elle baglanir.
+        void OnEnable() { SceneView.duringSceneGui += DrawInScene; }
+        void OnDisable() { SceneView.duringSceneGui -= DrawInScene; }
+        void DrawInScene(SceneView view) { if (target != null) OnSceneGUI(); }
+
         public override void OnInspectorGUI()
         {
-            DrawDefaultInspector();
             var definition = (AttackDefinition)target;
-            EditorGUILayout.Space();
             EditorGUILayout.LabelField("Preview", EditorStyles.boldLabel);
             frame = EditorGUILayout.IntSlider("Active frame", frame, 0, Mathf.Max(0, definition.activeFrames - 1));
             previewCharacter = (Transform)EditorGUILayout.ObjectField("Preview character", previewCharacter, typeof(Transform), true);
@@ -24,7 +27,9 @@ namespace Game.Editor.Combat
                 if (definition.Validate(out string error)) Debug.Log("AttackDefinition is valid.", definition);
                 else Debug.LogError(error, definition);
             }
-            EditorGUILayout.HelpBox("Select a character transform in the scene. The scene view draws every configured hitbox at that transform; scrub the slider to highlight a frame.", MessageType.Info);
+            EditorGUILayout.HelpBox("Sahnedeki John'u (Player) Preview character alanina surukle. Scene view her hitbox'i onun uzerinde cizer; kaydirici ile kare sec. Kirmizi = secili aktif kare.", MessageType.Info);
+            EditorGUILayout.Space();
+            DrawDefaultInspector();
         }
 
         void OnSceneGUI()
